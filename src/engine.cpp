@@ -1,5 +1,6 @@
 #include "engine.hpp"
 #include "Preferans.h"
+#include "endgame.hpp"
 #include <bit>
 #include <algorithm>
 #include <stdexcept>
@@ -88,20 +89,40 @@ std::size_t slot(const Canonical& k){
     for(auto x:k.suit){h^=x+0x9e3779b97f4a7c15ULL+(h<<6)+(h>>2);}
     return h&(cache_slots-1);
 }
-int solve_locked(const Position& p){
+int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=nullptr){
+    static int previous_context=-1;
     static Preferans solver(true); // upstream compact hash configuration; serialized static state
+    solver.m_endgameContext=endgame;
+    solver.m_endgameProbe=endgame?+[](const void* ctx,const std::int32_t* codes,int leader,int mode,int depth,int& value){
+        const auto& table=*static_cast<const EndgameTable*>(ctx);
+        if(depth!=table.depth())return false;
+        int tricks=table.lookup(codes,leader,mode);if(tricks<0)return false;
+        int side=leader==0?tricks:depth-tricks;
+        value=mode==2?depth-2*side:2*side-depth;return true;
+    }:nullptr;
     const CARD_INDEX players[]={CARD_INDEX_NORTH,CARD_INDEX_EAST,CARD_INDEX_WEST};
     CARD_INDEX c[52]{};
     for(int i=0;i<seats;++i)for(Mask m=p.hand[i];m;m&=m-1){int k=std::countr_zero(m);c[suit(k)*13+k%ranks]=players[i];}
     for(unsigned i=0;i<p.table.size();++i){int k=p.table[i];c[suit(k)*13+k%ranks]=CARD_INDEX(players[(p.leader+i)%seats]+4);}
-    // Always reset cache, avoiding unverified reuse across objective/position changes.
-    solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,true);
+    // pi.h keys full relative suit codes and leader at trick boundaries.
+    // Keep generations only within the same physical trump, declarer and objective.
+    const int context=p.trump+5*(p.declarer+3*int(p.misere));
+    solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,!reuse||context!=previous_context);
+    previous_context=context;
     return solver.m_playerTricks;
 }
 }
 int optimized_uncached(const Position& p){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
     std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p);
+}
+int optimized_tablebase_experimental(const Position& p,const EndgameTable& table){
+    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,false,&table);
+}
+int optimized_reuse_experimental(const Position& p){
+    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,true);
 }
 int optimized(const Position& p){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
@@ -117,7 +138,7 @@ void reset_solver_metrics(bool clear_cache){
 SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
 std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
 std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}
-Position sample(const InformationSet& x,std::mt19937_64& rng){
+Position sample_reference(const InformationSet& x,std::mt19937_64& rng){
     require(x.observer>=0&&x.observer<seats,"invalid observer");
     require(x.leader>=0&&x.leader<seats&&x.declarer>=0&&x.declarer<seats&&x.trump>=0&&x.trump<=no_trump&&(!x.misere||x.trump==no_trump)&&x.table.size()<seats,"invalid public state");
     require(pop(x.own)==x.remaining[x.observer]&&!(x.own&x.unseen)&&!(x.own&x.forbidden[x.observer]),"invalid own cards");
@@ -144,10 +165,53 @@ Position sample(const InformationSet& x,std::mt19937_64& rng){
     for(int i=0;i<static_cast<int>(cards.size());++i){Mask v=bit(cards[i]);auto ca=(excluded[a]&v)?0:count(count,i+1,na-1,nb);auto cb=(excluded[b]&v)?0:count(count,i+1,na,nb-1);auto total=count(count,i,na,nb);auto r=std::uniform_int_distribution<std::uint64_t>(0,total-1)(rng);if(r<ca){p.hand[a]|=v;--na;}else if(r<ca+cb){p.hand[b]|=v;--nb;}}
     validate(p);return p;
 }
+PreparedSampler::PreparedSampler(const InformationSet& x):info(x){
+    require(x.observer>=0&&x.observer<seats,"invalid observer");
+    require(x.leader>=0&&x.leader<seats&&x.declarer>=0&&x.declarer<seats&&x.trump>=0&&x.trump<=no_trump&&(!x.misere||x.trump==no_trump)&&x.table.size()<seats,"invalid public state");
+    require(pop(x.own)==x.remaining[x.observer]&&!(x.own&x.unseen)&&!(x.own&x.forbidden[x.observer]),"invalid own cards");
+    Mask seen=x.own|x.unseen;excluded=x.forbidden;
+    for(unsigned i=0;i<x.table.size();++i){int c=x.table[i];require(c>=0&&c<deck&&!(seen&bit(c)),"invalid table");seen|=bit(c);
+        if(i>0&&suit(c)!=suit(x.table[0])){int pl=(x.leader+i)%seats;excluded[pl]|=suit_mask(suit(x.table[0]));if(x.trump!=no_trump&&suit(c)!=x.trump)excluded[pl]|=suit_mask(x.trump);}}
+    require(!(x.own&excluded[x.observer]),"own hand contradicts public play");
+    a=(x.observer+1)%seats;b=(x.observer+2)%seats;
+    for(int k:x.remaining)require(k>=0&&k<=10,"invalid capacity");
+    for(Mask m=x.unseen;m;m&=m-1)cards.push_back(std::countr_zero(m));
+    int dead=static_cast<int>(cards.size())-x.remaining[a]-x.remaining[b];require(dead>=0&&dead<=2,"invalid unknown discard count");
+
+    // F(i,a,b): valid suffix allocations with capacities a,b.
+    // Remaining capacity outside these seats is the discard count.
+    // At most 22 unknown cards, 11 capacities per opponent; 23*11*11*8 bytes.
+    count[cards.size()][0][0]=1;
+    for(int i=int(cards.size())-1;i>=0;--i){
+        int left=int(cards.size())-i;Mask v=bit(cards[i]);
+        for(int na=0;na<=info.remaining[a];++na)for(int nb=0;nb<=info.remaining[b];++nb){
+            if(na+nb>left)continue;
+            std::uint64_t total=0;
+            if(na&&!(excluded[a]&v))total+=count[i+1][na-1][nb];
+            if(nb&&!(excluded[b]&v))total+=count[i+1][na][nb-1];
+            if(left>na+nb)total+=count[i+1][na][nb];
+            count[i][na][nb]=total;
+        }
+    }
+    require(world_count()>0,"no feasible deal");
+}
+std::uint64_t PreparedSampler::world_count()const{return count[0][info.remaining[a]][info.remaining[b]];}
+Position PreparedSampler::draw(std::mt19937_64& rng)const{
+    int na=info.remaining[a],nb=info.remaining[b];
+    Position p{{},info.leader,info.declarer,info.trump,info.misere,info.table};p.hand[info.observer]=info.own;
+    for(int i=0;i<int(cards.size());++i){
+        Mask v=bit(cards[i]);auto ca=na&&!(excluded[a]&v)?count[i+1][na-1][nb]:0;
+        auto cb=nb&&!(excluded[b]&v)?count[i+1][na][nb-1]:0;
+        auto total=count[i][na][nb];auto r=std::uniform_int_distribution<std::uint64_t>(0,total-1)(rng);
+        if(r<ca){p.hand[a]|=v;--na;}else if(r<ca+cb){p.hand[b]|=v;--nb;}
+    }
+    validate(p);return p;
+}
+Position sample(const InformationSet& x,std::mt19937_64& rng){return PreparedSampler(x).draw(rng);}
 std::vector<Estimate> compare(const InformationSet& x,unsigned n,std::uint64_t seed){
     require(n>0,"sample count must be positive");require(x.observer==(x.leader+static_cast<int>(x.table.size()))%seats,"observer must be next to play");
-    std::mt19937_64 rng(seed);std::vector<Estimate> out;
-    for(unsigned i=0;i<n;++i){auto p=sample(x,rng);auto moves=evaluate(p);require(!moves.empty(),"empty decision");if(i==0)for(auto m:moves)out.push_back({m.card,0,0});bool max=maximize(p);int best=max?-1:11;for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);for(unsigned j=0;j<moves.size();++j){out[j].mean_tricks+=moves[j].tricks;out[j].votes+=moves[j].tricks==best;}}
+    std::mt19937_64 rng(seed);PreparedSampler sampler(x);std::vector<Estimate> out;
+    for(unsigned i=0;i<n;++i){auto p=sampler.draw(rng);auto moves=evaluate(p);require(!moves.empty(),"empty decision");if(i==0)for(auto m:moves)out.push_back({m.card,0,0});bool max=maximize(p);int best=max?-1:11;for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);for(unsigned j=0;j<moves.size();++j){out[j].mean_tricks+=moves[j].tricks;out[j].votes+=moves[j].tricks==best;}}
     for(auto& e:out)e.mean_tricks/=n;return out;
 }
 }

@@ -228,6 +228,9 @@ public:
 
 	int m_e; //estimate from player who do move
 	int m_playerTricks; //estimate of player
+	// Opt-in exact trick-boundary probe; null for ordinary production calls.
+	const void* m_endgameContext=nullptr;
+	bool (*m_endgameProbe)(const void*,const int32_t*,int,int,int,int&)=nullptr;
 
 	/* if smallHash=true then one problem counts much faster 0.02 seconds
 	 * but if smallHash=false the one problem counts about 0.3 seconds

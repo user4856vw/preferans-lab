@@ -54,6 +54,21 @@ if (b > m_depth) { //can happens, but in bridge never, may be because of only ze
 	b = m_depth;
 }
 
+// Exact tablebase at a complete-trick boundary, before searching descendants.
+#ifndef STOREBEST
+if(m_endgameProbe){
+    int value;
+#ifdef MISERE
+    constexpr int mode=2;
+#elif defined(NO_TRUMP)
+    constexpr int mode=1;
+#else
+    constexpr int mode=0;
+#endif
+    if(m_endgameProbe(m_endgameContext,m_code,w[0],mode,m_depth,value))return value;
+}
+#endif
+
 //probeHash
 
 #ifndef STOREBEST

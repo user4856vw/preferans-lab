@@ -23,6 +23,7 @@ std::pair<Position,int> play(const Position&,int card);
 int exhaustive(const Position&);
 int optimized(const Position&);
 int optimized_uncached(const Position&);
+int optimized_reuse_experimental(const Position&);
 struct SolverMetrics {std::uint64_t solves=0,hits=0;};
 void reset_solver_metrics(bool clear_cache=false);
 SolverMetrics solver_metrics();
@@ -39,6 +40,15 @@ struct InformationSet {
 };
 // Exact uniform draw from all allocations consistent with capacities and exclusions.
 Position sample(const InformationSet&,std::mt19937_64&);
+Position sample_reference(const InformationSet&,std::mt19937_64&);
+class PreparedSampler {
+    InformationSet info;std::array<Mask,seats> excluded{};std::vector<int> cards;int a=0,b=0;
+    std::uint64_t count[23][11][11]{};
+public:
+    explicit PreparedSampler(const InformationSet&);
+    std::uint64_t world_count()const;
+    Position draw(std::mt19937_64&)const;
+};
 struct Estimate {int card; double mean_tricks; int votes;};
 std::vector<Estimate> compare(const InformationSet&,unsigned samples,std::uint64_t seed);
 }

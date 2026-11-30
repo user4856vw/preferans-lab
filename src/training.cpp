@@ -3,6 +3,8 @@
 #include <bit>
 #include <numeric>
 #include <map>
+#include <cmath>
+#include <limits>
 #include <stdexcept>
 namespace pref {
 Position training_deal(std::uint64_t seed,int cards,int trump,bool misere){
@@ -48,12 +50,13 @@ InformationSet training_information(const Position& initial,const std::vector<in
 std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigned n,std::uint64_t seed,int taken){
     if(n==0||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid training evaluation");
     std::mt19937_64 rng(seed);
+    PreparedSampler sampler(x);
     std::vector<TrainingEstimate> result;
     // Each distinct sampled world is solved once. Repeated draws still count
     // with their original multiplicity; RNG and estimator remain unchanged.
     std::map<std::array<Mask,seats>,std::vector<Move>> worlds;
     for(unsigned i=0;i<n;++i){
-        auto p=sample(x,rng);
+        auto p=sampler.draw(rng);
         auto it=worlds.find(p.hand);
         if(it==worlds.end())it=worlds.emplace(p.hand,evaluate(p)).first;
         const auto& moves=it->second;
@@ -85,5 +88,57 @@ int select_move(const InformationSet& x,const std::vector<TrainingEstimate>& a,D
 }
 int training_bot(const InformationSet& x,unsigned n,std::uint64_t seed,int taken,DecisionPolicy policy){
     return select_move(x,training_estimates(x,n,seed,taken),policy,taken);
+}
+AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsigned maximum,double alpha,std::uint64_t seed,int taken,DecisionPolicy policy){
+    if(!minimum||minimum>maximum||maximum>10000||!std::isfinite(alpha)||alpha<=0||alpha>=1||x.observer!=(x.leader+int(x.table.size()))%seats)
+        throw std::invalid_argument("invalid adaptive configuration");
+    // Finite deterministic checkpoints: double the sample count, then cap.
+    std::vector<unsigned> looks;
+    for(unsigned n=minimum;;n=std::min(maximum,n*2)){looks.push_back(n);if(n==maximum)break;}
+    PreparedSampler sampler(x);std::mt19937_64 rng(seed);
+    std::map<std::array<Mask,seats>,std::vector<Move>> worlds;
+    AdaptiveResult result;std::vector<double> utility_sum;
+    bool maximize=(x.observer==x.declarer)!=x.misere;
+    // The primary objective is bounded in [0,1]. For mean tricks use
+    // the number of uncompleted tricks as range; constant taken cancels.
+    int remaining=(x.remaining[0]+x.remaining[1]+x.remaining[2]+int(x.table.size()))/3;
+    if(remaining<=0)throw std::invalid_argument("finished decision");
+    unsigned next_look=0;
+    for(unsigned i=1;i<=maximum;++i){
+        auto p=sampler.draw(rng);
+        auto it=worlds.find(p.hand);
+        if(it==worlds.end())it=worlds.emplace(p.hand,evaluate(p)).first;
+        const auto& moves=it->second;
+        if(moves.empty())throw std::invalid_argument("finished decision");
+        if(i==1){for(auto m:moves)result.estimates.push_back({m.card,0,0,0});utility_sum.resize(moves.size());}
+        int best=maximize?-1:11;
+        for(auto m:moves)best=maximize?std::max(best,m.tricks):std::min(best,m.tricks);
+        for(unsigned j=0;j<moves.size();++j){
+            auto m=moves[j];auto& r=result.estimates[j];
+            if(m.card!=r.card)throw std::logic_error("inconsistent legal set");
+            bool vote=m.tricks==best,zero=taken+m.tricks==0;
+            r.mean+=taken+m.tricks;r.votes+=vote;r.zero+=zero;
+            if(policy==DecisionPolicy::Vote)utility_sum[j]+=vote;
+            else if(policy==DecisionPolicy::Zero&&x.misere&&taken==0)utility_sum[j]+=maximize?!zero:zero;
+            else utility_sum[j]+=maximize?double(m.tricks)/remaining:1.-double(m.tricks)/remaining;
+        }
+        if(i!=looks[next_look])continue;
+        ++next_look;result.samples=i;
+        unsigned k=utility_sum.size();
+        // One-sided Hoeffding for paired differences in [-1,1].
+        // Union bound over all ordered card pairs and prespecified looks:
+        // protects selection of the empirical leader and optional stopping.
+        double margin=k>1?std::sqrt(2.*std::log(double(k)*(k-1)*looks.size()/alpha)/i):0.;
+        auto lead=std::max_element(utility_sum.begin(),utility_sum.end())-utility_sum.begin();
+        bool separated=true;
+        for(unsigned j=0;j<k;++j)if(j!=unsigned(lead)&&(utility_sum[lead]-utility_sum[j])/i<=margin)separated=false;
+        if(separated||i==maximum){
+            result.certified=separated;
+            for(auto& r:result.estimates)r.mean/=i;
+            result.card=select_move(x,result.estimates,policy,taken);
+            return result;
+        }
+    }
+    throw std::logic_error("unreachable adaptive loop");
 }
 }

@@ -11,5 +11,8 @@ struct TrainingEstimate {int card; double mean; unsigned votes; unsigned zero;};
 std::vector<TrainingEstimate> training_estimates(const InformationSet&,unsigned samples,std::uint64_t seed,int taken);
 enum class DecisionPolicy { Vote, Mean, Zero };
 int select_move(const InformationSet&,const std::vector<TrainingEstimate>&,DecisionPolicy,int taken);
+// Opt-in finite-look paired confidence rule. Fixed-budget API unchanged.
+struct AdaptiveResult {std::vector<TrainingEstimate> estimates;unsigned samples=0;bool certified=false;int card=-1;};
+AdaptiveResult adaptive_estimates(const InformationSet&,unsigned minimum,unsigned maximum,double alpha,std::uint64_t seed,int taken,DecisionPolicy);
 int training_bot(const InformationSet&,unsigned samples,std::uint64_t seed,int taken,DecisionPolicy policy=DecisionPolicy::Vote);
 }
