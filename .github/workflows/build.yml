@@ -1,0 +1,75 @@
+name: Preferans Lab CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deals:
+        description: Headless benchmark deals
+        default: '10'
+      samples:
+        description: Samples per decision
+        default: '8'
+      cards:
+        description: Cards per player
+        default: '3'
+      seed:
+        description: Random seed
+        default: '2026'
+      trump:
+        description: Trump suit (spades, hearts, diamonds, clubs, nt)
+        default: 'nt'
+        type: choice
+        options: [spades, hearts, diamonds, clubs, nt]
+      misere:
+        description: Misere (requires nt)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  headless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+      - name: Paired benchmark
+        env:
+          DEALS: ${{ inputs.deals || '10' }}
+          SAMPLES: ${{ inputs.samples || '8' }}
+          CARDS: ${{ inputs.cards || '3' }}
+          SEED: ${{ inputs.seed || '2026' }}
+          TRUMP: ${{ inputs.trump || 'nt' }}
+          MISERE: ${{ inputs.misere || false }}
+        shell: bash
+        run: |
+          args=(--deals "$DEALS" --samples "$SAMPLES" --cards "$CARDS" --seed "$SEED" --trump "$TRUMP")
+          if [[ "$MISERE" == true ]]; then args+=(--misere); fi
+          build/preferans-lab benchmark "${args[@]}" | tee benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preferans-headless-linux
+          path: |
+            build/preferans-lab
+            benchmark.json
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preferans-lab-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk

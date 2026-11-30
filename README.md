@@ -1,1 +1,35 @@
-# preferans-lab
+# Preferans Lab — 0.1.1
+
+An experimental GPLv2 Preferans-only double-dummy and imperfect-information research engine, based on the Preferans portion of Alexey Slovesnov's Bridge Studio 5.3. No SmartPref APK, decompiled proprietary code or Bridge search engine is included. Android arm64 and native headless runs share the same C++20 engine.
+
+## Build and run
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+./build/preferans-lab -h
+./build/preferans-lab benchmark --deals 10 --samples 8 --cards 3 --seed 2026 --trump nt
+```
+
+Benchmark options (see `benchmark -h`): `-d/--deals`, `-n/--samples`, `-c/--cards` (1–10), `-s/--seed`, `-t/--trump` (spades, hearts, diamonds, clubs, nt; numeric aliases 0–4), `-m/--misere` (flag, requires NT). Defaults: 10 deals, 8 samples, 3 cards, seed 2026, no-trump, ordinary contract. Legacy positional syntax remains supported. Output is JSON. Run with small endgames first; full hands can be much slower. Each deal is replayed with each seat as the experimental player, opponents always using voting. Baseline uses counts of optimal moves (all tied optimal cards get a vote); treatment uses the same sampling scheme and chooses mean signed declarer tricks. Both break ties by lowest card ID. Seeds are matched between paired runs, but different actions lead to different later information sets. Results cluster the paired differences by independently drawn deal, not seat runs. This is not a replica of SmartPref voting, an actual scoring model, or a full Preferans tournament.
+
+The synthetic endgame universe (cards in play) is public by construction; unknown talon/discards are supported by the sampler but not yet used by this benchmark. No full bidding, actual scoring, pass-out, opponent behavioural modelling, adaptive stopping, or real-play history reconstruction yet. The defensive objective is cooperative minimax against the declarer, not independent whister utility. The exhaustive solver shares the rule implementation with the optimized adapter, so rule correctness also needs external fixtures. No claim of superiority.
+
+## Android
+
+`gradle :app:assembleDebug` using JDK 17, Gradle 8.9, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1. The application is an offline benchmark console (not a playable UI yet). It runs in a worker thread while the screen stays on, and supports copying JSON. No background service or interruption/resume yet. Android binaries are not locally validated. Debug APK signing on hosted runners is temporary; separate builds may require uninstalling the previous debug APK unless a stable key is configured later.
+
+GitHub Actions runs tests, uploads the Linux executable and benchmark JSON, and builds an APK automatically on pushes/PRs. The same workflow exposes manual dispatch with configurable benchmark inputs. No secrets are required. The source archive includes `.github/workflows/build.yml` (keep hidden files when importing).
+
+## Provenance and changes
+
+Upstream: [Bridge Studio 5.3](https://sourceforge.net/projects/bridge-studio/), GPLv2, source archive `bridge-source53.zip`, SHA256 `d602a341495a78181950c25443bc50dd82d80b6fe5d38bf1dda4f4ea07c7e3d3`. Original copyright notices preserved. Only Preferans and supporting solver files included. `Permutations.h` is a local minimal implementation of the required enumeration API, not the original UI dependency. `src/orders.cpp` preserves the upstream move-ordering defaults (search ordering, not strategy). Modified upstream files: `Preferans.h` scopes `#pragma pack` to hash structures; `psolve.h` preserves the pre-search table card count (final-trick calculation overwrites local state otherwise). Both modifications dated 2026-11-30. GPLv2 license text is included. Bridge-specific engine `Bridge.cpp` is excluded. No SmartPref data or implementation distributed.
+
+## Numerical policy
+
+Game constants derive from the deck and player count; no bidding-strength thresholds. Benchmark sample counts/seeds are explicit experiment parameters, not inferred strategic thresholds. The compact upstream hash allocation is chosen for mobile and cleared per solve for isolation; solver calls are serialized to protect static mutable state. Cache collision risk remains to be tested at scale. The sampler uses exact combinatorial completion counts rather than rejection or arbitrary preferences. All admissible allocations receive equal probability under the deliberately neutral model. UI input bounds are resource-safety limits, not game strategy. Statistical sanity check is a deterministic seed smoke test, not a proof of uniformity.
+
+## Roadmap
+
+External rule fixtures and larger differential tests; real scoring and bidding; independent whister objectives; uncertainty and adaptive sampling; calibrated bidding/play likelihoods; full game UI and background benchmark runs; information-set search. Preserve a clean benchmark baseline before introducing strategic changes.
