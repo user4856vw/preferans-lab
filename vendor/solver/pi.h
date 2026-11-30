@@ -91,14 +91,18 @@ i = (i ^ w[0]) & m_andKey;
 Hash& h = m_hashTable[i];
 #else
 Hash &he = m_hashTable[i];
+if (he.epoch != m_epoch) {
+    he.epoch = m_epoch;
+    he.next = 0;
+    for (auto &item : he.i) item.f = HASH_INVALID;
+}
 for(j=0;j<HASH_ITEMS;j++) {
 	HashItem& h = he.i[j];
 #endif
 	if (h.f != HASH_INVALID) {
-		//int16_t(m_code[i]) clear two high bits if cards in suit0=8
-		for (i = 0; i < 3 && h.code[i] == int16_t(m_code[i]); i++)
+		for (i = 0; i < 4 && h.code[i] == m_code[i]; i++)
 		;
-		if (i == 3) {
+		if (i == 4 && h.leader == w[0]) {
 			if (h.f == HASH_EXACT) {
 				return h.v;
 			}

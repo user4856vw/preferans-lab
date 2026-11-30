@@ -64,19 +64,10 @@ for (i = 0; i < 4; i++) {
 //cards in each hand
 m_depth = m_cards = n / 6;
 
-if (trumpChanged) {
-	Hash* t;
-	Hash* e = m_hashTable + m_hashSize;
-	for (t = m_hashTable; t != e; t++) {
-#ifdef PREFERANS_ONE_HASH_ITEM
-		t->f = HASH_INVALID;
-#else
-		t->next=0;
-		for(auto&a:t->i) {
-			a.f = HASH_INVALID;
-		}
-#endif
-	} //for(t)
+// A new epoch logically clears the table without scanning untouched buckets.
+if (trumpChanged && ++m_epoch == 0) {
+    for (int j = 0; j < m_hashSize; ++j) m_hashTable[j].epoch = 0;
+    m_epoch = 1;
 }
 #ifdef PREFERANS_NODE_COUNT
 m_nodes=0;

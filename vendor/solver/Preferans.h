@@ -135,6 +135,8 @@ private:
 	 * }
 	 */
 #define PREFERANS_HASH_TYPE 3
+// Lab cache uses generation-tagged multi-entry buckets; keep this layout.
+static_assert(PREFERANS_HASH_TYPE >= 2);
 
 #if PREFERANS_HASH_TYPE==0
 	static const int HASH_BITS = 23;
@@ -150,7 +152,8 @@ private:
 
 #pragma pack(push, 4)
 	struct HashItem {
-		int16_t code[3];
+		int32_t code[4];
+		int8_t leader;
 		int8_t f;
 		int8_t v;
 	};
@@ -162,10 +165,12 @@ private:
 	struct Hash {
 		HashItem i[HASH_ITEMS];
 		int32_t next;
+		uint32_t epoch;
 	};
 #endif
 #pragma pack(pop)
 	Hash *m_hashTable;
+	uint32_t m_epoch = 0;
 
 	int e(const int *w, int a, int b);
 	int eb(const int *w, int a, int b);

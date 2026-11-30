@@ -11,19 +11,28 @@ namespace pref {
 namespace {
 // All seats see only own cards and public information. Opponents use voting.
 int run(Position p,int tested,bool utility,unsigned samples,std::uint64_t seed){
-    Mask public_deck=p.hand[0]|p.hand[1]|p.hand[2];
+    // Full initial hands have two unknown discards; synthetic short endgames
+    // have a public card universe by construction.
+    Mask public_deck=std::popcount(p.hand[0])==10 ? ~Mask{0} : (p.hand[0]|p.hand[1]|p.hand[2]);
     std::array<Mask,seats> forbidden{};
     int tricks=0;std::mt19937_64 seeds(seed);
     while(p.hand[0]||p.hand[1]||p.hand[2]){
         int who=p.next();InformationSet x;
         x.observer=who;x.leader=p.leader;x.declarer=p.declarer;x.trump=p.trump;x.misere=p.misere;x.own=p.hand[who];x.unseen=public_deck&~x.own;x.table=p.table;x.forbidden=forbidden;
         for(int i=0;i<seats;++i)x.remaining[i]=std::popcount(p.hand[i]);
-        // public_deck contains only cards not yet played, including neither current table nor previous tricks.
-        auto moves=compare(x,samples,seeds());
+        // public_deck contains unplayed cards and, for full hands, the unknown discards.
+        auto decision_seed=seeds();
+        Mask legal_moves=legal(p);
+        // A forced move cannot depend on the sampled deals. Consume the same seed.
+        int c;
+        if(std::has_single_bit(legal_moves)) c=std::countr_zero(legal_moves);
+        else {
+        auto moves=compare(x,samples,decision_seed);
         bool maximize=(who==p.declarer)!=p.misere;
         auto merit=[&](Estimate m){return who==tested&&utility?(maximize?m.mean_tricks:-m.mean_tricks):double(m.votes);};
         auto best=moves.front();for(auto m:moves)if(merit(m)>merit(best))best=m;
-        int c=best.card;
+        c=best.card;
+        }
         if(!p.table.empty()&&c/ranks!=p.table[0]/ranks){forbidden[who]|=Mask{255}<<((p.table[0]/ranks)*ranks);if(p.trump!=no_trump&&c/ranks!=p.trump)forbidden[who]|=Mask{255}<<(p.trump*ranks);}
         public_deck&=~bit(c);auto [q,g]=play(p,c);p=std::move(q);tricks+=g;
     }

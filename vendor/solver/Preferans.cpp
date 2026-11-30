@@ -37,7 +37,7 @@ int8_t (*Preferans::m_moves)[3 * 5];
 #define REMOVE_CARD(i) rc##i=m_code[sc##i.s];REMOVE_CARD_NS(i);
 #define RESTORE_CARD(i) m_code[sc##i.s]=rc##i;
 
-#define	RECORD_HASH_C(e, flag) for (i = 0; i < 3; i++) {h.code[i] = m_code[i];}h.v = e;h.f = flag;
+#define	RECORD_HASH_C(e, flag) for (i = 0; i < 4; i++) {h.code[i] = m_code[i];}h.leader = w[0];h.v = e;h.f = flag;
 
 #ifdef PREFERANS_ONE_HASH_ITEM
 	#define	RECORD_HASH(e, flag) RECORD_HASH_C(e, flag)
@@ -72,7 +72,7 @@ Preferans::Preferans(bool smallHash) {
 	int hashBits = smallHash ? 18 + 1 : HASH_BITS;
 	m_hashSize = 1 << hashBits;
 	m_andKey = m_hashSize - 1;
-	m_hashTable = new Hash[m_hashSize];
+	m_hashTable = new Hash[m_hashSize]();
 }
 
 Preferans::~Preferans() {
