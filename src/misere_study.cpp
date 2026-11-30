@@ -1,5 +1,6 @@
 // Independent experimental driver: no changes to the production policy.
 #include "engine.hpp"
+#include "training.hpp"
 #include "misere_selection.hpp"
 #include <algorithm>
 #include <array>
@@ -18,27 +19,9 @@ enum Policy { Vote, Mean, Zero, Policies };
 constexpr const char* names[]={"vote","mean","zero"};
 // All legal cards evaluated on the same sampled worlds. Counts/sums are exact.
 int choose(const InformationSet& x,unsigned n,std::uint64_t seed,Policy policy,int taken){
-    struct Value { int card; std::uint64_t votes=0,sum=0,zeros=0; };
-    std::vector<Value> v; std::mt19937_64 rng(seed);
-    bool defender=x.observer!=x.declarer;
-    for(unsigned i=0;i<n;++i){
-        auto moves=evaluate(sample(x,rng));
-        if(i==0)for(auto m:moves)v.push_back({m.card});
-        int best=defender?0:10;
-        for(auto m:moves)best=defender?std::max(best,m.tricks):std::min(best,m.tricks);
-        for(std::size_t j=0;j<v.size();++j){
-            if(moves[j].card!=v[j].card)throw std::logic_error("inconsistent legal moves");
-            v[j].sum+=moves[j].tricks; v[j].votes+=moves[j].tricks==best; v[j].zeros+=moves[j].tricks==0;
-        }
-    }
-    auto better=[&](const Value& a,const Value& b){
-        if(policy==Vote)return a.votes>b.votes;
-        if(policy==Zero && taken==0 && a.zeros!=b.zeros)return defender?a.zeros<b.zeros:a.zeros>b.zeros;
-        return defender?a.sum>b.sum:a.sum<b.sum;
-    };
-    auto best=v.front();for(auto a:v)if(better(a,best))best=a;return best.card;
+    return training_bot(x,n,seed,taken,static_cast<DecisionPolicy>(policy));
 }
-int run(Position p,int tested,Policy policy,unsigned samples,unsigned opponent_samples,std::uint64_t seed,Mask talon=0,Mask discard=0,bool knownDiscard=false){
+int run(Position p,int tested,Policy policy,unsigned samples,unsigned opponent_samples,std::uint64_t seed,Mask talon=0,Mask discard=0,bool knownDiscard=false,Policy opponent_policy=Vote){
     Mask public_deck=std::popcount(p.hand[0])==10?~Mask{0}:p.hand[0]|p.hand[1]|p.hand[2];
     std::array<Mask,seats> forbidden{};
     // Revealed talon can only remain with declarer or be in the hidden discard.
@@ -52,7 +35,7 @@ int run(Position p,int tested,Policy policy,unsigned samples,unsigned opponent_s
             x.own=p.hand[who];x.unseen=public_deck&~x.own;
             if(knownDiscard&&who==p.declarer)x.unseen&=~discard;x.table=p.table;x.forbidden=forbidden;
             for(int i=0;i<seats;++i)x.remaining[i]=std::popcount(p.hand[i]);
-            c=choose(x,who==tested?samples:opponent_samples,s,who==tested?policy:Vote,taken);
+            c=choose(x,who==tested?samples:opponent_samples,s,who==tested?policy:opponent_policy,taken);
         }
         if(!p.table.empty()&&c/ranks!=p.table[0]/ranks)forbidden[who]|=Mask{255}<<((p.table[0]/ranks)*ranks);
         public_deck&=~bit(c);auto [q,g]=play(p,c);p=std::move(q);taken+=g;
@@ -74,19 +57,20 @@ struct Stats {
     }
     void print(std::ostream& o)const{ o<<"{\"tricks\":";tricks.print(o);o<<",\"zero_rate\":";success.print(o);o<<",\"vs_vote_tricks\":";delta_tricks.print(o);o<<",\"vs_vote_zero\":";delta_success.print(o);o<<",\"vs_mean_tricks\":";vs_mean_tricks.print(o);o<<",\"vs_mean_zero\":";vs_mean_success.print(o);o<<'}'; }
 };
-struct Options {unsigned deals=10,samples=8,opponents=8,cards=6,pool=0;std::uint64_t seed=202611301;std::string csv;};
+struct Options {unsigned deals=10,samples=8,opponents=8,cards=6,pool=0;std::uint64_t seed=202611301;std::string csv;Policy opponent_policy=Vote;};
 template<class T>T num(std::string_view s){T x{};auto [p,e]=std::from_chars(s.data(),s.data()+s.size(),x);if(e!=std::errc{}||p!=s.data()+s.size())throw std::invalid_argument("invalid unsigned integer");return x;}
 constexpr auto help=R"(Preferans Lab — dedicated misere study
 Usage: preferans-misere [OPTIONS]
   -d, --deals N      Independent synthetic deals (default 10)
   -n, --samples N    Tested player's samples per decision (default 8)
-  -o, --opponents N  Fixed voting opponent sample count (default 8)
+  -o, --opponents N  Fixed opponent sample count (default 8)
   -c, --cards N      Cards per player, 1–10 (default 6)
   -s, --seed N       Reproducible unsigned 64-bit seed (default 202611301)
       --csv PATH     Optional per-deal outcomes CSV
       --selection-pool N  Select best rank-gap holding from N prebid candidates
                          (1–10000; requires 10 cards; default absent = random).
   -h, --help         Show help
+      --opponent-policy vote|mean|zero (default vote)
 Policies: voting, expected tricks, probability of zero tricks with mean-trick
  tie-break and mean-trick fallback after failure. Three tested seats per deal.
 Positive paired deltas always favor tested policy; zero_rate is declarer success.
@@ -94,11 +78,11 @@ Defender results are averaged within each deal before estimating uncertainty.
 )";
 }
 int main(int argc,char** argv){try{
-    Options o;std::array<bool,7> seen{};
+    Options o;std::array<bool,8> seen{};
     for(int i=1;i<argc;++i){std::string_view k=argv[i];if(k=="-h"||k=="--help"){std::cout<<help;return 0;}
-        int id=k=="-d"||k=="--deals"?0:k=="-n"||k=="--samples"?1:k=="-o"||k=="--opponents"?2:k=="-c"||k=="--cards"?3:k=="-s"||k=="--seed"?4:k=="--csv"?5:k=="--selection-pool"?6:-1;
+        int id=k=="-d"||k=="--deals"?0:k=="-n"||k=="--samples"?1:k=="-o"||k=="--opponents"?2:k=="-c"||k=="--cards"?3:k=="-s"||k=="--seed"?4:k=="--csv"?5:k=="--selection-pool"?6:k=="--opponent-policy"?7:-1;
         if(id<0||seen[id]||i+1==argc)throw std::invalid_argument("unknown, duplicate or missing option value");seen[id]=true;std::string_view v=argv[++i];
-        switch(id){case 0:o.deals=num<unsigned>(v);break;case 1:o.samples=num<unsigned>(v);break;case 2:o.opponents=num<unsigned>(v);break;case 3:o.cards=num<unsigned>(v);break;case 4:o.seed=num<std::uint64_t>(v);break;case 5:o.csv=v;break;case 6:o.pool=num<unsigned>(v);break;}}
+        switch(id){case 0:o.deals=num<unsigned>(v);break;case 1:o.samples=num<unsigned>(v);break;case 2:o.opponents=num<unsigned>(v);break;case 3:o.cards=num<unsigned>(v);break;case 4:o.seed=num<std::uint64_t>(v);break;case 5:o.csv=v;break;case 6:o.pool=num<unsigned>(v);break;case 7:if(v=="vote")o.opponent_policy=Vote;else if(v=="mean")o.opponent_policy=Mean;else if(v=="zero")o.opponent_policy=Zero;else throw std::invalid_argument("invalid opponent policy");break;}}
     if(!o.deals||!o.samples||!o.opponents||o.cards<1||o.cards>10)throw std::invalid_argument("invalid configuration");
     if(seen[6]&&(!o.pool||o.pool>10000||o.cards!=10))throw std::invalid_argument("selection pool requires 10 cards and 1–10000 candidates");
     std::ofstream csv;if(!o.csv.empty()){csv.open(o.csv);if(!csv)throw std::runtime_error("cannot open CSV");csv<<"deal,dd_zero,leader,declarer";for(int seat=0;seat<seats;++seat)for(auto n:names)csv<<",seat"<<seat<<'_'<<n;csv<<",hand0,hand1,hand2,prebid,talon,discard,prebid_gaps,postdiscard_gaps"<<'\n';}
@@ -112,7 +96,7 @@ int main(int argc,char** argv){try{
         else{std::shuffle(ids.begin(),ids.end(),rng);for(unsigned i=0;i<o.cards*seats;++i)p.hand[i%seats]|=bit(ids[i]);}
         
         bool possible=optimized(p)==0;feasible+=possible;int out[seats][Policies]{};
-        for(int seat=0;seat<seats;++seat){auto seed=rng();for(int k=0;k<Policies;++k)out[seat][k]=run(p,seat,Policy(k),o.samples,o.opponents,seed,talon,discard,o.pool!=0);}
+        for(int seat=0;seat<seats;++seat){auto seed=rng();for(int k=0;k<Policies;++k)out[seat][k]=run(p,seat,Policy(k),o.samples,o.opponents,seed,talon,discard,o.pool!=0,o.opponent_policy);}
         if(csv.is_open()){csv<<d<<','<<possible<<','<<p.leader<<','<<p.declarer;for(auto& row:out)for(int t:row)csv<<','<<t;for(auto h:p.hand)csv<<','<<h;
             csv<<','<<prebid<<','<<talon<<','<<discard<<','<<misere_selection::rank_gaps(prebid,~prebid)<<','<<misere_selection::rank_gaps(p.hand[p.declarer],~(prebid|talon))<<'\n';}
         for(int role=0;role<2;++role){double t[Policies]{},z[Policies]{};for(int seat=0;seat<seats;++seat)if((seat!=p.declarer)==bool(role))for(int k=0;k<Policies;++k){t[k]+=out[seat][k];z[k]+=out[seat][k]==0;}
