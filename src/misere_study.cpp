@@ -93,7 +93,7 @@ int main(int argc,char** argv){try{
         if(id<0||seen[id]||i+1==argc)throw std::invalid_argument("unknown, duplicate or missing option value");seen[id]=true;std::string_view v=argv[++i];
         switch(id){case 0:o.deals=num<unsigned>(v);break;case 1:o.samples=num<unsigned>(v);break;case 2:o.opponents=num<unsigned>(v);break;case 3:o.cards=num<unsigned>(v);break;case 4:o.seed=num<std::uint64_t>(v);break;case 5:o.csv=v;break;}}
     if(!o.deals||!o.samples||!o.opponents||o.cards<1||o.cards>10)throw std::invalid_argument("invalid configuration");
-    std::ofstream csv;if(!o.csv.empty()){csv.open(o.csv);if(!csv)throw std::runtime_error("cannot open CSV");csv<<"deal,dd_zero,leader,declarer";for(int seat=0;seat<seats;++seat)for(auto n:names)csv<<",seat"<<seat<<'_'<<n;csv<<'\n';}
+    std::ofstream csv;if(!o.csv.empty()){csv.open(o.csv);if(!csv)throw std::runtime_error("cannot open CSV");csv<<"deal,dd_zero,leader,declarer";for(int seat=0;seat<seats;++seat)for(auto n:names)csv<<",seat"<<seat<<'_'<<n;csv<<",hand0,hand1,hand2"<<'\n';}
     std::mt19937_64 rng(o.seed);std::array<int,deck> ids;std::iota(ids.begin(),ids.end(),0);
     // All deals, DD-zero-feasible deals, DD-zero-impossible deals; declarer/defender roles.
     Stats st[3][2][Policies];std::uint64_t feasible=0;
@@ -101,7 +101,7 @@ int main(int argc,char** argv){try{
         for(unsigned i=0;i<o.cards*seats;++i)p.hand[i%seats]|=bit(ids[i]);
         bool possible=optimized(p)==0;feasible+=possible;int out[seats][Policies]{};
         for(int seat=0;seat<seats;++seat){auto seed=rng();for(int k=0;k<Policies;++k)out[seat][k]=run(p,seat,Policy(k),o.samples,o.opponents,seed);}
-        if(csv.is_open()){csv<<d<<','<<possible<<','<<p.leader<<','<<p.declarer;for(auto& row:out)for(int t:row)csv<<','<<t;csv<<'\n';}
+        if(csv.is_open()){csv<<d<<','<<possible<<','<<p.leader<<','<<p.declarer;for(auto& row:out)for(int t:row)csv<<','<<t;for(auto h:p.hand)csv<<','<<h;csv<<'\n';}
         for(int role=0;role<2;++role){double t[Policies]{},z[Policies]{};for(int seat=0;seat<seats;++seat)if((seat!=p.declarer)==bool(role))for(int k=0;k<Policies;++k){t[k]+=out[seat][k];z[k]+=out[seat][k]==0;}
             for(int k=0;k<Policies;++k){t[k]/=role?2:1;z[k]/=role?2:1;}
             for(int k=0;k<Policies;++k)for(int g:{0,possible?1:2})st[g][role][k].add(t[k],z[k],t[Vote],z[Vote],t[Mean],z[Mean],role);}
