@@ -1,6 +1,7 @@
 #include "engine.hpp"
 #include "Preferans.h"
 #include "endgame.hpp"
+#include "packed_endgame.hpp"
 #include <bit>
 #include <algorithm>
 #include <stdexcept>
@@ -84,19 +85,35 @@ constexpr std::size_t cache_slots=1u<<16; // bounded memory, not strategic tunin
 std::array<CacheEntry,cache_slots> root_cache{};
 std::mutex solver_lock;
 SolverMetrics metrics{};
+std::array<std::shared_ptr<const PackedEndgame>,5> production_tables{};
 std::size_t slot(const Canonical& k){
     std::uint64_t h=k.context+1;
     for(auto x:k.suit){h^=x+0x9e3779b97f4a7c15ULL+(h<<6)+(h>>2);}
     return h&(cache_slots-1);
 }
-int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=nullptr){
+// All probes operate on exact full-information search nodes; no real hidden
+// hands enter the caller's information set. A local context is valid only
+// during the synchronous solve, protected by solver_lock.
+struct ProbeContext {
+    const EndgameTable* legacy=nullptr;
+    const PackedEndgame* three=nullptr;
+    const PackedEndgame* four=nullptr;
+};
+int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=nullptr,
+                 const PackedEndgame* packed=nullptr,bool production=false){
     static int previous_context=-1;
-    static Preferans solver(true); // upstream compact hash configuration; serialized static state
-    solver.m_endgameContext=endgame;
-    solver.m_endgameProbe=endgame?+[](const void* ctx,const std::int32_t* codes,int leader,int mode,int depth,int& value){
-        const auto& table=*static_cast<const EndgameTable*>(ctx);
-        if(depth!=table.depth())return false;
-        int tricks=table.lookup(codes,leader,mode);if(tricks<0)return false;
+    static Preferans solver(true);
+    ProbeContext probe;
+    probe.legacy=endgame;
+    if(packed){if(packed->depth()==3)probe.three=packed;else probe.four=packed;}
+    if(production){probe.three=production_tables[3].get();probe.four=production_tables[4].get();}
+    solver.m_endgameContext=&probe;
+    solver.m_endgameProbe=(probe.legacy||probe.three||probe.four)?+[](const void* ctx,const std::int32_t* codes,int leader,int mode,int depth,int& value){
+        const auto& t=*static_cast<const ProbeContext*>(ctx);int tricks=-1;
+        if(depth==3&&t.three)tricks=t.three->lookup(codes,leader,mode);
+        else if(depth==4&&t.four)tricks=t.four->lookup(codes,leader,mode);
+        else if(t.legacy&&depth==t.legacy->depth())tricks=t.legacy->lookup(codes,leader,mode);
+        if(tricks<0)return false;
         int side=leader==0?tricks:depth-tricks;
         value=mode==2?depth-2*side:2*side-depth;return true;
     }:nullptr;
@@ -109,6 +126,7 @@ int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=
     const int context=p.trump+5*(p.declarer+3*int(p.misere));
     solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,!reuse||context!=previous_context);
     previous_context=context;
+    solver.m_endgameProbe=nullptr;solver.m_endgameContext=nullptr;
     return solver.m_playerTricks;
 }
 }
@@ -124,12 +142,25 @@ int optimized_reuse_experimental(const Position& p){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
     std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,true);
 }
+int optimized_packed_experimental(const Position& p,const PackedEndgame& table,bool reuse){
+    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,reuse,nullptr,&table);
+}
+void install_packed_endgame(std::shared_ptr<const PackedEndgame> table){
+    if(!table||table->depth()<3||table->depth()>4)throw std::invalid_argument("invalid packed table");
+    std::lock_guard<std::mutex> guard(solver_lock);production_tables[table->depth()]=std::move(table);
+    for(auto& entry:root_cache)entry.value=-1;
+}
+void clear_packed_endgames(){
+    std::lock_guard<std::mutex> guard(solver_lock);production_tables={};
+    for(auto& entry:root_cache)entry.value=-1;
+}
 int optimized(const Position& p){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
     auto key=canonical(p);std::lock_guard<std::mutex> guard(solver_lock);
     auto& e=root_cache[slot(key)];
     if(e.value>=0&&e.key==key){++metrics.hits;return e.value;}
-    ++metrics.solves;int v=solve_locked(p);e={key,v};return v;
+    ++metrics.solves;int v=solve_locked(p,true,nullptr,nullptr,true);e={key,v};return v;
 }
 void reset_solver_metrics(bool clear_cache){
     std::lock_guard<std::mutex> guard(solver_lock);metrics={};

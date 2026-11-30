@@ -35,12 +35,32 @@ public final class TableActivity extends Activity {
     LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
-        getWindow().getDecorView().setSystemUiVisibility(5894|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        if(Build.VERSION.SDK_INT>=30){
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController controller=getWindow().getInsetsController();
+            if(controller!=null){
+                controller.hide(WindowInsets.Type.systemBars());
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        }else getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         android.content.SharedPreferences p=getSharedPreferences("table",0);
         String o=p.getString("suits","0123");if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
         grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);
         LinearLayout root=new LinearLayout(this);root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
+        if(Build.VERSION.SDK_INT>=30){
+            root.setOnApplyWindowInsetsListener((v,insets)->{
+                Insets cutout=insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
+                Insets bars=insets.getInsets(WindowInsets.Type.systemBars());
+                int pad=dp(8);v.setPadding(pad+Math.max(cutout.left,bars.left),pad+Math.max(cutout.top,bars.top),
+                    pad+Math.max(cutout.right,bars.right),pad+Math.max(cutout.bottom,bars.bottom));
+                return insets;
+            });
+            root.requestApplyInsets();
+        }
         LinearLayout left=vertical();left.setPadding(dp(6),0,dp(6),0);root.addView(left,new LinearLayout.LayoutParams(0,-1,1));
         LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);left.addView(bar,new LinearLayout.LayoutParams(-1,dp(35)));
         Button home=button("‹ "+tr("menu","Меню"),()->finish());bar.addView(home,new LinearLayout.LayoutParams(dp(85),-1));
@@ -240,8 +260,14 @@ public final class TableActivity extends Activity {
             }
             JSONArray table=model.optJSONArray("table");int lead=model.optInt("leader",leader);
             if(playing()&&(hold||done())&&model.optJSONArray("last")!=null){table=model.optJSONArray("last");lead=model.optInt("lastLeader",leader);}
-            float cw=Math.min(dp(51),h*.31f),ch=cw*1.35f;
-            if(table!=null)for(int j=0;j<table.length();j++){int s=(lead+j)%3;float x=w*(s==0?.50f:s==1?.37f:.63f);float y=h*(s==0?.72f:.49f);paintCard(c,new RectF(x-cw/2,y-ch/2,x+cw/2,y+ch/2),table.optInt(j),true,false);}
+            // Reserve the opponent-card strip and bottom player label before
+            // sizing the current trick; no overlap on short landscape screens.
+            float top=dp(28)+Math.min(dp(39),h*.20f)+dp(4);
+            float bottom=Math.max(top+1,h-dp(29));
+            float ch=Math.min(dp(69),Math.max(1,bottom-top));
+            float cw=Math.min(ch/1.35f,w*.18f);ch=cw*1.35f;
+            float mid=(top+bottom)/2,stagger=Math.min(dp(12),Math.max(0,(bottom-top-ch)/2));
+            if(table!=null)for(int j=0;j<table.length();j++){int s=(lead+j)%3;float x=w*(s==0?.50f:s==1?.28f:.72f);float y=mid+(s==0?stagger:-stagger);paintCard(c,new RectF(x-cw/2,y-ch/2,x+cw/2,y+ch/2),table.optInt(j),true,false);}
             if(!playing()){text(c,mode<0?tr("talon","Прикуп")+"  ▣ ▣":tr("talon","Прикуп")+": "+names(model.optLong("talon")),w/2,h*.57f,dp(16),GOLD);}
             else if(table==null||table.length()==0)text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
             text(c,tr("you","Вы")+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(12),dp(13),playing()&&next()==0&&!done()?GOLD:IVORY);

@@ -1,6 +1,7 @@
 #include "engine.hpp"
 #include "benchmark.hpp"
 #include "process_workers.hpp"
+#include "packed_endgame.hpp"
 #include <array>
 #include <charconv>
 #include <iostream>
@@ -120,6 +121,7 @@ int main(int argc,char** argv) {
         if(argv[1]!="benchmark"sv) throw std::invalid_argument("unknown command: "+std::string(argv[1]));
         if(argc==3 && (argv[2]=="-h"sv || argv[2]=="--help"sv)) { std::cout<<help; return 0; }
         auto o=parse(argc,argv);
+        pref::load_endgames_from_environment();
         std::cout<<pref::benchmark(o.deals,o.samples,o.cards,o.seed,o.trump,o.misere,o.workers)<<'\n';
         return 0;
     } catch(const std::exception& e) {

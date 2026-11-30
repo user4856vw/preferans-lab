@@ -5,3 +5,9 @@
 /app/.cxx/
 /local.properties
 *.iml
+
+# Generated, verified exact tables (not checked into Git)
+app/src/main/assets/endgame3.bin
+app/src/main/assets/endgame4.bin
+/endgames/
+/verified-assets/

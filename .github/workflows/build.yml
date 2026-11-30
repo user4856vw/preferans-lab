@@ -28,13 +28,45 @@ on:
 permissions:
   contents: read
 jobs:
+  endgame-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study
+      - name: Generate and independently verify every tablebase entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          build/packed-study endgames | tee endgame-validation.txt
+          cat endgame-validation.txt >> "$GITHUB_STEP_SUMMARY"
+          sha256sum endgames/*.bin | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-packed-endgames
+          path: |
+            endgames/*.bin
+            endgame-validation.txt
   headless:
+    needs: endgame-assets
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-packed-endgames
+          path: verified-assets
+      - name: Confirm identical headless outputs with and without packed tables
+        shell: bash
+        run: |
+          set -euo pipefail
+          build/preferans-misere -d 19 -c 6 -n 8 -o 8 -s 20261201 --workers 2 --csv reference.csv > reference.json
+          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/preferans-misere -d 19 -c 6 -n 8 -o 8 -s 20261201 --workers 2 --csv packed.csv > packed.json
+          cmp reference.csv packed.csv
+          cmp reference.json packed.json
       - name: Paired benchmark
         env:
           DEALS: ${{ inputs.deals || '10' }}
@@ -45,6 +77,7 @@ jobs:
           MISERE: ${{ inputs.misere || false }}
         shell: bash
         run: |
+          export PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames"
           args=(--deals "$DEALS" --samples "$SAMPLES" --cards "$CARDS" --seed "$SEED" --trump "$TRUMP")
           if [[ "$MISERE" == true ]]; then args+=(--misere); fi
           build/preferans-lab benchmark "${args[@]}" | tee benchmark.json
@@ -53,8 +86,11 @@ jobs:
           name: preferans-headless-linux
           path: |
             build/preferans-lab
+            build/preferans-misere
+            verified-assets/endgames/*.bin
             benchmark.json
   android:
+    needs: [endgame-assets, headless]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -74,7 +110,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-packed-endgames
+          path: verified-assets
+      - run: |
+          mkdir -p app/src/main/assets
+          cp verified-assets/endgames/*.bin app/src/main/assets/
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/endgame3.bin'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/endgame4.bin'
       - uses: actions/upload-artifact@v4
         with:
           name: preferans-lab-debug-apk

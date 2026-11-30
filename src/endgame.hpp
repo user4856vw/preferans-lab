@@ -22,6 +22,7 @@ public:
     explicit EndgameTable(int depth);
     int depth()const{return depth_;}
     std::size_t size()const{return entries_.size();}
+    const std::vector<EndgameRecord>& records()const{return entries_;}
     std::uint64_t hits()const{return hits_;}
     std::uint64_t misses()const{return misses_;}
     // All values represent exact remaining DECLARER trick counts.

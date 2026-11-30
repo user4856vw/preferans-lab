@@ -1,6 +1,7 @@
 // Independent experimental driver: no changes to the production policy.
 #include "engine.hpp"
 #include "process_workers.hpp"
+#include "packed_endgame.hpp"
 #include "training.hpp"
 #include "misere_exposure.hpp"
 #include "misere_selection.hpp"
@@ -95,6 +96,7 @@ int main(int argc,char** argv){try{
     if(!o.deals||!o.samples||!o.opponents||o.cards<1||o.cards>10)throw std::invalid_argument("invalid configuration");
     if(seen[6]&&(!o.pool||o.pool>10000||o.cards!=10))throw std::invalid_argument("selection pool requires 10 cards and 1–10000 candidates");
     if(o.open_defence&&!o.pool)throw std::invalid_argument("open defence requires selected full post-discard hands");
+    load_endgames_from_environment();
     std::mt19937_64 rng(o.seed);std::array<int,deck> ids;std::iota(ids.begin(),ids.end(),0);
     struct Task {std::array<Mask,seats> hands{};Mask prebid=0,talon=0,discard=0;std::array<std::uint64_t,seats> seeds{};};
     struct Result {bool possible=false;int out[seats][Policies]{};};
