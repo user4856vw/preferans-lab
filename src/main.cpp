@@ -1,5 +1,6 @@
 #include "engine.hpp"
 #include "benchmark.hpp"
+#include "process_workers.hpp"
 #include <array>
 #include <charconv>
 #include <iostream>
@@ -23,6 +24,7 @@ Options for benchmark:
   -t, --trump SUIT    spades, hearts, diamonds, clubs, nt (default: nt).
                       Numeric aliases: 0=S, 1=H, 2=D, 3=C, 4=NT.
   -m, --misere        Enable misère; requires no-trump (default: off).
+  -w, --workers N|auto  Linux worker processes (default: 1).
   -h, --help          Show this help and exit.
 
 Each independent deal is replayed with each of the three seats as the
@@ -54,7 +56,7 @@ int trump_value(std::string_view s) {
     throw std::invalid_argument("--trump: expected spades, hearts, diamonds, clubs or nt");
 }
 struct Options {
-    unsigned deals=10, samples=8, cards=3;
+    unsigned deals=10, samples=8, cards=3, workers=1;
     std::uint64_t seed=2026;
     int trump=pref::no_trump;
     bool misere=false;
@@ -68,7 +70,7 @@ Options parse(int argc,char** argv) {
         if(m!=0 && m!=1) throw std::invalid_argument("misere must be 0 or 1");
         o.misere=m==1;
     } else {
-        std::array<bool,6> seen{};
+        std::array<bool,7> seen{};
         for(int i=2;i<argc;++i) {
             std::string_view arg=argv[i];
             auto eq=arg.find('='); auto key=arg.substr(0,eq);
@@ -79,6 +81,7 @@ Options parse(int argc,char** argv) {
             else if(key=="-s"||key=="--seed") id=3;
             else if(key=="-t"||key=="--trump") id=4;
             else if(key=="-m"||key=="--misere") id=5;
+            else if(key=="-w"||key=="--workers") id=6;
             else throw std::invalid_argument("unknown option: "+std::string(key));
             if(seen[id]) throw std::invalid_argument("duplicate option: "+std::string(key));
             seen[id]=true;
@@ -98,6 +101,7 @@ Options parse(int argc,char** argv) {
                 case 2:o.cards=number<unsigned>(value,key);break;
                 case 3:o.seed=number<std::uint64_t>(value,key);break;
                 case 4:o.trump=trump_value(value);break;
+                case 6:o.workers=pref::parse_workers(value);break;
             }
         }
     }
@@ -116,7 +120,7 @@ int main(int argc,char** argv) {
         if(argv[1]!="benchmark"sv) throw std::invalid_argument("unknown command: "+std::string(argv[1]));
         if(argc==3 && (argv[2]=="-h"sv || argv[2]=="--help"sv)) { std::cout<<help; return 0; }
         auto o=parse(argc,argv);
-        std::cout<<pref::benchmark(o.deals,o.samples,o.cards,o.seed,o.trump,o.misere)<<'\n';
+        std::cout<<pref::benchmark(o.deals,o.samples,o.cards,o.seed,o.trump,o.misere,o.workers)<<'\n';
         return 0;
     } catch(const std::exception& e) {
         std::cerr<<"Error: "<<e.what()<<"\nUse --help for usage.\n"; return 1;

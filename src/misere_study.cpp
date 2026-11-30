@@ -1,5 +1,6 @@
 // Independent experimental driver: no changes to the production policy.
 #include "engine.hpp"
+#include "process_workers.hpp"
 #include "training.hpp"
 #include "misere_exposure.hpp"
 #include "misere_selection.hpp"
@@ -63,7 +64,7 @@ struct Stats {
     }
     void print(std::ostream& o)const{ o<<"{\"tricks\":";tricks.print(o);o<<",\"zero_rate\":";success.print(o);o<<",\"vs_vote_tricks\":";delta_tricks.print(o);o<<",\"vs_vote_zero\":";delta_success.print(o);o<<",\"vs_mean_tricks\":";vs_mean_tricks.print(o);o<<",\"vs_mean_zero\":";vs_mean_success.print(o);o<<'}'; }
 };
-struct Options {unsigned deals=10,samples=8,opponents=8,cards=6,pool=0;std::uint64_t seed=202611301;std::string csv;Policy opponent_policy=Vote;bool open_defence=false;};
+struct Options {unsigned deals=10,samples=8,opponents=8,cards=6,pool=0,workers=1;std::uint64_t seed=202611301;std::string csv;Policy opponent_policy=Vote;bool open_defence=false;};
 template<class T>T num(std::string_view s){T x{};auto [p,e]=std::from_chars(s.data(),s.data()+s.size(),x);if(e!=std::errc{}||p!=s.data()+s.size())throw std::invalid_argument("invalid unsigned integer");return x;}
 constexpr auto help=R"(Preferans Lab — dedicated misere study
 Usage: preferans-misere [OPTIONS]
@@ -75,6 +76,7 @@ Usage: preferans-misere [OPTIONS]
       --csv PATH     Optional per-deal outcomes CSV
       --selection-pool N  Select best rank-gap holding from N prebid candidates
                          (1–10000; requires 10 cards; default absent = random).
+  -w, --workers N|auto  Linux worker processes (default 1)
   -h, --help         Show help
       --opponent-policy vote|mean|zero (default vote)
       --defence closed|open (default closed; open requires selection pool)
@@ -85,26 +87,39 @@ Defender results are averaged within each deal before estimating uncertainty.
 )";
 }
 int main(int argc,char** argv){try{
-    Options o;std::array<bool,9> seen{};
+    Options o;std::array<bool,10> seen{};
     for(int i=1;i<argc;++i){std::string_view k=argv[i];if(k=="-h"||k=="--help"){std::cout<<help;return 0;}
-        int id=k=="-d"||k=="--deals"?0:k=="-n"||k=="--samples"?1:k=="-o"||k=="--opponents"?2:k=="-c"||k=="--cards"?3:k=="-s"||k=="--seed"?4:k=="--csv"?5:k=="--selection-pool"?6:k=="--opponent-policy"?7:k=="--defence"?8:-1;
+        int id=k=="-d"||k=="--deals"?0:k=="-n"||k=="--samples"?1:k=="-o"||k=="--opponents"?2:k=="-c"||k=="--cards"?3:k=="-s"||k=="--seed"?4:k=="--csv"?5:k=="--selection-pool"?6:k=="--opponent-policy"?7:k=="--defence"?8:k=="-w"||k=="--workers"?9:-1;
         if(id<0||seen[id]||i+1==argc)throw std::invalid_argument("unknown, duplicate or missing option value");seen[id]=true;std::string_view v=argv[++i];
-        switch(id){case 0:o.deals=num<unsigned>(v);break;case 1:o.samples=num<unsigned>(v);break;case 2:o.opponents=num<unsigned>(v);break;case 3:o.cards=num<unsigned>(v);break;case 4:o.seed=num<std::uint64_t>(v);break;case 5:o.csv=v;break;case 6:o.pool=num<unsigned>(v);break;case 7:if(v=="vote")o.opponent_policy=Vote;else if(v=="mean")o.opponent_policy=Mean;else if(v=="zero")o.opponent_policy=Zero;else throw std::invalid_argument("invalid opponent policy");break;case 8:if(v=="open")o.open_defence=true;else if(v=="closed")o.open_defence=false;else throw std::invalid_argument("invalid defence mode");break;}}
+        switch(id){case 0:o.deals=num<unsigned>(v);break;case 1:o.samples=num<unsigned>(v);break;case 2:o.opponents=num<unsigned>(v);break;case 3:o.cards=num<unsigned>(v);break;case 4:o.seed=num<std::uint64_t>(v);break;case 5:o.csv=v;break;case 6:o.pool=num<unsigned>(v);break;case 7:if(v=="vote")o.opponent_policy=Vote;else if(v=="mean")o.opponent_policy=Mean;else if(v=="zero")o.opponent_policy=Zero;else throw std::invalid_argument("invalid opponent policy");break;case 8:if(v=="open")o.open_defence=true;else if(v=="closed")o.open_defence=false;else throw std::invalid_argument("invalid defence mode");break;case 9:o.workers=parse_workers(v);break;}}
     if(!o.deals||!o.samples||!o.opponents||o.cards<1||o.cards>10)throw std::invalid_argument("invalid configuration");
     if(seen[6]&&(!o.pool||o.pool>10000||o.cards!=10))throw std::invalid_argument("selection pool requires 10 cards and 1–10000 candidates");
     if(o.open_defence&&!o.pool)throw std::invalid_argument("open defence requires selected full post-discard hands");
-    std::ofstream csv;if(!o.csv.empty()){csv.open(o.csv);if(!csv)throw std::runtime_error("cannot open CSV");csv<<"deal,dd_zero,leader,declarer";for(int seat=0;seat<seats;++seat)for(auto n:names)csv<<",seat"<<seat<<'_'<<n;csv<<",hand0,hand1,hand2,prebid,talon,discard,prebid_gaps,postdiscard_gaps"<<'\n';}
     std::mt19937_64 rng(o.seed);std::array<int,deck> ids;std::iota(ids.begin(),ids.end(),0);
-    // All deals, DD-zero-feasible deals, DD-zero-impossible deals; declarer/defender roles.
+    struct Task {std::array<Mask,seats> hands{};Mask prebid=0,talon=0,discard=0;std::array<std::uint64_t,seats> seeds{};};
+    struct Result {bool possible=false;int out[seats][Policies]{};};
+    std::vector<Task> tasks(o.deals);
+    for(unsigned d=0;d<o.deals;++d){
+        auto& task=tasks[d];
+        if(o.pool){auto deal=misere_selection::selected_deal(o.pool,d%seats,(d/seats)%seats,rng);task.hands=deal.position.hand;task.prebid=deal.prebid;task.talon=deal.talon;task.discard=deal.discard;}
+        else{std::shuffle(ids.begin(),ids.end(),rng);for(unsigned i=0;i<o.cards*seats;++i)task.hands[i%seats]|=bit(ids[i]);}
+        for(auto& seed:task.seeds)seed=rng();
+    }
+    auto actual=resolve_workers(o.workers,o.deals);
+    if(o.workers!=1)std::fprintf(stderr,"workers: %u (auto capacity %u)\n",actual,available_workers());
+    auto position=[&](unsigned d){Position p;p.misere=true;p.trump=no_trump;p.leader=d%seats;p.declarer=(d/seats)%seats;p.hand=tasks[d].hands;return p;};
+    auto results=process_deals<Result>(o.deals,actual,[&](unsigned d){
+        auto p=position(d);const auto& task=tasks[d];Result r;
+        r.possible=optimized(p)==0;
+        for(int seat=0;seat<seats;++seat)for(int k=0;k<Policies;++k)
+            r.out[seat][k]=run(p,seat,Policy(k),o.samples,o.opponents,task.seeds[seat],task.talon,task.discard,o.pool!=0,o.opponent_policy,o.open_defence);
+        return r;
+    });
+    std::ofstream csv;if(!o.csv.empty()){csv.open(o.csv);if(!csv)throw std::runtime_error("cannot open CSV");csv<<"deal,dd_zero,leader,declarer";for(int seat=0;seat<seats;++seat)for(auto n:names)csv<<",seat"<<seat<<'_'<<n;csv<<",hand0,hand1,hand2,prebid,talon,discard,prebid_gaps,postdiscard_gaps"<<'\n';}
     Stats st[3][2][Policies];std::uint64_t feasible=0;
     for(unsigned d=0;d<o.deals;++d){
-        Position p;p.misere=true;p.trump=no_trump;p.leader=d%seats;p.declarer=(d/seats)%seats;
-        Mask prebid=0,talon=0,discard=0;
-        if(o.pool){auto deal=misere_selection::selected_deal(o.pool,p.leader,p.declarer,rng);p=deal.position;prebid=deal.prebid;talon=deal.talon;discard=deal.discard;}
-        else{std::shuffle(ids.begin(),ids.end(),rng);for(unsigned i=0;i<o.cards*seats;++i)p.hand[i%seats]|=bit(ids[i]);}
-        
-        bool possible=optimized(p)==0;feasible+=possible;int out[seats][Policies]{};
-        for(int seat=0;seat<seats;++seat){auto seed=rng();for(int k=0;k<Policies;++k)out[seat][k]=run(p,seat,Policy(k),o.samples,o.opponents,seed,talon,discard,o.pool!=0,o.opponent_policy,o.open_defence);}
+        auto p=position(d);const auto& task=tasks[d];auto prebid=task.prebid,talon=task.talon,discard=task.discard;
+        bool possible=results[d].possible;feasible+=possible;const auto& out=results[d].out;
         if(csv.is_open()){csv<<d<<','<<possible<<','<<p.leader<<','<<p.declarer;for(auto& row:out)for(int t:row)csv<<','<<t;for(auto h:p.hand)csv<<','<<h;
             csv<<','<<prebid<<','<<talon<<','<<discard<<','<<misere_selection::rank_gaps(prebid,~prebid)<<','<<misere_selection::rank_gaps(p.hand[p.declarer],~(prebid|talon))<<'\n';}
         for(int role=0;role<2;++role){double t[Policies]{},z[Policies]{};for(int seat=0;seat<seats;++seat)if((seat!=p.declarer)==bool(role))for(int k=0;k<Policies;++k){t[k]+=out[seat][k];z[k]+=out[seat][k]==0;}
