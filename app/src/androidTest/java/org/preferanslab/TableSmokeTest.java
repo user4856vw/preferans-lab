@@ -19,7 +19,15 @@ public class TableSmokeTest {
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
         text("Игровой стол").click();
         text("Выбрать контракт").click();
-        text("Играть").click();
+        // All 25 ordinary contracts have explicit suit/level controls.
+        for(String suit:new String[]{"♠","♣","♦","♥","БК"}){text("6 "+suit);text("10 "+suit);}
+        text("7 ♦").click();
+        text("Подтвердить снос");
+        assertTrue(device.hasObject(By.textStartsWith("7 ♦")));
+        device.pressBack();
+        text("Игровой стол").click();
+        text("Выбрать контракт").click();
+        text("Мизер").click();
         text("Подтвердить снос");
         Pattern p=Pattern.compile("(Т|К|Д|В|10|9|8|7)[♠♥♦♣]");
         List<UiObject2> cards=device.findObjects(By.desc(p));assertTrue("Expected selectable cards",cards.size()>=2);

@@ -94,7 +94,7 @@ public final class TableActivity extends Activity {
         if(mode<0){
             status.setText(tr("choose_prompt","Выберите контракт. Вы — разыгрывающий."));
             detail.setText(tr("fixed","Учебная раздача без торговли. Выберите игру, затем получите прикуп."));
-            addButton(actions,tr("choose","Выбрать контракт"),this::chooseContract);
+            addButton(actions,tr("choose_button","Выбрать контракт"),this::chooseContract);
         }else if(!playing()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
@@ -122,11 +122,32 @@ public final class TableActivity extends Activity {
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     void chooseContract(){
-        if(busy)return;LinearLayout l=vertical();l.setPadding(dp(16),dp(8),dp(16),0);
-        Spinner levels=new Spinner(this);levels.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"6","7","8","9","10"}));l.addView(levels);
-        String[] options={"♠","♥","♦","♣",tr("nt","Без козыря"),tr("misere","Мизер")};
-        Spinner contract=new Spinner(this);contract.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,options));contract.setSelection(5);l.addView(contract);
-        new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта")).setView(l).setPositiveButton(tr("accept","Играть"),(d,i)->{level=6+levels.getSelectedItemPosition();mode=contract.getSelectedItemPosition();load();}).setNegativeButton(tr("cancel","Отмена"),null).show();
+        if(busy||mode>=0)return;
+        // The visual order is Preferans bidding order; engine suit IDs are unchanged.
+        final int[] columns={0,3,2,1,4};
+        LinearLayout l=vertical();l.setPadding(dp(12),dp(4),dp(12),dp(4));
+        TextView prompt=label(tr("contract_grid_prompt","Выберите число взяток и козырь"),14,0xff29384b);
+        prompt.setGravity(Gravity.CENTER);l.addView(prompt);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(l);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта"))
+            .setView(scroll).setNeutralButton(tr("misere","Мизер"),(d,i)->{level=6;mode=5;load();})
+            .setNegativeButton(tr("cancel","Отмена"),null).create();
+        for(int n=6;n<=10;n++){
+            LinearLayout row=new LinearLayout(this);l.addView(row,new LinearLayout.LayoutParams(-1,dp(38)));
+            final int tricks=n;
+            for(int suit:columns){
+                final int contractMode=suit;
+                String name=n+" "+(suit==4?tr("nt_short","БК"):suits[suit]);
+                Button b=button(name,()->{level=tricks;mode=contractMode;dialog.dismiss();load();});
+                b.setTextSize(17);b.setSingleLine(true);b.setPadding(dp(2),0,dp(2),0);
+                b.setTextColor(suit==4?0xff29384b:ink(suit*8));
+                b.setBackground(bg(IVORY,0xff9d927f,5));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);
+                lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(b,lp);
+            }
+        }
+        dialog.show();
+        if(dialog.getWindow()!=null)dialog.getWindow().setLayout(Math.min(dp(520),getResources().getDisplayMetrics().widthPixels-dp(24)),-2);
     }
     void tap(int c){
         if(busy||auto)return;

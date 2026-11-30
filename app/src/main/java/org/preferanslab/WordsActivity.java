@@ -20,6 +20,9 @@ public final class WordsActivity extends Activity {
         defaults.put("branches","Варианты");
         defaults.put("cancel","Отмена");
         defaults.put("choose","Выбор контракта");
+        defaults.put("choose_button","Выбрать контракт");
+        defaults.put("contract_grid_prompt","Выберите число взяток и козырь");
+        defaults.put("nt_short","БК");
         defaults.put("choose_prompt","Выберите контракт. Вы — разыгрывающий.");
         defaults.put("close","Закрыть");
         defaults.put("confirm_discard","Подтвердить снос");
