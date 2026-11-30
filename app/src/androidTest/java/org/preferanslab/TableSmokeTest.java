@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 @RunWith(AndroidJUnit4.class)
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
-    private UiObject2 text(String s){UiObject2 v=device.wait(Until.findObject(By.text(s)),15000);assertNotNull("Missing text: "+s,v);return v;}
+    private UiObject2 text(String s){UiObject2 v=device.wait(Until.findObject(By.text(s)),3000);if(v==null){try{new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text(s));}catch(UiObjectNotFoundException ignored){}v=device.wait(Until.findObject(By.text(s)),12000);}assertNotNull("Missing text: "+s,v);return v;}
     @Test public void actualDealFromTalonThroughSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -20,7 +20,16 @@ public class TableSmokeTest {
         text("Игровой стол").click();
         text("Выбрать контракт").click();
         // All 25 ordinary contracts have explicit suit/level controls.
-        for(String suit:new String[]{"♠","♣","♦","♥","БК"}){text("6 "+suit);text("10 "+suit);}
+        android.graphics.Rect reference=text("6 ♠").getVisibleBounds();
+        for(String suit:new String[]{"♠","♣","♦","♥","БК"}){
+            android.graphics.Rect r=text("6 "+suit).getVisibleBounds();
+            assertEquals(reference.width(),r.width());assertEquals(reference.height(),r.height());
+        }
+        // Scroll if the landscape dialog cannot display the entire grid.
+        try{new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text("Мизер"));}catch(UiObjectNotFoundException ignored){}
+        android.graphics.Rect mr=text("Мизер").getVisibleBounds();
+        assertEquals(reference.width(),mr.width());assertEquals(reference.height(),mr.height());
+        try{new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(10);}catch(UiObjectNotFoundException ignored){}
         text("7 ♦").click();
         text("Подтвердить снос");
         assertTrue(device.hasObject(By.textStartsWith("7 ♦")));

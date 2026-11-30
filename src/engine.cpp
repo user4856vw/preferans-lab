@@ -7,6 +7,8 @@
 #include <map>
 #include <mutex>
 #include <tuple>
+#include <array>
+#include <cstddef>
 namespace pref {
 namespace {
 int pop(Mask m){return std::popcount(m);}
@@ -51,9 +53,42 @@ std::pair<Position,int> play(const Position& p,int c){
     q.leader=winner(q);q.table.clear();return {q,q.leader==q.declarer};
 }
 int exhaustive(const Position& p){validate(p);return brute(p);}
-int optimized(const Position& p){
-    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
-    static std::mutex lock;std::lock_guard<std::mutex> guard(lock);
+namespace {
+// Exact canonical key: live ranks compressed within each suit, seats rotated
+// relative to declarer, table cards tagged by play order. Trump kept first.
+struct Canonical {
+    std::array<std::uint32_t,4> suit{};
+    unsigned context=0;
+    bool operator==(const Canonical&)const=default;
+};
+Canonical canonical(const Position& p){
+    Canonical k;
+    for(int s=0;s<suits;++s){
+        unsigned code=0;
+        for(int r=0;r<ranks;++r){
+            int c=s*ranks+r;unsigned owner=0;
+            for(int i=0;i<seats;++i)if(p.hand[i]&bit(c))owner=1+(i+seats-p.declarer)%seats;
+            for(unsigned i=0;i<p.table.size();++i)if(p.table[i]==c)owner=4+i;
+            if(owner)code=(code<<3)|owner;
+        }
+        k.suit[s]=code;
+    }
+    if(p.trump!=no_trump){std::swap(k.suit[0],k.suit[p.trump]);std::sort(k.suit.begin()+1,k.suit.end());}
+    else std::sort(k.suit.begin(),k.suit.end());
+    k.context=(p.leader+seats-p.declarer)%seats+3*(p.misere?2:p.trump==no_trump?1:0);
+    return k;
+}
+struct CacheEntry {Canonical key;int value=-1;};
+constexpr std::size_t cache_slots=1u<<16; // bounded memory, not strategic tuning
+std::array<CacheEntry,cache_slots> root_cache{};
+std::mutex solver_lock;
+SolverMetrics metrics{};
+std::size_t slot(const Canonical& k){
+    std::uint64_t h=k.context+1;
+    for(auto x:k.suit){h^=x+0x9e3779b97f4a7c15ULL+(h<<6)+(h>>2);}
+    return h&(cache_slots-1);
+}
+int solve_locked(const Position& p){
     static Preferans solver(true); // upstream compact hash configuration; serialized static state
     const CARD_INDEX players[]={CARD_INDEX_NORTH,CARD_INDEX_EAST,CARD_INDEX_WEST};
     CARD_INDEX c[52]{};
@@ -63,7 +98,25 @@ int optimized(const Position& p){
     solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,true);
     return solver.m_playerTricks;
 }
+}
+int optimized_uncached(const Position& p){
+    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p);
+}
+int optimized(const Position& p){
+    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    auto key=canonical(p);std::lock_guard<std::mutex> guard(solver_lock);
+    auto& e=root_cache[slot(key)];
+    if(e.value>=0&&e.key==key){++metrics.hits;return e.value;}
+    ++metrics.solves;int v=solve_locked(p);e={key,v};return v;
+}
+void reset_solver_metrics(bool clear_cache){
+    std::lock_guard<std::mutex> guard(solver_lock);metrics={};
+    if(clear_cache)for(auto& e:root_cache)e.value=-1;
+}
+SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
 std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
+std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}
 Position sample(const InformationSet& x,std::mt19937_64& rng){
     require(x.observer>=0&&x.observer<seats,"invalid observer");
     require(x.leader>=0&&x.leader<seats&&x.declarer>=0&&x.declarer<seats&&x.trump>=0&&x.trump<=no_trump&&(!x.misere||x.trump==no_trump)&&x.table.size()<seats,"invalid public state");

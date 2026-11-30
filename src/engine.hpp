@@ -22,7 +22,12 @@ Mask legal(const Position&);
 std::pair<Position,int> play(const Position&,int card);
 int exhaustive(const Position&);
 int optimized(const Position&);
+int optimized_uncached(const Position&);
+struct SolverMetrics {std::uint64_t solves=0,hits=0;};
+void reset_solver_metrics(bool clear_cache=false);
+SolverMetrics solver_metrics();
 std::vector<Move> evaluate(const Position&);
+std::vector<Move> evaluate_uncached(const Position&);
 // No full position input: only observer hand, public history-derived constraints.
 struct InformationSet {
     int observer=0, leader=0, declarer=0, trump=no_trump;

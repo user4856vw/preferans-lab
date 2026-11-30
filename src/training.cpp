@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <bit>
 #include <numeric>
+#include <map>
 #include <stdexcept>
 namespace pref {
 Position training_deal(std::uint64_t seed,int cards,int trump,bool misere){
@@ -48,8 +49,14 @@ std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigne
     if(n==0||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid training evaluation");
     std::mt19937_64 rng(seed);
     std::vector<TrainingEstimate> result;
+    // Each distinct sampled world is solved once. Repeated draws still count
+    // with their original multiplicity; RNG and estimator remain unchanged.
+    std::map<std::array<Mask,seats>,std::vector<Move>> worlds;
     for(unsigned i=0;i<n;++i){
-        auto moves=evaluate(sample(x,rng));
+        auto p=sample(x,rng);
+        auto it=worlds.find(p.hand);
+        if(it==worlds.end())it=worlds.emplace(p.hand,evaluate(p)).first;
+        const auto& moves=it->second;
         if(moves.empty())throw std::invalid_argument("finished position");
         if(i==0)for(auto m:moves)result.push_back({m.card,0,0,0});
         bool maximize=(x.observer==x.declarer)!=x.misere;

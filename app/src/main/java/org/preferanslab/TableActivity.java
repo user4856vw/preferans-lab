@@ -121,33 +121,46 @@ public final class TableActivity extends Activity {
         }
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
+    private Button contractCell(String name,int color,Runnable action){
+        Button b=button(name,action);
+        b.setTextSize(17);b.setSingleLine(true);b.setPadding(dp(2),0,dp(2),0);
+        b.setTextColor(color);b.setBackground(bg(IVORY,0xff9d927f,5));
+        b.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        return b;
+    }
     void chooseContract(){
         if(busy||mode>=0)return;
-        // The visual order is Preferans bidding order; engine suit IDs are unchanged.
         final int[] columns={0,3,2,1,4};
-        LinearLayout l=vertical();l.setPadding(dp(12),dp(4),dp(12),dp(4));
+        final int dialogWidth=Math.min(dp(520),getResources().getDisplayMetrics().widthPixels-dp(24));
+        final int margin=dp(2), padding=dp(12);
+        // All 26 contract cells share the exact same pixel dimensions and shape.
+        final int width=Math.min(dp(90),(dialogWidth-2*padding-10*margin-dp(32))/5);
+        final int height=dp(38);
+        LinearLayout l=vertical();l.setPadding(padding,dp(4),padding,dp(4));
         TextView prompt=label(tr("contract_grid_prompt","Выберите число взяток и козырь"),14,0xff29384b);
         prompt.setGravity(Gravity.CENTER);l.addView(prompt);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(l);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта"))
-            .setView(scroll).setNeutralButton(tr("misere","Мизер"),(d,i)->{level=6;mode=5;load();})
-            .setNegativeButton(tr("cancel","Отмена"),null).create();
+            .setView(scroll).setNegativeButton(tr("cancel","Отмена"),null).create();
         for(int n=6;n<=10;n++){
-            LinearLayout row=new LinearLayout(this);l.addView(row,new LinearLayout.LayoutParams(-1,dp(38)));
+            LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);
+            l.addView(row,new LinearLayout.LayoutParams(-1,height+2*margin));
             final int tricks=n;
             for(int suit:columns){
                 final int contractMode=suit;
                 String name=n+" "+(suit==4?tr("nt_short","БК"):suits[suit]);
-                Button b=button(name,()->{level=tricks;mode=contractMode;dialog.dismiss();load();});
-                b.setTextSize(17);b.setSingleLine(true);b.setPadding(dp(2),0,dp(2),0);
-                b.setTextColor(suit==4?0xff29384b:ink(suit*8));
-                b.setBackground(bg(IVORY,0xff9d927f,5));
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);
-                lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(b,lp);
+                Button b=contractCell(name,suit==4?0xff29384b:ink(suit*8),()->{level=tricks;mode=contractMode;dialog.dismiss();load();});
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,height);
+                lp.setMargins(margin,margin,margin,margin);row.addView(b,lp);
             }
         }
+        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);
+        l.addView(row,new LinearLayout.LayoutParams(-1,height+2*margin));
+        Button misere=contractCell(tr("misere","Мизер"),0xff29384b,()->{level=6;mode=5;dialog.dismiss();load();});
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,height);
+        lp.setMargins(margin,margin,margin,margin);row.addView(misere,lp);
         dialog.show();
-        if(dialog.getWindow()!=null)dialog.getWindow().setLayout(Math.min(dp(520),getResources().getDisplayMetrics().widthPixels-dp(24)),-2);
+        if(dialog.getWindow()!=null)dialog.getWindow().setLayout(dialogWidth,-2);
     }
     void tap(int c){
         if(busy||auto)return;
