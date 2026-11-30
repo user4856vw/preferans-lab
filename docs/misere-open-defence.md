@@ -1,0 +1,9 @@
+# Traditional open misere: information experiment
+
+Rules profile: https://preferans.games/rules/ and https://minigames.mail.ru/info/article/pravila_preferansa . When the declarer leads first, the first card is played before exposure; otherwise defenders expose before the opening card. Exposed hands remain public. Talon public, discard private. Defenders never receive the actual declarer mask. This experiment uses public-card exposure without additional disclosure of the twelve-card pre-discard holding or recording conventions. Defence remains two AI seats with shared visible cards, not an unrestricted communication protocol. 
+
+The public information set forces each revealed defender's remaining cards to its known mask by restricting eligible assignments while retaining exact seat capacities. Declarer knows its own discard; after exposure the entire deal is inferable by declarer. A defender still samples admissible declarer/discard allocations; no true discard leaks. The number of unknown layouts is at most 66 for a defender after exposure, so exact enumeration is a natural follow-up rather than a confounding change in this pilot.
+
+Two pools (16,64), equal tested/opponent budgets 32 and 128, opposing policy vote or zero, closed/open, four 108-deal shards per cell. 432 independently generated deals per pool; 64 cells/shards, 62,208 simulated plays. Paired comparisons at the deal level, raw CSV + metadata, identity checks across all conditions. Both seats in a declarer test use specified opponent policy. Defender tests are one tested seat; not a comparison of coordinated teams. Seed reused within pool/shard across all configurations, different from previous campaigns. Standard errors nominal, no multiplicity correction.
+
+Headless only: this change does not yet expose cards in Android or implement the full bidding/scoring rules.
