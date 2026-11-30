@@ -1,0 +1,216 @@
+package org.preferanslab;
+
+import android.app.*;
+import android.content.*;
+import android.content.res.ColorStateList;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import org.json.*;
+import java.util.*;
+import java.security.SecureRandom;
+import java.util.concurrent.*;
+
+public final class TableActivity extends Activity {
+    static {System.loadLibrary("preferans_jni");}
+    private static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
+    static final int NAVY=0xff111e30,PANEL=0xff1d2c40,GOLD=0xffd9b477,IVORY=0xfffaf4e5,MUTED=0xffaebccc;
+    final SecureRandom rng=new SecureRandom();final ExecutorService worker=Executors.newSingleThreadExecutor();
+    final Handler handler=new Handler(Looper.getMainLooper());
+    long seed,analysis,discard=0,selected=0;int mode=-1,level=6,leader=0,samples=32,epoch=0,autoCount=0;
+    boolean open=true,busy=false,auto=false,grouped=true,four=true,paused=false,hold=false,finishedRecorded=false,usedAuto=false,usedHint=false,usedReplay=false;
+    int rankMode=0;int felt=0xff164936;int[] order={0,1,2,3};
+    final ArrayList<Integer> path=new ArrayList<>();
+    final Map<String,LinkedHashSet<Integer>> branches=new HashMap<>();
+    JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail;Board board;Button hintButton,autoButton,backButton,nextButton;
+    String[] suits={"♠","♥","♦","♣"};String[] ranks={"Т","К","Д","В","10","9","8","7"};
+    String tr(String key,String fallback){return getSharedPreferences("words",0).getString(key,fallback);}
+    int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    GradientDrawable bg(int color,int border,float radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(border!=0)d.setStroke(dp(1),border);return d;}
+    TextView label(String t,int size,int color){TextView v=new TextView(this);v.setText(t);v.setTextSize(size);v.setTextColor(color);return v;}
+    Button button(String t,Runnable r){Button b=new Button(this);b.setText(t);b.setAllCaps(false);b.setTextColor(IVORY);b.setTextSize(13);b.setMinHeight(0);b.setMinimumHeight(0);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(8),dp(4),dp(8),dp(4));b.setBackground(bg(PANEL,0xff52647a,7));b.setOnClickListener(v->r.run());return b;}
+    void addButton(LinearLayout l,String t,Runnable r){Button b=button(t,r);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(36));p.setMargins(0,dp(3),0,0);l.addView(b,p);}
+    LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+    @Override public void onCreate(Bundle b){
+        super.onCreate(b);
+        getWindow().getDecorView().setSystemUiVisibility(5894|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        android.content.SharedPreferences p=getSharedPreferences("table",0);
+        String o=p.getString("suits","0123");if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
+        grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);
+        LinearLayout root=new LinearLayout(this);root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
+        LinearLayout left=vertical();left.setPadding(dp(6),0,dp(6),0);root.addView(left,new LinearLayout.LayoutParams(0,-1,1));
+        LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);left.addView(bar,new LinearLayout.LayoutParams(-1,dp(35)));
+        Button home=button("‹ "+tr("menu","Меню"),()->finish());bar.addView(home,new LinearLayout.LayoutParams(dp(85),-1));
+        heading=label("",17,GOLD);heading.setGravity(Gravity.CENTER);bar.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
+        Button prefs=button("⚙",this::settings);bar.addView(prefs,new LinearLayout.LayoutParams(dp(42),-1));
+        board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
+        status=label("",14,IVORY);status.setGravity(Gravity.CENTER);left.addView(status,new LinearLayout.LayoutParams(-1,dp(26)));
+        HorizontalScrollView hs=new HorizontalScrollView(this);hs.setFillViewport(true);hs.setHorizontalScrollBarEnabled(false);
+        hand=new LinearLayout(this);hand.setGravity(Gravity.CENTER);hs.addView(hand,new HorizontalScrollView.LayoutParams(-2,-1));left.addView(hs,new LinearLayout.LayoutParams(-1,dp(88)));
+        side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));root.addView(side,new LinearLayout.LayoutParams(dp(218),-1));
+        TextView title=label(tr("kibitzer","Подсказчик"),18,GOLD);side.addView(title);
+        ScrollView scroll=new ScrollView(this);info=vertical();scroll.addView(info);side.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        detail=label("",13,IVORY);info.addView(detail);
+        actions=vertical();side.addView(actions);
+        fresh(false);
+    }
+    void fresh(boolean rotate){
+        epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
+        seed=rng.nextLong();analysis=rng.nextLong();mode=-1;discard=selected=0;path.clear();branches.clear();detail.setText("");load();
+    }
+    int[] moves(){return path.stream().mapToInt(Integer::intValue).toArray();}
+    JSONObject read(int action)throws Exception{return new JSONObject(state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
+    void load(){try{model=read(0);render();schedule();}catch(Exception e){busy=false;auto=false;status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
+    boolean playing(){return mode>=0&&Long.bitCount(discard)==2;}
+    boolean done(){return model!=null&&model.optBoolean("done");}
+    int next(){return model.optInt("next",0);}
+    String cardName(int c){return ranks[c%8]+suits[c/8];}
+    String contract(){return mode<0?tr("choose","Выбор контракта"):mode==5?tr("misere","Мизер"):level+" "+(mode==4?tr("nt","без козыря"):suits[mode]);}
+    int ink(int c){return four?new int[]{0xff20242c,0xffb32c39,0xff1d5aa8,0xff21804f}[c/8]:(c/8==1||c/8==2?0xffb32c39:0xff20242c);}
+    ArrayList<Integer> sorted(long mask,JSONArray source){
+        ArrayList<Integer> a=new ArrayList<>();
+        if(source!=null)for(int i=0;i<source.length();i++){int c=source.optInt(i,-1);if(c>=0&&c<32&&(mask&(1L<<c))!=0&&!a.contains(c))a.add(c);}
+        for(int c=0;c<32;c++)if((mask&(1L<<c))!=0&&!a.contains(c))a.add(c);
+        return CardOrder.sort(a,order,grouped,rankMode);
+    }
+    void render(){
+        if(model==null)return;
+        heading.setText(contract()+"  ·  "+tr("deal","Раздача"));
+        hand.removeAllViews();actions.removeAllViews();
+        long own=model.optLong("own");long legal=model.optLong("legal");
+        boolean selecting=mode>=0&&!playing();boolean turn=playing()&&!done()&&next()==0&&!hold;
+        ArrayList<Integer> cards=sorted(own,model.optJSONArray("order"));
+        int available=Math.max(dp(240),getResources().getDisplayMetrics().widthPixels-dp(250));
+        int width=Math.min(dp(58),Math.max(dp(34),(available-dp(8))/Math.max(cards.size(),1)-dp(2)));
+        for(int c:cards){
+            boolean chosen=(selected&(1L<<c))!=0;boolean enabled=!busy&&!auto&&(selecting||(turn&&(legal&(1L<<c))!=0));
+            CardButton b=new CardButton(c,chosen,enabled);b.setContentDescription(cardName(c));b.setTag("card-"+c);b.setEnabled(enabled);
+            b.setOnClickListener(v->tap(c));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,dp(chosen?80:74));lp.setMargins(dp(1),0,dp(1),0);hand.addView(b,lp);
+        }
+        board.invalidate();
+        if(mode<0){
+            status.setText(tr("choose_prompt","Выберите контракт. Вы — разыгрывающий."));
+            detail.setText(tr("fixed","Учебная раздача без торговли. Выберите игру, затем получите прикуп."));
+            addButton(actions,tr("choose","Выбрать контракт"),this::chooseContract);
+        }else if(!playing()){
+            status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
+            detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
+            addButton(actions,tr("confirm_discard","Подтвердить снос"),()->{if(Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});
+        }else{
+            if(done()){
+                int n=model.optJSONArray("tricks").optInt(0);boolean success=mode==5?n==0:n>=level;
+                status.setText((success?tr("made","Контракт сыгран"):tr("failed","Контракт не сыгран"))+" · "+n+" "+tr("tricks","взяток"));
+                if(!finishedRecorded){finishedRecorded=true;LabStats.tableCompleted(this,mode,level,n,usedReplay?"replay":usedAuto?"auto":usedHint?"assisted":"manual");if(auto)autoCount++;}
+                addButton(actions,tr("new_deal","Следующая раздача"),()->fresh(true));
+            }else{
+                status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("hold","Взятка завершена"):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
+                if(hold)addButton(actions,tr("continue","Продолжить"),()->{hold=false;render();schedule();});
+                else{
+                    hintButton=button(tr("hint","Показать подсказку"),()->compute(1));hintButton.setEnabled(!busy&&!auto&&next()==0);actions.addView(hintButton,new LinearLayout.LayoutParams(-1,dp(36)));
+                    autoButton=button(auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{auto=!auto;if(auto)usedAuto=true;paused=false;if(!auto&&busy){epoch++;busy=false;}render();schedule();});actions.addView(autoButton,new LinearLayout.LayoutParams(-1,dp(36)));
+                }
+            }
+            LinearLayout arrows=new LinearLayout(this);actions.addView(arrows,new LinearLayout.LayoutParams(-1,dp(34)));
+            backButton=button("◀",()->rewind());backButton.setEnabled(!busy&&!auto&&!path.isEmpty());arrows.addView(backButton,new LinearLayout.LayoutParams(0,-1,1));
+            nextButton=button("▶",this::forward);nextButton.setEnabled(!busy&&!auto&&branches.containsKey(path.toString()));arrows.addView(nextButton,new LinearLayout.LayoutParams(0,-1,1));
+            Button resume=button("▷",()->{paused=false;hold=false;render();schedule();});resume.setEnabled(!busy&&!auto&&paused&&!done());arrows.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
+            addButton(actions,tr("history","История ходов"),this::history);
+        }
+    }
+    String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
+    void chooseContract(){
+        if(busy)return;LinearLayout l=vertical();l.setPadding(dp(16),dp(8),dp(16),0);
+        Spinner levels=new Spinner(this);levels.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"6","7","8","9","10"}));l.addView(levels);
+        String[] options={"♠","♥","♦","♣",tr("nt","Без козыря"),tr("misere","Мизер")};
+        Spinner contract=new Spinner(this);contract.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,options));contract.setSelection(5);l.addView(contract);
+        new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта")).setView(l).setPositiveButton(tr("accept","Играть"),(d,i)->{level=6+levels.getSelectedItemPosition();mode=contract.getSelectedItemPosition();load();}).setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
+    void tap(int c){
+        if(busy||auto)return;
+        if(!playing()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();return;}
+        if(next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0)append(c);
+    }
+    void append(int c){
+        branches.computeIfAbsent(path.toString(),k->new LinkedHashSet<>()).add(c);path.add(c);detail.setText("");
+        try{model=read(0);hold=path.size()%3==0&&!done()&&!paused;render();
+            if(hold){int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?160:850);}
+            else schedule();
+        }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
+    }
+    void schedule(){
+        if(!playing()||done()||busy||paused||hold||(!auto&&next()==0))return;
+        int e=epoch;handler.postDelayed(()->{if(e==epoch&&!busy&&!paused&&!hold&&!done()&&(auto||next()!=0))compute(2);},auto?30:250);
+    }
+    void compute(int action){
+        if(busy||done()||!playing()||(action==1&&next()!=0))return;
+        busy=true;render();final int e=epoch,sz=path.size(),n=samples;
+        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves();final boolean op=open;
+        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
+            final JSONObject r=result;final String error=err;
+            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
+                if(error!=null){auto=false;paused=true;render();detail.setText(error);return;}
+                int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
+                else{usedHint=true;render();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n"+n+" "+tr("samples","раскладов")+"\n\n");
+                    JSONArray a=r.optJSONArray("analysis");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/n):"").append('\n');}
+                    text.append("\n").append(tr("estimate_note","Оценка по возможным раскладам, не гарантия."));detail.setText(text);LabStats.increment(this,"training/closed/analyses");}
+            });
+        });
+    }
+    void rewind(){if(busy||path.isEmpty())return;usedReplay=true;epoch++;paused=true;hold=false;auto=false;path.remove(path.size()-1);detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));load();}
+    void forward(){LinkedHashSet<Integer> set=branches.get(path.toString());if(set==null||set.isEmpty())return;Integer[] a=set.toArray(new Integer[0]);String[] s=Arrays.stream(a).map(this::cardName).toArray(String[]::new);new AlertDialog.Builder(this).setTitle(tr("branches","Варианты")).setItems(s,(d,i)->{paused=true;append(a[i]);}).show();}
+    void history(){StringBuilder s=new StringBuilder();for(int i=0;i<path.size();i++){if(i%3==0)s.append(i/3+1).append(". ");s.append(cardName(path.get(i))).append(" ");if(i%3==2)s.append('\n');}new AlertDialog.Builder(this).setTitle(tr("history","История ходов")).setMessage(s.toString()).setPositiveButton(tr("close","Закрыть"),null).show();}
+    void settings(){
+        if(busy)return;
+        LinearLayout l=vertical();l.setPadding(dp(14),dp(5),dp(14),dp(5));CheckBox grouping=new CheckBox(this);grouping.setText(tr("group","Группировать масти"));grouping.setChecked(grouped);l.addView(grouping);
+        Spinner rank=new Spinner(this);rank.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("descending","От туза к семёрке"),tr("ascending","От семёрки к тузу"),tr("dealt","Как сданы")}));rank.setSelection(rankMode);l.addView(rank);
+        CheckBox colors=new CheckBox(this);colors.setText(tr("four","Четыре цвета мастей"));colors.setChecked(four);l.addView(colors);
+        CheckBox expose=new CheckBox(this);expose.setText(tr("open_defence","Мизер: открытые карты вистующих"));expose.setChecked(open);expose.setEnabled(mode<0);l.addView(expose);
+        ArrayList<String> permutations=new ArrayList<>();ArrayList<String> ids=new ArrayList<>();for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++)for(int d=0;d<4;d++)if(a!=b&&a!=c&&a!=d&&b!=c&&b!=d&&c!=d){permutations.add(suits[a]+" "+suits[b]+" "+suits[c]+" "+suits[d]);ids.add(""+a+b+c+d);}
+        Spinner suit=new Spinner(this);suit.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,permutations));suit.setSelection(ids.indexOf(""+order[0]+order[1]+order[2]+order[3]));l.addView(suit);
+        Spinner budget=new Spinner(this);budget.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"8","32","128"}));budget.setSelection(samples==8?0:samples==128?2:1);l.addView(budget);
+        Spinner surface=new Spinner(this);surface.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("green","Зелёный"),tr("blue","Синий"),tr("wine","Бордовый")}));int[] palette={0xff164936,0xff22465f,0xff633641};surface.setSelection(felt==palette[1]?1:felt==palette[2]?2:0);l.addView(surface);
+        ScrollView scroll=new ScrollView(this);scroll.addView(l);
+        new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
+            grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=new int[]{8,32,128}[budget.getSelectedItemPosition()];felt=palette[surface.getSelectedItemPosition()];
+            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).apply();load();
+        }).setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
+    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);worker.shutdownNow();super.onDestroy();}
+    void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
+        Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
+        if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}
+        p.setColor(ink(card));p.setTypeface(Typeface.create("serif",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);p.setTextSize(r.width()*.39f);c.drawText(ranks[card%8],r.centerX(),r.top+r.height()*.28f,p);p.setTextSize(r.width()*.64f);c.drawText(suits[card/8],r.centerX(),r.top+r.height()*.73f,p);
+        if(!enabled){p.setColor(0x550c1724);c.drawRoundRect(r,dp(5),dp(5),p);}
+    }
+    final class CardButton extends View {
+        final int card;final boolean selectedCard,active;
+        CardButton(int c,boolean s,boolean a){super(TableActivity.this);card=c;selectedCard=s;active=a;setFocusable(true);setClickable(true);}
+        @Override public CharSequence getAccessibilityClassName(){return Button.class.getName();}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);paintCard(c,new RectF(dp(1),dp(1),getWidth()-dp(1),getHeight()-dp(1)),card,active||!playing(),selectedCard);}
+    }
+    final class Board extends View {
+        Paint p=new Paint(3);Board(){super(TableActivity.this);}
+        void text(Canvas c,String s,float x,float y,float size,int color){p.setColor(color);p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(size);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
+        @Override protected void onDraw(Canvas c){
+            float w=getWidth(),h=getHeight();if(w<1||h<1||model==null)return;
+            p.setColor(felt);c.drawRoundRect(new RectF(dp(2),dp(2),w-dp(2),h-dp(2)),dp(22),dp(22),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0xffb2915b);c.drawRoundRect(new RectF(dp(6),dp(6),w-dp(6),h-dp(6)),dp(19),dp(19),p);p.setStyle(Paint.Style.FILL);
+            JSONArray remain=model.optJSONArray("remaining"),hands=model.optJSONArray("hands"),tricks=model.optJSONArray("tricks");
+            for(int i=1;i<3;i++){float x=w*(i==1?.25f:.75f);int n=remain==null?10:remain.optInt(i);int won=tricks==null?0:tricks.optInt(i);
+                text(c,tr("opponent","Соперник")+" "+i+"  ·  "+won,x,dp(22),dp(13),playing()&&next()==i&&!done()?GOLD:IVORY);
+                float cw=Math.min(dp(25),w*.045f),ch=Math.min(dp(39),h*.20f),step=cw*.57f,xx=x-(n==0?0:(cw+(n-1)*step)/2);
+                ArrayList<Integer> visible=hands!=null&&!hands.isNull(i)?sorted(hands.optLong(i),null):null;
+                for(int j=0;j<n;j++)paintCard(c,new RectF(xx+j*step,dp(28),xx+j*step+cw,dp(28)+ch),visible==null?-1:visible.get(j),true,false);
+            }
+            JSONArray table=model.optJSONArray("table");int lead=model.optInt("leader",leader);
+            if(playing()&&(hold||done())&&model.optJSONArray("last")!=null){table=model.optJSONArray("last");lead=model.optInt("lastLeader",leader);}
+            float cw=Math.min(dp(51),h*.31f),ch=cw*1.35f;
+            if(table!=null)for(int j=0;j<table.length();j++){int s=(lead+j)%3;float x=w*(s==0?.50f:s==1?.37f:.63f);float y=h*(s==0?.72f:.49f);paintCard(c,new RectF(x-cw/2,y-ch/2,x+cw/2,y+ch/2),table.optInt(j),true,false);}
+            if(!playing()){text(c,mode<0?tr("talon","Прикуп")+"  ▣ ▣":tr("talon","Прикуп")+": "+names(model.optLong("talon")),w/2,h*.57f,dp(16),GOLD);}
+            else if(table==null||table.length()==0)text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
+            text(c,tr("you","Вы")+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(12),dp(13),playing()&&next()==0&&!done()?GOLD:IVORY);
+        }
+    }
+}

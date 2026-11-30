@@ -3,7 +3,10 @@
     <application android:usesCleartextTraffic="false" android:label="Preferans Lab" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
         <activity android:name=".TrainingActivity" android:exported="false" android:configChanges="orientation|screenSize" />
 
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".TableActivity" android:screenOrientation="landscape" android:exported="false" android:configChanges="orientation|screenSize" />
+        <activity android:name=".WordsActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".HomeActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
     </application>

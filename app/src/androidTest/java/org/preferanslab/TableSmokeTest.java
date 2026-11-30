@@ -1,0 +1,35 @@
+package org.preferanslab;
+import android.content.*;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.uiautomator.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+import java.util.*;
+import java.util.regex.Pattern;
+@RunWith(AndroidJUnit4.class)
+public class TableSmokeTest {
+    private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+    private UiObject2 text(String s){UiObject2 v=device.wait(Until.findObject(By.text(s)),15000);assertNotNull("Missing text: "+s,v);return v;}
+    @Test public void actualDealFromTalonThroughSettlement() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        text("Игровой стол").click();
+        text("Выбрать контракт").click();
+        text("Играть").click();
+        text("Подтвердить снос");
+        Pattern p=Pattern.compile("(Т|К|Д|В|10|9|8|7)[♠♥♦♣]");
+        List<UiObject2> cards=device.findObjects(By.desc(p));assertTrue("Expected selectable cards",cards.size()>=2);
+        String first=cards.get(0).getContentDescription(),second=cards.get(1).getContentDescription();
+        device.findObject(By.desc(first)).click();device.waitForIdle();
+        device.findObject(By.desc(second)).click();device.waitForIdle();
+        text("Подтвердить снос").click();
+        text("Авто").click();
+        assertTrue("Round must finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
+        assertTrue(device.hasObject(By.textStartsWith("Контракт сыгран"))||device.hasObject(By.textStartsWith("Контракт не сыгран")));
+        text("История ходов").click();text("Закрыть").click();
+    }
+}
