@@ -37,3 +37,14 @@ External rule fixtures and larger differential tests; real scoring and bidding; 
 ## Large paired campaign
 
 The separate `scale.yml` workflow runs once when that workflow is introduced/edited and can be dispatched manually. Defaults: six contract configurations × four synthetic endgame sizes (3–6 cards) × 83,334 independently generated deals = 2,000,016 deals, plus six ten-card pilots of 100 deals each. Eight hypothetical samples per non-forced decision, fixed distinct seeds, rotated seats and paired comparisons. Full-hand pilots are not actual full Preferans matches: no bidding, scoring or pass-out; discard identities are hidden. The primary metric is signed declarer-trick delta with deal-cluster standard error; stratified results are retained. The campaign is an exploratory stress test of two policies, not proof of superior play. Locally the cache/forced-move changes passed the existing 3,600 differential comparisons and ten CTest suites; the remote large run is not yet verified.
+
+## Dedicated misère study
+
+```sh
+./build/preferans-misere -h
+./build/preferans-misere -d 1000 -n 32 -o 8 -c 6 -s 202611302 --csv paired.csv
+```
+
+The experimental driver compares voting, mean tricks and lexicographic zero-trick probability then mean tricks, reverting to mean tricks once the declarer has taken a trick. It evaluates all legal moves on shared sampled worlds. All non-tested players use voting with fixed 8 samples by default. Each deal is replayed with each seat tested; declarer and the mean of both defender outcomes are reported separately. Positive paired deltas favor the tested policy; raw zero rate is always declarer success. Initial DD-zero feasibility is an offline analysis stratum, never exposed to the policy. Same seeds across sample budgets permit paired comparisons; distinct seeds across card counts. Raw CSV preserves all outcomes. These are randomly dealt closed-information positions, not actual bid-selected misère hands, not full scoring, and not a direct SmartPref comparison. Neither DD-zero feasibility nor its absence predicts actual success with certainty under imperfect information.
+
+The `misere.yml` workflow uses six card counts (4, 6, 7, 8, 9, 10), three tested-player sample budgets (8, 32, 128), fixed opponent budget 8, and fresh seeds. Large full-hand positions are deliberately small feasibility/runtime pilots, not powered comparisons. Zero-trick rate is a distinct metric rather than a claim about actual Preferans score. No production policy changes.
