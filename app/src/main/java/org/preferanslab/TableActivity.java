@@ -460,7 +460,7 @@ public final class TableActivity extends Activity {
         DeviceResources.Snapshot resources=auto?LabApplication.resources.read():null;
         if(resources!=null&&resources.pauseAuto()){
             android.util.Log.w("PreferansLab","Auto paused by resource policy: "+resources.report());
-            auto=false;paused=true;render();detail.setText(tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов."));saveSession();return;
+            auto=false;paused=true;render();String warning=tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");detail.setText(warning);status.setText(tr("resource_pause_short","Авто приостановлено · нагрузка"));Toast.makeText(this,warning,Toast.LENGTH_LONG).show();saveSession();return;
         }
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open;

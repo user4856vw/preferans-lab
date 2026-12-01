@@ -430,7 +430,17 @@ public class TableSmokeTest {
         device.findObject(By.desc(first)).click();device.waitForIdle();
         device.findObject(By.desc(second)).click();device.waitForIdle();
         text("Подтвердить снос").click();
-        proof(c,"03-table");text("Авто").click();
+        proof(c,"03-table");
+        // Exercise the real asynchronous engine path, not only dialog navigation.
+        toolbar("Подсказка").click();
+        assertTrue("Hint result never reached dialog",device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемый ход")),90000));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.usedHint);assertFalse(t.busy);
+            assertTrue("Hint changed played cards",t.path.isEmpty());
+            assertEquals(View.GONE,t.side.getVisibility());
+            assertNotNull(t.hintDetail);assertTrue(t.hintDetail.getText().toString().contains("Рекомендуемый ход"));
+        });
+        proof(c,"13-computed-hint");closeDialog();text("Авто").click();
         assertTrue("Round must finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
         assertTrue(device.hasObject(By.textStartsWith("Контракт сыгран"))||device.hasObject(By.textStartsWith("Контракт не сыгран")));
         proof(c,"04-settlement");text("История ходов").click();closeDialog();
