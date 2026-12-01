@@ -48,7 +48,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         if(!a.finished){
             if(dead||declared!=-1||!whists.empty()||!moves.empty())throw std::invalid_argument("premature contract");
             std::vector<int> choices;for(int b=-1;b<=25;++b)if(a.allowed(b))choices.push_back(b);
-            view(o,0,d.hands[0],0,a.turn,a.high,a.owner,choices,calls,action==2?c::bid_bot(a,d.hands[a.turn]):-2);
+            view(o,0,d.hands[0],0,a.turn,a.high,a.owner,choices,calls,(action==2||(action==1&&a.turn==0))?c::bid_bot(a,d.hands[a.turn]):-2);
             order(d.hands[0]);return finish();
         }
         if(a.owner<0){
@@ -89,7 +89,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
             if(whists.size()<2){
                 if(!moves.empty())throw std::invalid_argument("premature play");
                 int next=(dec+1+whists.size())%3;
-                view(o,4,initial.hand[0],d.talon,next,b,dec,{0,1},calls,action==2?int(c::whist_bot(initial.hand[next],b)):-2);
+                view(o,4,initial.hand[0],d.talon,next,b,dec,{0,1},calls,(action==2||(action==1&&next==0))?int(c::whist_bot(initial.hand[next],b)):-2);
                 o<<",\"whistMask\":"<<whistMask;order(initial.hand[0]);return finish();
             }
             if(!whistMask){

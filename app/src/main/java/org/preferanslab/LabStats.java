@@ -48,6 +48,10 @@ final class LabStats {
         boolean success=mode==5?taken==0:taken>=level;
         p.edit().putLong(k+"games",p.getLong(k+"games",0)+1).putLong(k+"tricks",p.getLong(k+"tricks",0)+taken).putLong(k+"success",p.getLong(k+"success",0)+(success?1:0)).apply();
     }
+    static synchronized void practiceAuctionCompleted(Context c,boolean raspas,int taken,String category){
+        SharedPreferences p=prefs(c);String k="practice_auction/"+category+"/"+(raspas?"raspas":"contract")+"/";
+        p.edit().putLong(k+"games",p.getLong(k+"games",0)+1).putLong(k+"tricks",p.getLong(k+"tricks",0)+taken).apply();
+    }
     static String report(Context c){
         SharedPreferences p=prefs(c);StringBuilder b=new StringBuilder("TRAINING / AUTO (not competitive results)\n");
         for(String group:new String[]{"training/open/","training/closed/","auto/"}){
@@ -60,6 +64,11 @@ final class LabStats {
         }for(String type:new String[]{"manual","auto","assisted","replay"})for(int i=0;i<6;i++){
             String k="table/"+type+"/"+i+"/";long n=p.getLong(k+"games",0);if(n==0)continue;
             b.append("\n").append(type.equals("auto")?"Авто":type.equals("assisted")?"С подсказками":type.equals("replay")?"Повтор":"Ручная игра").append(" · ").append(new String[]{"♠","♥","♦","♣","БК","Мизер"}[i]).append(": ").append(n).append(" раздач; сыграно ").append(p.getLong(k+"success",0)).append("; среднее число взяток ").append(String.format(java.util.Locale.ROOT,"%.2f",p.getLong(k+"tricks",0)/(double)n));
-        }return b.toString();
+        }
+        for(String category:new String[]{"manual","auto","assisted","replay"})for(String type:new String[]{"raspas","contract"}){
+            String k="practice_auction/"+category+"/"+type+"/";long n=p.getLong(k+"games",0);if(n==0)continue;
+            b.append("\n").append(type.equals("raspas")?"Учебные распасы":"Учебная торговля").append(" · ").append(category).append(": ").append(n).append("; среднее число взяток ").append(String.format(java.util.Locale.ROOT,"%.2f",p.getLong(k+"tricks",0)/(double)n));
+        }
+        return b.toString();
     }
 }
