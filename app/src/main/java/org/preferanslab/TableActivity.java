@@ -238,7 +238,7 @@ public final class TableActivity extends Activity {
     int next(){return model.optInt("next",0);}
     String cardName(int c){return ranks[c%8]+suits[c/8];}
     String contract(){if(competitive){if(model==null)return tr("auction","Торговля");if(raspas())return tr("raspas","Распасовка");if(phase()==0)return tr("auction","Торговля")+" · "+bidName(model.optInt("bid",-1));return bidName(model.optInt("bid",-1));}return mode<0?tr("choose","Выбор контракта"):mode==5?tr("misere","Мизер"):level+" "+(mode==4?tr("nt","без козыря"):suits[mode]);}
-    int ink(int c){return four?new int[]{0xff20242c,0xffb32c39,0xff1d5aa8,0xff21804f}[c/8]:(c/8==1||c/8==2?0xffb32c39:0xff20242c);}
+    int ink(int c){return SuitGlyph.ink(c/8,four);}
     ArrayList<Integer> sorted(long mask,JSONArray source){
         ArrayList<Integer> a=new ArrayList<>();
         if(source!=null)for(int i=0;i<source.length();i++){int c=source.optInt(i,-1);if(c>=0&&c<32&&(mask&(1L<<c))!=0&&!a.contains(c))a.add(c);}
@@ -323,6 +323,7 @@ public final class TableActivity extends Activity {
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     private Button contractCell(String name,int color,Runnable action){
         Button b=button(name,action);
+        b.setText(SuitGlyph.text(name));
         b.setTextSize(17);b.setSingleLine(false);b.setMaxLines(2);b.setEllipsize(null);b.setPadding(dp(2),0,dp(2),0);
         b.setTextColor(color);b.setBackground(bg(IVORY,0xff9d927f,5));
         b.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -442,7 +443,7 @@ public final class TableActivity extends Activity {
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}
-        p.setColor(ink(card));p.setTypeface(Typeface.create("serif",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);p.setTextSize(r.width()*.39f);c.drawText(ranks[card%8],r.centerX(),r.top+r.height()*.28f,p);p.setTextSize(r.width()*.64f);c.drawText(suits[card/8],r.centerX(),r.top+r.height()*.73f,p);
+        p.setColor(ink(card));p.setTypeface(Typeface.create("serif",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);p.setTextSize(r.width()*.39f);c.drawText(ranks[card%8],r.centerX(),r.top+r.height()*.28f,p);SuitGlyph.draw(c,card/8,new RectF(r.left+r.width()*.12f,r.top+r.height()*.34f,r.right-r.width()*.12f,r.top+r.height()*.88f),ink(card));
         if(!enabled){p.setColor(0x550c1724);c.drawRoundRect(r,dp(5),dp(5),p);}
     }
     final class CardButton extends View {

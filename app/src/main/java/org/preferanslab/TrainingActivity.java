@@ -72,7 +72,7 @@ public final class TrainingActivity extends Activity {
             long legal=p.getLong("legal");
             button(area,open?"Evaluate legal cards · exact double dummy":"Evaluate legal cards · sampled concealed hands",v->calculate(1));
             HorizontalScrollView strip=new HorizontalScrollView(this);LinearLayout row=new LinearLayout(this);strip.addView(row);area.addView(strip);
-            for(int c=0;c<32;c++)if((legal&(1L<<c))!=0){final int x=c;Button b=button(row,card(x),v->{if(!busy)append(x);});b.setTextSize(22);b.setTextColor(new int[]{0xff222222,0xffb52e35,0xff225ab6,0xff287345}[c/8]);b.setBackgroundColor(0xfffaf7ed);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams((int)(64*getResources().getDisplayMetrics().density),(int)(88*getResources().getDisplayMetrics().density));lp.setMargins(4,4,4,4);b.setLayoutParams(lp);}
+            for(int c=0;c<32;c++)if((legal&(1L<<c))!=0){final int x=c;Button b=button(row,card(x),v->{if(!busy)append(x);});b.setTextSize(22);b.setText(SuitGlyph.text(card(x)));b.setTextColor(SuitGlyph.ink(c/8,getSharedPreferences("table",0).getBoolean("four",true)));b.setBackgroundColor(0xfffaf7ed);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams((int)(64*getResources().getDisplayMetrics().density),(int)(88*getResources().getDisplayMetrics().density));lp.setMargins(4,4,4,4);b.setLayoutParams(lp);}
         }catch(Exception e){msg.setText(e.toString());}
     }
     @Override protected void onDestroy(){automatic=false;super.onDestroy();}

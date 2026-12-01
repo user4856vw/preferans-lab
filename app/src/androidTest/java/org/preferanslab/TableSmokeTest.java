@@ -83,6 +83,38 @@ public class TableSmokeTest {
         });
         proof(c,"00-home-menu");
     }
+    @Test public void actualCardSuitColours() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();boolean saved=t.four;
+            int[] four={0xff20242c,0xffb32c39,0xff1d5aa8,0xff21804f};
+            try{
+                for(boolean palette:new boolean[]{true,false}){
+                    t.four=palette;
+                    for(int suit=0;suit<4;suit++){
+                        int expected=palette?four[suit]:four[suit==1||suit==2?1:0];
+                        android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(100,140,android.graphics.Bitmap.Config.ARGB_8888);
+                        t.paintCard(new android.graphics.Canvas(image),new android.graphics.RectF(0,0,100,140),8*suit,true,false);
+                        int rankPixels=0,suitPixels=0;
+                        for(int y=8;y<125;y++)for(int x=8;x<92;x++){
+                            int pixel=image.getPixel(x,y);
+                            if(pixel==expected){if(y<46)rankPixels++;else if(y>50)suitPixels++;}
+                            // No solid pixel in another palette colour inside the face.
+                            for(int other:four)if(other!=expected)assertNotEquals("Wrong card ink suit="+suit+" y="+y,other,pixel);
+                        }
+                        assertTrue("Rank ink missing suit="+suit,rankPixels>30);
+                        assertTrue("Symbol ink missing suit="+suit,suitPixels>300);
+                        image.recycle();
+                    }
+                }
+            }finally{t.four=saved;}
+        });
+    }
     private void assertInitialContractLayout(){
         dismissFullscreenEducation();
         assertNotNull("Contract grid missing",device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000));
@@ -93,7 +125,15 @@ public class TableSmokeTest {
             assertEquals("Initial scroll position",0,scroll.getScrollY());
             List<Button> buttons=new ArrayList<>();collectButtons(scroll,buttons);
             assertEquals("All contract buttons",26,buttons.size());
-            for(Button b:buttons)assertTextFits(b);
+            for(Button b:buttons){
+                assertTextFits(b);
+                String label=b.getText().toString();
+                if(label.matches(".*[♠♥♦♣]")){
+                    assertTrue("Missing vector span: "+label,b.getText() instanceof android.text.Spanned);
+                    android.text.Spanned sp=(android.text.Spanned)b.getText();
+                    assertEquals("Suit span: "+label,1,sp.getSpans(0,sp.length(),SuitGlyph.SymbolSpan.class).length);
+                }
+            }
             Button misere=findCell(scroll,"Мизер");assertNotNull(misere);
             // Check before any test-driven scrolling, including disabled cells.
             Rect visible=new Rect();
