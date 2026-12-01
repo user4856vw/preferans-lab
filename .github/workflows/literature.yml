@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna literature-gambit literature-ak007 literature-ak008 literature-ak009 literature-ak010 literature-ak011
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna literature-gambit literature-ak007 literature-ak008 literature-ak009 literature-ak010 literature-ak011 literature-ak012
       - name: Generate verified tables and benchmark
         shell: bash
         run: |
@@ -26,7 +26,8 @@ jobs:
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ak009 --benchmark | tee ak009-results.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ak010 --benchmark | tee ak010-results.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ak011 --benchmark | tee ak011-results.txt
-          cat vienna-results.txt gambit-results.txt ak007-results.txt ak008-results.txt ak009-results.txt ak010-results.txt ak011-results.txt >> "$GITHUB_STEP_SUMMARY"
+          PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ak012 --benchmark | tee ak012-results.txt
+          cat vienna-results.txt gambit-results.txt ak007-results.txt ak008-results.txt ak009-results.txt ak010-results.txt ak011-results.txt ak012-results.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: literature-vienna-results
@@ -38,3 +39,4 @@ jobs:
             ak009-results.txt
             ak010-results.txt
             ak011-results.txt
+            ak012-results.txt
