@@ -1,0 +1,33 @@
+name: P0 independent playing strength
+on:
+  push:
+    branches: ['research/raspas-rollout-p0-parallel']
+    paths: ['research/raspas-p0/**','.github/workflows/raspas-p0-strength.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  strength:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        convention: [0,1,2]
+        cohort: [0,1]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          g++ -std=c++20 -O3 -pthread -I src research/raspas-p0/strength.cpp -o strength
+          ./strength ${{ matrix.convention }} ${{ matrix.cohort }} 2000 > evidence/results.csv 2>evidence/run.log
+          python3 research/raspas-p0/summary.py evidence/results.csv | tee evidence/summary.txt
+          cat evidence/summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-${{ matrix.convention }}-${{ matrix.cohort }}
+          path: evidence/
