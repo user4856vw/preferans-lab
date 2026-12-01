@@ -225,7 +225,7 @@ public class TableSmokeTest {
     @Test public void trainingAuctionAndAllPass() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
-        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putInt("auto_speed",0).commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putInt("auto_speed",0).putBoolean("raspas_rollout",true).commit();
         String ledgerBefore=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
@@ -239,7 +239,7 @@ public class TableSmokeTest {
         // Start a fresh forced all-pass training deal, not three actual bids.
         text("‹ Меню").click();text("Учебный стол").click();text("Пас / Распасовка").click();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertTrue(t.raspas());assertTrue(t.playing());assertFalse(t.selecting());
+            TableActivity t=activeTable();assertTrue(t.raspas());assertTrue(t.playing());assertFalse(t.selecting());assertTrue(t.raspasRollout);assertTrue(t.model.optBoolean("raspasRollout"));
             assertEquals(Arrays.asList(-1,-1,-1),t.auction);assertEquals(10,Long.bitCount(t.model.optLong("own")));
             assertEquals(1,t.board.talonCards().length);assertEquals(0,t.path.size());
         });
@@ -256,6 +256,7 @@ public class TableSmokeTest {
                 int index=t.path.size();
                 Integer old=shown.putIfAbsent(index,t.adviceCard);
                 if(old!=null&&old.intValue()!=t.adviceCard)defects.add("Different advice for same position "+index);
+                if(Long.bitCount(t.model.optLong("legal"))>1&&!t.adviceText.contains("Прогноз итоговых взяток"))defects.add("Missing rollout explanation at "+index);
                 if(Long.bitCount(t.model.optLong("legal"))==1){
                     forced.add(index);
                     if(!t.adviceText.startsWith("Обязательный ход")||t.adviceText.contains("не гарантия")||t.adviceText.contains("Эвристика"))
@@ -295,6 +296,32 @@ public class TableSmokeTest {
             assertTrue(t.detail.getText().toString().contains("Повтор хода"));
         });
         proof(c,"20-forced-replay-advice");
+    }
+    @Test public void nativeRaspasRolloutOptIn() throws Exception {
+        int[] empty={},auction={-1,-1,-1},heap={0,0,0};
+        for(int cv=0;cv<3;cv++){
+            java.util.ArrayList<Integer> path=new java.util.ArrayList<>();
+            for(int i=0;i<30;i++){
+                int[] hist=path.stream().mapToInt(Integer::intValue).toArray();
+                JSONObject on=new JSONObject(TableActivity.profileStateNative(77312+cv,90213,0,auction,0,-1,empty,hist,32,true,2,cv,0,heap,true));
+                JSONObject off=new JSONObject(TableActivity.profileState(77312+cv,90213,0,auction,0,-1,empty,hist,32,true,2,cv,0,heap));
+                assertTrue(on.optBoolean("raspasRollout"));assertFalse(off.optBoolean("raspasRollout"));
+                assertEquals(0,off.optInt("analysisCount"));
+                assertEquals(on.optLong("own"),off.optLong("own"));assertEquals(on.optInt("next"),off.optInt("next"));
+                JSONArray visible=on.getJSONArray("hands");assertTrue(visible.isNull(1));assertTrue(visible.isNull(2));
+                int card=on.getInt("recommendation");assertTrue(card>=0&&card<32);
+                if(on.optInt("next")==0){
+                    JSONObject hint=new JSONObject(TableActivity.profileStateNative(77312+cv,90213,0,auction,0,-1,empty,hist,32,true,1,cv,0,heap,true));
+                    assertEquals(card,hint.optInt("recommendation"));assertEquals(on.optInt("analysisCount"),hint.optInt("analysisCount"));
+                    long legal=hint.optLong("legal");assertTrue((legal&(1L<<card))!=0);
+                    if(Long.bitCount(legal)==1)assertEquals(0,hint.optInt("analysisCount"));
+                    else{assertTrue(hint.optInt("analysisCount")>0);assertEquals(Long.bitCount(legal),hint.getJSONArray("analysis").length());}
+                }
+                path.add(card);
+            }
+            JSONObject end=new JSONObject(TableActivity.profileStateNative(77312+cv,90213,0,auction,0,-1,empty,path.stream().mapToInt(Integer::intValue).toArray(),32,true,0,cv,0,heap,true));
+            assertTrue(end.optBoolean("done"));JSONArray tricks=end.getJSONArray("tricks");assertEquals(10,tricks.optInt(0)+tricks.optInt(1)+tricks.optInt(2));
+        }
     }
     private void assertToolbarFits(TableActivity t){
         android.view.ViewGroup bar=(android.view.ViewGroup)t.heading.getParent();
