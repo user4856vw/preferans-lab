@@ -393,6 +393,17 @@ public class TableSmokeTest {
         JSONObject raspas=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{-1,-1,-1},0,-1,empty,empty,8,true,0));
         assertTrue(raspas.getBoolean("raspas"));assertEquals(1,Long.bitCount(raspas.getLong("talon")));assertTrue(raspas.getJSONArray("hands").isNull(1));
     }
+    private void clickCurrentCard(TableActivity t,int card){
+        View v=t.hand.findViewWithTag("card-"+card);
+        assertNotNull("Current card missing: "+t.cardName(card),v);
+        assertTrue("Current card not visible/enabled: "+t.cardName(card),v.isShown()&&v.isEnabled());
+        Rect visible=new Rect();
+        assertTrue("Card outside viewport: "+t.cardName(card),v.getGlobalVisibleRect(visible));
+        int oldPath=t.path.size();long oldSelected=t.selected;
+        assertTrue("Card listener missing: "+t.cardName(card),v.performClick());
+        assertTrue("Card click did not advance state: "+t.cardName(card),
+            t.path.size()==oldPath+1||t.selected!=oldSelected);
+    }
     @Test public void competitiveAuctionAndSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -404,41 +415,56 @@ public class TableSmokeTest {
         text("Сделать заявку").click();assertInitialContractLayout();proof(c,"05-competitive-auction");
         selectContract("6 ♠");
         android.util.Log.i("PreferansLab","After opening bid: "+tableState());
-        // Keep passing if the bots contest the auction. The human can
-        // therefore end up either defending, declaring or playing raspas.
-        long until=android.os.SystemClock.elapsedRealtime()+30000;
-        while(android.os.SystemClock.elapsedRealtime()<until){
-            UiObject2 discard=device.findObject(By.text("Подтвердить снос"));
-            if(discard!=null){
-                Pattern p=Pattern.compile("(Т|К|Д|В|10|9|8|7)[♠♥♦♣]");
-                List<UiObject2> cards=device.findObjects(By.desc(p));assertTrue(cards.size()>=2);
-                String a=cards.get(0).getContentDescription(),b=cards.get(1).getContentDescription();
-                device.findObject(By.desc(a)).click();device.waitForIdle();
-                device.findObject(By.desc(b)).click();device.waitForIdle();text("Подтвердить снос").click();continue;
-            }
-            UiObject2 declare=device.findObject(By.text("Заказать контракт"));
-            if(declare!=null){declare.click();selectContract("6 ♠");continue;}
-            UiObject2 pass=device.findObject(By.text("Пас"));if(pass!=null){pass.click();continue;}
-            UiObject2 whist=device.findObject(By.text("Вист"));if(whist!=null&&whist.isEnabled()){whist.click();continue;}
-            UiObject2 whistPass=device.findObject(By.text("Пас на висте"));if(whistPass!=null&&whistPass.isEnabled()){whistPass.click();continue;}
-            final boolean[] playing={false};
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->playing[0]=activeTable().playing());
-            if(playing[0]){proof(c,"06-competitive-table");break;}
-            if(device.hasObject(By.text("Следующая раздача")))break;
-            Thread.sleep(150);
-        }
+        // Drive the currently displayed legal controls on the main thread.
+        // A live opponent can replace a view between UiAutomator's lookup
+        // and click. Resolve and invoke a visible, enabled control in one UI
+        // transaction instead. Do not retry an already-applied action.
         long deadline=android.os.SystemClock.elapsedRealtime()+180000;
-        while(!device.hasObject(By.text("Следующая раздача"))&&android.os.SystemClock.elapsedRealtime()<deadline){
-            final String[] legal={null};
+        boolean gameplayProof=false;
+        while(android.os.SystemClock.elapsedRealtime()<deadline){
+            final boolean[] settledNow={false},playingNow={false},declareNow={false};
+            final String[] declaration={null};
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                 TableActivity t=activeTable();
-                if(t.playing()&&!t.done()&&!t.busy&&!t.hold&&t.next()==0){
-                    long mask=t.model.optLong("legal");if(mask!=0)legal[0]=t.cardName(Long.numberOfTrailingZeros(mask));
+                if(t.done()){settledNow[0]=true;return;}
+                if(t.busy||t.hold||t.next()!=0)return;
+                String action=null;
+                if(t.selecting()){
+                    if(Long.bitCount(t.selected)==2)action="Подтвердить снос";
+                    else{
+                        long available=t.model.optLong("own")&~t.selected;
+                        assertTrue("No remaining discard candidate",available!=0);
+                        clickCurrentCard(t,Long.numberOfTrailingZeros(available));return;
+                    }
+                }else if(t.phase()==3){
+                    // The declared contract must be legal after the actual auction.
+                    int bid=t.model.optInt("bid",-1);
+                    assertTrue("Minimum declaration not legal",t.allowed(bid));
+                    declaration[0]=t.bidName(bid);declareNow[0]=true;action="Заказать контракт";
+                }else if(t.phase()==0)action="Пас";
+                else if(t.phase()==4)action=t.allowed(1)?"Вист":"Пас на висте";
+                else if(t.playing()){
+                    playingNow[0]=true;long legal=t.model.optLong("legal");
+                    assertTrue("Human turn without a legal card",legal!=0);
+                    clickCurrentCard(t,Long.numberOfTrailingZeros(legal));return;
+                }
+                if(action!=null){
+                    Button b=findCell(t.actions,action);
+                    assertNotNull("Expected current action: "+action,b);
+                    assertTrue("Action not visible/enabled: "+action,b.isShown()&&b.isEnabled());
+                    int oldPhase=t.phase(),oldAuction=t.auction.size(),oldDefence=t.defence.size();
+                    long oldDiscard=t.discard;
+                    assertTrue("Action listener missing: "+action,b.performClick());
+                    if(!declareNow[0])assertTrue("Action did not advance state: "+action,
+                        t.phase()!=oldPhase||t.auction.size()!=oldAuction||t.defence.size()!=oldDefence||t.discard!=oldDiscard);
                 }
             });
-            if(legal[0]!=null){UiObject2 card=device.findObject(By.desc(legal[0]));if(card!=null&&card.isEnabled())card.click();}
+            if(settledNow[0])break;
+            if(declareNow[0])selectContract(declaration[0]);
+            if(playingNow[0]&&!gameplayProof){proof(c,"06-competitive-table");gameplayProof=true;}
             Thread.sleep(100);
         }
+        device.waitForIdle();
         boolean settled=device.hasObject(By.text("Следующая раздача"));
         if(!settled)proof(c,"failure-competitive");
         assertTrue("Competitive round must settle: "+tableState(),settled);
