@@ -14,7 +14,7 @@ def paired(a,b):
     mean=statistics.mean(d)
     se=statistics.stdev(d)/math.sqrt(len(d)) if len(d)>1 else float('nan')
     return mean,mean-1.96*se,mean+1.96*se
-print('CV cohort opp budget N contrast delta_whists 95%CI delta_own_tricks 95%CI median_time_ratio p95_candidate_ms worst_delta_whists')
+print('CV cohort opp budget N contrast delta_whists 95%CI delta_own_tricks 95%CI median_time_ratio p95_candidate_ms worst_delta_whists win tie loss p05_delta_whists direct_whist_delta')
 for key,g in sorted(groups.items()):
     deals=sorted({d for d,v in g})
     assert len(g)==6*len(deals)
@@ -24,5 +24,8 @@ for key,g in sorted(groups.items()):
         tricks=paired([r['t'+str(r['hero'])] for r in a],[r['t'+str(r['hero'])] for r in b])
         times=sorted(r['us']/1000 for r in a)
         ratio=statistics.median(r['us'] for r in a)/max(1,statistics.median(r['us'] for r in b))
-        worst=min((x['utility3']-y['utility3'])/3 for x,y in zip(a,b))
-        print(*key,len(deals),f'{va}-{vb}',*(f'{x:.3f}' for x in ev+tricks),f'{ratio:.2f}',f'{times[math.ceil(.95*len(times))-1]:.3f}',f'{worst:.2f}')
+        deltas=sorted((x['utility3']-y['utility3'])/3 for x,y in zip(a,b))
+        worst=deltas[0]
+        wins=sum(d>0 for d in deltas);ties=deltas.count(0);loss=len(deltas)-wins-ties
+        direct=statistics.mean(x['direct']-y['direct'] for x,y in zip(a,b))
+        print(*key,len(deals),f'{va}-{vb}',*(f'{x:.3f}' for x in ev+tricks),f'{ratio:.2f}',f'{times[math.ceil(.95*len(times))-1]:.3f}',f'{worst:.2f}',wins,ties,loss,f'{deltas[math.ceil(.05*len(deltas))-1]:.2f}',f'{direct:.3f}')

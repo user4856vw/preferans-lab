@@ -193,9 +193,11 @@ static void selfTest(){
 }
 int main(int argc,char** argv){
     try{
-        if(argc!=4)throw std::runtime_error("usage: raspas-ablation convention cohort deals");
+        if(argc!=4&&argc!=6)throw std::runtime_error("usage: raspas-ablation convention cohort deals [seed_offset opponent_count]");
         int cv=std::stoi(argv[1]),cohort=std::stoi(argv[2]),deals=std::stoi(argv[3]);
-        check(cv>=0&&cv<3&&cohort>=0&&cohort<2&&deals>0,"arguments");
+        std::uint64_t offset=argc==6?std::stoull(argv[4]):0;
+        int opponents=argc==6?std::stoi(argv[5]):2;
+        check(cv>=0&&cv<3&&cohort>=0&&cohort<2&&deals>0&&opponents>=2&&opponents<=3,"arguments");
         auto start=Clock::now();buildTable();
         auto buildms=std::chrono::duration<double,std::milli>(Clock::now()-start).count();
         std::cerr<<"lookup bytes="<<sizeof(table)<<" initialization ms="<<buildms<<" local construction cache bytes="<<sizeof(localMemo)<<"\n";
@@ -216,16 +218,18 @@ int main(int argc,char** argv){
         while(accepted<deals){
             check(serial<std::uint64_t(deals)*10000,"all-pass sampling exhaustion");
             // Disjoint reproducible cohorts; rotate seat and streak; no tuning.
-            auto seed=0x9e3779b97f4a7c15ULL*(++serial+10000000ULL*cohort+100000000ULL*cv);
+            auto seed=0x9e3779b97f4a7c15ULL*(++serial+10000000ULL*cohort+100000000ULL*cv+offset);
             auto d=table_deal(seed,accepted%3);
             int hero=(accepted/3)%3;unsigned streak=(accepted/9)%3;
             V hills{int(accepted%7),int((accepted/7)%7),int((accepted/49)%7)};
             if(cohort&&!allPass(d,convention,streak))continue;
-            for(int opp=0;opp<2;opp++)for(int budget:{16,64})for(int v=0;v<6;v++){
+            for(int opp=0;opp<opponents;opp++)for(int budget:{16,64})for(int v=0;v<6;v++){
                 State s{c::raspas(d,convention)};auto begin=Clock::now();
                 while(s.r.played<30){
                     int who=s.r.p.next();
-                    int card=who==hero?choose(s,v,budget,streak,hills,seed^(0x94d049bb133111ebULL*(s.r.played+1))):(opp?suitPolicy(s):c::raspas_bot(s.r));
+                    auto decisionSeed=seed^(0x94d049bb133111ebULL*(s.r.played+1));
+                    int card=who==hero?choose(s,v,budget,streak,hills,decisionSeed):
+                        opp==2?choose(s,3,16,streak,hills,decisionSeed):opp==1?suitPolicy(s):c::raspas_bot(s.r);
                     s.play(card);
                 }
                 auto l=c::raspas_settlement(s.r,streak,hills);auto us=std::chrono::duration_cast<std::chrono::microseconds>(Clock::now()-begin).count();

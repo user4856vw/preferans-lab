@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile isolated benchmark
         run: g++ -std=c++20 -O3 -Wall -Wextra -I src research/lesnoy/raspas_ablation.cpp -o raspas-ablation
-      - name: Paired full-deal simulations
+      - name: Independent paired full-deal replication
         shell: bash
         run: |
           set -o pipefail
@@ -27,11 +27,11 @@ jobs:
           git rev-parse HEAD > evidence/commit.txt
           lscpu > evidence/cpu.txt
           g++ --version > evidence/compiler.txt
-          ./raspas-ablation ${{ matrix.convention }} ${{ matrix.cohort }} 600 > evidence/results.csv 2> >(tee evidence/run.log >&2)
+          ./raspas-ablation ${{ matrix.convention }} ${{ matrix.cohort }} 2400 1000000000 3 > evidence/results.csv 2> >(tee evidence/run.log >&2)
           python3 research/lesnoy/summarize.py evidence/results.csv | tee evidence/summary.txt
           cat evidence/summary.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lesnoy-raspas-${{ matrix.convention }}-${{ matrix.cohort }}
+          name: lesnoy-raspas-replication-${{ matrix.convention }}-${{ matrix.cohort }}
           path: evidence/
