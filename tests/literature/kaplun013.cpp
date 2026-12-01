@@ -58,6 +58,10 @@ void diagnostic(const char* label,const InformationSet& x,unsigned taken,unsigne
 }
 int main(int argc,char** argv){try{
     load_endgames_from_environment();auto p=root();
+    // At the previous prefix it is declarer's turn: maximize, not minimize.
+    auto before=table_replay(p,0,prefix(6));
+    check(before.p.next()==1&&before.tricks[1]==2,"pre-third-lead actor");
+    compare(before,{{card("SQ"),6},{card("SJ"),6},{card("HA"),7},{card("HK"),7},{card("HJ"),5},{card("CK"),6},{card("CQ"),6},{card("CT"),6}});
     auto r=table_replay(p,0,prefix(7));check(r.p.next()==2&&r.tricks==Totals{0,2,0}&&r.p.table==seq("SJ"),"third trick");
     compare(r,{{card("SK"),6},{card("ST"),8}});
     auto q=table_replay(p,0,prefix(12));check(q.p.next()==0&&q.tricks==Totals{1,3,0}&&q.p.table.empty(),"fifth trick");
@@ -68,8 +72,8 @@ int main(int argc,char** argv){try{
     check(f.branch(q,card("CA"))==std::set<Totals>{{2,7,1}},"ace payoff frontier");
     for(int c:seq("H8 HT DT D9 D8"))check(f.branch(q,c)==std::set<Totals>{{2,8,0}},"non-ace payoff frontier");
     // Attribution must allow declarer misplays to offset defender errors.
-    const std::array<int,16> expected={5,6,8,8,7,7,7,8,8,8,8,8,8,8,8,8}; // prefixes 6..21
-    for(unsigned i=6;i<=recorded.size();++i){auto a=table_replay(p,0,prefix(i));check(a.tricks[1]+optimized(a.p)==expected[i-6],"historical prefix value");}
+    const std::array<int,16> expected={7,6,8,8,7,7,7,8,8,8,8,8,8,8,8,8}; // prefixes 6..21
+    for(unsigned i=6;i<=recorded.size();++i){auto a=table_replay(p,0,prefix(i));int actual=a.tricks[1]+optimized(a.p);if(actual!=expected[i-6]){std::cerr<<"prefix="<<i<<" actor="<<a.p.next()<<" expected="<<expected[i-6]<<" actual="<<actual<<"\n";throw std::runtime_error("historical prefix value");}}
     auto last=table_replay(p,0,recorded);check(last.tricks==Totals{1,6,0}&&last.p.next()==1,"recorded seventh trick");
     // The source stops here. Find a legal completion with the reported
     // result, not a purported transcription of the unrecorded suffix.
