@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Keep independent exit statuses and reports. The emulator action launches
+# this script in one shell, rather than one subshell per YAML script line.
+set -u
+mkdir -p ui-proof test-evidence/resources test-evidence/gameplay
+adb shell rm -rf /data/local/tmp/preferans-ui-proof
+gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.DeviceResourceTest
+resource_rc=$?
+cp -R app/build/outputs/androidTest-results/connected/. test-evidence/resources/ || true
+rm -rf app/build/outputs/androidTest-results/connected
+gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.TableSmokeTest
+gameplay_rc=$?
+cp -R app/build/outputs/androidTest-results/connected/. test-evidence/gameplay/ || true
+adb pull /data/local/tmp/preferans-ui-proof/. ui-proof/ || true
+adb logcat -d > ui-proof/logcat.txt || true
+printf 'Resource discovery exit: %s\nGameplay exit: %s\n' "$resource_rc" "$gameplay_rc" | tee ui-proof/test-status.txt
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  printf '## Android verification\n\n- Device resource discovery: exit %s\n- Gameplay and information boundaries: exit %s\n' "$resource_rc" "$gameplay_rc" >> "$GITHUB_STEP_SUMMARY"
+fi
+if [ "$resource_rc" -ne 0 ] || [ "$gameplay_rc" -ne 0 ]; then exit 1; fi

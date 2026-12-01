@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/android-ui.yml'
+      - '.github/scripts/android-ui-tests.sh'
       - 'app/**'
       - 'src/table*'
       - 'src/competitive*'
@@ -54,13 +55,12 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: |
-            set +e; gradle --no-daemon :app:connectedDebugAndroidTest; rc=$?; mkdir -p ui-proof; adb pull /sdcard/Android/data/org.preferanslab/files/ui-proof/. ui-proof/ || true; adb logcat -d > ui-proof/logcat.txt || true; exit $rc
+          script: bash .github/scripts/android-ui-tests.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-ui-test-results
           path: |
-            app/build/outputs/androidTest-results/connected/
+            test-evidence/
             ui-proof/
             endgame-validation.txt

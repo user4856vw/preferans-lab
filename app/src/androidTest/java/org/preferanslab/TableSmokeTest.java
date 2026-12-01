@@ -13,18 +13,47 @@ import org.json.*;
 @RunWith(AndroidJUnit4.class)
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
-    private UiObject2 text(String s){UiObject2 v=device.wait(Until.findObject(By.text(s)),3000);if(v==null){try{new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text(s));}catch(UiObjectNotFoundException ignored){}v=device.wait(Until.findObject(By.text(s)),12000);}assertNotNull("Missing text: "+s,v);return v;}
-    private void proof(Context c,String name){
-        File dir=c.getExternalFilesDir("ui-proof");assertNotNull(dir);dir.mkdirs();
-        device.waitForIdle();assertTrue("Could not save screenshot "+name,device.takeScreenshot(new File(dir,name+".png")));
+    private static final String PKG="org.preferanslab";
+    private UiObject2 text(String s){
+        UiObject2 v=device.wait(Until.findObject(By.pkg(PKG).text(s)),15000);
+        assertNotNull("Missing text: "+s,v);return v;
     }
-    @Test public void deviceResourceDiscovery(){
-        DeviceResources.Snapshot s=LabApplication.resources.read();
-        assertTrue(s.runtime>=1);assertTrue(s.affinity==-1||s.affinity>=1);
-        assertTrue("Native allocation size must be available",s.tableBytes>0);
-        assertTrue(s.cpuLimit>=1);assertTrue(s.memoryLimit>=1);assertEquals(1,s.workers);
-        assertTrue(s.report().contains("Private TT per solver"));
+    private UiObject2 contractCell(String s) throws UiObjectNotFoundException {
+        UiObject2 container=device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000);
+        assertNotNull("Contract grid missing",container);
+        UiObject2 v=container.findObject(By.text(s));
+        if(v==null){
+            UiScrollable grid=new UiScrollable(new UiSelector().resourceId(PKG+":id/contract_scroll"));
+            assertTrue("Contract absent from grid: "+s,grid.scrollIntoView(new UiSelector().text(s)));
+            container=device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000);
+            assertNotNull("Contract grid disappeared",container);
+            v=container.findObject(By.text(s));
+        }
+        assertNotNull("Contract cell missing: "+s,v);
+        assertTrue("Contract not enabled: "+s,v.isEnabled());
+        return v;
     }
+    private void capture(Context c,String name) throws Exception {
+        File dir=new File(c.getFilesDir(),"ui-proof");assertTrue(dir.isDirectory()||dir.mkdirs());
+        device.waitForIdle();
+        File png=new File(dir,name+".png"),xml=new File(dir,name+".xml");
+        assertTrue("Could not save screenshot "+name,device.takeScreenshot(png));
+        device.dumpWindowHierarchy(xml);
+        // Gradle may uninstall the target APK before the host retrieves
+        // artifacts. Copy evidence while it is still installed, as shell.
+        for(File f:new File[]{png,xml}){
+            String cmd="mkdir -p /data/local/tmp/preferans-ui-proof && run-as "+PKG+" cat files/ui-proof/"+f.getName()+" > /data/local/tmp/preferans-ui-proof/"+f.getName();
+            android.os.ParcelFileDescriptor fd=InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(cmd);
+            try(java.io.InputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(fd)){while(in.read()!=-1){}}
+        }
+    }
+    private void proof(Context c,String name){try{capture(c,name);}catch(Exception e){throw new AssertionError("Evidence capture failed: "+name,e);}}
+    @org.junit.Rule public org.junit.rules.TestWatcher evidence=new org.junit.rules.TestWatcher(){
+        @Override protected void failed(Throwable e,org.junit.runner.Description d){
+            try{capture(InstrumentationRegistry.getInstrumentation().getTargetContext(),"failure-"+d.getMethodName());}
+            catch(Throwable ex){android.util.Log.e("PreferansLab","Failure evidence unavailable",ex);}
+        }
+    };
     @Test public void profilesInformationBoundary() throws Exception {
         int[] empty={},heap={0,0,0};
         JSONObject r=new JSONObject(TableActivity.profileState(123,456,0,new int[]{-1,-1,-1},0,-1,empty,empty,8,true,0,1,0,heap));
@@ -58,11 +87,10 @@ public class TableSmokeTest {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
         text("Игровой стол").click();text("Сочи").click();
         text("Сделать заявку").click();proof(c,"05-competitive-auction");
-        text("6 ♠").click();
+        contractCell("6 ♠").click();
         // Keep passing if the bots contest the auction. The human can
         // therefore end up either defending, declaring or playing raspas.
         long until=android.os.SystemClock.elapsedRealtime()+30000;
-        boolean play=false;
         while(android.os.SystemClock.elapsedRealtime()<until){
             UiObject2 discard=device.findObject(By.text("Подтвердить снос"));
             if(discard!=null){
@@ -73,15 +101,15 @@ public class TableSmokeTest {
                 device.findObject(By.desc(b)).click();device.waitForIdle();text("Подтвердить снос").click();continue;
             }
             UiObject2 declare=device.findObject(By.text("Заказать контракт"));
-            if(declare!=null){declare.click();text("6 ♠").click();continue;}
+            if(declare!=null){declare.click();contractCell("6 ♠").click();continue;}
             UiObject2 pass=device.findObject(By.text("Пас"));if(pass!=null){pass.click();continue;}
             UiObject2 whist=device.findObject(By.text("Вист"));if(whist!=null){whist.click();continue;}
-            UiObject2 auto=device.findObject(By.text("Авто"));if(auto!=null){proof(c,"06-competitive-table");auto.click();play=true;break;}
+            UiObject2 auto=device.findObject(By.text("Авто"));if(auto!=null){proof(c,"06-competitive-table");auto.click();break;}
             if(device.hasObject(By.text("Следующая раздача")))break;
             Thread.sleep(150);
         }
         boolean settled=device.wait(Until.hasObject(By.text("Следующая раздача")),180000);
-        if(!settled){proof(c,"failure-competitive");device.dumpWindowHierarchy(new File(c.getExternalFilesDir("ui-proof"),"failure-competitive.xml"));}
+        if(!settled)proof(c,"failure-competitive");
         assertTrue("Competitive round must settle",settled);
         proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();proof(c,"08-score-sheet");text("Закрыть").click();
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
@@ -101,23 +129,23 @@ public class TableSmokeTest {
         text("Выбрать контракт").click();
         proof(c,"01-contract-grid");
         // All 25 ordinary contracts have explicit suit/level controls.
-        android.graphics.Rect reference=text("6 ♠").getVisibleBounds();
+        android.graphics.Rect reference=contractCell("6 ♠").getVisibleBounds();
         for(String suit:new String[]{"♠","♣","♦","♥","БК"}){
-            android.graphics.Rect r=text("6 "+suit).getVisibleBounds();
+            android.graphics.Rect r=contractCell("6 "+suit).getVisibleBounds();
             assertEquals(reference.width(),r.width());assertEquals(reference.height(),r.height());
         }
         // Scroll if the landscape dialog cannot display the entire grid.
-        try{new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text("Мизер"));}catch(UiObjectNotFoundException ignored){}
-        android.graphics.Rect mr=text("Мизер").getVisibleBounds();
+        android.graphics.Rect mr=contractCell("Мизер").getVisibleBounds();
         assertEquals(reference.width(),mr.width());assertEquals(reference.height(),mr.height());
-        try{new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(10);}catch(UiObjectNotFoundException ignored){}
-        text("7 ♦").click();
+        contractCell("7 ♦").click();
+        assertTrue("Contract dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
         text("Подтвердить снос");
         assertTrue(device.hasObject(By.textStartsWith("7 ♦")));proof(c,"02-diamond-contract");
         device.pressBack();
         text("Учебный стол").click();
         text("Выбрать контракт").click();
-        text("Мизер").click();
+        contractCell("Мизер").click();
+        assertTrue("Misere dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
         text("Подтвердить снос");
         Pattern p=Pattern.compile("(Т|К|Д|В|10|9|8|7)[♠♥♦♣]");
         List<UiObject2> cards=device.findObjects(By.desc(p));assertTrue("Expected selectable cards",cards.size()>=2);

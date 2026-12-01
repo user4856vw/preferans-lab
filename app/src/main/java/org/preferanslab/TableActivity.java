@@ -41,6 +41,7 @@ public final class TableActivity extends Activity {
     int rankMode=0;int felt=0xff164936;int[] order={0,1,2,3};
     final ArrayList<Integer> path=new ArrayList<>();
     final Map<String,LinkedHashSet<Integer>> branches=new HashMap<>();
+    AlertDialog contractDialog;
     JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail;Board board;Button hintButton,autoButton,backButton,nextButton;
     String[] suits={"♠","♥","♦","♣"};String[] ranks={"Т","К","Д","В","10","9","8","7"};
     String tr(String key,String fallback){return getSharedPreferences("words",0).getString(key,fallback);}
@@ -120,7 +121,7 @@ public final class TableActivity extends Activity {
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
     JSONObject read(int action)throws Exception{return new JSONObject(competitive?profileState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(competitive){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
-    void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
+    void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return competitive?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
     boolean selecting(){return competitive?phase()==1:mode>=0&&!playing();}
     void say(int b){if(!competitive||busy||next()!=0||phase()!=0||!allowed(b))return;auction.add(b);load();}
@@ -328,17 +329,18 @@ public final class TableActivity extends Activity {
         return b;
     }
     void chooseContract(){
-        if(busy||(competitive?(next()!=0||(phase()!=0&&phase()!=3)):mode>=0))return;
+        if(busy||(contractDialog!=null&&contractDialog.isShowing())||(competitive?(next()!=0||(phase()!=0&&phase()!=3)):mode>=0))return;
         final int[] columns={0,3,2,1,4};
-        final int dialogWidth=Math.min(dp(520),getResources().getDisplayMetrics().widthPixels-dp(24));
+        final int dialogWidth=Math.min(dp(520),Math.max(dp(240),getWindow().getDecorView().getWidth()-dp(24)));
         final int margin=dp(2), padding=dp(12);
         // All 26 contract cells share the exact same pixel dimensions and shape.
         final int width=Math.min(dp(90),(dialogWidth-2*padding-10*margin-dp(32))/5);
-        final int height=dp(Math.max(28,Math.min(38,(getResources().getConfiguration().screenHeightDp-110)/6)));
+        // Keep usable touch targets. On short screens only the grid scrolls.
+        final int height=dp(40);
         LinearLayout l=vertical();l.setPadding(padding,dp(4),padding,dp(4));
         TextView prompt=label(tr("contract_grid_prompt","Выберите число взяток и козырь"),14,0xff29384b);
         prompt.setGravity(Gravity.CENTER);l.addView(prompt);
-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(l);
+        ScrollView scroll=new ScrollView(this);scroll.setId(R.id.contract_scroll);scroll.setFillViewport(false);scroll.addView(l);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта"))
             .setView(scroll).setNegativeButton(tr("cancel","Отмена"),null).create();
         for(int n=6;n<=10;n++){
@@ -361,6 +363,8 @@ public final class TableActivity extends Activity {
         if(competitive){misere.setEnabled(allowed(15));misere.setAlpha(allowed(15)?1f:.38f);}
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,height);
         lp.setMargins(margin,margin,margin,margin);row.addView(misere,lp);
+        contractDialog=dialog;
+        dialog.setOnDismissListener(d->{if(contractDialog==dialog)contractDialog=null;});
         dialog.show();
         if(dialog.getWindow()!=null)dialog.getWindow().setLayout(dialogWidth,-2);
     }
@@ -392,7 +396,9 @@ public final class TableActivity extends Activity {
     }
     void compute(int action){
         if(busy||done()||!playing()||(action==1&&next()!=0))return;
-        if(auto&&LabApplication.resources.read().pauseAuto()){
+        DeviceResources.Snapshot resources=auto?LabApplication.resources.read():null;
+        if(resources!=null&&resources.pauseAuto()){
+            android.util.Log.w("PreferansLab","Auto paused by resource policy: "+resources.report());
             auto=false;paused=true;render();detail.setText(tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов."));saveSession();return;
         }
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;
@@ -400,7 +406,7 @@ public final class TableActivity extends Activity {
         worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(competitive?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
             final JSONObject r=result;final String error=err;
             runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
-                if(error!=null){auto=false;paused=true;render();detail.setText(error);return;}
+                if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
                 else{usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n"+n+" "+tr("samples","раскладов")+"\n\n");
                     JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/n):"").append('\n');}
@@ -430,7 +436,7 @@ public final class TableActivity extends Activity {
     }
     @Override protected void onResume(){super.onResume();foreground=true;if(sessionReady&&model!=null)render();schedule();}
     @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
-    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);worker.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}
