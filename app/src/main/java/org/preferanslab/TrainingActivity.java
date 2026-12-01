@@ -33,13 +33,25 @@ public final class TrainingActivity extends Activity {
         EditText seedInput=new EditText(this);seedInput.setSingleLine();seedInput.setInputType(2);seedInput.setText("2026");seedInput.setHint("Open-card seed only");l.addView(seedInput);
         Spinner countInput=choices(l,new String[]{"1 card","2 cards","3 cards","4 cards","5 cards","6 cards","7 cards","8 cards","9 cards","10 cards"},9);
         Spinner contract=choices(l,new String[]{"Spades","Hearts","Diamonds","Clubs","No trump","Misère"},5);
-        Spinner sampling=choices(l,new String[]{"8 hypotheses","32 hypotheses","128 hypotheses"},1);
-        visibility.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){seedInput.setEnabled(pos==1);seat.setEnabled(pos==0);sampling.setEnabled(pos==0);}});
+        TextView budgetTitle=new TextView(this);budgetTitle.setText("Analysis depth");budgetTitle.setTextSize(16);l.addView(budgetTitle);
+        Spinner sampling=choices(l,AnalysisBudget.labels(false),AnalysisBudget.DEFAULT_INDEX);sampling.setContentDescription("Analysis depth");
+        TextView budgetExplanation=new TextView(this);budgetExplanation.setText(AnalysisBudget.explanation(AnalysisBudget.DEFAULT_INDEX,false,false));l.addView(budgetExplanation);
+        sampling.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> p){}
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){budgetExplanation.setText(AnalysisBudget.explanation(pos,false,visibility.getSelectedItemPosition()==1));}
+        });
+        visibility.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> p){}
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){
+                seedInput.setEnabled(pos==1);seat.setEnabled(pos==0);sampling.setEnabled(pos==0);
+                budgetExplanation.setText(AnalysisBudget.explanation(sampling.getSelectedItemPosition(),false,pos==1));
+            }
+        });
         start=button(l,"New training deal",v->{if(busy)return;try{
             boolean isOpen=visibility.getSelectedItemPosition()==1;
             long newSeed=isOpen?Long.parseLong(seedInput.getText().toString()):random.nextLong();
             open=isOpen;seed=newSeed;analysisSeed=random.nextLong();viewer=seat.getSelectedItemPosition();
-            cards=countInput.getSelectedItemPosition()+1;mode=contract.getSelectedItemPosition();samples=new int[]{8,32,128}[sampling.getSelectedItemPosition()];
+            cards=countInput.getSelectedItemPosition()+1;mode=contract.getSelectedItemPosition();samples=AnalysisBudget.count(sampling.getSelectedItemPosition());
             automatic=false;autoExperiment=false;autoDeals=0;getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);node=new Node(null,-1);count("sessions");render();
         }catch(Exception e){msg.setText(e.getMessage());}});
         limitInput=new EditText(this);limitInput.setInputType(2);limitInput.setText("10");limitInput.setHint("Auto deals");l.addView(limitInput);

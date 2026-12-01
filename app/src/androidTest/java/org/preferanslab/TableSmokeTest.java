@@ -203,6 +203,10 @@ public class TableSmokeTest {
         proof(c,"14-training-mode");
         toolbar("Настройки").click();
         UiScrollable settingsList=new UiScrollable(new UiSelector().scrollable(true).packageName(PKG));
+        settingsList.scrollIntoView(new UiSelector().text("Сбалансированный (рекомендуется)"));
+        text("Сбалансированный (рекомендуется)").click();text("Углублённый анализ").click();
+        assertNotNull("Analysis budget explanation missing",device.wait(Until.findObject(By.pkg(PKG).textContains("128 случайных")),10000));
+        proof(c,"19-analysis-depth");
         settingsList.scrollIntoView(new UiSelector().text("Обычно"));text("Обычно").click();text("Медленно").click();
         settingsList.scrollIntoView(new UiSelector().text("Зелёный"));text("Зелёный").click();text("Бордовый").click();
         // Settings contains more options than fit on short landscape screens;
@@ -210,11 +214,11 @@ public class TableSmokeTest {
         UiObject2 save=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
         assertNotNull(save);save.click();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertEquals(2,t.autoSpeed);assertEquals(600,t.autoStepDelay());assertEquals(1200,t.autoTrickDelay());assertEquals(0xff633641,t.felt);
+            TableActivity t=activeTable();assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertEquals(600,t.autoStepDelay());assertEquals(1200,t.autoTrickDelay());assertEquals(0xff633641,t.felt);
         });
         toolbar("Игра").click();text("Сделать заявку");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(2,t.autoSpeed);assertToolbarFits(t);
+            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertToolbarFits(t);
         });
         proof(c,"15-play-mode-restored");
     }
