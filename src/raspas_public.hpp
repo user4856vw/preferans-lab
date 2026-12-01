@@ -1,0 +1,144 @@
+#pragma once
+#include "competitive.hpp"
+#include <thread>
+#include <exception>
+#include <limits>
+namespace pref::raspas_public {
+namespace c=competitive;
+// Only public information plus the next actor's own hand enters choose().
+struct View {
+    Mask own=0,seen=0;
+    std::array<Mask,3> voids{};
+    std::array<int,3> remaining{},tricks{};
+    std::vector<int> table;
+    std::array<int,2> talon{-1,-1};
+    int leader=0,first=0;
+    unsigned played=0;
+    c::Convention convention=c::Convention::Sochi;
+    int actor()const{return (leader+int(table.size()))%3;}
+    bool operator==(const View&)const=default;
+};
+inline View public_view(const c::Raspas& r,Mask seen,const std::array<Mask,3>& voids){
+    View v;v.own=r.p.hand[r.p.next()];v.seen=seen;v.voids=voids;v.tricks=r.tricks;v.table=r.p.table;
+    v.leader=r.p.leader;v.first=r.first;v.played=r.played;v.convention=r.convention;
+    for(int i=0;i<3;i++)v.remaining[i]=std::popcount(r.p.hand[i]);
+    if(!c::rostov(r.convention)){v.talon[0]=r.talon[0];if(r.played>=3)v.talon[1]=r.talon[1];}
+    return v;
+}
+inline c::Raspas replay(const TableDeal& deal,c::Convention cv,const std::vector<int>& history,View& v){
+    auto r=c::raspas(deal,cv);Mask seen=0;std::array<Mask,3> voids{};
+    for(int card:history){
+        int led=c::led_suit(r),who=r.p.next();
+        if(led>=0&&card/8!=led)voids[who]|=Mask(255)<<(8*led);
+        c::play_raspas(r,card);seen|=bit(card);
+    }
+    v=public_view(r,seen,voids);return r;
+}
+inline void require(bool b,const char* why){if(!b)throw std::invalid_argument(why);}
+struct Sampler {
+    View v;int a,b,na,nb,n=0;Mask known=0;std::array<int,22> cards{};
+    std::uint64_t dp[23][11][11]{};
+    explicit Sampler(const View& view):v(view){
+        require(v.leader>=0&&v.leader<3&&v.first>=0&&v.first<3&&v.played<30&&v.table.size()==v.played%3,"invalid public raspas turn");
+        int actor=v.actor();a=(actor+1)%3;b=(actor+2)%3;na=v.remaining[a];nb=v.remaining[b];
+        for(int p=0;p<3;p++){
+            int expected=10-int(v.played/3)-((p-v.leader+3)%3<int(v.table.size()));
+            require(v.remaining[p]==expected,"invalid public hand size");
+            require(v.tricks[p]>=0,"invalid public tricks");
+        }
+        require(v.tricks[0]+v.tricks[1]+v.tricks[2]==int(v.played/3),"invalid public trick count");
+        require(std::popcount(v.own)==v.remaining[actor]&&!(v.own&(v.seen|v.voids[actor]))&&std::popcount(v.seen)==int(v.played),"invalid public own/seen");
+        Mask table=0;for(int card:v.table){require(card>=0&&card<32&&!(table&bit(card))&&(v.seen&bit(card)),"invalid public table");table|=bit(card);}
+        require(int(v.convention)>=0&&int(v.convention)<=2,"invalid convention");
+        int reveal=c::rostov(v.convention)?0:v.played<3?1:2;
+        for(int i=0;i<2;i++){
+            int card=v.talon[i];if(i>=reveal){require(card==-1,"unrevealed talon supplied");continue;}
+            require(card>=0&&card<32&&!(bit(card)&(known|v.own|v.seen)),"invalid public talon");known|=bit(card);
+        }
+        Mask unseen=~(v.own|v.seen|known);
+        require(std::popcount(unseen)<=22&&std::popcount(unseen)-na-nb==2-reveal,"invalid public capacities");
+        for(Mask m=unseen;m;m&=m-1)cards[n++]=std::countr_zero(m);
+        dp[n][0][0]=1;
+        for(int i=n-1;i>=0;i--)for(int x=0;x<=na;x++)for(int y=0;y<=nb;y++){
+            if(x+y>n-i)continue;
+            Mask card=bit(cards[i]);auto& k=dp[i][x][y];
+            if(x&&!(v.voids[a]&card))k+=dp[i+1][x-1][y];
+            if(y&&!(v.voids[b]&card))k+=dp[i+1][x][y-1];
+            if(n-i>x+y)k+=dp[i+1][x][y];
+        }require(count()>0,"no feasible raspas allocation");
+    }
+    std::uint64_t count()const{return dp[0][na][nb];}
+    c::Raspas at(std::uint64_t rank)const{
+        require(rank<count(),"raspas allocation rank");
+        c::Raspas w;w.p.leader=v.leader;w.p.table=v.table;w.p.hand[v.actor()]=v.own;
+        w.first=v.first;w.tricks=v.tricks;w.played=v.played;w.convention=v.convention;w.talon=v.talon;
+        Mask dead=known;int x=na,y=nb;
+        for(int i=0;i<n;i++){
+            Mask card=bit(cards[i]);
+            auto ca=x&&!(v.voids[a]&card)?dp[i+1][x-1][y]:0;
+            auto cb=y&&!(v.voids[b]&card)?dp[i+1][x][y-1]:0;
+            if(rank<ca){w.p.hand[a]|=card;--x;}
+            else if((rank-=ca)<cb){w.p.hand[b]|=card;--y;}
+            else{rank-=cb;dead|=card;}
+        }
+        require(!x&&!y&&std::popcount(dead)==2,"raspas allocation corrupt");
+        if(!known)w.talon={std::countr_zero(dead),31-std::countl_zero(dead)};
+        else if(v.talon[1]<0)w.talon[1]=std::countr_zero(dead&~known);
+        return w;
+    }
+};
+struct Result {
+    int card=-1;unsigned worlds=0;bool exact=false;
+    std::uint64_t support=0;std::array<unsigned,32> sums{};
+    bool operator==(const Result&)const=default;
+};
+inline Mask legal(const View& v){
+    int led=v.played<6&&!c::rostov(v.convention)?v.talon[v.played/3]/8:v.table.empty()?-1:v.table[0]/8;
+    Mask follow=led<0?0:v.own&(Mask(255)<<(8*led));return follow?follow:v.own;
+}
+inline std::uint64_t decision_seed(std::uint64_t analysis,unsigned played){
+    // Separate analysis seed supplied by caller, never the deal-generation seed.
+    std::mt19937_64 rng(analysis^0xb4f292ce2ad3b73bULL);
+    rng.discard(played);return rng();
+}
+inline Result choose(const View& v,unsigned budget,std::uint64_t seed,unsigned workers=1){
+    require(budget>=1&&budget<=512&&workers>=1&&workers<=4,"raspas budget/worker limit");
+#ifdef __ANDROID__
+    require(workers==1,"Android parallelism not yet calibrated");
+#endif
+    Sampler sampler(v);Mask moves=legal(v);require(moves!=0,"empty legal raspas");
+    Result out;out.support=sampler.count();
+    if(std::has_single_bit(moves)){out.card=std::countr_zero(moves);return out;}
+    out.exact=out.support<=budget;out.worlds=unsigned(std::min<std::uint64_t>(out.support,budget));
+    // Generate the entire world stream serially; identical for all worker counts.
+    // Repeated samples retain their multiplicity, exact support is enumerated once.
+    std::mt19937_64 rng(seed);std::vector<c::Raspas> worlds;worlds.reserve(out.worlds);
+    for(unsigned i=0;i<out.worlds;i++)worlds.push_back(sampler.at(out.exact?i:std::uniform_int_distribution<std::uint64_t>(0,out.support-1)(rng)));
+    out.card=c::raspas_bot(worlds.front()); // greedy tie-break is actor-local
+    unsigned n=std::min(workers,out.worlds);
+    std::array<std::array<unsigned,32>,4> totals{};std::array<std::exception_ptr,4> errors{};
+    auto eval=[&](unsigned worker){
+        try{
+            for(unsigned i=worker;i<out.worlds;i+=n)for(Mask m=moves;m;m&=m-1){
+                int card=std::countr_zero(m);auto w=worlds[i];c::play_raspas(w,card);
+                while(w.played<30)c::play_raspas(w,c::raspas_bot(w));
+                totals[worker][card]+=w.tricks[v.actor()];
+            }
+        }catch(...){errors[worker]=std::current_exception();}
+    };
+    if(n==1)eval(0);
+    else {
+        // No vendor solver or shared transposition tables. RAII joins on errors.
+        struct Joiner{
+            std::vector<std::thread> threads;
+            ~Joiner(){for(auto& t:threads)if(t.joinable())t.join();}
+        } joiner;
+        joiner.threads.reserve(n-1);
+        for(unsigned i=1;i<n;i++)joiner.threads.emplace_back(eval,i);
+        eval(0);
+    }
+    for(unsigned i=0;i<n;i++){if(errors[i])std::rethrow_exception(errors[i]);for(int card=0;card<32;card++)out.sums[card]+=totals[i][card];}
+    for(Mask m=moves;m;m&=m-1){int card=std::countr_zero(m);if(out.sums[card]<out.sums[out.card])out.card=card;}
+    return out;
+}
+}

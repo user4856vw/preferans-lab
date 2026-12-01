@@ -16,7 +16,11 @@ import java.util.concurrent.*;
 public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
     static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
-    static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
+    static native String profileStateNative(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain,boolean rollout);
+    static String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain){
+        return profileStateNative(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,profile,streak,mountain,false);
+    }
+    boolean raspasRollout=false;
     static String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action){
         return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
     }
@@ -48,7 +52,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis; HorizontalScrollView handViewport;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+raspasRollout+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -180,7 +184,7 @@ public final class TableActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         android.content.SharedPreferences p=getSharedPreferences("table",0);
         String o=p.getString("suits","0123");if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
-        grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);autoSpeed=Math.max(0,Math.min(2,p.getInt("auto_speed",1)));
+        grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);raspasRollout=p.getBoolean("raspas_rollout",false);trickDelay=p.getInt("trickDelay",850);autoSpeed=Math.max(0,Math.min(2,p.getInt("auto_speed",1)));
         sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));pinAnalysis=p.getBoolean("pin_analysis",false);
         LinearLayout root=vertical();root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
         if(Build.VERSION.SDK_INT>=30){
@@ -264,7 +268,7 @@ public final class TableActivity extends Activity {
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
-    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
+    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileStateNative(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain,raspasRollout):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
@@ -573,8 +577,8 @@ public final class TableActivity extends Activity {
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
         if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;
-        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
-        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
+        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),useRollout=raspasRollout;
+        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileStateNative(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap,useRollout):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
             final JSONObject r=result;final String error=err;
             runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
                 if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
@@ -582,7 +586,7 @@ public final class TableActivity extends Activity {
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
                     if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
-                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(r.optBoolean("raspasFallback")?tr("raspas_fallback","Расчёт недоступен: резервная эвристика.")+"\n":tr("raspas_rollout","Оценка общего числа своих взяток при моделируемом продолжении игры.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
+                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(r.optBoolean("raspasRollout")?tr("raspas_rollout_note","Прогноз итоговых взяток при моделировании продолжения. Цель — меньше своих взяток; стратегия соперников приближённая.")+"\n":tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
                     if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
                     else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
                     try{rememberAdvice(c,text.toString());LabStats.increment(this,"training/closed/analyses");schedule();}
@@ -633,22 +637,24 @@ public final class TableActivity extends Activity {
                 budgetExplanation.setText(AnalysisBudget.explanation(pos,true,false));
             }
         });
-        l.addView(label(tr("analysis_depth_note","Для выборочного анализа ходов; в небольших позициях возможен полный перебор. Торговля и распасовка пока используют отдельные алгоритмы."),12,0xff52647a));
+        l.addView(label(tr("analysis_depth_note","Для выборочного анализа ходов; в небольших позициях возможен полный перебор. Торговля использует отдельный алгоритм."),12,0xff52647a));
+        CheckBox rollout=new CheckBox(this);rollout.setText(tr("raspas_rollout","Распасовка: моделирование продолжения (экспериментально)"));rollout.setChecked(raspasRollout);l.addView(rollout);
+        l.addView(label(tr("raspas_rollout_setting","Учитывает выбранную глубину анализа. Цель — минимум своих взяток. Без отметки используется прежний быстрый алгоритм."),12,0xff52647a));
         l.addView(label(tr("trick_delay","Пауза после взятки"),13,0xff29384b));Spinner delay=new Spinner(this);delay.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("speed_fast","Быстро · 350 мс"),tr("speed_normal","Обычно · 850 мс"),tr("speed_slow","Медленно · 1500 мс")}));delay.setSelection(trickDelay==350?0:trickDelay==1500?2:1);l.addView(delay);
         l.addView(label(tr("auto_speed","Скорость автоматической игры"),13,0xff29384b));
         Spinner speed=new Spinner(this);speed.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("auto_fast","Быстро"),tr("auto_normal","Обычно"),tr("auto_slow","Медленно")}));speed.setSelection(autoSpeed);l.addView(speed);
         l.addView(label(tr("table_skin","Оформление стола"),13,0xff29384b));Spinner surface=new Spinner(this);surface.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("green","Зелёный"),tr("blue","Синий"),tr("wine","Бордовый")}));int[] palette={0xff164936,0xff22465f,0xff633641};surface.setSelection(felt==palette[1]?1:felt==palette[2]?2:0);l.addView(surface);
         ScrollView scroll=new ScrollView(this);scroll.addView(l);
         new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
-            grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
-            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();load();
+            grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());raspasRollout=rollout.isChecked();felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
+            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putBoolean("raspas_rollout",raspasRollout).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();load();
         }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
     @Override protected void onResume(){
         super.onResume();foreground=true;
         // The other mode may have changed shared appearance or speed settings.
         android.content.SharedPreferences prefs=getSharedPreferences("table",0);
-        samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
+        samples=prefs.getInt("samples",samples);raspasRollout=prefs.getBoolean("raspas_rollout",false);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
         trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
         if(sessionReady&&model!=null)render();schedule();

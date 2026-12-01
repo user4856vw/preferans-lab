@@ -1,5 +1,5 @@
 #include "competitive.hpp"
-#include "raspas_rollout.hpp"
+#include "raspas_public.hpp"
 #include "training.hpp"
 #include <jni.h>
 #include <sstream>
@@ -32,7 +32,7 @@ void playing(std::ostream& o,const Position& p,const std::array<int,3>& tricks,c
      <<",\"done\":"<<(done?"true":"false")<<",\"exposed\":"<<(exposed?"true":"false")<<",\"table\":";array(o,p.table);o<<",\"last\":";array(o,last);
 }
 }
-extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain){
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileStateNative(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,jboolean rollout){
     try{
         if(samples<1||samples>512||action<0||action>2||discarded<0||static_cast<std::uint64_t>(discarded)>~Mask{0}||declared< -1||declared>25)throw std::invalid_argument("invalid request");
         if(profile<0||profile>2||streak<0||streak>2)throw std::invalid_argument("invalid convention");
@@ -54,26 +54,26 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         }
         if(a.owner<0){
             if(dead||declared!=-1||!whists.empty())throw std::invalid_argument("raspas cannot have contract");
-            auto replay=raspas_rollout::replay(d,convention,moves);const auto& r=replay.r;
+            raspas_public::View publicView;auto r=raspas_public::replay(d,convention,moves,publicView);
             bool done=r.played==30;unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
-            int card=-2;raspas_rollout::Result result;bool fallback=false;
+            int card=-2;raspas_public::Result estimate;
             if(action&&!done&&(action==2||r.p.next()==0)){
-                card=c::raspas_bot(r);
-                try{
-                    std::mt19937_64 rng(static_cast<std::uint64_t>(analysis));
-                    for(unsigned i=0;i<moves.size();++i)rng();
-                    result=raspas_rollout::decide(replay,samples,rng());card=result.card;
-                }catch(const std::exception&){fallback=true;}
+                if(rollout){
+                    // Android stays serial; parallelism is a headless research option.
+                    estimate=raspas_public::choose(publicView,samples,raspas_public::decision_seed(static_cast<std::uint64_t>(analysis),r.played),1);
+                    card=estimate.card;
+                }else card=c::raspas_bot(r);
             }
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
             o<<",\"raspas\":true,\"talonCard\":"<<(!c::rostov(convention)&&trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
             playing(o,r.p,r.tricks,r.last,r.last_leader,r.last_winner,r.p.next()==0?c::legal_raspas(r):0,done,false,-1);
             if(done)ledger(o,c::raspas_settlement(r,streak,hills));
-            o<<",\"raspasFallback\":"<<(fallback?"true":"false")<<",\"analysisCount\":"<<result.worlds<<",\"analysisExact\":"<<(result.exact?"true":"false")<<",\"analysis\":[";
-            bool first=true;if(action==1&&result.worlds)for(Mask m=c::legal_raspas(r);m;m&=m-1){
-                int k=std::countr_zero(m);if(!first)o<<',';first=false;
-                o<<"{\"card\":"<<k<<",\"mean\":"<<double(result.sum[k])/result.worlds<<'}';
-            }o<<']';order(r.p.hand[0]);
+            o<<",\"raspasRollout\":"<<(rollout?"true":"false")<<",\"analysisCount\":"<<estimate.worlds<<",\"analysisExact\":"<<(estimate.exact?"true":"false")<<",\"analysis\":[";
+            bool sep=false;if(action==1&&estimate.worlds)for(Mask m=raspas_public::legal(publicView);m;m&=m-1){
+                int i=std::countr_zero(m);if(sep)o<<',';sep=true;
+                o<<"{\"card\":"<<i<<",\"mean\":"<<double(estimate.sums[i])/estimate.worlds<<'}';
+            }
+            o<<']';order(r.p.hand[0]);
             return finish();
         }
         int dec=a.owner,b=a.high;
