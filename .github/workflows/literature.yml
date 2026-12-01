@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna literature-gambit literature-ak007
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna literature-gambit literature-ak007 literature-ak008
       - name: Generate verified tables and benchmark
         shell: bash
         run: |
@@ -22,7 +22,8 @@ jobs:
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-gambit --benchmark | tee gambit-results.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ak007 --benchmark | tee ak007-results.txt
           python3 tests/literature/ak007_information.py | tee -a ak007-results.txt
-          cat vienna-results.txt gambit-results.txt ak007-results.txt >> "$GITHUB_STEP_SUMMARY"
+          PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ak008 --benchmark | tee ak008-results.txt
+          cat vienna-results.txt gambit-results.txt ak007-results.txt ak008-results.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: literature-vienna-results
@@ -30,3 +31,4 @@ jobs:
             vienna-results.txt
             gambit-results.txt
             ak007-results.txt
+            ak008-results.txt
