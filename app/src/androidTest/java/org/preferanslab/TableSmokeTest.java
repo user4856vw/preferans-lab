@@ -243,15 +243,58 @@ public class TableSmokeTest {
             assertEquals(Arrays.asList(-1,-1,-1),t.auction);assertEquals(10,Long.bitCount(t.model.optLong("own")));
             assertEquals(1,t.board.talonCards().length);assertEquals(0,t.path.size());
         });
+        // Pin using the real dialog, then observe every recommendation displayed
+        // by the panel before autoplay consumes it. No polling race with fast auto.
+        toolbar("Подсказка").click();text("Закрепить панель анализа").click();closeDialog();
+        final Map<Integer,Integer> shown=new LinkedHashMap<>();
+        final Set<Integer> forced=new LinkedHashSet<>();
+        final List<String> defects=new ArrayList<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.pinAnalysis);
+            Runnable observe=()->{
+                if(!t.currentAdvice()||!t.detail.getText().toString().equals(t.adviceText))return;
+                int index=t.path.size();
+                Integer old=shown.putIfAbsent(index,t.adviceCard);
+                if(old!=null&&old.intValue()!=t.adviceCard)defects.add("Different advice for same position "+index);
+                if(Long.bitCount(t.model.optLong("legal"))==1){
+                    forced.add(index);
+                    if(!t.adviceText.startsWith("Обязательный ход")||t.adviceText.contains("не гарантия")||t.adviceText.contains("Эвристика"))
+                        defects.add("Misleading forced-move message at "+index+": "+t.adviceText);
+                }
+            };
+            t.detail.addTextChangedListener(new android.text.TextWatcher(){
+                public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+                public void onTextChanged(CharSequence s,int start,int before,int count){observe.run();}
+                public void afterTextChanged(android.text.Editable e){}
+            });
+            observe.run();
+        });
         proof(c,"17-training-raspas");text("Авто").click();
         assertTrue("Raspas did not finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.done());assertTrue(t.raspas());assertFalse(t.auto);assertEquals(30,t.path.size());
             JSONArray tricks=t.model.optJSONArray("tricks");assertEquals(10,tricks.optInt(0)+tricks.optInt(1)+tricks.optInt(2));
             assertTrue(t.backButton.isEnabled());
+            assertEquals("Live advice defects",Collections.emptyList(),defects);
+            assertEquals("Each of the ten human turns must have a current displayed hint",10,shown.size());
+            assertFalse("At least the final human move is forced",forced.isEmpty());
+            for(Map.Entry<Integer,Integer> recommendation:shown.entrySet())
+                assertEquals("Autoplay diverged from displayed hint at "+recommendation.getKey(),recommendation.getValue(),t.path.get(recommendation.getKey().intValue()));
+            // The final view must not retain an obsolete recommendation.
+            assertFalse(t.currentAdvice());assertTrue(t.detail.getText().toString().startsWith("Результат раздачи"));
         });
         assertEquals("Training altered competitive session",ledgerBefore,c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null));
         proof(c,"18-training-raspas-settlement");
+        // Rewind to the last human decision. It must still be a forced move,
+        // now with a fresh position-bound explanation.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            do{t.rewind();}while(!t.humanDecision()&&!t.path.isEmpty());
+            assertTrue(t.humanDecision());assertEquals(1,Long.bitCount(t.model.optLong("legal")));
+            assertTrue(t.currentAdvice());assertTrue(t.detail.getText().toString().startsWith("Обязательный ход"));
+            assertTrue(t.detail.getText().toString().contains("Повтор хода"));
+        });
+        proof(c,"20-forced-replay-advice");
     }
     private void assertToolbarFits(TableActivity t){
         android.view.ViewGroup bar=(android.view.ViewGroup)t.heading.getParent();
