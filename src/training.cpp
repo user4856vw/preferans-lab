@@ -55,6 +55,13 @@ std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigne
     // Each distinct sampled world is solved once. Repeated draws still count
     // with their original multiplicity; RNG and estimator remain unchanged.
     std::map<std::array<Mask,seats>,std::vector<Move>> worlds;
+    if(sampler.world_count()==1){
+        auto p=sampler.at(0);auto moves=evaluate(p);if(moves.empty())throw std::invalid_argument("finished position");
+        bool max=(x.observer==x.declarer)!=x.misere;int best=max?-1:11;
+        for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);
+        for(auto m:moves){int total=taken+m.tricks;if(total<0||total>10)throw std::invalid_argument("invalid trick count");TrainingEstimate r{m.card,double(total),m.tricks==best?n:0u,total==0?n:0u};r.histogram[total]=n;result.push_back(r);}
+        return result;
+    }
     for(unsigned i=0;i<n;++i){
         auto p=sampler.draw(rng);
         auto it=worlds.find(p.hand);
@@ -69,17 +76,39 @@ std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigne
         for(unsigned j=0;j<moves.size();++j){
             auto m=moves[j];auto& r=result[j];
             if(m.card!=r.card)throw std::logic_error("inconsistent card ordering");
-            r.mean+=taken+m.tricks;r.votes+=m.tricks==best;r.zero+=taken+m.tricks==0;
+            if(taken+m.tricks<0||taken+m.tricks>10)throw std::invalid_argument("invalid trick count");
+            r.mean+=taken+m.tricks;r.votes+=m.tricks==best;r.zero+=taken+m.tricks==0;++r.histogram[taken+m.tricks];
         }
     }
     for(auto& r:result)r.mean/=n;
     return result;
+}
+WorldEstimate world_estimates(const InformationSet& x,unsigned budget,std::uint64_t seed,int taken,bool enumerate_small){
+    if(!budget||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid world evaluation");
+    PreparedSampler sampler(x);
+    if(!enumerate_small||sampler.world_count()>budget)return {training_estimates(x,budget,seed,taken),budget,sampler.world_count()==1};
+    unsigned n=static_cast<unsigned>(sampler.world_count());WorldEstimate out;out.worlds=n;out.exact=true;
+    for(unsigned i=0;i<n;++i){
+        auto moves=evaluate(sampler.at(i));if(moves.empty())throw std::invalid_argument("finished position");
+        bool max=(x.observer==x.declarer)!=x.misere;int best=max?-1:11;
+        for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);
+        if(i==0)for(auto m:moves)out.estimates.push_back({m.card,0,0,0});
+        for(unsigned j=0;j<moves.size();++j){auto m=moves[j];auto& r=out.estimates[j];int total=taken+m.tricks;
+            if(total<0||total>10||r.card!=m.card)throw std::logic_error("invalid exact result");
+            r.mean+=total;r.votes+=m.tricks==best;r.zero+=total==0;++r.histogram[total];}
+    }
+    for(auto& r:out.estimates)r.mean/=n;
+    return out;
 }
 int select_move(const InformationSet& x,const std::vector<TrainingEstimate>& a,DecisionPolicy policy,int taken){
     if(a.empty())throw std::invalid_argument("no legal move");
     bool maximize=(x.observer==x.declarer)!=x.misere;
     auto better=[&](const TrainingEstimate& l,const TrainingEstimate& r){
         if(policy==DecisionPolicy::Vote)return l.votes>r.votes;
+        if(x.misere&&(policy==DecisionPolicy::ScoreSochi||policy==DecisionPolicy::ScoreLeningrad)){
+            auto score=[&](const TrainingEstimate& v){std::int64_t tricks=0;for(int k=1;k<=10;++k)tricks+=std::int64_t(k)*v.histogram[k];return std::int64_t(v.zero)-(policy==DecisionPolicy::ScoreLeningrad?2:1)*tricks;};
+            auto a=score(l),b=score(r);if(a!=b)return x.observer==x.declarer?a>b:a<b;
+        }
         if(policy==DecisionPolicy::Zero && x.misere && taken==0 && l.zero!=r.zero)
             return maximize?l.zero<r.zero:l.zero>r.zero;
         return maximize?l.mean>r.mean:l.mean<r.mean;
@@ -90,6 +119,7 @@ int training_bot(const InformationSet& x,unsigned n,std::uint64_t seed,int taken
     return select_move(x,training_estimates(x,n,seed,taken),policy,taken);
 }
 AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsigned maximum,double alpha,std::uint64_t seed,int taken,DecisionPolicy policy){
+    if(policy==DecisionPolicy::ScoreSochi||policy==DecisionPolicy::ScoreLeningrad)throw std::invalid_argument("adaptive score policy not implemented");
     if(!minimum||minimum>maximum||maximum>10000||!std::isfinite(alpha)||alpha<=0||alpha>=1||x.observer!=(x.leader+int(x.table.size()))%seats)
         throw std::invalid_argument("invalid adaptive configuration");
     // Finite deterministic checkpoints: double the sample count, then cap.
@@ -117,7 +147,7 @@ AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsig
             auto m=moves[j];auto& r=result.estimates[j];
             if(m.card!=r.card)throw std::logic_error("inconsistent legal set");
             bool vote=m.tricks==best,zero=taken+m.tricks==0;
-            r.mean+=taken+m.tricks;r.votes+=vote;r.zero+=zero;
+            r.mean+=taken+m.tricks;r.votes+=vote;r.zero+=zero;++r.histogram.at(taken+m.tricks);
             if(policy==DecisionPolicy::Vote)utility_sum[j]+=vote;
             else if(policy==DecisionPolicy::Zero&&x.misere&&taken==0)utility_sum[j]+=maximize?!zero:zero;
             else utility_sum[j]+=maximize?double(m.tricks)/remaining:1.-double(m.tricks)/remaining;

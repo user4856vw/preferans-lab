@@ -7,9 +7,12 @@ Replay replay(Position initial,const std::vector<int>& path);
 // Only the actor's own hand and legitimate public information cross this boundary.
 InformationSet training_information(const Position& initial,const std::vector<int>& path,int actor);
 Mask training_known_dead(const Position& initial,int actor);
-struct TrainingEstimate {int card; double mean; unsigned votes; unsigned zero;};
+struct TrainingEstimate {int card; double mean; unsigned votes; unsigned zero; std::array<unsigned,11> histogram{};};
 std::vector<TrainingEstimate> training_estimates(const InformationSet&,unsigned samples,std::uint64_t seed,int taken);
-enum class DecisionPolicy { Vote, Mean, Zero };
+enum class DecisionPolicy { Vote, Mean, Zero, ScoreSochi, ScoreLeningrad };
+// Exact enumeration only if support fits budget; result counts use actual denominator.
+struct WorldEstimate {std::vector<TrainingEstimate> estimates;unsigned worlds=0;bool exact=false;};
+WorldEstimate world_estimates(const InformationSet&,unsigned budget,std::uint64_t seed,int taken,bool enumerate_small);
 int select_move(const InformationSet&,const std::vector<TrainingEstimate>&,DecisionPolicy,int taken);
 // Opt-in finite-look paired confidence rule. Fixed-budget API unchanged.
 struct AdaptiveResult {std::vector<TrainingEstimate> estimates;unsigned samples=0;bool certified=false;int card=-1;};

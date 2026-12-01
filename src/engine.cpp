@@ -238,6 +238,19 @@ Position PreparedSampler::draw(std::mt19937_64& rng)const{
     }
     validate(p);return p;
 }
+Position PreparedSampler::at(std::uint64_t rank)const{
+    require(rank<world_count(),"allocation rank out of range");
+    int na=info.remaining[a],nb=info.remaining[b];
+    Position p{{},info.leader,info.declarer,info.trump,info.misere,info.table};p.hand[info.observer]=info.own;
+    for(int i=0;i<int(cards.size());++i){
+        Mask v=bit(cards[i]);auto ca=na&&!(excluded[a]&v)?count[i+1][na-1][nb]:0;
+        auto cb=nb&&!(excluded[b]&v)?count[i+1][na][nb-1]:0;
+        if(rank<ca){p.hand[a]|=v;--na;}
+        else if((rank-=ca)<cb){p.hand[b]|=v;--nb;}
+        else rank-=cb;
+    }
+    validate(p);return p;
+}
 Position sample(const InformationSet& x,std::mt19937_64& rng){return PreparedSampler(x).draw(rng);}
 std::vector<Estimate> compare(const InformationSet& x,unsigned n,std::uint64_t seed){
     require(n>0,"sample count must be positive");require(x.observer==(x.leader+static_cast<int>(x.table.size()))%seats,"observer must be next to play");

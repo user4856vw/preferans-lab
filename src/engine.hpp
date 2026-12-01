@@ -48,6 +48,8 @@ public:
     explicit PreparedSampler(const InformationSet&);
     std::uint64_t world_count()const;
     Position draw(std::mt19937_64&)const;
+    // Lexicographic allocation unranking, identical feasible support as draw.
+    Position at(std::uint64_t rank)const;
 };
 struct Estimate {int card; double mean_tricks; int votes;};
 std::vector<Estimate> compare(const InformationSet&,unsigned samples,std::uint64_t seed);
