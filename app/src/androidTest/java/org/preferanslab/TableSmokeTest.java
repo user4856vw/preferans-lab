@@ -25,6 +25,19 @@ public class TableSmokeTest {
         UiObject2 v=device.wait(Until.findObject(By.pkg(PKG).text(s)),15000);
         assertNotNull("Missing text: "+s,v);return v;
     }
+    // Android's standard AlertDialog buttons may transform text to uppercase.
+    // Identify the actual positive button by its stable resource ID, and still
+    // verify its semantic label and successful dismissal.
+    private void closeDialog() {
+        BySelector selector=By.res("android","button1").pkg(PKG);
+        UiObject2 close=device.wait(Until.findObject(selector),15000);
+        assertNotNull("Missing positive dialog button",close);
+        assertTrue("Unexpected dialog action: "+close.getText(),"Закрыть".equalsIgnoreCase(close.getText()));
+        assertTrue("Close button disabled",close.isEnabled());
+        close.click();
+        assertTrue("Dialog did not close",device.wait(Until.gone(selector),10000));
+        device.waitForIdle();
+    }
     private TableActivity activeTable(){
         Collection<Activity> activities=ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED);
         for(Activity a:activities)if(a instanceof TableActivity)return (TableActivity)a;
@@ -203,7 +216,7 @@ public class TableSmokeTest {
         boolean settled=device.wait(Until.hasObject(By.text("Следующая раздача")),180000);
         if(!settled)proof(c,"failure-competitive");
         assertTrue("Competitive round must settle: "+tableState(),settled);
-        proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();proof(c,"08-score-sheet");text("Закрыть").click();
+        proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();proof(c,"08-score-sheet");closeDialog();
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(before.getBoolean("recorded"));assertEquals(1,before.getJSONArray("rounds").length());
         device.pressBack();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
@@ -248,6 +261,6 @@ public class TableSmokeTest {
         proof(c,"03-table");text("Авто").click();
         assertTrue("Round must finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
         assertTrue(device.hasObject(By.textStartsWith("Контракт сыгран"))||device.hasObject(By.textStartsWith("Контракт не сыгран")));
-        proof(c,"04-settlement");text("История ходов").click();text("Закрыть").click();
+        proof(c,"04-settlement");text("История ходов").click();closeDialog();
     }
 }
