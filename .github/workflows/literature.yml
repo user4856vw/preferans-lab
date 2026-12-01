@@ -1,0 +1,26 @@
+name: Preferans Lab - literature problems
+on:
+  push:
+    paths: ['tests/literature/**','.github/workflows/literature.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vienna:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna
+      - name: Generate verified tables and benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          build/packed-study endgames
+          lscpu | tee vienna-results.txt
+          build/literature-vienna endgames | tee -a vienna-results.txt
+          cat vienna-results.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: literature-vienna-results
+          path: vienna-results.txt
