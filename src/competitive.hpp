@@ -94,9 +94,12 @@ inline Ledger settlement(int dec,int b,unsigned whist,const std::array<int,3>& t
         int a=(dec+1)%3,b=(dec+2)%3;int total=r.whists[a][dec]+r.whists[b][dec];
         r.whists[a][dec]=r.whists[b][dec]=total/2;
     }
-    if(count&&def<norm(l)){
+    // On six/seven, two whisters have separate obligations. One partner's
+    // surplus cannot cancel the other's undertrick liability.
+    if(count==2&&l<=7){
+        for(int i=0;i<3;++i)if(i!=dec)r.mountain[i]+=liability*std::max(0,norm(l)/2-tricks[i]);
+    }else if(count&&def<norm(l)){
         if(count==1)r.mountain[std::countr_zero(whist)]+=liability*(norm(l)-def);
-        else if(count==2&&l<=7){for(int i=0;i<3;++i)if(i!=dec)r.mountain[i]+=liability*std::max(0,norm(l)/2-tricks[i]);}
         else if(count==2)r.mountain[(dec+2)%3]+=liability*(norm(l)-def);
     }
     return r;
