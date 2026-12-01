@@ -5,6 +5,7 @@ on:
       - '.github/workflows/android-ui.yml'
       - 'app/**'
       - 'src/table*'
+      - 'src/competitive*'
       - 'src/*endgame*'
       - 'src/engine.cpp'
       - 'vendor/solver/**'

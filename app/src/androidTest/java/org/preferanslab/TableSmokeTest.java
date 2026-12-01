@@ -9,6 +9,7 @@ import static org.junit.Assert.*;
 import java.util.*;
 import java.io.File;
 import java.util.regex.Pattern;
+import org.json.*;
 @RunWith(AndroidJUnit4.class)
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
@@ -17,13 +18,63 @@ public class TableSmokeTest {
         File dir=c.getExternalFilesDir("ui-proof");assertNotNull(dir);dir.mkdirs();
         device.waitForIdle();assertTrue("Could not save screenshot "+name,device.takeScreenshot(new File(dir,name+".png")));
     }
+    @Test public void competitiveInformationBoundary() throws Exception {
+        assertTrue(LabApplication.awaitEndgames(60));
+        int[] empty={};long seed=20261201,analysis=123;
+        JSONObject a=new JSONObject(TableActivity.competitiveState(seed,analysis,0,empty,0,-1,empty,empty,8,true,0));
+        assertEquals(0,a.getInt("phase"));assertEquals(0,a.getLong("talon"));assertFalse(a.has("hands"));assertEquals(10,Long.bitCount(a.getLong("own")));
+        JSONObject b=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{0,-1,-1},0,-1,empty,empty,8,true,0));
+        assertEquals(1,b.getInt("phase"));assertEquals(12,Long.bitCount(b.getLong("own")));
+        long h=b.getLong("own"),dead=Long.lowestOneBit(h);dead|=Long.lowestOneBit(h&~dead);
+        JSONObject c=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{0,-1,-1},dead,-1,empty,empty,8,true,0));
+        assertEquals(3,c.getInt("phase"));assertEquals(10,Long.bitCount(c.getLong("own")));
+        JSONObject f=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{0,-1,-1},dead,0,new int[]{0,0},empty,8,true,0));
+        assertTrue(f.getBoolean("done"));assertTrue(f.getBoolean("unplayed"));assertEquals(2,f.getJSONObject("settlement").getJSONArray("pool").getInt(0));
+        JSONObject opponent=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{-1,15,-1},0,-1,empty,empty,8,true,0));
+        assertEquals(1,opponent.getInt("declarer"));assertTrue(opponent.getJSONArray("hands").isNull(1));assertFalse(opponent.getJSONArray("hands").isNull(2));
+        JSONObject raspas=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{-1,-1,-1},0,-1,empty,empty,8,true,0));
+        assertTrue(raspas.getBoolean("raspas"));assertEquals(1,Long.bitCount(raspas.getLong("talon")));assertTrue(raspas.getJSONArray("hands").isNull(1));
+    }
+    @Test public void competitiveAuctionAndSettlement() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        text("Игровой стол").click();
+        text("Сделать заявку").click();proof(c,"05-competitive-auction");
+        text("6 ♠").click();
+        // Keep passing if the bots contest the auction. The human can
+        // therefore end up either defending, declaring or playing raspas.
+        long until=android.os.SystemClock.elapsedRealtime()+30000;
+        boolean play=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            UiObject2 discard=device.findObject(By.text("Подтвердить снос"));
+            if(discard!=null){
+                Pattern p=Pattern.compile("(Т|К|Д|В|10|9|8|7)[♠♥♦♣]");
+                List<UiObject2> cards=device.findObjects(By.desc(p));assertTrue(cards.size()>=2);
+                String a=cards.get(0).getContentDescription(),b=cards.get(1).getContentDescription();
+                device.findObject(By.desc(a)).click();device.waitForIdle();
+                device.findObject(By.desc(b)).click();device.waitForIdle();text("Подтвердить снос").click();continue;
+            }
+            UiObject2 declare=device.findObject(By.text("Заказать контракт"));
+            if(declare!=null){declare.click();text("6 ♠").click();continue;}
+            UiObject2 pass=device.findObject(By.text("Пас"));if(pass!=null){pass.click();continue;}
+            UiObject2 whist=device.findObject(By.text("Вист"));if(whist!=null){whist.click();continue;}
+            UiObject2 auto=device.findObject(By.text("Авто"));if(auto!=null){proof(c,"06-competitive-table");auto.click();play=true;break;}
+            if(device.hasObject(By.text("Следующая раздача")))break;
+            Thread.sleep(150);
+        }
+        assertTrue("Competitive round must settle",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
+        proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();text("Закрыть").click();
+    }
     @Test public void actualDealFromTalonThroughSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
-        text("Игровой стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
-        text("Игровой стол").click();
+        text("Учебный стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
+        text("Учебный стол").click();
         text("Выбрать контракт").click();
         proof(c,"01-contract-grid");
         // All 25 ordinary contracts have explicit suit/level controls.
@@ -41,7 +92,7 @@ public class TableSmokeTest {
         text("Подтвердить снос");
         assertTrue(device.hasObject(By.textStartsWith("7 ♦")));proof(c,"02-diamond-contract");
         device.pressBack();
-        text("Игровой стол").click();
+        text("Учебный стол").click();
         text("Выбрать контракт").click();
         text("Мизер").click();
         text("Подтвердить снос");

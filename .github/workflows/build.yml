@@ -87,6 +87,7 @@ jobs:
           path: |
             build/preferans-lab
             build/preferans-misere
+            build/preferans-position
             verified-assets/endgames/*.bin
             benchmark.json
   android:
