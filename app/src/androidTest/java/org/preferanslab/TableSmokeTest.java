@@ -21,6 +21,14 @@ import org.json.*;
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private static final String PKG="org.preferanslab";
+    private void launchHome(Intent launch) throws Exception {
+        device.wakeUp();
+        device.executeShellCommand("wm dismiss-keyguard");
+        Activity home=InstrumentationRegistry.getInstrumentation().startActivitySync(launch);
+        assertTrue("Unexpected launch activity: "+home,home instanceof HomeActivity);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        device.waitForIdle();
+    }
     private UiObject2 text(String s){
         UiObject2 v=device.wait(Until.findObject(By.pkg(PKG).text(s)),15000);
         assertNotNull("Missing text: "+s,v);return v;
@@ -71,7 +79,7 @@ public class TableSmokeTest {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             HomeActivity home=null;
@@ -88,7 +96,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("words",0).edit().clear().commit();
         c.getSharedPreferences("table",0).edit().clear().commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();boolean saved=t.four;
@@ -161,7 +169,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().commit();
         c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");dismissFullscreenEducation();device.waitForIdle();
         final String[] before={""};final int[] width={0};
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
@@ -182,9 +190,9 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(View.VISIBLE,t.side.getVisibility());assertTrue(t.board.getWidth()<width[0]);assertEquals(before[0],tableStateOnMain(t));
         });
-        toolbar("Подсказка").click();text("Закрепить панель анализа").click();closeDialog();device.waitForIdle();
+        toolbar("Открепить панель анализа").click();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertEquals(View.GONE,t.side.getVisibility());assertEquals(width[0],t.board.getWidth());assertEquals(before[0],tableStateOnMain(t));
+            TableActivity t=activeTable();assertFalse(t.pinAnalysis);assertEquals(View.GONE,t.side.getVisibility());assertEquals(width[0],t.board.getWidth());assertEquals(before[0],tableStateOnMain(t));
         });
         toolbar("Статистика").click();closeDialog();
         toolbar("Тренировка").click();text("Выбрать контракт");device.waitForIdle();
@@ -209,6 +217,37 @@ public class TableSmokeTest {
             TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(2,t.autoSpeed);assertToolbarFits(t);
         });
         proof(c,"15-play-mode-restored");
+    }
+    @Test public void trainingAuctionAndAllPass() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putInt("auto_speed",0).commit();
+        String ledgerBefore=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Торговля").click();text("Сделать заявку");
+        toolbar("Подсказка").click();
+        assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемая заявка")),15000));
+        closeDialog();text("Сделать заявку").click();selectContract("6 ♠");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse(t.competitive);assertTrue(t.practiceAuction);assertEquals(Integer.valueOf(0),t.auction.get(0));
+        });
+        // Start a fresh forced all-pass training deal, not three actual bids.
+        text("‹ Меню").click();text("Учебный стол").click();text("Пас / Распасовка").click();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.raspas());assertTrue(t.playing());assertFalse(t.selecting());
+            assertEquals(Arrays.asList(-1,-1,-1),t.auction);assertEquals(10,Long.bitCount(t.model.optLong("own")));
+            assertEquals(1,t.board.talonCards().length);assertEquals(0,t.path.size());
+        });
+        proof(c,"17-training-raspas");text("Авто").click();
+        assertTrue("Raspas did not finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.done());assertTrue(t.raspas());assertFalse(t.auto);assertEquals(30,t.path.size());
+            JSONArray tricks=t.model.optJSONArray("tricks");assertEquals(10,tricks.optInt(0)+tricks.optInt(1)+tricks.optInt(2));
+            assertTrue(t.backButton.isEnabled());
+        });
+        assertEquals("Training altered competitive session",ledgerBefore,c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null));
+        proof(c,"18-training-raspas-settlement");
     }
     private void assertToolbarFits(TableActivity t){
         android.view.ViewGroup bar=(android.view.ViewGroup)t.heading.getParent();
@@ -410,7 +449,7 @@ public class TableSmokeTest {
         c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Игровой стол").click();text("Сочи").click();
         text("Сделать заявку").click();assertInitialContractLayout();proof(c,"05-competitive-auction");
         selectContract("6 ♠");
@@ -482,7 +521,7 @@ public class TableSmokeTest {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
-        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
         text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
         assertTalonPresentation(false);proof(c,"00-talon-hidden");
@@ -529,5 +568,40 @@ public class TableSmokeTest {
         assertTrue("Round must finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
         assertTrue(device.hasObject(By.textStartsWith("Контракт сыгран"))||device.hasObject(By.textStartsWith("Контракт не сыгран")));
         proof(c,"04-settlement");text("История ходов").click();closeDialog();
+        final ArrayList<Integer> completed=new ArrayList<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse("Autoplay remained active after completion",t.auto);
+            completed.addAll(t.path);assertEquals(30,completed.size());
+        });
+        toolbar("Назад").click();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(completed.subList(0,29),t.path);
+            assertFalse(t.done());assertTrue(t.paused);assertTrue(t.nextButton.isEnabled());
+        });
+        toolbar("Вперёд").click();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(completed,t.path);assertTrue(t.done());assertFalse(t.auto);
+        });
+        // Back to the opening, then choose a genuinely different legal card.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            for(int i=0;i<30;i++){assertTrue(t.backButton.isEnabled());assertTrue(t.backButton.performClick());}
+            assertEquals(0,t.path.size());assertEquals(0,t.next());assertTrue(t.paused);
+            long legal=t.model.optLong("legal")&~(1L<<completed.get(0));
+            assertTrue("Opening must have a different legal card",legal!=0);
+            clickCurrentCard(t,Long.numberOfTrailingZeros(legal));
+            assertFalse("Alternative card left game paused",t.paused);
+            assertEquals(1,t.path.size());
+            assertNotEquals(completed.get(0),t.path.get(0));
+        });
+        long until=android.os.SystemClock.elapsedRealtime()+90000;
+        boolean advanced=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            final boolean[] moved={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->moved[0]=activeTable().path.size()>1);
+            if(moved[0]){advanced=true;break;}Thread.sleep(100);
+        }
+        assertTrue("Opponent did not respond after replay branch",advanced);
+        proof(c,"16-replayed-alternative");
     }
 }

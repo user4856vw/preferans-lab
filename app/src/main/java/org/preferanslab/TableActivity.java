@@ -506,14 +506,17 @@ public final class TableActivity extends Activity {
         }
     }
     void append(int c){
-        branches.computeIfAbsent(path.toString(),k->new LinkedHashSet<>()).add(c);path.add(c);detail.setText("");
-        try{model=read(0);syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
+        String prefix=path.toString();path.add(c);detail.setText("");
+        try{JSONObject nextModel=read(0);branches.computeIfAbsent(prefix,k->new LinkedHashSet<>()).add(c);model=nextModel;syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
             if(hold){int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?autoTrickDelay():trickDelay);}
             else schedule();
         }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
     }
     void schedule(){
         if(!foreground||!sessionReady||model==null)return;
+        // Only one pending automatic action may be scheduled per position.
+        // Do not cancel the separate completed-trick hold callback.
+        if(!hold)handler.removeCallbacksAndMessages(null);
         if(auctionMode()&&(phase()==0||phase()==4)){
             if(!busy&&!paused&&next()!=0){
                 int e=epoch,ph=phase(),n=auction.size()+defence.size();
