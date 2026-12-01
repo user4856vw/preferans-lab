@@ -151,6 +151,41 @@ public class TableSmokeTest {
             image.recycle();
         });
     }
+    private UiObject2 toolbar(String label){
+        UiObject2 v=device.wait(Until.findObject(By.pkg(PKG).desc(label)),15000);
+        assertNotNull("Missing toolbar action: "+label,v);return v;
+    }
+    @Test public void onDemandPanels() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");dismissFullscreenEducation();device.waitForIdle();
+        final String[] before={""};final int[] width={0};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(View.GONE,t.side.getVisibility());assertFalse(t.pinAnalysis);
+            width[0]=t.board.getWidth();assertTrue(width[0]>0);before[0]=tableStateOnMain(t);
+        });
+        proof(c,"10-table-without-sidebar");
+        toolbar("Подсказка").click();text("Закрепить панель анализа");proof(c,"11-on-demand-hint");closeDialog();
+        toolbar("Пуля · гора · висты").click();proof(c,"12-on-demand-score");closeDialog();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());
+        });
+        toolbar("Подсказка").click();text("Закрепить панель анализа").click();closeDialog();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(View.VISIBLE,t.side.getVisibility());assertTrue(t.board.getWidth()<width[0]);assertEquals(before[0],tableStateOnMain(t));
+        });
+        toolbar("Подсказка").click();text("Закрепить панель анализа").click();closeDialog();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(View.GONE,t.side.getVisibility());assertEquals(width[0],t.board.getWidth());assertEquals(before[0],tableStateOnMain(t));
+        });
+    }
+    private String tableStateOnMain(TableActivity t){
+        return t.seed+":"+t.analysis+":"+t.auction+":"+t.defence+":"+t.path+":"+t.discard+":"+t.selected+":"+t.declared+":"+Arrays.toString(t.pool)+":"+Arrays.toString(t.mountain)+":"+Arrays.deepToString(t.whists);
+    }
     private void assertInitialContractLayout(){
         dismissFullscreenEducation();
         assertNotNull("Contract grid missing",device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000));
@@ -351,7 +386,7 @@ public class TableSmokeTest {
         boolean settled=device.wait(Until.hasObject(By.text("Следующая раздача")),180000);
         if(!settled)proof(c,"failure-competitive");
         assertTrue("Competitive round must settle: "+tableState(),settled);
-        proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();proof(c,"08-score-sheet");closeDialog();
+        proof(c,"07-competitive-settlement");toolbar("Пуля · гора · висты").click();proof(c,"08-score-sheet");closeDialog();
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(before.getBoolean("recorded"));assertEquals(1,before.getJSONArray("rounds").length());
         device.pressBack();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");

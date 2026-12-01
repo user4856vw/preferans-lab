@@ -41,7 +41,8 @@ public final class TableActivity extends Activity {
     int rankMode=0;int felt=0xff164936;int[] order={0,1,2,3};
     final ArrayList<Integer> path=new ArrayList<>();
     final Map<String,LinkedHashSet<Integer>> branches=new HashMap<>();
-    AlertDialog contractDialog;
+    AlertDialog contractDialog,hintDialog;
+    TextView hintDetail; boolean pinAnalysis; HorizontalScrollView handViewport;
     JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail;Board board;Button hintButton,autoButton,backButton,nextButton;
     String[] suits={"♠","♥","♦","♣"};String[] ranks={"Т","К","Д","В","10","9","8","7"};
     String tr(String key,String fallback){return getSharedPreferences("words",0).getString(key,fallback);}
@@ -49,7 +50,56 @@ public final class TableActivity extends Activity {
     GradientDrawable bg(int color,int border,float radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(border!=0)d.setStroke(dp(1),border);return d;}
     TextView label(String t,int size,int color){TextView v=new TextView(this);v.setText(t);v.setTextSize(size);v.setTextColor(color);return v;}
     Button button(String t,Runnable r){Button b=new Button(this);b.setText(t);b.setAllCaps(false);b.setTextColor(IVORY);b.setTextSize(13);b.setMinHeight(0);b.setMinimumHeight(0);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(8),dp(4),dp(8),dp(4));b.setBackground(bg(PANEL,0xff52647a,7));b.setOnClickListener(v->r.run());return b;}
-    void addButton(LinearLayout l,String t,Runnable r){Button b=button(t,r);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(36));p.setMargins(0,dp(3),0,0);l.addView(b,p);}
+    void addButton(LinearLayout l,String t,Runnable r){Button b=button(t,r);if(l==actions){addAction(b);return;}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(3),0,0);l.addView(b,p);}
+    void addAction(View b){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(dp(2),0,dp(2),0);actions.addView(b,lp);}
+    Button toolbarIcon(boolean hint,Runnable action){
+        Button b=button("",action);b.setContentDescription(hint?tr("hint_title","Подсказка"):tr("pool_table","Пуля · гора · висты"));b.setPadding(0,0,0,0);
+        android.graphics.drawable.Drawable icon=new android.graphics.drawable.Drawable(){
+            final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(Canvas c){
+                Rect r=getBounds();int save=c.save();c.translate(r.left,r.top);c.scale(r.width()/24f,r.height()/24f);
+                paint.setColor(GOLD);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.7f);paint.setStrokeJoin(Paint.Join.ROUND);paint.setStrokeCap(Paint.Cap.ROUND);
+                if(hint){
+                    Path p=new Path();p.moveTo(3,4);p.lineTo(21,4);p.quadTo(22,4,22,6);p.lineTo(22,15);p.quadTo(22,17,20,17);p.lineTo(10,17);p.lineTo(5,21);p.lineTo(5,17);p.lineTo(3,17);p.quadTo(2,17,2,15);p.lineTo(2,6);p.quadTo(2,4,3,4);p.close();c.drawPath(p,paint);
+                    paint.setStyle(Paint.Style.FILL);for(int i=0;i<3;i++)c.drawCircle(7+5*i,10.5f,1.1f,paint);
+                }else{
+                    c.drawRoundRect(new RectF(4,5,20,22),2,2,paint);paint.setStyle(Paint.Style.FILL);c.drawRoundRect(new RectF(8,2,16,7),2,2,paint);
+                    paint.setStyle(Paint.Style.STROKE);c.drawLine(8,11,16,11,paint);c.drawLine(8,15,16,15,paint);c.drawLine(8,19,14,19,paint);
+                }c.restoreToCount(save);
+            }
+            @Override public void setAlpha(int a){}
+            @Override public void setColorFilter(ColorFilter f){}
+            @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+        };
+        icon.setBounds(0,0,dp(23),dp(23));b.setCompoundDrawables(null,icon,null,null);b.setGravity(Gravity.CENTER);return b;
+    }
+    void applyPanelPreference(boolean value){
+        pinAnalysis=value;side.setVisibility(value?View.VISIBLE:View.GONE);
+        getSharedPreferences("table",0).edit().putBoolean("pin_analysis",value).apply();
+    }
+    void showHint(){
+        if(hintDialog!=null&&hintDialog.isShowing())return;
+        LinearLayout l=vertical();l.setBackgroundColor(NAVY);l.setPadding(dp(16),dp(10),dp(16),dp(12));
+        hintDetail=label("",15,IVORY);hintDetail.setText(SuitGlyph.text(detail.getText().toString()));l.addView(hintDetail);
+        boolean eligible=model!=null&&playing()&&!done()&&!hold&&!busy&&!auto&&next()==0;
+        if(!playing()&&!done())l.addView(label(tr("hint_play_only","Расчёт подсказки доступен при розыгрыше."),13,MUTED));
+        if(eligible)hintDetail.setText(tr("thinking","Расчёт хода…"));
+        CheckBox pin=new CheckBox(this);pin.setText(tr("pin_analysis","Закрепить панель анализа"));pin.setTextColor(IVORY);pin.setChecked(pinAnalysis);
+        pin.setOnCheckedChangeListener((v,checked)->applyPanelPreference(checked));l.addView(pin);
+        ScrollView scroll=new ScrollView(this);scroll.addView(l);
+        AlertDialog d=new AlertDialog.Builder(this).setTitle(tr("hint_title","Подсказка")).setView(scroll).setPositiveButton(tr("close","Закрыть"),null).create();
+        hintDialog=d;d.setOnDismissListener(x->{if(hintDialog==d){hintDialog=null;hintDetail=null;}});
+        d.show();if(eligible)compute(1);
+    }
+    int handCardWidth(int count){
+        int available=handViewport==null?0:handViewport.getWidth();
+        if(available<=0)available=Math.max(dp(240),getResources().getDisplayMetrics().widthPixels-dp((pinAnalysis?sideWidth:0)+36));
+        return Math.min(dp(58),Math.max(dp(31),(available-dp(8))/Math.max(count,1)-dp(2)));
+    }
+    void resizeHand(){
+        if(hand==null)return;int width=handCardWidth(hand.getChildCount());
+        for(int i=0;i<hand.getChildCount();i++){View v=hand.getChildAt(i);android.view.ViewGroup.LayoutParams lp=v.getLayoutParams();if(lp.width!=width){lp.width=width;v.setLayoutParams(lp);}}
+    }
     LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -67,7 +117,7 @@ public final class TableActivity extends Activity {
         android.content.SharedPreferences p=getSharedPreferences("table",0);
         String o=p.getString("suits","0123");if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
         grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);
-        sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));
+        sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));pinAnalysis=p.getBoolean("pin_analysis",false);
         LinearLayout root=new LinearLayout(this);root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
         if(Build.VERSION.SDK_INT>=30){
             root.setOnApplyWindowInsetsListener((v,insets)->{
@@ -80,23 +130,33 @@ public final class TableActivity extends Activity {
             root.post(()->{if(!isDestroyed()){WindowInsetsController c=root.getWindowInsetsController();if(c!=null){c.hide(WindowInsets.Type.systemBars());c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}root.requestApplyInsets();}});
         }
         LinearLayout left=vertical();left.setPadding(dp(6),0,dp(6),0);root.addView(left,new LinearLayout.LayoutParams(0,-1,1));
-        LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);left.addView(bar,new LinearLayout.LayoutParams(-1,dp(35)));
+        LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);left.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
         Button home=button("‹ "+tr("menu","Меню"),()->finish());bar.addView(home,new LinearLayout.LayoutParams(dp(85),-1));
         heading=label("",17,GOLD);heading.setGravity(Gravity.CENTER);bar.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
-        Button prefs=button("⚙",this::settings);bar.addView(prefs,new LinearLayout.LayoutParams(dp(42),-1));
+        bar.addView(toolbarIcon(true,this::showHint),new LinearLayout.LayoutParams(dp(44),-1));
+        if(competitive)bar.addView(toolbarIcon(false,this::showLedger),new LinearLayout.LayoutParams(dp(44),-1));
+        Button prefs=button("⚙",this::settings);bar.addView(prefs,new LinearLayout.LayoutParams(dp(44),-1));
         board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
-        status=label("",14,IVORY);status.setGravity(Gravity.CENTER);status.setSingleLine(true);status.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);left.addView(status,new LinearLayout.LayoutParams(-1,dp(26)));
+        LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);left.addView(controls,new LinearLayout.LayoutParams(-1,dp(44)));
+        status=label("",14,IVORY);status.setGravity(Gravity.CENTER);status.setMaxLines(2);status.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        controls.addView(status,new LinearLayout.LayoutParams(0,-1,1));
+        actions=new LinearLayout(this);controls.addView(actions,new LinearLayout.LayoutParams(0,-1,1.5f));
         HorizontalScrollView hs=new HorizontalScrollView(this);hs.setFillViewport(true);hs.setHorizontalScrollBarEnabled(false);
-        hand=new LinearLayout(this);hand.setGravity(Gravity.CENTER);hs.addView(hand,new HorizontalScrollView.LayoutParams(-2,-1));left.addView(hs,new LinearLayout.LayoutParams(-1,dp(88)));
+        handViewport=hs;hand=new LinearLayout(this);hand.setGravity(Gravity.CENTER);hs.addView(hand,new HorizontalScrollView.LayoutParams(-2,-1));left.addView(hs,new LinearLayout.LayoutParams(-1,dp(88)));
+        hs.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{if(r-l!=or-ol)resizeHand();});
         side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));root.addView(side,new LinearLayout.LayoutParams(dp(sideWidth),-1));
         TextView title=label(tr("kibitzer","Подсказчик"),18,GOLD);title.setTypeface(Typeface.SERIF,Typeface.BOLD);side.addView(title);
         if(competitive){
-            Button score=button(tr("pool_table","Пуля · гора · висты"),this::showLedger);side.addView(score,new LinearLayout.LayoutParams(-1,dp(34)));
             scorePreview=label("",12,MUTED);scorePreview.setGravity(Gravity.CENTER);side.addView(scorePreview);
         }
         ScrollView scroll=new ScrollView(this);info=vertical();scroll.addView(info);side.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         detail=label("",13,IVORY);info.addView(detail);
-        actions=vertical();side.addView(actions);
+        detail.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){if(hintDetail!=null)hintDetail.setText(SuitGlyph.text(s.toString()));}
+            public void afterTextChanged(android.text.Editable e){}
+        });
+        side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
         if(!competitive||!restoreSession())fresh(false);
     }
     void fresh(boolean rotate){
@@ -252,8 +312,7 @@ public final class TableActivity extends Activity {
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
         ArrayList<Integer> cards=sorted(own,model.optJSONArray("order"));
-        int available=Math.max(dp(240),getResources().getDisplayMetrics().widthPixels-dp(sideWidth+36));
-        int width=Math.min(dp(58),Math.max(dp(31),(available-dp(8))/Math.max(cards.size(),1)-dp(2)));
+        int width=handCardWidth(cards.size());
         for(int c:cards){
             boolean chosen=(selected&(1L<<c))!=0;boolean enabled=!busy&&!auto&&(selecting||(turn&&(legal&(1L<<c))!=0));
             CardButton b=new CardButton(c,chosen,enabled);b.setContentDescription(cardName(c));b.setTag("card-"+c);b.setEnabled(enabled);
@@ -298,7 +357,7 @@ public final class TableActivity extends Activity {
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
-            Button confirm=button(tr("confirm_discard","Подтвердить снос"),()->{if(Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(Long.bitCount(selected)==2);actions.addView(confirm,new LinearLayout.LayoutParams(-1,dp(40)));
+            Button confirm=button(tr("confirm_discard","Подтвердить снос"),()->{if(Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(Long.bitCount(selected)==2);addAction(confirm);
         }else{
             if(done()){
                 int n=model.optJSONArray("tricks").optInt(0);boolean success=mode==5?n==0:n>=level;
@@ -309,16 +368,17 @@ public final class TableActivity extends Activity {
                 status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("hold","Взятка завершена"):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
                 if(hold)addButton(actions,tr("continue","Продолжить"),()->{hold=false;render();schedule();});
                 else{
-                    hintButton=button(tr("hint","Показать подсказку"),()->compute(1));hintButton.setEnabled(!busy&&!auto&&next()==0);actions.addView(hintButton,new LinearLayout.LayoutParams(-1,dp(36)));
-                    autoButton=button(auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{auto=!auto;if(auto)usedAuto=true;paused=false;if(!auto&&busy){epoch++;busy=false;}render();schedule();});actions.addView(autoButton,new LinearLayout.LayoutParams(-1,dp(36)));
+                    autoButton=button(auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{auto=!auto;if(auto)usedAuto=true;paused=false;if(!auto&&busy){epoch++;busy=false;}render();schedule();});addAction(autoButton);
                 }
             }
-            LinearLayout arrows=new LinearLayout(this);actions.addView(arrows,new LinearLayout.LayoutParams(-1,dp(34)));
+            LinearLayout arrows=new LinearLayout(this);if(!competitive||paused)actions.addView(arrows,new LinearLayout.LayoutParams(0,-1,1.4f));
             backButton=button("◀",()->rewind());backButton.setEnabled(!competitive&&!busy&&!auto&&!path.isEmpty());arrows.addView(backButton,new LinearLayout.LayoutParams(0,-1,1));
             nextButton=button("▶",this::forward);nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));arrows.addView(nextButton,new LinearLayout.LayoutParams(0,-1,1));
             Button resume=button("▷",()->{paused=false;hold=false;render();schedule();});resume.setEnabled(!busy&&!auto&&paused&&!done());arrows.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
             addButton(actions,tr("history","История ходов"),this::history);
         }
+        actions.setVisibility(actions.getChildCount()==0?View.GONE:View.VISIBLE);
+        for(int i=0;i<actions.getChildCount();i++){View v=actions.getChildAt(i);if(v instanceof Button){Button b=(Button)v;b.setMaxLines(2);b.setPadding(dp(3),0,dp(3),0);b.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);}}
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     private Button contractCell(String name,int color,Runnable action){
@@ -439,7 +499,7 @@ public final class TableActivity extends Activity {
     }
     @Override protected void onResume(){super.onResume();foreground=true;if(sessionReady&&model!=null)render();schedule();}
     @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
-    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}worker.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}
