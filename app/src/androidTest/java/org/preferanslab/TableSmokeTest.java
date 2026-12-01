@@ -38,6 +38,7 @@ public class TableSmokeTest {
     @Test public void competitiveAuctionAndSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
@@ -65,8 +66,16 @@ public class TableSmokeTest {
             if(device.hasObject(By.text("Следующая раздача")))break;
             Thread.sleep(150);
         }
-        assertTrue("Competitive round must settle",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
-        proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();text("Закрыть").click();
+        boolean settled=device.wait(Until.hasObject(By.text("Следующая раздача")),180000);
+        if(!settled){proof(c,"failure-competitive");device.dumpWindowHierarchy(new File(c.getExternalFilesDir("ui-proof"),"failure-competitive.xml"));}
+        assertTrue("Competitive round must settle",settled);
+        proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();proof(c,"08-score-sheet");text("Закрыть").click();
+        JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+        assertTrue(before.getBoolean("recorded"));assertEquals(1,before.getJSONArray("rounds").length());
+        device.pressBack();text("Игровой стол").click();text("Следующая раздача");
+        JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+        for(String k:new String[]{"seed","path","pool","mountain","whists","rounds","recorded"})assertEquals(before.get(k).toString(),after.get(k).toString());
+        proof(c,"09-restored-settlement");
     }
     @Test public void actualDealFromTalonThroughSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();

@@ -22,6 +22,9 @@ public final class TableActivity extends Activity {
     final ArrayList<Integer> auction=new ArrayList<>(),defence=new ArrayList<>();
     final int[] pool=new int[3],mountain=new int[3];
     final int[][] whists=new int[3][3];
+    JSONArray rounds=new JSONArray();
+    boolean sessionReady=false,foreground=false;
+    TextView scorePreview;
     static final int[] BID_SUITS={0,3,2,1,4};
     static final int NAVY=0xff111e30,PANEL=0xff1d2c40,GOLD=0xffd9b477,IVORY=0xfffaf4e5,MUTED=0xffaebccc;
     final SecureRandom rng=new SecureRandom();final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -78,13 +81,17 @@ public final class TableActivity extends Activity {
         hand=new LinearLayout(this);hand.setGravity(Gravity.CENTER);hs.addView(hand,new HorizontalScrollView.LayoutParams(-2,-1));left.addView(hs,new LinearLayout.LayoutParams(-1,dp(88)));
         side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));root.addView(side,new LinearLayout.LayoutParams(dp(sideWidth),-1));
         TextView title=label(tr("kibitzer","Подсказчик"),18,GOLD);title.setTypeface(Typeface.SERIF,Typeface.BOLD);side.addView(title);
-        if(competitive){Button score=button(tr("pool_table","Пуля · гора · висты"),this::showLedger);side.addView(score,new LinearLayout.LayoutParams(-1,dp(34)));}
+        if(competitive){
+            Button score=button(tr("pool_table","Пуля · гора · висты"),this::showLedger);side.addView(score,new LinearLayout.LayoutParams(-1,dp(34)));
+            scorePreview=label("",12,MUTED);scorePreview.setGravity(Gravity.CENTER);side.addView(scorePreview);
+        }
         ScrollView scroll=new ScrollView(this);info=vertical();scroll.addView(info);side.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         detail=label("",13,IVORY);info.addView(detail);
         actions=vertical();side.addView(actions);
-        fresh(false);
+        if(!competitive||!restoreSession())fresh(false);
     }
     void fresh(boolean rotate){
+        sessionReady=true;
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
         dealNumber++;auction.clear();defence.clear();declared=-1;
         seed=rng.nextLong();analysis=rng.nextLong();mode=-1;discard=selected=0;path.clear();branches.clear();detail.setText("");load();
@@ -100,23 +107,113 @@ public final class TableActivity extends Activity {
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
     JSONObject read(int action)throws Exception{return new JSONObject(competitive?competitiveState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(competitive){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
-    void load(){try{model=read(0);syncModel();render();schedule();}catch(Exception e){busy=false;auto=false;paused=true;status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
+    void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return competitive?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
     boolean selecting(){return competitive?phase()==1:mode>=0&&!playing();}
     void say(int b){if(!competitive||busy||next()!=0||phase()!=0||!allowed(b))return;auction.add(b);load();}
     void whist(int b){if(!competitive||busy||next()!=0||phase()!=4||!allowed(b))return;defence.add(b);load();}
-    void showLedger(){
-        StringBuilder b=new StringBuilder(tr("ledger_header","Игрок · Пуля · Гора · Висты")+"\n\n");
-        for(int i=0;i<3;i++){b.append(player(i)).append("   ").append(pool[i]).append("   ").append(mountain[i]).append("\n");for(int j=0;j<3;j++)if(i!=j)b.append("  → ").append(player(j)).append(": ").append(whists[i][j]).append("\n");}
-        b.append("\n").append(tr("ledger_note","Накопительная запись; закрытие и окончательный расчёт пули ещё не реализованы."));
-        new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setMessage(b.toString()).setPositiveButton(tr("close","Закрыть"),null).show();
+    static final String SESSION="competitive_session";
+    JSONObject snapshot() throws JSONException {
+        JSONObject j=new JSONObject();
+        j.put("version",1).put("seed",seed).put("analysis",analysis).put("leader",leader)
+         .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
+         .put("open",open).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto)
+         .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
+         .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
+        JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
     }
+    void saveSession(){
+        if(!competitive||!sessionReady||model==null)return;
+        try{
+            // One transaction: history and ledger cannot be persisted separately.
+            if(!getSharedPreferences(SESSION,0).edit().putString("state",snapshot().toString()).commit())
+                throw new IllegalStateException("commit failed");
+        }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
+            status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
+    }
+    static void readList(JSONArray a,ArrayList<Integer> out,int max,int lo,int hi)throws JSONException{
+        if(a.length()>max)throw new JSONException("history too long");
+        out.clear();for(int i=0;i<a.length();i++){int v=a.getInt(i);if(v<lo||v>hi)throw new JSONException("invalid history");out.add(v);}
+    }
+    static void readTotals(JSONArray a,int[] out)throws JSONException{
+        if(a.length()!=out.length)throw new JSONException("invalid totals");
+        for(int i=0;i<out.length;i++){out[i]=a.getInt(i);if(out[i]<0)throw new JSONException("negative total");}
+    }
+    boolean restoreSession(){
+        String raw=getSharedPreferences(SESSION,0).getString("state",null);if(raw==null)return false;
+        try{
+            JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1)throw new JSONException("unknown snapshot version");
+            seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
+            declared=j.getInt("declared");discard=j.getLong("discard");selected=j.getLong("selected");
+            open=j.getBoolean("open");finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
+            if(leader<0||leader>2||dealNumber<1||selected<0||selected>0xffffffffL||Long.bitCount(selected)>2)throw new JSONException("invalid snapshot");
+            readList(j.getJSONArray("auction"),auction,60,-1,25);readList(j.getJSONArray("defence"),defence,2,0,1);readList(j.getJSONArray("path"),path,30,0,31);
+            readTotals(j.getJSONArray("pool"),pool);readTotals(j.getJSONArray("mountain"),mountain);
+            JSONArray w=j.getJSONArray("whists");if(w.length()!=3)throw new JSONException("invalid whists");for(int i=0;i<3;i++)readTotals(w.getJSONArray(i),whists[i]);
+            rounds=j.getJSONArray("rounds");
+            model=read(0);syncModel();
+            if(finishedRecorded&&!done())throw new JSONException("ledger marked settled before completion");
+            if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
+            if((selected&~model.optLong("own"))!=0||(!selecting()&&selected!=0))throw new JSONException("invalid selection");
+            sessionReady=true;auto=false;paused=false;hold=false;render();saveSession();return true;
+        }catch(Exception e){
+            // Preserve the saved evidence, never replace an unreadable pool silently.
+            sessionReady=false;android.util.Log.e("PreferansLab","Restore failed",e);
+            new AlertDialog.Builder(this).setTitle(tr("restore_failed","Не удалось восстановить пулю"))
+                .setMessage(tr("restore_note","Запись сохранена. Можно вернуться в меню или начать новую пулю.")+"\n"+e.getMessage())
+                .setNegativeButton(tr("menu","Меню"),(d,w)->finish())
+                .setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->resetPool()).setCancelable(false).show();
+            return true;
+        }
+    }
+    void resetPool(){
+        Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
+        rounds=new JSONArray();dealNumber=0;leader=0;model=null;fresh(false);
+    }
+    void confirmNewPool(){
+        new AlertDialog.Builder(this).setTitle(tr("new_pool","Новая пуля"))
+          .setMessage(tr("reset_pool_note","Удалить текущую запись и незавершённую раздачу?"))
+          .setNegativeButton(tr("cancel","Отмена"),null).setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->resetPool()).show();
+    }
+    void scoreRow(LinearLayout parent,String[] values,boolean header){
+        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundColor(header?0xff30445c:0xff24364b);
+        for(int i=0;i<values.length;i++){
+            TextView t=label(values[i],14,header?GOLD:IVORY);t.setGravity(i==0?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
+            t.setPadding(dp(6),dp(8),dp(6),dp(8));row.addView(t,new LinearLayout.LayoutParams(0,-2,i==0?1.6f:1f));
+        }
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(1);parent.addView(row,p);
+    }
+    void showLedger(){
+        LinearLayout l=vertical();l.setBackgroundColor(NAVY);l.setPadding(dp(12),dp(8),dp(12),dp(8));
+        scoreRow(l,new String[]{tr("player","Игрок"),tr("pool","Пуля"),tr("mountain","Гора"),tr("whists_net","Висты ±")},true);
+        for(int i=0;i<3;i++){int net=0;for(int j=0;j<3;j++)net+=whists[i][j]-whists[j][i];scoreRow(l,new String[]{player(i),""+pool[i],""+mountain[i],(net>0?"+":"")+net},false);}
+        TextView wt=label(tr("directed_whists","Висты: кто на кого"),15,GOLD);wt.setPadding(0,dp(12),0,dp(4));l.addView(wt);
+        scoreRow(l,new String[]{"",player(0),player(1),player(2)},true);
+        for(int i=0;i<3;i++)scoreRow(l,new String[]{player(i),i==0?"—":""+whists[i][0],i==1?"—":""+whists[i][1],i==2?"—":""+whists[i][2]},false);
+        TextView ht=label(tr("pool_history","Запись по раздачам")+" ("+rounds.length()+")",15,GOLD);ht.setPadding(0,dp(12),0,dp(4));l.addView(ht);
+        scoreRow(l,new String[]{tr("deal","Раздача"),tr("pool","Пуля"),tr("mountain","Гора")},true);
+        for(int i=rounds.length()-1;i>=0;i--){
+            JSONObject r=rounds.optJSONObject(i);if(r==null)continue;JSONObject a=r.optJSONObject("settlement");
+            if(a!=null)scoreRow(l,new String[]{r.optInt("number")+" · "+r.optString("contract"),triple(a.optJSONArray("pool")),triple(a.optJSONArray("mountain"))},false);
+        }
+        TextView note=label(tr("ledger_note","Накопительная запись; закрытие и окончательный расчёт пули ещё не реализованы."),12,MUTED);note.setPadding(0,dp(8),0,dp(4));l.addView(note);
+        ScrollView scroll=new ScrollView(this);scroll.addView(l);
+        new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setView(scroll)
+          .setNeutralButton(tr("new_pool","Новая пуля"),(d,w)->confirmNewPool()).setPositiveButton(tr("close","Закрыть"),null).show();
+    }
+    String triple(JSONArray a){return a==null?"—":a.optInt(0)+" / "+a.optInt(1)+" / "+a.optInt(2);}
     void recordCompetitive(){
         if(finishedRecorded)return;JSONObject l=model.optJSONObject("settlement");if(l==null)return;
         JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain"),w=l.optJSONArray("whists");
         if(p==null||m==null||w==null)return;
-        for(int i=0;i<3;i++){pool[i]+=p.optInt(i);mountain[i]+=m.optInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.optJSONArray(i).optInt(j);}
-        finishedRecorded=true;LabStats.increment(this,"competitive/"+(usedAuto?"auto":usedHint?"assisted":"manual")+"/completed");
+        try{
+            JSONObject row=new JSONObject().put("number",dealNumber).put("contract",contract()).put("settlement",l);
+            for(int i=0;i<3;i++){pool[i]+=p.getInt(i);mountain[i]+=m.getInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.getJSONArray(i).getInt(j);}
+            rounds.put(row);finishedRecorded=true;
+            saveSession();
+            LabStats.increment(this,"competitive/"+(usedAuto?"auto":usedHint?"assisted":"manual")+"/completed");
+        }catch(JSONException ex){throw new IllegalStateException(ex);}
     }
     boolean done(){return model!=null&&model.optBoolean("done");}
     int next(){return model.optInt("next",0);}
@@ -144,6 +241,7 @@ public final class TableActivity extends Activity {
             b.setOnClickListener(v->tap(c));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,dp(chosen?80:74));lp.setMargins(dp(1),0,dp(1),0);hand.addView(b,lp);
         }
         board.invalidate();
+        if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
         if(competitive&&phase()==0){
             status.setText(busy?tr("thinking","Расчёт хода…"):next()==0?tr("your_bid","Ваше слово"):player(next())+" · "+tr("auction","Торговля"));
             detail.setText(tr("sochi_profile","Сочи · торговля")+"\n"+tr("current_bid","Старшая заявка")+": "+bidName(model.optInt("bid",-1))+"\n"+tr("first_hand","Первая рука")+": "+player(leader));
@@ -163,6 +261,7 @@ public final class TableActivity extends Activity {
             if(next()==0&&!busy){addButton(actions,tr("whist","Вист"),()->whist(1));addButton(actions,tr("whist_pass","Пас на висте"),()->whist(0));}
         }else if(competitive&&done()){
             recordCompetitive();
+            if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
             int t=declarer()<0?model.optJSONArray("tricks").optInt(0):model.optJSONArray("tricks").optInt(declarer());
             boolean made=model.optBoolean("unplayed")||(mode==5?t==0:t>=level);
             status.setText(raspas()?tr("raspas_done","Распасовка завершена")+" · "+t+" "+tr("tricks","взяток"):player(declarer())+" · "+(made?tr("made","Контракт сыгран"):tr("failed","Контракт не сыгран")));
@@ -180,7 +279,7 @@ public final class TableActivity extends Activity {
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
-            addButton(actions,tr("confirm_discard","Подтвердить снос"),()->{if(Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});
+            Button confirm=button(tr("confirm_discard","Подтвердить снос"),()->{if(Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(Long.bitCount(selected)==2);actions.addView(confirm,new LinearLayout.LayoutParams(-1,dp(40)));
         }else{
             if(done()){
                 int n=model.optJSONArray("tricks").optInt(0);boolean success=mode==5?n==0:n>=level;
@@ -249,17 +348,18 @@ public final class TableActivity extends Activity {
     }
     void tap(int c){
         if(busy||auto)return;
-        if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();return;}
+        if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0)append(c);
     }
     void append(int c){
         branches.computeIfAbsent(path.toString(),k->new LinkedHashSet<>()).add(c);path.add(c);detail.setText("");
-        try{model=read(0);syncModel();hold=path.size()%3==0&&!done()&&!paused;render();
+        try{model=read(0);syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
             if(hold){int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?160:850);}
             else schedule();
         }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
     }
     void schedule(){
+        if(!foreground||!sessionReady||model==null)return;
         if(competitive&&(phase()==0||phase()==4)){
             if(!busy&&!paused&&next()!=0){
                 int e=epoch,ph=phase(),n=auction.size()+defence.size();
@@ -281,15 +381,15 @@ public final class TableActivity extends Activity {
             runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
                 if(error!=null){auto=false;paused=true;render();detail.setText(error);return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
-                else{usedHint=true;render();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n"+n+" "+tr("samples","раскладов")+"\n\n");
-                    JSONArray a=r.optJSONArray("analysis");if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/n):"").append('\n');}
+                else{usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n"+n+" "+tr("samples","раскладов")+"\n\n");
+                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/n):"").append('\n');}
                     text.append("\n").append(tr("estimate_note","Оценка по возможным раскладам, не гарантия."));detail.setText(text);LabStats.increment(this,"training/closed/analyses");}
             });
         });
     }
     void rewind(){if(competitive||busy||path.isEmpty())return;usedReplay=true;epoch++;paused=true;hold=false;auto=false;path.remove(path.size()-1);detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));load();}
     void forward(){if(competitive)return;LinkedHashSet<Integer> set=branches.get(path.toString());if(set==null||set.isEmpty())return;Integer[] a=set.toArray(new Integer[0]);String[] s=Arrays.stream(a).map(this::cardName).toArray(String[]::new);new AlertDialog.Builder(this).setTitle(tr("branches","Варианты")).setItems(s,(d,i)->{paused=true;append(a[i]);}).show();}
-    void history(){StringBuilder s=new StringBuilder();for(int i=0;i<path.size();i++){if(i%3==0)s.append(i/3+1).append(". ");s.append(cardName(path.get(i))).append(" ");if(i%3==2)s.append('\n');}new AlertDialog.Builder(this).setTitle(tr("history","История ходов")).setMessage(s.toString()).setPositiveButton(tr("close","Закрыть"),null).show();}
+    void history(){StringBuilder s=new StringBuilder();if(competitive&&!auction.isEmpty()){s.append(tr("auction","Торговля")).append(": ");for(int b:auction)s.append(bidName(b)).append(" · ");s.append("\n\n");}for(int i=0;i<path.size();i++){if(i%3==0)s.append(i/3+1).append(". ");s.append(cardName(path.get(i))).append(" ");if(i%3==2)s.append('\n');}new AlertDialog.Builder(this).setTitle(tr("history","История ходов")).setMessage(s.toString()).setPositiveButton(tr("close","Закрыть"),null).show();}
     void settings(){
         if(busy)return;
         LinearLayout l=vertical();l.setPadding(dp(14),dp(5),dp(14),dp(5));CheckBox grouping=new CheckBox(this);grouping.setText(tr("group","Группировать масти"));grouping.setChecked(grouped);l.addView(grouping);
@@ -306,6 +406,8 @@ public final class TableActivity extends Activity {
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).apply();load();
         }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
+    @Override protected void onResume(){super.onResume();foreground=true;if(sessionReady&&model!=null)render();schedule();}
+    @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
     @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);

@@ -29,6 +29,6 @@ public final class HomeActivity extends Activity {
         add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
         add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
         add(l,tr("research","Исследовательская консоль"),()->startActivity(new Intent(this,MainActivity.class)));
-        TextView note=new TextView(this);note.setText(tr("preview_note","0.4 · Сочи: торговля, прикуп, вист, распасы и запись. Экспериментальные соперники; расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
+        TextView note=new TextView(this);note.setText(tr("preview_note","0.4.1 · Сочи: сохранение раздачи и записи. Экспериментальные соперники; окончательный расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
     }
 }
