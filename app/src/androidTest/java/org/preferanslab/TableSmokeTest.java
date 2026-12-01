@@ -51,6 +51,65 @@ public class TableSmokeTest {
         }
         return null;
     }
+    private void assertTextFits(android.widget.TextView v){
+        android.text.Layout layout=v.getLayout();
+        assertNotNull("Text layout missing: "+v.getText(),layout);
+        assertTrue("No text lines: "+v.getText(),layout.getLineCount()>0);
+        int height=v.getHeight()-v.getCompoundPaddingTop()-v.getCompoundPaddingBottom();
+        assertTrue("Text vertically clipped: "+v.getText()+" layout="+layout.getHeight()+" available="+height,layout.getHeight()<=height);
+        for(int i=0;i<layout.getLineCount();i++){
+            assertEquals("Text ellipsized: "+v.getText(),0,layout.getEllipsisCount(i));
+            assertTrue("Text horizontally clipped: "+v.getText(),layout.getLineWidth(i)<=layout.getWidth()+1f);
+        }
+        assertEquals("Text not fully laid out: "+v.getText(),layout.getText().length(),layout.getLineEnd(layout.getLineCount()-1));
+    }
+    private void collectButtons(View v,List<Button> out){
+        if(v instanceof Button)out.add((Button)v);
+        if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++)collectButtons(g.getChildAt(i),out);}
+    }
+    @Test public void homeMenuTextFits() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
+        text("Учебный стол");device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            HomeActivity home=null;
+            for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))if(a instanceof HomeActivity)home=(HomeActivity)a;
+            assertNotNull("No resumed home",home);
+            List<Button> buttons=new ArrayList<>();collectButtons(home.getWindow().getDecorView(),buttons);
+            assertEquals("All menu buttons",8,buttons.size());
+            for(Button b:buttons)assertTextFits(b);
+        });
+        proof(c,"00-home-menu");
+    }
+    private void assertInitialContractLayout(){
+        dismissFullscreenEducation();
+        assertNotNull("Contract grid missing",device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000));
+        device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertNotNull(t.contractDialog);
+            ScrollView scroll=t.contractDialog.findViewById(R.id.contract_scroll);assertNotNull(scroll);
+            assertEquals("Initial scroll position",0,scroll.getScrollY());
+            List<Button> buttons=new ArrayList<>();collectButtons(scroll,buttons);
+            assertEquals("All contract buttons",26,buttons.size());
+            for(Button b:buttons)assertTextFits(b);
+            Button misere=findCell(scroll,"Мизер");assertNotNull(misere);
+            // Check before any test-driven scrolling, including disabled cells.
+            Rect visible=new Rect();
+            assertTrue("Misere initially hidden",misere.getGlobalVisibleRect(visible));
+            assertEquals("Misere clipped vertically",misere.getHeight(),visible.height());
+            assertEquals("Misere clipped horizontally",misere.getWidth(),visible.width());
+            // If all grid rows fit, every cell must be fully visible.
+            if(scroll.getChildAt(0).getHeight()<=scroll.getHeight()){
+                for(Button b:buttons){
+                    assertTrue("Initially hidden: "+b.getText(),b.getGlobalVisibleRect(visible));
+                    assertEquals("Initially clipped height: "+b.getText(),b.getHeight(),visible.height());
+                    assertEquals("Initially clipped width: "+b.getText(),b.getWidth(),visible.width());
+                }
+            }
+        });
+    }
     private void dismissFullscreenEducation(){
         UiObject2 confirmation=device.findObject(By.pkg("com.android.systemui").text("Got it"));
         if(confirmation!=null){confirmation.click();device.waitForIdle();assertTrue("Full-screen education still visible",device.wait(Until.gone(By.pkg("com.android.systemui").text("Got it")),5000));}
@@ -188,7 +247,7 @@ public class TableSmokeTest {
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
         text("Игровой стол").click();text("Сочи").click();
-        text("Сделать заявку").click();contractCell("6 ♠");proof(c,"05-competitive-auction");
+        text("Сделать заявку").click();assertInitialContractLayout();proof(c,"05-competitive-auction");
         selectContract("6 ♠");
         android.util.Log.i("PreferansLab","After opening bid: "+tableState());
         // Keep passing if the bots contest the auction. The human can
@@ -231,7 +290,7 @@ public class TableSmokeTest {
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
         text("Учебный стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
         text("Учебный стол").click();
-        text("Выбрать контракт").click();contractCell("6 ♠");
+        text("Выбрать контракт").click();assertInitialContractLayout();
         proof(c,"01-contract-grid");
         // All 25 ordinary contracts have explicit suit/level controls.
         android.graphics.Rect reference=contractCell("6 ♠").getVisibleBounds();

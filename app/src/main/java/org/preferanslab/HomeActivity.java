@@ -13,7 +13,11 @@ public final class HomeActivity extends Activity {
     void add(LinearLayout l,String text,Runnable action){
         Button b=new Button(this);b.setAllCaps(false);b.setText(text);b.setTextColor(0xfffaf4e5);b.setTextSize(17);
         GradientDrawable bg=new GradientDrawable();bg.setColor(0xff21334b);bg.setStroke(dp(1),0xff8e7650);bg.setCornerRadius(dp(12));b.setBackground(bg);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(55));p.setMargins(0,dp(8),0,0);l.addView(b,p);b.setOnClickListener(v->action.run());
+        // Text determines the height; 55dp is a minimum, not a clipping boundary.
+        b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setEllipsize(null);
+        b.setMinHeight(dp(55));b.setMinimumHeight(dp(55));b.setPadding(dp(16),dp(10),dp(16),dp(10));
+        b.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(8),0,0);l.addView(b,p);b.setOnClickListener(v->action.run());
     }
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==1&&result==RESULT_OK)recreate();}
     @Override public void onCreate(Bundle b){

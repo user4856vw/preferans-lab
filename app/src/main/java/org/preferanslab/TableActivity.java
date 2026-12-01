@@ -323,7 +323,7 @@ public final class TableActivity extends Activity {
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     private Button contractCell(String name,int color,Runnable action){
         Button b=button(name,action);
-        b.setTextSize(17);b.setSingleLine(true);b.setPadding(dp(2),0,dp(2),0);
+        b.setTextSize(17);b.setSingleLine(false);b.setMaxLines(2);b.setEllipsize(null);b.setPadding(dp(2),0,dp(2),0);
         b.setTextColor(color);b.setBackground(bg(IVORY,0xff9d927f,5));
         b.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         return b;
@@ -331,18 +331,20 @@ public final class TableActivity extends Activity {
     void chooseContract(){
         if(busy||(contractDialog!=null&&contractDialog.isShowing())||(competitive?(next()!=0||(phase()!=0&&phase()!=3)):mode>=0))return;
         final int[] columns={0,3,2,1,4};
-        final int dialogWidth=Math.min(dp(520),Math.max(dp(240),getWindow().getDecorView().getWidth()-dp(24)));
+        final int dialogWidth=Math.min(dp(640),Math.max(dp(240),getWindow().getDecorView().getWidth()-dp(24)));
         final int margin=dp(2), padding=dp(12);
-        // All 26 contract cells share the exact same pixel dimensions and shape.
-        final int width=Math.min(dp(90),(dialogWidth-2*padding-10*margin-dp(32))/5);
-        // Keep usable touch targets. On short screens only the grid scrolls.
-        final int height=dp(40);
+        // Put misere beside the first row instead of below a sixth row.
+        // On exceptionally short screens the grid remains scrollable.
+        final int width=Math.min(dp(90),(dialogWidth-2*padding-12*margin-dp(32))/6);
+        final int height=dp(44);
         LinearLayout l=vertical();l.setPadding(padding,dp(4),padding,dp(4));
-        TextView prompt=label(tr("contract_grid_prompt","Выберите число взяток и козырь"),14,0xff29384b);
-        prompt.setGravity(Gravity.CENTER);l.addView(prompt);
-        ScrollView scroll=new ScrollView(this);scroll.setId(R.id.contract_scroll);scroll.setFillViewport(false);scroll.addView(l);
+        // The title and labelled grid already explain the task.
+        ScrollView scroll=new ScrollView(this);scroll.setId(R.id.contract_scroll);scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(true);scroll.setScrollbarFadingEnabled(false);scroll.addView(l);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта"))
             .setView(scroll).setNegativeButton(tr("cancel","Отмена"),null).create();
+        Button misere=contractCell(tr("misere","Мизер"),0xff29384b,()->{dialog.dismiss();if(competitive){if(phase()==0)say(15);else if(phase()==3&&allowed(15)){declared=15;load();}}else{level=6;mode=5;load();}});
+        if(competitive){misere.setEnabled(allowed(15));misere.setAlpha(allowed(15)?1f:.38f);}
         for(int n=6;n<=10;n++){
             LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);
             l.addView(row,new LinearLayout.LayoutParams(-1,height+2*margin));
@@ -356,13 +358,11 @@ public final class TableActivity extends Activity {
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,height);
                 lp.setMargins(margin,margin,margin,margin);row.addView(b,lp);
             }
+            LinearLayout.LayoutParams extra=new LinearLayout.LayoutParams(width,height);
+            extra.setMargins(margin,margin,margin,margin);
+            // Empty cells keep all five ordinary columns aligned.
+            row.addView(n==6?misere:new View(this),extra);
         }
-        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);
-        l.addView(row,new LinearLayout.LayoutParams(-1,height+2*margin));
-        Button misere=contractCell(tr("misere","Мизер"),0xff29384b,()->{dialog.dismiss();if(competitive){if(phase()==0)say(15);else if(phase()==3&&allowed(15)){declared=15;load();}}else{level=6;mode=5;load();}});
-        if(competitive){misere.setEnabled(allowed(15));misere.setAlpha(allowed(15)?1f:.38f);}
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,height);
-        lp.setMargins(margin,margin,margin,margin);row.addView(misere,lp);
         contractDialog=dialog;
         dialog.setOnDismissListener(d->{if(contractDialog==dialog)contractDialog=null;});
         dialog.show();
