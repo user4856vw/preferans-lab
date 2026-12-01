@@ -74,8 +74,8 @@ public final class TableActivity extends Activity {
     void showStats(){
         new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show();
     }
-    void sharePosition(){
-        if(model==null)return;
+    String shareText(){
+        if(model==null)return "";
         // Export only public player-view information, never RNG seeds,
         // unrevealed cards, private session JSON or hidden deal state.
         StringBuilder text=new StringBuilder("Preferans Lab · "+(competitive?profileName():tr("practice_mode","Тренировка"))+"\n"+contract()+" · "+tr("deal","Раздача")+" "+dealNumber+"\n");
@@ -83,7 +83,11 @@ public final class TableActivity extends Activity {
         long publicTalon=model.optLong("talon");if(publicTalon!=0&&phase()!=0)text.append(tr("talon","Прикуп")).append(": ").append(names(publicTalon)).append('\n');
         if(!auction.isEmpty()){text.append(tr("auction","Торговля")).append(": ");for(int bid:auction)text.append(bidName(bid)).append(" · ");text.append('\n');}
         for(int i=0;i<path.size();i++){if(i%3==0)text.append(i/3+1).append(". ");text.append(cardName(path.get(i))).append(' ');if(i%3==2)text.append('\n');}
-        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text.toString()),tr("share","Поделиться")));
+        return text.toString();
+    }
+    void sharePosition(){
+        if(model==null)return;
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,shareText()),tr("share","Поделиться")));
     }
     void applyPanelPreference(boolean value){
         pinAnalysis=value;side.setVisibility(value?View.VISIBLE:View.GONE);
@@ -143,19 +147,24 @@ public final class TableActivity extends Activity {
         }
         // Full-width toolbar independent of optional pinned panel.
         LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
-        Button home=button("‹ "+tr("menu","Меню"),()->finish());bar.addView(home,new LinearLayout.LayoutParams(dp(70),-1));
+        Button home=button("‹ "+tr("menu","Меню"),()->finish());home.setPadding(dp(2),0,dp(2),0);home.setMaxLines(1);home.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);bar.addView(home,new LinearLayout.LayoutParams(dp(70),-1));
         LinearLayout toggle=new LinearLayout(this);toggle.setBackground(bg(PANEL,0xff52647a,9));bar.addView(toggle,new LinearLayout.LayoutParams(dp(158),-1));
         Button play=button(tr("play_mode","Игра"),()->switchMode(true));
         Button train=button(tr("practice_mode","Тренировка"),()->switchMode(false));
         play.setContentDescription(tr("play_mode","Игра"));train.setContentDescription(tr("practice_mode","Тренировка"));
-        play.setSelected(competitive);train.setSelected(!competitive);
+        play.setSelected(competitive);train.setSelected(!competitive);play.setSingleLine(true);train.setSingleLine(true);
+        play.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        train.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         play.setBackground(bg(competitive?0xff24654d:PANEL,competitive?GOLD:0xff52647a,8));
         train.setBackground(bg(!competitive?0xff24654d:PANEL,!competitive?GOLD:0xff52647a,8));
         android.graphics.drawable.Drawable brain=new ToolbarGlyph(ToolbarGlyph.TRAIN,GOLD);brain.setBounds(0,0,dp(18),dp(18));train.setCompoundDrawables(brain,null,null,null);train.setCompoundDrawablePadding(dp(3));train.setPadding(dp(3),0,dp(3),0);train.setTextSize(11);
         toggle.addView(play,new LinearLayout.LayoutParams(0,-1,.65f));toggle.addView(train,new LinearLayout.LayoutParams(0,-1,1.35f));
         heading=label("",15,GOLD);heading.setGravity(Gravity.CENTER);bar.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
         bar.addView(toolbarIcon(ToolbarGlyph.WIZARD,tr("hint_title","Подсказка"),this::showHint),new LinearLayout.LayoutParams(dp(44),-1));
-        if(competitive)bar.addView(toolbarIcon(ToolbarGlyph.SCORE,tr("pool_table","Пуля · гора · висты"),this::showLedger),new LinearLayout.LayoutParams(dp(44),-1));
+        bar.addView(toolbarIcon(ToolbarGlyph.SCORE,tr("pool_table","Пуля · гора · висты"),()->{
+            if(competitive)showLedger();
+            else new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setMessage(tr("practice_no_pool","Учебные раздачи не входят в игровую пулю. Переключитесь в режим игры для просмотра записи.")).setPositiveButton(tr("close","Закрыть"),null).show();
+        }),new LinearLayout.LayoutParams(dp(44),-1));
         bar.addView(toolbarIcon(ToolbarGlyph.STATS,tr("stats","Статистика"),this::showStats),new LinearLayout.LayoutParams(dp(44),-1));
         bar.addView(toolbarIcon(ToolbarGlyph.SHARE,tr("share","Поделиться"),this::sharePosition),new LinearLayout.LayoutParams(dp(44),-1));
         Button prefs=button("⚙",this::settings);prefs.setContentDescription(tr("settings","Настройки"));bar.addView(prefs,new LinearLayout.LayoutParams(dp(44),-1));
@@ -397,8 +406,8 @@ public final class TableActivity extends Activity {
                 }
             }
             LinearLayout arrows=new LinearLayout(this);if(!competitive||paused)actions.addView(arrows,new LinearLayout.LayoutParams(0,-1,1.4f));
-            backButton=button("◀",()->rewind());backButton.setContentDescription(tr("step_back","Назад"));backButton.setEnabled(!competitive&&!busy&&!auto&&!path.isEmpty());arrows.addView(backButton,new LinearLayout.LayoutParams(0,-1,1));
-            nextButton=button("▶",this::forward);nextButton.setContentDescription(tr("step_forward","Вперёд"));nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));arrows.addView(nextButton,new LinearLayout.LayoutParams(0,-1,1));
+            backButton=button("◀",()->rewind());backButton.setContentDescription(tr("step_back","Назад"));backButton.setEnabled(!competitive&&!busy&&!auto&&!path.isEmpty());if(!competitive)arrows.addView(backButton,new LinearLayout.LayoutParams(0,-1,1));
+            nextButton=button("▶",this::forward);nextButton.setContentDescription(tr("step_forward","Вперёд"));nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));if(!competitive)arrows.addView(nextButton,new LinearLayout.LayoutParams(0,-1,1));
             Button resume=button("▷",()->{paused=false;hold=false;render();schedule();});resume.setContentDescription(tr("resume","Продолжить"));resume.setEnabled(!busy&&!auto&&paused&&!done());arrows.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
             addButton(actions,tr("history","История ходов"),this::history);
         }
@@ -524,7 +533,15 @@ public final class TableActivity extends Activity {
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();load();
         }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
-    @Override protected void onResume(){super.onResume();foreground=true;if(sessionReady&&model!=null)render();schedule();}
+    @Override protected void onResume(){
+        super.onResume();foreground=true;
+        // The other mode may have changed shared appearance or speed settings.
+        android.content.SharedPreferences prefs=getSharedPreferences("table",0);
+        felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
+        trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
+        if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
+        if(sessionReady&&model!=null)render();schedule();
+    }
     @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
     @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){

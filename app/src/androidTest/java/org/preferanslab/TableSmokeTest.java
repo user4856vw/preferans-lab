@@ -167,6 +167,10 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(View.GONE,t.side.getVisibility());assertFalse(t.pinAnalysis);
             width[0]=t.board.getWidth();assertTrue(width[0]>0);before[0]=tableStateOnMain(t);
+            assertToolbarFits(t);
+            assertFalse("Hidden talon exported",t.shareText().contains("Прикуп"));
+            assertFalse("Private seed exported",t.shareText().contains(Long.toString(t.seed)));
+            assertFalse("Private analysis seed exported",t.shareText().contains(Long.toString(t.analysis)));
         });
         proof(c,"10-table-without-sidebar");
         toolbar("Подсказка").click();text("Закрепить панель анализа");proof(c,"11-on-demand-hint");closeDialog();
@@ -186,14 +190,41 @@ public class TableSmokeTest {
         toolbar("Тренировка").click();text("Выбрать контракт");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.competitive);assertEquals(0xff164936,t.felt);
-            assertTrue(t.autoStepDelay()>0&&t.autoTrickDelay()>0);
+            assertTrue(t.autoStepDelay()>0&&t.autoTrickDelay()>0);assertToolbarFits(t);
         });
         proof(c,"14-training-mode");
+        toolbar("Настройки").click();
+        UiScrollable settingsList=new UiScrollable(new UiSelector().scrollable(true).packageName(PKG));
+        settingsList.scrollIntoView(new UiSelector().text("Обычно"));text("Обычно").click();text("Медленно").click();
+        settingsList.scrollIntoView(new UiSelector().text("Зелёный"));text("Зелёный").click();text("Бордовый").click();
+        // Settings contains more options than fit on short landscape screens;
+        // the positive action is outside the scrolling content.
+        UiObject2 save=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
+        assertNotNull(save);save.click();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(2,t.autoSpeed);assertEquals(600,t.autoStepDelay());assertEquals(1200,t.autoTrickDelay());assertEquals(0xff633641,t.felt);
+        });
         toolbar("Игра").click();text("Сделать заявку");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());
+            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(2,t.autoSpeed);assertToolbarFits(t);
         });
         proof(c,"15-play-mode-restored");
+    }
+    private void assertToolbarFits(TableActivity t){
+        android.view.ViewGroup bar=(android.view.ViewGroup)t.heading.getParent();
+        Rect previous=new Rect();int previousRight=Integer.MIN_VALUE;
+        List<Button> buttons=new ArrayList<>();collectButtons(bar,buttons);
+        assertEquals("Menu, both modes, wizard, pulya, stats, share, settings",8,buttons.size());
+        for(Button b:buttons){
+            Rect rect=new Rect();
+            assertTrue("Toolbar button hidden: "+b.getContentDescription(),b.getGlobalVisibleRect(rect));
+            assertEquals("Toolbar button width clipped: "+b.getContentDescription(),b.getWidth(),rect.width());
+            assertEquals("Toolbar button height clipped: "+b.getContentDescription(),b.getHeight(),rect.height());
+            assertTrue("Toolbar buttons overlap: "+b.getContentDescription(),rect.left>=previousRight);
+            previousRight=rect.right;
+            if(b.getText().length()>0)assertTextFits(b);
+        }
+        assertTextFits(t.heading);
     }
     private String tableStateOnMain(TableActivity t){
         return t.seed+":"+t.analysis+":"+t.auction+":"+t.defence+":"+t.path+":"+t.discard+":"+t.selected+":"+t.declared+":"+Arrays.toString(t.pool)+":"+Arrays.toString(t.mountain)+":"+Arrays.deepToString(t.whists);
@@ -458,6 +489,7 @@ public class TableSmokeTest {
         device.findObject(By.desc(second)).click();device.waitForIdle();
         text("Подтвердить снос").click();
         proof(c,"03-table");
+        toolbar("Назад");toolbar("Вперёд");text("Авто");
         // Exercise the real asynchronous engine path, not only dialog navigation.
         toolbar("Подсказка").click();
         assertTrue("Hint result never reached dialog",device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемый ход")),90000));
