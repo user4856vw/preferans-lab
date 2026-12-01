@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study literature-vienna literature-gambit
       - name: Generate verified tables and benchmark
         shell: bash
         run: |
@@ -19,8 +19,11 @@ jobs:
           build/packed-study endgames
           lscpu | tee vienna-results.txt
           build/literature-vienna endgames | tee -a vienna-results.txt
-          cat vienna-results.txt >> "$GITHUB_STEP_SUMMARY"
+          PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-gambit --benchmark | tee gambit-results.txt
+          cat vienna-results.txt gambit-results.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: literature-vienna-results
-          path: vienna-results.txt
+          path: |
+            vienna-results.txt
+            gambit-results.txt
