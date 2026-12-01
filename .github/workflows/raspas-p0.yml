@@ -1,0 +1,25 @@
+name: Raspas P0 correctness
+on:
+  push:
+    branches: ['research/raspas-rollout-p0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target raspas-rollout-tests competitive-tests
+      - run: |
+          set -o pipefail
+          build/raspas-rollout-tests | tee boundary.txt
+          build/competitive-tests | tee rules.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raspas-p0-evidence
+          path: |
+            boundary.txt
+            rules.txt

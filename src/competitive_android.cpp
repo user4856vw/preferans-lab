@@ -1,4 +1,5 @@
 #include "competitive.hpp"
+#include "raspas_rollout.hpp"
 #include "training.hpp"
 #include <jni.h>
 #include <sstream>
@@ -53,13 +54,26 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         }
         if(a.owner<0){
             if(dead||declared!=-1||!whists.empty())throw std::invalid_argument("raspas cannot have contract");
-            auto r=c::raspas(d,convention);for(int card:moves)c::play_raspas(r,card);
+            auto replay=raspas_rollout::replay(d,convention,moves);const auto& r=replay.r;
             bool done=r.played==30;unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
-            int card=action&&!done&&(action==2||r.p.next()==0)?c::raspas_bot(r):-2;
+            int card=-2;raspas_rollout::Result result;bool fallback=false;
+            if(action&&!done&&(action==2||r.p.next()==0)){
+                card=c::raspas_bot(r);
+                try{
+                    std::mt19937_64 rng(static_cast<std::uint64_t>(analysis));
+                    for(unsigned i=0;i<moves.size();++i)rng();
+                    result=raspas_rollout::decide(replay,samples,rng());card=result.card;
+                }catch(const std::exception&){fallback=true;}
+            }
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
             o<<",\"raspas\":true,\"talonCard\":"<<(!c::rostov(convention)&&trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
             playing(o,r.p,r.tricks,r.last,r.last_leader,r.last_winner,r.p.next()==0?c::legal_raspas(r):0,done,false,-1);
-            if(done)ledger(o,c::raspas_settlement(r,streak,hills));o<<",\"analysisCount\":0,\"analysisExact\":false,\"analysis\":[]";order(r.p.hand[0]);
+            if(done)ledger(o,c::raspas_settlement(r,streak,hills));
+            o<<",\"raspasFallback\":"<<(fallback?"true":"false")<<",\"analysisCount\":"<<result.worlds<<",\"analysisExact\":"<<(result.exact?"true":"false")<<",\"analysis\":[";
+            bool first=true;if(action==1&&result.worlds)for(Mask m=c::legal_raspas(r);m;m&=m-1){
+                int k=std::countr_zero(m);if(!first)o<<',';first=false;
+                o<<"{\"card\":"<<k<<",\"mean\":"<<double(result.sum[k])/result.worlds<<'}';
+            }o<<']';order(r.p.hand[0]);
             return finish();
         }
         int dec=a.owner,b=a.high;
