@@ -15,7 +15,7 @@ import java.util.concurrent.*;
 
 public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
-    private static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
+    static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
     static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
     static String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action){
         return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
@@ -408,9 +408,11 @@ public final class TableActivity extends Activity {
             runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
                 if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
-                else{usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n"+n+" "+tr("samples","раскладов")+"\n\n");
-                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/n):"").append('\n');}
-                    text.append("\n").append(tr("estimate_note","Оценка по возможным раскладам, не гарантия."));detail.setText(text);LabStats.increment(this,"training/closed/analyses");}
+                else{usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
+                    int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
+                    if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
+                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
+                    if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Точный перебор при равных весах раскладов; оценка при известных картах, не гарантия."):tr("estimate_note","Оценка по возможным раскладам, не гарантия."));detail.setText(text);LabStats.increment(this,"training/closed/analyses");}
             });
         });
     }

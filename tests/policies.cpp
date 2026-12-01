@@ -17,10 +17,24 @@ int main(){
         auto p=training_deal(rng(),size,std::min(mode,no_trump),mode==5);auto q=p;std::vector<int> path;
         while(legal(q)){
             auto info=training_information(p,path,q.next());PreparedSampler sampler(info);
+            // The hybrid fallback must reproduce every legacy estimator field
+            // with the same seed, including integer multiplicities.
+            for(unsigned budget:{1u,8u,32u,128u}){
+                if(sampler.world_count()<=budget)continue;
+                auto a=training_estimates(info,budget,42,0);
+                auto b=world_estimates(info,budget,42,0,true);
+                check(!b.exact&&b.worlds==budget&&a.size()==b.estimates.size());
+                for(unsigned j=0;j<a.size();++j){
+                    auto l=a[j],r=b.estimates[j];
+                    check(l.card==r.card&&l.mean==r.mean&&l.votes==r.votes&&l.zero==r.zero&&l.histogram==r.histogram);
+                }
+            }
             if(sampler.world_count()<=128){
                 auto a=world_estimates(info,128,42,0,true),b=world_estimates(info,128,99,0,true);
                 check(a.exact&&a.worlds==sampler.world_count()&&a.estimates.size()==b.estimates.size());
-                for(unsigned j=0;j<a.estimates.size();++j){auto r=a.estimates[j];check(r.histogram==b.estimates[j].histogram&&r.zero==b.estimates[j].zero&&r.votes==b.estimates[j].votes);
+                auto boundary=world_estimates(info,static_cast<unsigned>(sampler.world_count()),42,0,true);
+                check(boundary.exact&&boundary.worlds==a.worlds);
+                for(unsigned j=0;j<a.estimates.size();++j){auto r=a.estimates[j];check(r.histogram==b.estimates[j].histogram&&r.zero==b.estimates[j].zero&&r.votes==b.estimates[j].votes&&r.mean==b.estimates[j].mean&&r.histogram==boundary.estimates[j].histogram);
                     check(std::accumulate(r.histogram.begin(),r.histogram.end(),0u)==a.worlds);}
             }
             int c=std::countr_zero(legal(q));path.push_back(c);q=play(q,c).first;

@@ -4,6 +4,10 @@
 set -u
 mkdir -p ui-proof test-evidence/resources test-evidence/gameplay
 adb shell rm -rf /data/local/tmp/preferans-ui-proof
+# Android first-use immersive education intercepts actual touch events on
+# fresh emulators. Acknowledge it in the test fixture, not production.
+adb shell settings put secure immersive_mode_confirmations confirmed || exit 1
+adb shell settings get secure immersive_mode_confirmations | tee ui-proof/immersive-confirmation.txt
 gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.DeviceResourceTest
 resource_rc=$?
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/resources/ || true

@@ -47,10 +47,9 @@ InformationSet training_information(const Position& initial,const std::vector<in
     for(int i=0;i<seats;++i)x.remaining[i]=std::popcount(p.hand[i]);
     return x;
 }
-std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigned n,std::uint64_t seed,int taken){
-    if(n==0||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid training evaluation");
+// The caller owns the prepared support; the fallback must not build it again.
+static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,const PreparedSampler& sampler,unsigned n,std::uint64_t seed,int taken){
     std::mt19937_64 rng(seed);
-    PreparedSampler sampler(x);
     std::vector<TrainingEstimate> result;
     // Each distinct sampled world is solved once. Repeated draws still count
     // with their original multiplicity; RNG and estimator remain unchanged.
@@ -83,10 +82,15 @@ std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigne
     for(auto& r:result)r.mean/=n;
     return result;
 }
+std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigned n,std::uint64_t seed,int taken){
+    if(n==0||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid training evaluation");
+    PreparedSampler sampler(x);
+    return sampled_estimates(x,sampler,n,seed,taken);
+}
 WorldEstimate world_estimates(const InformationSet& x,unsigned budget,std::uint64_t seed,int taken,bool enumerate_small){
     if(!budget||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid world evaluation");
     PreparedSampler sampler(x);
-    if(!enumerate_small||sampler.world_count()>budget)return {training_estimates(x,budget,seed,taken),budget,sampler.world_count()==1};
+    if(!enumerate_small||sampler.world_count()>budget)return {sampled_estimates(x,sampler,budget,seed,taken),budget,sampler.world_count()==1};
     unsigned n=static_cast<unsigned>(sampler.world_count());WorldEstimate out;out.worlds=n;out.exact=true;
     for(unsigned i=0;i<n;++i){
         auto moves=evaluate(sampler.at(i));if(moves.empty())throw std::invalid_argument("finished position");

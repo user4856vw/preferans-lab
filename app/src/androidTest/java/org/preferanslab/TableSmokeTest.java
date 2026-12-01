@@ -38,7 +38,12 @@ public class TableSmokeTest {
         }
         return null;
     }
+    private void dismissFullscreenEducation(){
+        UiObject2 confirmation=device.findObject(By.pkg("com.android.systemui").text("Got it"));
+        if(confirmation!=null){confirmation.click();device.waitForIdle();assertTrue("Full-screen education still visible",device.wait(Until.gone(By.pkg("com.android.systemui").text("Got it")),5000));}
+    }
     private UiObject2 contractCell(String s) throws UiObjectNotFoundException {
+        dismissFullscreenEducation();
         UiObject2 container=device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000);
         assertNotNull("Contract grid missing",container);
         int[] dimensions=new int[2];
@@ -117,6 +122,33 @@ public class TableSmokeTest {
         assertEquals(0,r.getLong("talon"));assertEquals(-1,r.getInt("talonCard"));assertTrue(r.getBoolean("raspas"));
         JSONObject l=new JSONObject(TableActivity.profileState(123,456,0,empty,0,-1,empty,empty,8,true,0,2,1,heap));
         assertEquals(5,l.getJSONArray("allowed").getInt(1));
+    }
+    private void checkAnalysis(JSONObject r,int count,boolean exact) throws Exception {
+        assertEquals(count,r.getInt("analysisCount"));assertEquals(exact,r.getBoolean("analysisExact"));
+        JSONArray a=r.getJSONArray("analysis");assertTrue(a.length()>0);
+        for(int i=0;i<a.length();++i){JSONObject m=a.getJSONObject(i);
+            assertTrue(m.getInt("zero")>=0&&m.getInt("zero")<=count);
+            assertTrue(m.getInt("votes")>=0&&m.getInt("votes")<=count);}
+    }
+    @Test public void hybridAnalysisMetadata() throws Exception {
+        assertTrue(LabApplication.awaitEndgames(60));
+        int[] empty={};long seed=20261201,analysis=123;
+        // A closed opening is much larger than eight worlds.
+        JSONObject prep=new JSONObject(TableActivity.state(seed,analysis,0,5,0,empty,8,false,0));
+        long h=prep.getLong("own"),dead=Long.lowestOneBit(h);dead|=Long.lowestOneBit(h&~dead);
+        JSONObject sampled=new JSONObject(TableActivity.state(seed,analysis,0,5,dead,empty,8,false,1));
+        checkAnalysis(sampled,8,false);
+        // Open defence after a defender's opening gives the declarer a unique world.
+        prep=new JSONObject(TableActivity.state(seed,analysis,2,5,0,empty,8,true,0));
+        h=prep.getLong("own");dead=Long.lowestOneBit(h);dead|=Long.lowestOneBit(h&~dead);
+        JSONObject lead=new JSONObject(TableActivity.state(seed,analysis,2,5,dead,empty,8,true,2));
+        int c=lead.getInt("recommendation");assertTrue(c>=0&&c<32);
+        JSONObject exact=new JSONObject(TableActivity.state(seed,analysis,2,5,dead,new int[]{c},8,true,1));
+        checkAnalysis(exact,1,true);
+        JSONObject cp=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{0,-1,-1},0,-1,empty,empty,8,false,0));
+        h=cp.getLong("own");dead=Long.lowestOneBit(h);dead|=Long.lowestOneBit(h&~dead);
+        JSONObject ce=new JSONObject(TableActivity.competitiveState(seed,analysis,0,new int[]{0,-1,-1},dead,0,new int[]{1,1},empty,8,false,1));
+        checkAnalysis(ce,8,false);
     }
     @Test public void competitiveInformationBoundary() throws Exception {
         assertTrue(LabApplication.awaitEndgames(60));
