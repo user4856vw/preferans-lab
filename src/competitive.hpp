@@ -2,6 +2,7 @@
 #include "table_game.hpp"
 #include "misere_selection.hpp"
 #include <array>
+#include <algorithm>
 namespace pref::competitive {
 // Bid order: 6S,6C,6D,6H,6NT ... 8NT, misere, 9S ... 10NT.
 constexpr int pass=-1,misere_bid=15,last_bid=25;
@@ -13,9 +14,12 @@ inline int rank(int l,int m){
     if(l<6||l>10||m<0||m>4)throw std::invalid_argument("invalid contract");
     int i=0;while(suit_order[i]!=m)++i;return 5*(l-6)+i+(l>=9);
 }
+enum class Convention {Sochi=0,Rostov=1,Leningrad=2};
+inline bool rostov(Convention c){return c==Convention::Rostov;}
+inline bool leningrad(Convention c){return c==Convention::Leningrad;}
 struct Auction {
-    int first,turn,high=-1,owner=-1;unsigned passed=0,spoken=0,misere_called=0;bool finished=false;
-    explicit Auction(int leader):first(leader),turn(leader){if(leader<0||leader>=3)throw std::invalid_argument("invalid first hand");}
+    int first,turn,high=-1,owner=-1,min_bid=0;unsigned passed=0,spoken=0,misere_called=0;bool finished=false;
+    explicit Auction(int leader,int minimum=0):first(leader),turn(leader),min_bid(minimum){if(leader<0||leader>=3||minimum<0||minimum>10)throw std::invalid_argument("invalid first hand");}
     bool allowed(int b)const{
         if(finished||b<pass||b>last_bid)return false;
         if(b==pass)return true;
@@ -23,7 +27,7 @@ struct Auction {
         if(b==misere_bid)return !(spoken&(1u<<turn))&&high<misere_bid;
         if(b==high)return owner>=0&&owner!=turn&&(turn-first+3)%3<(owner-first+3)%3&&high!=misere_bid;
         // Ordinary auction proceeds one rung at a time; nine overcalls misere.
-        return b==high+1+(high==misere_bid-1);
+        return b==(high<0?min_bid:high+1+(high==misere_bid-1));
     }
     void say(int b){
         if(!allowed(b))throw std::invalid_argument("illegal auction bid");
@@ -71,31 +75,38 @@ inline int norm(int l){return l==6?4:l==7?2:1;}
 inline bool whist_bot(Mask own,int b){return strength(own,mode(b))>= (level(b)==6?11:level(b)==7?8:5);}
 struct Ledger {std::array<int,3> pool{},mountain{};std::array<std::array<int,3>,3> whists{};};
 // Sochi-style responsible, non-gentlemanly whist, no pool closure here.
-inline Ledger settlement(int dec,int b,unsigned whist,const std::array<int,3>& tricks,bool played){
+inline Ledger settlement(int dec,int b,unsigned whist,const std::array<int,3>& tricks,bool played,Convention convention=Convention::Sochi){
     Ledger r;int t=tricks[dec];
-    if(b==misere_bid){if(t==0)r.pool[dec]=10;else r.mountain[dec]=10*t;return r;}
-    int l=level(b),price=2*(l-5);
+    if(b==misere_bid){if(t==0)r.pool[dec]=10;else r.mountain[dec]=(leningrad(convention)?20:10)*t;return r;}
+    int l=level(b),price=2*(l-5),stake=price*(leningrad(convention)?2:1);
+    int liability=convention==Convention::Sochi?stake:stake/2;
+    int consolation=rostov(convention)?10:stake;
     if(!played){r.pool[dec]=price;return r;}
     int shortfall=std::max(0,l-t);
-    if(!shortfall)r.pool[dec]=price;else r.mountain[dec]=price*shortfall;
+    if(!shortfall)r.pool[dec]=price;else r.mountain[dec]=stake*shortfall;
     int count=std::popcount(whist),def=10-t;
     for(int i=0;i<3;++i)if(i!=dec){
-        r.whists[i][dec]=price*shortfall;
-        if(whist&(1u<<i))r.whists[i][dec]+=price*(count==1?def:tricks[i]);
+        r.whists[i][dec]=consolation*shortfall;
+        if(whist&(1u<<i))r.whists[i][dec]+=stake*(count==1?def:tricks[i]);
     }
-    if(def<norm(l)){
-        if(count==1)r.mountain[std::countr_zero(whist)]+=price*(norm(l)-def);
-        else if(count==2&&l<=7){for(int i=0;i<3;++i)if(i!=dec)r.mountain[i]+=price*std::max(0,norm(l)/2-tricks[i]);}
-        else if(count==2)r.mountain[(dec+2)%3]+=price*(norm(l)-def);
+    if(convention!=Convention::Sochi&&shortfall&&count==1){
+        // Gentleman whist: split the entire defensive entry, including consolation.
+        int a=(dec+1)%3,b=(dec+2)%3;int total=r.whists[a][dec]+r.whists[b][dec];
+        r.whists[a][dec]=r.whists[b][dec]=total/2;
+    }
+    if(count&&def<norm(l)){
+        if(count==1)r.mountain[std::countr_zero(whist)]+=liability*(norm(l)-def);
+        else if(count==2&&l<=7){for(int i=0;i<3;++i)if(i!=dec)r.mountain[i]+=liability*std::max(0,norm(l)/2-tricks[i]);}
+        else if(count==2)r.mountain[(dec+2)%3]+=liability*(norm(l)-def);
     }
     return r;
 }
 // All-pass is a distinct three-way objective, not misere against two partners.
-struct Raspas {Position p;std::array<int,3> tricks{};std::vector<int> last;int last_leader=-1,last_winner=-1;unsigned played=0;int first=0;std::array<int,2> talon{};};
-inline Raspas raspas(const TableDeal& d){
-    Raspas r;r.p.hand=d.hands;r.p.leader=r.first=d.leader;r.talon={d.own_order.at(10),d.own_order.at(11)};return r;
+struct Raspas {Position p;std::array<int,3> tricks{};std::vector<int> last;int last_leader=-1,last_winner=-1;unsigned played=0;int first=0;Convention convention=Convention::Sochi;std::array<int,2> talon{};};
+inline Raspas raspas(const TableDeal& d,Convention convention=Convention::Sochi){
+    Raspas r;r.convention=convention;r.p.hand=d.hands;r.p.leader=r.first=d.leader;r.talon={d.own_order.at(10),d.own_order.at(11)};return r;
 }
-inline int led_suit(const Raspas& r){unsigned t=r.played/3;return t<2?r.talon[t]/8:r.p.table.empty()?-1:r.p.table[0]/8;}
+inline int led_suit(const Raspas& r){unsigned t=r.played/3;return t<2&&!rostov(r.convention)?r.talon[t]/8:r.p.table.empty()?-1:r.p.table[0]/8;}
 inline Mask legal_raspas(const Raspas& r){
     Mask h=r.p.hand[r.p.next()];int s=led_suit(r);Mask f=s<0?0:h&(Mask{255}<<(s*8));return f?f:h;
 }
@@ -108,7 +119,7 @@ inline void play_raspas(Raspas& r,int c){
         // If nobody has the talon suit, first played suit determines winner.
         if(r.p.table[w]/8!=led){w=0;for(int i=1;i<3;++i)if(r.p.table[i]/8==r.p.table[0]/8&&r.p.table[i]<r.p.table[w])w=i;}
         r.last_leader=r.p.leader;r.last_winner=(r.p.leader+w)%3;r.last=r.p.table;++r.tricks[r.last_winner];r.p.table.clear();
-        r.p.leader=r.played<9?r.first:r.last_winner;
+        r.p.leader=r.played<9&&!rostov(r.convention)?r.first:r.last_winner;
     }
 }
 inline int raspas_bot(const Raspas& r){
@@ -119,5 +130,26 @@ inline int raspas_bot(const Raspas& r){
         if(q>score){score=q;best=c;}}
     return best;
 }
-inline Ledger raspas_settlement(const Raspas& r){Ledger l;for(int i=0;i<3;++i){l.mountain[i]=r.tricks[i];if(!r.tricks[i])l.pool[i]=1;}return l;}
+inline Ledger raspas_settlement(const Raspas& r,unsigned streak=0,const std::array<int,3>& mountain={}){
+    Ledger l;
+    if(rostov(r.convention)){
+        int best=*std::min_element(r.tricks.begin(),r.tricks.end());
+        int winners=std::count(r.tricks.begin(),r.tricks.end(),best);
+        for(int i=0;i<3;++i)if(r.tricks[i]==best){
+            if(!best)l.pool[i]=1;
+            for(int j=0;j<3;++j)if(r.tricks[j]>best)l.whists[i][j]=5*r.tricks[j]/winners;
+        }
+    }else{
+        int price=leningrad(r.convention)?2*(1+std::min(streak,2u)):1;
+        for(int i=0;i<3;++i){
+            l.mountain[i]=price*r.tricks[i];
+            if(!r.tricks[i]){
+                if(leningrad(r.convention)){
+                    int credit=std::min(price,mountain[i]);l.mountain[i]=-credit;l.pool[i]=price-credit;
+                }else l.pool[i]=1;
+            }
+        }
+    }
+    return l;
+}
 }

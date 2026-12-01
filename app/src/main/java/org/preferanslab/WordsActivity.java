@@ -54,7 +54,7 @@ public final class WordsActivity extends Activity {
         defaults.put("opponent","Соперник");
         defaults.put("opponent_turn","Ход соперника");
         defaults.put("play_table","Игровой стол");
-        defaults.put("preview_note","0.4.1 · Сочи: сохранение раздачи и записи. Экспериментальные соперники; окончательный расчёт пули в разработке.");
+        defaults.put("preview_note","0.4.2 · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке.");
         defaults.put("recommended","Рекомендуемый ход");
         defaults.put("research","Исследовательская консоль");
         defaults.put("samples","раскладов");
@@ -109,6 +109,14 @@ public final class WordsActivity extends Activity {
         defaults.put("practice_table","Учебный стол");
         defaults.put("device_resources","Устройство и нагрузка");
         defaults.put("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");
+        defaults.put("sochi","Сочи");
+        defaults.put("rostov","Ростов");
+        defaults.put("leningrad","Ленинград");
+        defaults.put("speed_fast","Быстро · 350 мс");
+        defaults.put("speed_normal","Обычно · 850 мс");
+        defaults.put("speed_slow","Медленно · 1500 мс");
+        defaults.put("trick_winner","Взятка");
+        defaults.put("choose_profile","Конвенция");
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(16,16,16,16);setContentView(l);
         TextView t=new TextView(this);t.setText("Редактируйте значения, не меняя ключи. JSON можно копировать и переносить между устройствами. / Edit values, keep keys.");l.addView(t);
         editor=new EditText(this);editor.setGravity(android.view.Gravity.TOP);editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);editor.setTextSize(13);l.addView(editor,new LinearLayout.LayoutParams(-1,0,1));

@@ -25,6 +25,13 @@ public class TableSmokeTest {
         assertTrue(s.cpuLimit>=1);assertTrue(s.memoryLimit>=1);assertEquals(1,s.workers);
         assertTrue(s.report().contains("Private TT per solver"));
     }
+    @Test public void profilesInformationBoundary() throws Exception {
+        int[] empty={},heap={0,0,0};
+        JSONObject r=new JSONObject(TableActivity.profileState(123,456,0,new int[]{-1,-1,-1},0,-1,empty,empty,8,true,0,1,0,heap));
+        assertEquals(0,r.getLong("talon"));assertEquals(-1,r.getInt("talonCard"));assertTrue(r.getBoolean("raspas"));
+        JSONObject l=new JSONObject(TableActivity.profileState(123,456,0,empty,0,-1,empty,empty,8,true,0,2,1,heap));
+        assertEquals(5,l.getJSONArray("allowed").getInt(1));
+    }
     @Test public void competitiveInformationBoundary() throws Exception {
         assertTrue(LabApplication.awaitEndgames(60));
         int[] empty={};long seed=20261201,analysis=123;
@@ -49,7 +56,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
-        text("Игровой стол").click();
+        text("Игровой стол").click();text("Сочи").click();
         text("Сделать заявку").click();proof(c,"05-competitive-auction");
         text("6 ♠").click();
         // Keep passing if the bots contest the auction. The human can
@@ -79,7 +86,7 @@ public class TableSmokeTest {
         proof(c,"07-competitive-settlement");text("Пуля · гора · висты").click();proof(c,"08-score-sheet");text("Закрыть").click();
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(before.getBoolean("recorded"));assertEquals(1,before.getJSONArray("rounds").length());
-        device.pressBack();text("Игровой стол").click();text("Следующая раздача");
+        device.pressBack();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
         JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         for(String k:new String[]{"seed","path","pool","mountain","whists","rounds","recorded"})assertEquals(before.get(k).toString(),after.get(k).toString());
         proof(c,"09-restored-settlement");

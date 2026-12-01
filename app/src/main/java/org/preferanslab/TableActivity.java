@@ -16,7 +16,14 @@ import java.util.concurrent.*;
 public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
     private static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
-    static native String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action);
+    static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
+    static String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action){
+        return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
+    }
+    int profile=0,streak=0,trickDelay=850;
+    int[] initialMountain=new int[3];
+    String profileName(){return new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")}[profile];}
+    String sessionName(){return profile==0?SESSION:SESSION+"_"+profile;}
     boolean competitive=true;
     int declared=-1,dealNumber=0,sideWidth=208;
     final ArrayList<Integer> auction=new ArrayList<>(),defence=new ArrayList<>();
@@ -46,6 +53,7 @@ public final class TableActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         competitive=getIntent().getBooleanExtra("competitive",true);
+        profile=competitive?Math.max(0,Math.min(2,getIntent().getIntExtra("profile",0))):0;
         getWindow().getDecorView();
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
@@ -57,7 +65,7 @@ public final class TableActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         android.content.SharedPreferences p=getSharedPreferences("table",0);
         String o=p.getString("suits","0123");if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
-        grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);
+        grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);
         sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));
         LinearLayout root=new LinearLayout(this);root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
         if(Build.VERSION.SDK_INT>=30){
@@ -76,7 +84,7 @@ public final class TableActivity extends Activity {
         heading=label("",17,GOLD);heading.setGravity(Gravity.CENTER);bar.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
         Button prefs=button("⚙",this::settings);bar.addView(prefs,new LinearLayout.LayoutParams(dp(42),-1));
         board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
-        status=label("",14,IVORY);status.setGravity(Gravity.CENTER);left.addView(status,new LinearLayout.LayoutParams(-1,dp(26)));
+        status=label("",14,IVORY);status.setGravity(Gravity.CENTER);status.setSingleLine(true);status.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);left.addView(status,new LinearLayout.LayoutParams(-1,dp(26)));
         HorizontalScrollView hs=new HorizontalScrollView(this);hs.setFillViewport(true);hs.setHorizontalScrollBarEnabled(false);
         hand=new LinearLayout(this);hand.setGravity(Gravity.CENTER);hs.addView(hand,new HorizontalScrollView.LayoutParams(-2,-1));left.addView(hs,new LinearLayout.LayoutParams(-1,dp(88)));
         side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));root.addView(side,new LinearLayout.LayoutParams(dp(sideWidth),-1));
@@ -93,6 +101,11 @@ public final class TableActivity extends Activity {
     void fresh(boolean rotate){
         sessionReady=true;
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
+        if(rotate&&model!=null&&done()){
+            if(raspas())streak=Math.min(2,streak+1);
+            else if(mode!=5&&model.optJSONObject("settlement")!=null&&model.optJSONObject("settlement").optJSONArray("pool").optInt(declarer())>0)streak=0;
+        }
+        initialMountain=mountain.clone();
         dealNumber++;auction.clear();defence.clear();declared=-1;
         seed=rng.nextLong();analysis=rng.nextLong();mode=-1;discard=selected=0;path.clear();branches.clear();detail.setText("");load();
     }
@@ -105,7 +118,7 @@ public final class TableActivity extends Activity {
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
-    JSONObject read(int action)throws Exception{return new JSONObject(competitive?competitiveState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
+    JSONObject read(int action)throws Exception{return new JSONObject(competitive?profileState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(competitive){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return competitive?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
@@ -115,7 +128,7 @@ public final class TableActivity extends Activity {
     static final String SESSION="competitive_session";
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
-        j.put("version",1).put("seed",seed).put("analysis",analysis).put("leader",leader)
+        j.put("version",1).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
          .put("open",open).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
@@ -126,7 +139,7 @@ public final class TableActivity extends Activity {
         if(!competitive||!sessionReady||model==null)return;
         try{
             // One transaction: history and ledger cannot be persisted separately.
-            if(!getSharedPreferences(SESSION,0).edit().putString("state",snapshot().toString()).commit())
+            if(!getSharedPreferences(sessionName(),0).edit().putString("state",snapshot().toString()).commit())
                 throw new IllegalStateException("commit failed");
         }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
             status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
@@ -140,9 +153,11 @@ public final class TableActivity extends Activity {
         for(int i=0;i<out.length;i++){out[i]=a.getInt(i);if(out[i]<0)throw new JSONException("negative total");}
     }
     boolean restoreSession(){
-        String raw=getSharedPreferences(SESSION,0).getString("state",null);if(raw==null)return false;
+        String raw=getSharedPreferences(sessionName(),0).getString("state",null);if(raw==null)return false;
         try{
-            JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1)throw new JSONException("unknown snapshot version");
+            JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
+            streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
+            if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
             seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
             declared=j.getInt("declared");discard=j.getLong("discard");selected=j.getLong("selected");
             open=j.getBoolean("open");finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
@@ -168,7 +183,7 @@ public final class TableActivity extends Activity {
     }
     void resetPool(){
         Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
-        rounds=new JSONArray();dealNumber=0;leader=0;model=null;fresh(false);
+        rounds=new JSONArray();dealNumber=0;leader=0;streak=0;model=null;fresh(false);
     }
     void confirmNewPool(){
         new AlertDialog.Builder(this).setTitle(tr("new_pool","Новая пуля"))
@@ -199,20 +214,23 @@ public final class TableActivity extends Activity {
         }
         TextView note=label(tr("ledger_note","Накопительная запись; закрытие и окончательный расчёт пули ещё не реализованы."),12,MUTED);note.setPadding(0,dp(8),0,dp(4));l.addView(note);
         ScrollView scroll=new ScrollView(this);scroll.addView(l);
-        new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setView(scroll)
+        new AlertDialog.Builder(this).setTitle(profileName()+" · "+tr("pool_table","Пуля · гора · висты")).setView(scroll)
           .setNeutralButton(tr("new_pool","Новая пуля"),(d,w)->confirmNewPool()).setPositiveButton(tr("close","Закрыть"),null).show();
     }
     String triple(JSONArray a){return a==null?"—":a.optInt(0)+" / "+a.optInt(1)+" / "+a.optInt(2);}
     void recordCompetitive(){
-        if(finishedRecorded)return;JSONObject l=model.optJSONObject("settlement");if(l==null)return;
+        if(finishedRecorded){if(rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));return;}JSONObject l=model.optJSONObject("settlement");if(l==null)return;
         JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain"),w=l.optJSONArray("whists");
         if(p==null||m==null||w==null)return;
         try{
-            JSONObject row=new JSONObject().put("number",dealNumber).put("contract",contract()).put("settlement",l);
+            JSONObject row=new JSONObject().put("number",dealNumber).put("contract",contract()).put("settlement",l)
+                .put("id",Long.toHexString(seed)+":"+Long.toHexString(analysis)).put("profile",profile).put("bid",model.optInt("bid",-1))
+                .put("declarer",declarer()).put("tricks",model.getJSONArray("tricks")).put("unplayed",model.optBoolean("unplayed"))
+                .put("whistMask",model.optInt("whistMask")).put("category",usedAuto?"auto":usedHint?"assisted":"manual");
             for(int i=0;i<3;i++){pool[i]+=p.getInt(i);mountain[i]+=m.getInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.getJSONArray(i).getInt(j);}
             rounds.put(row);finishedRecorded=true;
             saveSession();
-            LabStats.increment(this,"competitive/"+(usedAuto?"auto":usedHint?"assisted":"manual")+"/completed");
+            LabStats.recordRound(this,row);
         }catch(JSONException ex){throw new IllegalStateException(ex);}
     }
     boolean done(){return model!=null&&model.optBoolean("done");}
@@ -228,7 +246,7 @@ public final class TableActivity extends Activity {
     }
     void render(){
         if(model==null)return;
-        heading.setText(contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
+        heading.setText((competitive?profileName()+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);heading.setSingleLine(true);heading.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         hand.removeAllViews();actions.removeAllViews();
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
@@ -244,7 +262,7 @@ public final class TableActivity extends Activity {
         if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
         if(competitive&&phase()==0){
             status.setText(busy?tr("thinking","Расчёт хода…"):next()==0?tr("your_bid","Ваше слово"):player(next())+" · "+tr("auction","Торговля"));
-            detail.setText(tr("sochi_profile","Сочи · торговля")+"\n"+tr("current_bid","Старшая заявка")+": "+bidName(model.optInt("bid",-1))+"\n"+tr("first_hand","Первая рука")+": "+player(leader));
+            detail.setText(profileName()+" · "+tr("auction","Торговля")+"\n"+tr("current_bid","Старшая заявка")+": "+bidName(model.optInt("bid",-1))+"\n"+tr("first_hand","Первая рука")+": "+player(leader));
             if(next()==0&&!busy){
                 addButton(actions,tr("make_bid","Сделать заявку"),this::chooseContract);
                 int high=model.optInt("bid",-1);
@@ -316,7 +334,7 @@ public final class TableActivity extends Activity {
         final int margin=dp(2), padding=dp(12);
         // All 26 contract cells share the exact same pixel dimensions and shape.
         final int width=Math.min(dp(90),(dialogWidth-2*padding-10*margin-dp(32))/5);
-        final int height=dp(38);
+        final int height=dp(Math.max(28,Math.min(38,(getResources().getConfiguration().screenHeightDp-110)/6)));
         LinearLayout l=vertical();l.setPadding(padding,dp(4),padding,dp(4));
         TextView prompt=label(tr("contract_grid_prompt","Выберите число взяток и козырь"),14,0xff29384b);
         prompt.setGravity(Gravity.CENTER);l.addView(prompt);
@@ -354,7 +372,7 @@ public final class TableActivity extends Activity {
     void append(int c){
         branches.computeIfAbsent(path.toString(),k->new LinkedHashSet<>()).add(c);path.add(c);detail.setText("");
         try{model=read(0);syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
-            if(hold){int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?160:850);}
+            if(hold){int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?160:trickDelay);}
             else schedule();
         }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
     }
@@ -378,8 +396,8 @@ public final class TableActivity extends Activity {
             auto=false;paused=true;render();detail.setText(tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов."));saveSession();return;
         }
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;
-        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared;final boolean op=open;
-        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(competitive?competitiveState(ds,as,ld,ab,dd,dc,df,hist,n,op,action):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
+        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open;
+        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(competitive?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
             final JSONObject r=result;final String error=err;
             runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
                 if(error!=null){auto=false;paused=true;render();detail.setText(error);return;}
@@ -402,11 +420,12 @@ public final class TableActivity extends Activity {
         ArrayList<String> permutations=new ArrayList<>();ArrayList<String> ids=new ArrayList<>();for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++)for(int d=0;d<4;d++)if(a!=b&&a!=c&&a!=d&&b!=c&&b!=d&&c!=d){permutations.add(suits[a]+" "+suits[b]+" "+suits[c]+" "+suits[d]);ids.add(""+a+b+c+d);}
         Spinner suit=new Spinner(this);suit.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,permutations));suit.setSelection(ids.indexOf(""+order[0]+order[1]+order[2]+order[3]));l.addView(suit);
         Spinner budget=new Spinner(this);budget.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"8","32","128"}));budget.setSelection(samples==8?0:samples==128?2:1);l.addView(budget);
+        Spinner delay=new Spinner(this);delay.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("speed_fast","Быстро · 350 мс"),tr("speed_normal","Обычно · 850 мс"),tr("speed_slow","Медленно · 1500 мс")}));delay.setSelection(trickDelay==350?0:trickDelay==1500?2:1);l.addView(delay);
         Spinner surface=new Spinner(this);surface.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("green","Зелёный"),tr("blue","Синий"),tr("wine","Бордовый")}));int[] palette={0xff164936,0xff22465f,0xff633641};surface.setSelection(felt==palette[1]?1:felt==palette[2]?2:0);l.addView(surface);
         ScrollView scroll=new ScrollView(this);scroll.addView(l);
         new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
-            grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=new int[]{8,32,128}[budget.getSelectedItemPosition()];felt=palette[surface.getSelectedItemPosition()];
-            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).apply();load();
+            grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=new int[]{8,32,128}[budget.getSelectedItemPosition()];felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];
+            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).apply();load();
         }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
     @Override protected void onResume(){super.onResume();foreground=true;if(sessionReady&&model!=null)render();schedule();}
@@ -458,6 +477,7 @@ public final class TableActivity extends Activity {
                 }else text(c,tr("talon","Прикуп")+": "+names(model.optLong("talon")),w/2,h*.57f,dp(16),GOLD);
             }
             else if(table==null||table.length()==0)text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
+            if(hold&&model.optInt("lastWinner",-1)>=0)text(c,tr("trick_winner","Взятка")+": "+player(model.optInt("lastWinner")),w*.5f,bottom+dp(3),dp(11),GOLD);
             if(raspas()&&model.optInt("talonCard",-1)>=0)text(c,tr("talon","Прикуп")+": "+cardName(model.optInt("talonCard")),w*.5f,top+dp(12),dp(12),GOLD);
             String ownRole=competitive&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):"";
             if(competitive&&phase()==0){JSONArray calls=model.optJSONArray("calls");ownRole=" · "+bidName(calls==null?-2:calls.optInt(0,-2));}

@@ -31,12 +31,16 @@ void playing(std::ostream& o,const Position& p,const std::array<int,3>& tricks,c
      <<",\"done\":"<<(done?"true":"false")<<",\"exposed\":"<<(exposed?"true":"false")<<",\"table\":";array(o,p.table);o<<",\"last\":";array(o,last);
 }
 }
-extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_competitiveState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action){
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain){
     try{
         if(samples<1||samples>512||action<0||action>2||discarded<0||static_cast<std::uint64_t>(discarded)>~Mask{0}||declared< -1||declared>25)throw std::invalid_argument("invalid request");
+        if(profile<0||profile>2||streak<0||streak>2)throw std::invalid_argument("invalid convention");
+        auto convention=static_cast<c::Convention>(profile);auto heap=ints(env,mountain,3);
+        if(heap.size()!=3||std::any_of(heap.begin(),heap.end(),[](int v){return v<0;}))throw std::invalid_argument("invalid mountain");
+        std::array<int,3> hills{heap[0],heap[1],heap[2]};
         auto bids=ints(env,auction,60),whists=ints(env,defence,2),moves=ints(env,history,30);
         auto d=table_deal(static_cast<std::uint64_t>(seed),leader);
-        c::Auction a(leader);std::array<int,3> calls{-2,-2,-2};
+        c::Auction a(leader,c::leningrad(convention)?5*streak:0);std::array<int,3> calls{-2,-2,-2};
         for(int b:bids){calls[a.turn]=b;a.say(b);}
         std::ostringstream o;Mask dead=static_cast<Mask>(discarded);
         auto finish=[&](){o<<'}';return env->NewStringUTF(o.str().c_str());};
@@ -49,13 +53,13 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_competi
         }
         if(a.owner<0){
             if(dead||declared!=-1||!whists.empty())throw std::invalid_argument("raspas cannot have contract");
-            auto r=c::raspas(d);for(int card:moves)c::play_raspas(r,card);
-            bool done=r.played==30;unsigned trick=r.played/3;Mask shown=trick==0?bit(r.talon[0]):d.talon;
+            auto r=c::raspas(d,convention);for(int card:moves)c::play_raspas(r,card);
+            bool done=r.played==30;unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
             int card=action&&!done&&(action==2||r.p.next()==0)?c::raspas_bot(r):-2;
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
-            o<<",\"raspas\":true,\"talonCard\":"<<(trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
+            o<<",\"raspas\":true,\"talonCard\":"<<(!c::rostov(convention)&&trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
             playing(o,r.p,r.tricks,r.last,r.last_leader,r.last_winner,r.p.next()==0?c::legal_raspas(r):0,done,false,-1);
-            if(done)ledger(o,c::raspas_settlement(r));o<<",\"analysis\":[]";order(r.p.hand[0]);
+            if(done)ledger(o,c::raspas_settlement(r,streak,hills));o<<",\"analysis\":[]";order(r.p.hand[0]);
             return finish();
         }
         int dec=a.owner,b=a.high;
@@ -92,7 +96,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_competi
                 if(!moves.empty())throw std::invalid_argument("unwhisted game already settled");
                 view(o,5,initial.hand[0],d.talon,0,b,dec,{},calls);
                 o<<",\"done\":true,\"unplayed\":true,\"whistMask\":0,\"tricks\":[0,0,0]";
-                ledger(o,c::settlement(dec,b,0,{},false));order(initial.hand[0]);return finish();
+                ledger(o,c::settlement(dec,b,0,{},false,convention));order(initial.hand[0]);return finish();
             }
         }
         auto r=table_replay(initial,d.talon,moves);const auto& p=r.p;bool done=!(p.hand[0]|p.hand[1]|p.hand[2]);
@@ -107,7 +111,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_competi
         view(o,2,p.hand[0],d.talon,p.next(),b,dec,{},calls,card);
         o<<",\"whistMask\":"<<whistMask;
         playing(o,p,r.tricks,r.last,r.last_leader,r.last_winner,p.next()==0?legal(p):0,done,exposed,dec);
-        if(done)ledger(o,c::settlement(dec,b,whistMask,r.tricks,true));
+        if(done)ledger(o,c::settlement(dec,b,whistMask,r.tricks,true,convention));
         o<<",\"order\":[";bool first=true;for(int i:d.own_order)if(p.hand[0]&bit(i)){if(!first)o<<',';first=false;o<<i;}o<<"],\"analysis\":[";
         first=true;if(action==1)for(auto m:estimates){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<m.mean<<",\"zero\":"<<m.zero<<",\"votes\":"<<m.votes<<'}';}
         o<<']';return finish();

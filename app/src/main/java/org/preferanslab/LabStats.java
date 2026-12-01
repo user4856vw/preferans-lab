@@ -2,6 +2,41 @@ package org.preferanslab;
 import android.content.Context;
 import android.content.SharedPreferences;
 final class LabStats {
+    private static SharedPreferences rounds(Context c){return c.getSharedPreferences("competitive_rounds_v1",Context.MODE_PRIVATE);}
+    static synchronized void recordRound(Context c,org.json.JSONObject row){
+        if(row==null||!row.has("id"))return; // Old ledger rows lack sufficient provenance.
+        String id=row.optInt("profile")+":"+row.optString("id");SharedPreferences p=rounds(c);
+        if(!p.contains(id))p.edit().putString(id,row.toString()).commit();
+    }
+    static String competitiveReport(Context c){
+        // Derive from unique settled-round records, not increments on Activity reopen.
+        StringBuilder b=new StringBuilder("Игровой стол · статистика\n");
+        for(int profile=0;profile<3;profile++)for(String category:new String[]{"manual","assisted","auto"}){
+            int n=0,decl=0,won=0,mis=0,clean=0,def=0,whist=0,raspas=0,unplayed=0,ownTricks=0,played=0;long pool=0,heap=0,net=0;
+            for(Object item:rounds(c).getAll().values())try{
+                org.json.JSONObject r=new org.json.JSONObject((String)item);
+                if(r.optInt("profile")!=profile||!category.equals(r.optString("category")))continue;
+                n++;int d=r.getInt("declarer"),bid=r.getInt("bid");boolean skip=r.optBoolean("unplayed");
+                org.json.JSONArray t=r.getJSONArray("tricks");int own=t.getInt(0);
+                if(skip)unplayed++;else{played++;ownTricks+=own;}
+                if(d<0)raspas++;else if(d==0){decl++;boolean m=bid==15;int level=6+(bid-(bid>15?1:0))/5;
+                    if(m){mis++;if(own==0)clean++;}if(skip||(m?own==0:own>=level))won++;
+                }else{def++;if((r.optInt("whistMask")&1)!=0)whist++;}
+                org.json.JSONObject l=r.getJSONObject("settlement");pool+=l.getJSONArray("pool").getInt(0);heap+=l.getJSONArray("mountain").getInt(0);
+                org.json.JSONArray w=l.getJSONArray("whists");for(int i=1;i<3;i++)net+=w.getJSONArray(0).getInt(i)-w.getJSONArray(i).getInt(0);
+            }catch(Exception ignored){}
+            if(n==0)continue;
+            b.append("\n").append(new String[]{"Сочи","Ростов","Ленинград"}[profile]).append(" · ").append(category.equals("manual")?"Ручная игра":category.equals("assisted")?"С подсказками":"Авто").append("\n")
+                .append("Раздач: ").append(n).append("; без розыгрыша: ").append(unplayed).append("\n")
+                .append("Игр: ").append(decl).append("; сыграно: ").append(won).append("\n")
+                .append("Мизеров: ").append(mis).append("; чистых: ").append(clean).append("\n")
+                .append("Защита: ").append(def).append("; вист: ").append(whist).append("; распасы: ").append(raspas).append("\n")
+                .append("Среднее взяток (розыгрыш): ").append(played==0?"—":String.format(java.util.Locale.ROOT,"%.2f",ownTricks/(double)played)).append("\n")
+                .append("Пуля: ").append(pool).append("; гора: ").append(heap).append("; висты ±: ").append(net).append("\n");
+        }
+        return b.toString();
+    }
+
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences("cardplay_stats_v1",Context.MODE_PRIVATE);}
     static synchronized void increment(Context c,String key){SharedPreferences p=prefs(c);p.edit().putLong(key,p.getLong(key,0)+1).apply();}
     static synchronized void completed(Context c,int mode,int taken){

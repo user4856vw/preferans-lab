@@ -22,14 +22,14 @@ public final class HomeActivity extends Activity {
         TextView logo=new TextView(this);logo.setText("♠   ♥   ♦   ♣");logo.setTextSize(36);logo.setTextColor(0xffd9b477);l.addView(logo);
         TextView title=new TextView(this);title.setText(tr("app_title","Лаборатория преферанса"));title.setTypeface(Typeface.SERIF,Typeface.BOLD);title.setGravity(Gravity.CENTER);title.setTextSize(26);title.setTextColor(0xfffaf4e5);l.addView(title);
         TextView sub=new TextView(this);sub.setText(tr("app_subtitle","Розыгрыш · Анализ · Тренировка"));sub.setTextColor(0xffb6c4d2);sub.setTextSize(15);l.addView(sub);
-        add(l,tr("play_table","Игровой стол"),()->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true)));
+        add(l,tr("play_table","Игровой стол"),()->new AlertDialog.Builder(this).setTitle(tr("choose_profile","Конвенция")).setItems(new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")},(d,i)->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true).putExtra("profile",i))).show());
         add(l,tr("practice_table","Учебный стол"),()->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",false)));
         add(l,tr("training","Тренировка с открытыми и закрытыми картами"),()->startActivity(new Intent(this,TrainingActivity.class)));
         add(l,tr("auto_home","Автоматические эксперименты"),()->startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",true)));
-        add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
+        add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
         add(l,tr("device_resources","Устройство и нагрузка"),()->new AlertDialog.Builder(this).setTitle(tr("device_resources","Устройство и нагрузка")).setMessage(LabApplication.resources.read().report()).setPositiveButton(tr("close","Закрыть"),null).show());
         add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
         add(l,tr("research","Исследовательская консоль"),()->startActivity(new Intent(this,MainActivity.class)));
-        TextView note=new TextView(this);note.setText(tr("preview_note","0.4.1 · Сочи: сохранение раздачи и записи. Экспериментальные соперники; окончательный расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
+        TextView note=new TextView(this);note.setText(tr("preview_note","0.4.2 · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
     }
 }
