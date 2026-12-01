@@ -46,6 +46,38 @@ public final class TableActivity extends Activity {
     final Map<String,LinkedHashSet<Integer>> branches=new HashMap<>();
     AlertDialog contractDialog,hintDialog;
     TextView hintDetail; boolean pinAnalysis; HorizontalScrollView handViewport;
+    String adviceKey=""; int adviceCard=-1; String adviceText="";
+    // Cache belongs to an exact public decision position, not merely a trick number.
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
+    boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
+    boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
+    void presentAdvice(){
+        detail.setText(SuitGlyph.text(adviceText+(paused&&usedReplay?"\n\n"+tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"")));
+    }
+    void rememberAdvice(int card,String message){
+        if(!humanDecision()||card<0||card>=32||(model.optLong("legal")&(1L<<card))==0)throw new IllegalStateException("illegal or stale recommendation");
+        adviceKey=decisionKey();adviceCard=card;adviceText=message;presentAdvice();
+    }
+    boolean forcedAdvice(){
+        long legal=model.optLong("legal");
+        if(!humanDecision()||Long.bitCount(legal)!=1)return false;
+        int card=Long.numberOfTrailingZeros(legal);
+        rememberAdvice(card,tr("forced_move","Обязательный ход")+": "+cardName(card)+"\n"+tr("forced_move_note","По правилам это единственная допустимая карта. Выбора нет; расчёт не требуется."));
+        return true;
+    }
+    boolean adviceWanted(){return pinAnalysis||hintDialog!=null&&hintDialog.isShowing();}
+    void refreshAdvice(){
+        if(!foreground||!sessionReady||model==null||!adviceWanted())return;
+        if(!humanDecision()){
+            if(playing()&&!done())detail.setText(hold?tr("hold","Взятка завершена"):tr("hint_wait_turn","Ожидаем вашего хода. Подсказка обновится автоматически."));
+            if(!busy&&!auto&&!done()&&auctionMode()&&(phase()==0||phase()==4)&&next()==0)showAuctionAdvice();
+            return;
+        }
+        if(currentAdvice()){presentAdvice();return;}
+        if(forcedAdvice()){if(!auto){usedHint=true;saveSession();}return;}
+        detail.setText(tr("thinking","Расчёт хода…"));
+        if(!busy)compute(1);
+    }
     JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail;Board board;Button hintButton,autoButton,backButton,nextButton;
     String[] suits={"♠","♥","♦","♣"};String[] ranks={"Т","К","Д","В","10","9","8","7"};
     String tr(String key,String fallback){return getSharedPreferences("words",0).getString(key,fallback);}
@@ -93,21 +125,20 @@ public final class TableActivity extends Activity {
     void applyPanelPreference(boolean value){
         pinAnalysis=value;side.setVisibility(value?View.VISIBLE:View.GONE);side.requestLayout();
         getSharedPreferences("table",0).edit().putBoolean("pin_analysis",value).apply();
+        if(value)schedule();
     }
     void showHint(){
         if(hintDialog!=null&&hintDialog.isShowing())return;
         LinearLayout l=vertical();l.setBackgroundColor(NAVY);l.setPadding(dp(16),dp(10),dp(16),dp(12));
         hintDetail=label("",15,IVORY);hintDetail.setText(SuitGlyph.text(detail.getText().toString()));l.addView(hintDetail);
-        boolean auctionAdvice=auctionMode()&&(phase()==0||phase()==4)&&next()==0&&!busy;
-        boolean eligible=model!=null&&!done()&&!hold&&!busy&&!auto&&next()==0&&(playing()||auctionAdvice);
+        boolean auctionAdvice=auctionMode()&&(phase()==0||phase()==4)&&next()==0;
         if(!playing()&&!auctionAdvice&&!done())l.addView(label(tr("hint_play_only","Расчёт подсказки доступен при розыгрыше или вашем слове в торговле."),13,MUTED));
-        if(eligible)hintDetail.setText(tr("thinking","Расчёт хода…"));
         CheckBox pin=new CheckBox(this);pin.setText(tr("pin_analysis","Закрепить панель анализа"));pin.setTextColor(IVORY);pin.setChecked(pinAnalysis);
         pin.setOnCheckedChangeListener((v,checked)->applyPanelPreference(checked));l.addView(pin);
         ScrollView scroll=new ScrollView(this);scroll.addView(l);
         AlertDialog d=new AlertDialog.Builder(this).setTitle(tr("hint_title","Подсказка")).setView(scroll).setPositiveButton(tr("close","Закрыть"),null).create();
         hintDialog=d;d.setOnDismissListener(x->{if(hintDialog==d){hintDialog=null;hintDetail=null;}});
-        d.show();if(eligible){if(auctionAdvice)showAuctionAdvice();else compute(1);}
+        d.show();schedule();
     }
     void showAuctionAdvice(){
         try{
@@ -427,6 +458,7 @@ public final class TableActivity extends Activity {
                     if(auto)autoCount++;
                 }
                 auto=false;busy=false;hold=false;
+                detail.setText(tr("deal_result","Результат раздачи")+"\n"+status.getText());
                 addButton(actions,tr("new_deal","Следующая раздача"),()->fresh(true));
             }else{
                 status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("hold","Взятка завершена"):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
@@ -508,7 +540,7 @@ public final class TableActivity extends Activity {
     void append(int c){
         String prefix=path.toString();path.add(c);detail.setText("");
         try{JSONObject nextModel=read(0);branches.computeIfAbsent(prefix,k->new LinkedHashSet<>()).add(c);model=nextModel;syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
-            if(hold){int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?autoTrickDelay():trickDelay);}
+            if(hold){if(adviceWanted())refreshAdvice();int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?autoTrickDelay():trickDelay);}
             else schedule();
         }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
     }
@@ -517,6 +549,7 @@ public final class TableActivity extends Activity {
         // Only one pending automatic action may be scheduled per position.
         // Do not cancel the separate completed-trick hold callback.
         if(!hold)handler.removeCallbacksAndMessages(null);
+        refreshAdvice();
         if(auctionMode()&&(phase()==0||phase()==4)){
             if(!busy&&!paused&&next()!=0){
                 int e=epoch,ph=phase(),n=auction.size()+defence.size();
@@ -536,6 +569,9 @@ public final class TableActivity extends Activity {
             android.util.Log.w("PreferansLab","Auto paused by resource policy: "+resources.report());
             auto=false;paused=true;render();String warning=tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");detail.setText(warning);status.setText(tr("resource_pause_short","Авто приостановлено · нагрузка"));Toast.makeText(this,warning,Toast.LENGTH_LONG).show();saveSession();return;
         }
+        // A displayed recommendation is the decision autoplay must execute.
+        if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
+        if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
         worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
@@ -543,11 +579,15 @@ public final class TableActivity extends Activity {
             runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
                 if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
-                else{usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
+                else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
                     if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
                     JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
-                    if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Точный перебор при равных весах раскладов; оценка при известных картах, не гарантия."):tr("estimate_note","Оценка по возможным раскладам, не гарантия."));detail.setText(text);LabStats.increment(this,"training/closed/analyses");}
+                    if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
+                    else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
+                    try{rememberAdvice(c,text.toString());LabStats.increment(this,"training/closed/analyses");schedule();}
+                    catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
+                }
             });
         });
     }
@@ -561,7 +601,7 @@ public final class TableActivity extends Activity {
         LinkedHashSet<Integer> choices=branches.get(path.toString());
         if(choices==null||!choices.contains(card))return;
         epoch++;handler.removeCallbacksAndMessages(null);paused=true;hold=false;usedReplay=true;append(card);
-        if(!done())detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));
+        if(!done()&&!adviceWanted())detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));
     }
     void forward(){
         if(competitive||busy||auto)return;
