@@ -182,6 +182,18 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(View.GONE,t.side.getVisibility());assertEquals(width[0],t.board.getWidth());assertEquals(before[0],tableStateOnMain(t));
         });
+        toolbar("Статистика").click();closeDialog();
+        toolbar("Тренировка").click();text("Выбрать контракт");device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse(t.competitive);assertEquals(0xff164936,t.felt);
+            assertTrue(t.autoStepDelay()>0&&t.autoTrickDelay()>0);
+        });
+        proof(c,"14-training-mode");
+        toolbar("Игра").click();text("Сделать заявку");device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());
+        });
+        proof(c,"15-play-mode-restored");
     }
     private String tableStateOnMain(TableActivity t){
         return t.seed+":"+t.analysis+":"+t.auction+":"+t.defence+":"+t.path+":"+t.discard+":"+t.selected+":"+t.declared+":"+Arrays.toString(t.pool)+":"+Arrays.toString(t.mountain)+":"+Arrays.deepToString(t.whists);
@@ -378,18 +390,33 @@ public class TableSmokeTest {
             UiObject2 pass=device.findObject(By.text("Пас"));if(pass!=null){pass.click();continue;}
             UiObject2 whist=device.findObject(By.text("Вист"));if(whist!=null&&whist.isEnabled()){whist.click();continue;}
             UiObject2 whistPass=device.findObject(By.text("Пас на висте"));if(whistPass!=null&&whistPass.isEnabled()){whistPass.click();continue;}
-            UiObject2 auto=device.findObject(By.text("Авто"));if(auto!=null){proof(c,"06-competitive-table");auto.click();break;}
+            final boolean[] playing={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->playing[0]=activeTable().playing());
+            if(playing[0]){proof(c,"06-competitive-table");break;}
             if(device.hasObject(By.text("Следующая раздача")))break;
             Thread.sleep(150);
         }
-        assertTrue("Auction did not reach gameplay or settlement: "+tableState(),device.hasObject(By.text("Остановить авто"))||device.hasObject(By.text("Следующая раздача")));
-        boolean settled=device.wait(Until.hasObject(By.text("Следующая раздача")),180000);
+        long deadline=android.os.SystemClock.elapsedRealtime()+180000;
+        while(!device.hasObject(By.text("Следующая раздача"))&&android.os.SystemClock.elapsedRealtime()<deadline){
+            final String[] legal={null};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();
+                if(t.playing()&&!t.done()&&!t.busy&&!t.hold&&t.next()==0){
+                    long mask=t.model.optLong("legal");if(mask!=0)legal[0]=t.cardName(Long.numberOfTrailingZeros(mask));
+                }
+            });
+            if(legal[0]!=null){UiObject2 card=device.findObject(By.desc(legal[0]));if(card!=null&&card.isEnabled())card.click();}
+            Thread.sleep(100);
+        }
+        boolean settled=device.hasObject(By.text("Следующая раздача"));
         if(!settled)proof(c,"failure-competitive");
         assertTrue("Competitive round must settle: "+tableState(),settled);
         proof(c,"07-competitive-settlement");toolbar("Пуля · гора · висты").click();proof(c,"08-score-sheet");closeDialog();
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(before.getBoolean("recorded"));assertEquals(1,before.getJSONArray("rounds").length());
-        device.pressBack();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
+        // Navigate by the activity's actual menu action rather than an
+        // emulator back key that can be consumed by transient system bars.
+        text("‹ Меню").click();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
         JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         for(String k:new String[]{"seed","path","pool","mountain","whists","rounds","recorded"})assertEquals(before.get(k).toString(),after.get(k).toString());
         proof(c,"09-restored-settlement");
