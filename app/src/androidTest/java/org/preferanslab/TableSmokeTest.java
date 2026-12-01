@@ -18,6 +18,13 @@ public class TableSmokeTest {
         File dir=c.getExternalFilesDir("ui-proof");assertNotNull(dir);dir.mkdirs();
         device.waitForIdle();assertTrue("Could not save screenshot "+name,device.takeScreenshot(new File(dir,name+".png")));
     }
+    @Test public void deviceResourceDiscovery(){
+        DeviceResources.Snapshot s=LabApplication.resources.read();
+        assertTrue(s.runtime>=1);assertTrue(s.affinity==-1||s.affinity>=1);
+        assertTrue("Native allocation size must be available",s.tableBytes>0);
+        assertTrue(s.cpuLimit>=1);assertTrue(s.memoryLimit>=1);assertEquals(1,s.workers);
+        assertTrue(s.report().contains("Private TT per solver"));
+    }
     @Test public void competitiveInformationBoundary() throws Exception {
         assertTrue(LabApplication.awaitEndgames(60));
         int[] empty={};long seed=20261201,analysis=123;

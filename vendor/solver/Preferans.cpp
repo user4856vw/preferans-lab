@@ -69,7 +69,7 @@ Preferans::Preferans(bool smallHash) {
 	if (m_oc++ == 0) {
 		staticInit();
 	}
-	int hashBits = smallHash ? 18 + 1 : HASH_BITS;
+	int hashBits = smallHash ? SMALL_HASH_BITS : HASH_BITS;
 	m_hashSize = 1 << hashBits;
 	m_andKey = m_hashSize - 1;
 	m_hashTable = new Hash[m_hashSize]();

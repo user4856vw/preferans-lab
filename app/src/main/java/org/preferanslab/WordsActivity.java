@@ -107,6 +107,8 @@ public final class WordsActivity extends Activity {
         defaults.put("raspas_heuristic","Эвристика распасов, не точный расчёт.");
         defaults.put("declarer_short","Играет");
         defaults.put("practice_table","Учебный стол");
+        defaults.put("device_resources","Устройство и нагрузка");
+        defaults.put("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(16,16,16,16);setContentView(l);
         TextView t=new TextView(this);t.setText("Редактируйте значения, не меняя ключи. JSON можно копировать и переносить между устройствами. / Edit values, keep keys.");l.addView(t);
         editor=new EditText(this);editor.setGravity(android.view.Gravity.TOP);editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);editor.setTextSize(13);l.addView(editor,new LinearLayout.LayoutParams(-1,0,1));

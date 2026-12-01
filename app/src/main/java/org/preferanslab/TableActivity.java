@@ -374,6 +374,9 @@ public final class TableActivity extends Activity {
     }
     void compute(int action){
         if(busy||done()||!playing()||(action==1&&next()!=0))return;
+        if(auto&&LabApplication.resources.read().pauseAuto()){
+            auto=false;paused=true;render();detail.setText(tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов."));saveSession();return;
+        }
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared;final boolean op=open;
         worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(competitive?competitiveState(ds,as,ld,ab,dd,dc,df,hist,n,op,action):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}

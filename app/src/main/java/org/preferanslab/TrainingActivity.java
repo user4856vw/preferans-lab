@@ -77,7 +77,11 @@ public final class TrainingActivity extends Activity {
     }
     @Override protected void onDestroy(){automatic=false;super.onDestroy();}
     private void calculate(int action){
-        if(busy)return;busy=true;start.setEnabled(false);for(int i=0;i<area.getChildCount();i++)area.getChildAt(i).setEnabled(false);
+        if(busy)return;
+        if(action==3&&automatic&&LabApplication.resources.read().pauseAuto()){
+            automatic=false;getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);render();msg.setText("Auto stopped: thermal or memory pressure. Restart after resources recover.");return;
+        }
+        busy=true;start.setEnabled(false);for(int i=0;i<area.getChildCount();i++)area.getChildAt(i).setEnabled(false);
         Node target=node;int[] path=node.path();msg.setText("Calculating…");
         new Thread(()->{
             String result="";Integer move=null;

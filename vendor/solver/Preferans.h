@@ -12,6 +12,7 @@
 #define PREFERANS_H_
 
 #include "BridgePreferansBase.h"
+#include <cstddef>
 
 #ifdef CONSOLE
 	#include <cmath>
@@ -236,6 +237,8 @@ public:
 	 * but if smallHash=false the one problem counts about 0.3 seconds
 	 * if smallHash=false then count solve_all_deals 184,756 positions much faster
 	 */
+	static constexpr int SMALL_HASH_BITS=19;
+	static constexpr std::size_t smallHashBytes(){return (std::size_t{1}<<SMALL_HASH_BITS)*sizeof(Hash);}
 	Preferans(bool smallHash = true);
 	~Preferans();
 
