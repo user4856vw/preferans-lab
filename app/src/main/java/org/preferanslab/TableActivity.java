@@ -455,6 +455,48 @@ public final class TableActivity extends Activity {
     final class Board extends View {
         Paint p=new Paint(3);Board(){super(TableActivity.this);}
         void text(Canvas c,String s,float x,float y,float size,int color){p.setColor(color);p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(size);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
+        // Only use the public view model; never reconstruct a hidden talon.
+        int[] talonCards(){
+            if(model==null)return new int[0];
+            if(playing()){
+                int card=model.optInt("talonCard",-1);
+                return raspas()&&card>=0&&card<32?new int[]{card}:new int[0];
+            }
+            long shown=phase()==0?0:model.optLong("talon");
+            int[] cards={-1,-1};
+            int n=0;
+            for(int i=0;i<32&&n<cards.length;i++)if((shown&(1L<<i))!=0)cards[n++]=i;
+            return cards;
+        }
+        RectF[] talonBounds(int count,float w,float top,float bottom){
+            if(count==0)return new RectF[0];
+            // Raspas indicator sits beside the trick, not on top of it.
+            float space=Math.max(0,bottom-top);
+            float maxWidth=count==1?Math.min(dp(45),w*.14f):Math.min(dp(56),w*.24f);
+            float labelSpace=Math.min(dp(20),space*.28f);
+            float width=Math.min(maxWidth,Math.max(0,space-labelSpace-dp(4))/1.35f);
+            float height=width*1.35f,gap=dp(4);
+            float center=count==1?w*.095f:w*.5f;
+            float x=center-(count*width+(count-1)*gap)/2;
+            float y=top+(space-labelSpace-height)/2;
+            RectF[] out=new RectF[count];
+            for(int i=0;i<count;i++)out[i]=new RectF(x+i*(width+gap),y,x+i*(width+gap)+width,y+height);
+            return out;
+        }
+        void drawTalon(Canvas c,float w,float top,float bottom){
+            int[] cards=talonCards();
+            if(cards.length==0)return;
+            RectF[] bounds=talonBounds(cards.length,w,top,bottom);
+            if(bounds[0].width()<=0)return;
+            for(int i=0;i<cards.length;i++)paintCard(c,bounds[i],cards[i],true,false);
+            float available=cards.length==1?w*.16f:w*.5f;
+            String label=tr("talon","Прикуп");
+            float size=Math.min(dp(13),Math.max(1,bottom-bounds[0].bottom-dp(3)));
+            p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(size);
+            float measured=p.measureText(label);
+            if(measured>available)size*=available/measured;
+            text(c,label,(bounds[0].left+bounds[bounds.length-1].right)/2,bounds[0].bottom+size+dp(1),size,GOLD);
+        }
         @Override protected void onDraw(Canvas c){
             float w=getWidth(),h=getHeight();if(w<1||h<1||model==null)return;
             p.setShader(new RadialGradient(w/2,h/2,Math.max(w,h)*.63f,new int[]{felt,Color.rgb((felt>>16&255)*2/3,(felt>>8&255)*2/3,(felt&255)*2/3)},null,Shader.TileMode.CLAMP));
@@ -478,16 +520,9 @@ public final class TableActivity extends Activity {
             float cw=Math.min(ch/1.35f,w*.18f);ch=cw*1.35f;
             float mid=(top+bottom)/2,stagger=Math.min(dp(12),Math.max(0,(bottom-top-ch)/2));
             if(table!=null)for(int j=0;j<table.length();j++){int s=(lead+j)%3;float x=w*(s==0?.50f:s==1?.28f:.72f);float y=mid+(s==0?stagger:-stagger);paintCard(c,new RectF(x-cw/2,y-ch/2,x+cw/2,y+ch/2),table.optInt(j),true,false);}
-            if(!playing()){
-                if(competitive&&phase()==0){float tw=Math.min(dp(45),h*.24f),th=tw*1.35f;
-                    paintCard(c,new RectF(w/2-tw-dp(3),h*.53f-th/2,w/2-dp(3),h*.53f+th/2),-1,true,false);
-                    paintCard(c,new RectF(w/2+dp(3),h*.53f-th/2,w/2+tw+dp(3),h*.53f+th/2),-1,true,false);
-                    text(c,tr("talon","Прикуп"),w/2,h*.53f+th/2+dp(16),dp(13),GOLD);
-                }else text(c,tr("talon","Прикуп")+": "+names(model.optLong("talon")),w/2,h*.57f,dp(16),GOLD);
-            }
-            else if(table==null||table.length()==0)text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
+            drawTalon(c,w,top,bottom);
+            if(playing()&&(table==null||table.length()==0))text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
             if(hold&&model.optInt("lastWinner",-1)>=0)text(c,tr("trick_winner","Взятка")+": "+player(model.optInt("lastWinner")),w*.5f,bottom+dp(3),dp(11),GOLD);
-            if(raspas()&&model.optInt("talonCard",-1)>=0)text(c,tr("talon","Прикуп")+": "+cardName(model.optInt("talonCard")),w*.5f,top+dp(12),dp(12),GOLD);
             String ownRole=competitive&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):"";
             if(competitive&&phase()==0){JSONArray calls=model.optJSONArray("calls");ownRole=" · "+bidName(calls==null?-2:calls.optInt(0,-2));}
             text(c,tr("you","Вы")+ownRole+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(12),dp(13),playing()&&next()==0&&!done()?GOLD:IVORY);

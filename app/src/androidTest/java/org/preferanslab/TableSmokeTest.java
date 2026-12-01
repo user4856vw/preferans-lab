@@ -115,6 +115,42 @@ public class TableSmokeTest {
             }finally{t.four=saved;}
         });
     }
+    private void assertTalonPresentation(boolean revealed){
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            int[] cards=t.board.talonCards();
+            assertEquals("Two talon cards",2,cards.length);
+            long visible=t.model.optLong("talon");
+            if(revealed){
+                assertEquals("Public talon",2,Long.bitCount(visible));
+                assertTrue(cards[0]>=0&&cards[1]>=0&&cards[0]!=cards[1]);
+                assertEquals(visible,(1L<<cards[0])|(1L<<cards[1]));
+            }else{
+                assertEquals("Hidden public talon",0L,visible);
+                assertArrayEquals(new int[]{-1,-1},cards);
+            }
+            int w=t.board.getWidth(),h=t.board.getHeight();assertTrue(w>0&&h>0);
+            float top=t.dp(28)+Math.min(t.dp(39),h*.20f)+t.dp(4);
+            float bottom=Math.max(top+1,h-t.dp(29));
+            android.graphics.RectF[] bounds=t.board.talonBounds(cards.length,w,top,bottom);
+            android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
+            t.board.draw(new android.graphics.Canvas(image));
+            for(int i=0;i<2;i++){
+                android.graphics.RectF b=bounds[i];
+                assertTrue("Talon fully in board",b.left>=0&&b.top>=top&&b.right<=w&&b.bottom<=bottom);
+                int ink=0,background=0;
+                for(int y=(int)Math.ceil(b.top+b.height()*.38f);y<b.top+b.height()*.85f;y++)
+                    for(int x=(int)Math.ceil(b.left+b.width()*.15f);x<b.right-b.width()*.15f;x++){
+                        int pixel=image.getPixel(x,y);
+                        if(revealed&&pixel==t.ink(cards[i]))ink++;
+                        if(pixel==(revealed?TableActivity.IVORY:0xff253b5b))background++;
+                    }
+                assertTrue("Talon background visible",background>0);
+                if(revealed)assertTrue("Actual suit pixels visible",ink>0);
+            }
+            image.recycle();
+        });
+    }
     private void assertInitialContractLayout(){
         dismissFullscreenEducation();
         assertNotNull("Contract grid missing",device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000));
@@ -329,7 +365,8 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);c.startActivity(launch);
         text("Учебный стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
-        text("Учебный стол").click();
+        text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
+        assertTalonPresentation(false);proof(c,"00-talon-hidden");
         text("Выбрать контракт").click();assertInitialContractLayout();
         proof(c,"01-contract-grid");
         // All 25 ordinary contracts have explicit suit/level controls.
@@ -343,7 +380,8 @@ public class TableSmokeTest {
         assertEquals(reference.width(),mr.width());assertEquals(reference.height(),mr.height());
         selectContract("7 ♦");
         assertTrue("Contract dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
-        text("Подтвердить снос");
+        text("Подтвердить снос");device.waitForIdle();
+        assertTalonPresentation(true);
         assertTrue(device.hasObject(By.textStartsWith("7 ♦")));proof(c,"02-diamond-contract");
         device.pressBack();
         text("Учебный стол").click();
