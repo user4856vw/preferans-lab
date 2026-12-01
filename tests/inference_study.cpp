@@ -30,7 +30,7 @@ int main(int argc,char** argv){try{
     std::cout<<"deal,contract,policy,trick,actor,forced,raw,follow,full,budget,fixed_worlds,hybrid_worlds,exact,fixed_ms,hybrid_ms,fixed_cpu_ms,hybrid_cpu_ms,fixed_solves,hybrid_solves,fixed_hits,hybrid_hits,fixed_card,hybrid_card\n";
     for(unsigned d=0;d<n;++d){
         auto deal_seed=master();auto analysis_seed=master();std::mt19937_64 rng(analysis_seed);
-        int leader=d%3,dec=(d/3)%3,mode=(d/9)%6;
+        int mode=d%6,leader=(d/6)%3,dec=(leader+(d/6+d%6+d/18)%3)%3;
         auto deal=table_deal(deal_seed,leader);Position initial;
         initial.hand=deal.hands;initial.leader=leader;initial.declarer=dec;initial.trump=std::min(mode,no_trump);initial.misere=mode==5;
         initial.hand[dec]|=deal.talon;Mask dead=0;
