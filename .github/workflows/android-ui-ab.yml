@@ -1,0 +1,70 @@
+name: Android GUI controlled A-B
+on:
+  push:
+    branches: ['research/raspas-rollout-p0']
+    paths: ['.github/workflows/android-ui-ab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        revision: [acd3b4796a348a6c8f891db97e23a548d5c504f6, 4ccad3d5daa4481908f8045f77080f45c80062a8]
+        repetition: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [[ -z "$SDKMANAGER" ]]; then SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --licenses < <(yes)
+          "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - name: Prepare verified tablebase assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target packed-study
+          build/packed-study app/src/main/assets | tee endgame-validation.txt
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Record candidate
+        run: git rev-parse HEAD | tee candidate.txt
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/android-ui-tests.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-ui-ab-${{ matrix.revision }}-${{ matrix.repetition }}
+          path: |
+            test-evidence/
+            ui-proof/
+            endgame-validation.txt
+            candidate.txt
