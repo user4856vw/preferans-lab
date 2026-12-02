@@ -386,6 +386,9 @@ public class TableSmokeTest {
             assertTrue("Contract not visible: "+s,button.getGlobalVisibleRect(visible));
             assertEquals("Contract clipped horizontally: "+s,dimensions[0],visible.width());
             assertEquals("Contract clipped vertically: "+s,dimensions[1],visible.height());
+            // getGlobalVisibleRect is root-relative; UiDevice.click is screen-relative.
+            int[] xy=new int[2];button.getLocationOnScreen(xy);
+            visible.set(xy[0],xy[1],xy[0]+dimensions[0],xy[1]+dimensions[1]);
         });
         return visible;
     }
@@ -722,5 +725,31 @@ public class TableSmokeTest {
             }
         }
         proof(c,"17-seven-diamonds-pinned");
+        // Exercise the real 12-card discard phase under pinned layout and
+        // touch the named seven (not whichever card happens to be first).
+        text("Выбрать контракт").click();selectContract("7 ♦");
+        text("Подтвердить снос");device.waitForIdle();
+        final int[] point=new int[2];final View[] identity=new View[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.selecting());assertEquals(12,t.hand.getChildCount());
+            for(int i=0;i<12;i++){
+                View v=t.hand.getChildAt(i);Rect r=new Rect();
+                assertTrue("12-card hand outside viewport",v.getGlobalVisibleRect(r));
+                assertEquals(v.getWidth(),r.width());assertEquals(v.getHeight(),r.height());
+            }
+            View seven=t.hand.findViewWithTag("card-23");assertNotNull(seven);assertTrue(seven.isEnabled());identity[0]=seven;
+            seven.getLocationOnScreen(point);point[0]+=seven.getWidth()/2;point[1]+=seven.getHeight()/2;
+        });
+        assertTrue(device.click(point[0],point[1]));device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals("exact card selected",1L<<23,t.selected);
+            assertSame(identity[0],t.hand.findViewWithTag("card-23"));assertTrue(identity[0].isSelected());
+        });
+        assertTrue(device.click(point[0],point[1]));device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals("exact card deselected",0L,t.selected);
+            assertSame(identity[0],t.hand.findViewWithTag("card-23"));
+        });
+        proof(c,"18-twelve-card-discard-pinned");
     }
 }
