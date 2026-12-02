@@ -152,6 +152,9 @@ static_assert(PREFERANS_HASH_TYPE >= 2);
 	static const int HASH_BITS = 23;
 #endif
 
+#if defined(PREF_DD_TT_MOVE) && !defined(PREF_DD_PACKED_HASH)
+#error "Preferred-move experiment requires the compact full-key hash"
+#endif
 #ifdef PREF_DD_PACKED_HASH
     // 72 bits of complete suit words + 2 bits of leader. Store a 12-byte
     // entry using naturally aligned 32-bit words. 48+8 bytes, aligned/padded
@@ -165,6 +168,11 @@ static_assert(PREFERANS_HASH_TYPE >= 2);
         HashItem i[HASH_ITEMS];
         int32_t next;
         uint32_t epoch;
+#ifdef PREF_DD_TT_MOVE
+        // One byte per slot, in existing tail padding. 0..31 = suit*8+rank
+        // in the exact relative ownership word; 255 = no bound witness.
+        std::uint8_t preferred[HASH_ITEMS];
+#endif
     };
     static_assert(sizeof(HashItem)==12 && sizeof(Hash)==64 && alignof(Hash)==64);
 #else
@@ -243,6 +251,9 @@ public:
 
 #ifdef PREFERANS_NODE_COUNT
 	std::uint64_t m_nodes;
+#ifdef PREF_DD_TT_MOVE
+    std::uint64_t m_hintMatched=0,m_hintLegal=0,m_hintPromoted=0,m_hintCutoffs=0;
+#endif
 #endif
 
 	int m_e; //estimate from player who do move

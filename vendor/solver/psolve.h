@@ -71,6 +71,9 @@ if (trumpChanged && ++m_epoch == 0) {
 }
 #ifdef PREFERANS_NODE_COUNT
 m_nodes=0;
+#ifdef PREF_DD_TT_MOVE
+m_hintMatched=m_hintLegal=m_hintPromoted=m_hintCutoffs=0;
+#endif
 #endif
 #ifndef NDEBUG
 m_best = -1;

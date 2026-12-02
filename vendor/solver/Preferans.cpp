@@ -47,7 +47,9 @@ int8_t (*Preferans::m_moves)[3 * 5];
 #define	RECORD_HASH_C(e, flag) for (i = 0; i < 4; i++) {h.code[i] = m_code[i];}h.leader = w[0];h.v = e;h.f = flag;
 #endif
 
-#ifdef PREFERANS_ONE_HASH_ITEM
+#ifdef PREF_DD_TT_MOVE
+#define RECORD_HASH(e, flag) HashItem& h=he.i[he.next];RECORD_HASH_C(e, flag);he.preferred[he.next]=storedMove;if(he.next==HASH_ITEMS-1){he.next=0;}else{he.next++;}
+#elif defined(PREFERANS_ONE_HASH_ITEM)
 	#define	RECORD_HASH(e, flag) RECORD_HASH_C(e, flag)
 #else
 #define	RECORD_HASH(e, flag) HashItem& h=he.i[he.next];RECORD_HASH_C(e, flag);if(he.next==HASH_ITEMS-1){he.next=0;}else{he.next++;}

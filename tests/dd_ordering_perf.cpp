@@ -26,7 +26,7 @@ int main(int argc,char** argv){try{
     PREFERANS_ORDER_FIRST_MOVE=cfg[0];PREFERANS_ORDER_OTHER_MOVES=cfg[1];
     PREFERANS_ORDER_FIRST_MOVE_NT=cfg[2];PREFERANS_ORDER_OTHER_MOVES_NT=cfg[3];
     PREFERANS_ORDER_FIRST_MOVE_MISERE=cfg[4];PREFERANS_ORDER_OTHER_MOVES_MISERE=cfg[5];
-    std::mt19937_64 deals(tune?0x33bf2e01d9077b4aULL:0x8aac04d2af37b981ULL),analysis(tune?0x4abde69c205a0713ULL:0x60b1e36a1dbfc211ULL);
+    std::mt19937_64 deals(tune?0x33bf2e01d9077b4aULL:0x74c81d2bdba7291fULL),analysis(tune?0x4abde69c205a0713ULL:0x6a2c561dca7794e8ULL);
     std::vector<Case> cases;
     auto initial=[&](int depth,int mode,int trial){
         auto p=training_deal(deals(),depth,std::min(mode,no_trump),mode==5);
@@ -44,7 +44,7 @@ int main(int argc,char** argv){try{
     // Independent random full-information roots. All four trump identities,
     // NT and misere; include both tablebase depths explicitly.
     for(int mode=0;mode<6;++mode)for(int depth=3;depth<=10;++depth)
-        for(int trial=0;trial<(quick?3:tune?24:96);++trial){
+        for(int trial=0;trial<(quick?3:tune?24:192);++trial){
             auto p=initial(depth,mode,trial);int n=trial%3;
             auto path=partial_path(p,n);
             cases.push_back({replay(p,path).position,0,mode,depth,n,trial,0});
@@ -54,7 +54,7 @@ int main(int argc,char** argv){try{
     // prepared sampling and RNG. No actual hidden opponent cards supplied.
     // Worlds from one information set are clustered, not independent trials.
     for(int mode=0;mode<6;++mode)for(int depth:{4,6,8,10})
-        for(int batch=0;batch<(quick?1:tune?2:8);++batch){
+        for(int batch=0;batch<(quick?1:tune?2:16);++batch){
             auto p=initial(depth,mode,batch);int n=batch%3;auto path=partial_path(p,n);
             auto actual=replay(p,path).position;
             auto info=training_information(p,path,actual.next());
@@ -109,5 +109,10 @@ int main(int argc,char** argv){try{
         check(three->misses()==0&&four->misses()==0,"missing exact tablebase position");
         std::cerr<<" hits3="<<three->hits()<<" hits4="<<four->hits()<<" misses3="<<three->misses()<<" misses4="<<four->misses();
     }
-    std::cerr<<"\n";return 0;
+#ifdef PREFERANS_NODE_COUNT
+    auto hints=research_hint_counts();
+    std::cerr<<" hint_matched="<<hints[0]<<" hint_legal="<<hints[1]<<" hint_promoted="<<hints[2]<<" hint_first_cutoffs="<<hints[3];
+    check(hints[1]<=hints[0]&&hints[2]<=hints[1]&&hints[3]<=hints[1],"hint counter invariant");
+#endif
+    std::cerr<<" hash_bytes="<<Preferans::smallHashBytes()<<"\n";return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

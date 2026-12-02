@@ -30,6 +30,7 @@ SolverMetrics solver_metrics();
 #ifdef PREFERANS_NODE_COUNT
 // Existing vendor mixed search-layer visit counter, not unique tree nodes.
 std::uint64_t research_search_visits();
+std::array<std::uint64_t,4> research_hint_counts();
 #endif
 std::vector<Move> evaluate(const Position&);
 std::vector<Move> evaluate_uncached(const Position&);

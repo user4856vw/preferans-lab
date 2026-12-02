@@ -87,6 +87,7 @@ std::mutex solver_lock;
 SolverMetrics metrics{};
 #ifdef PREFERANS_NODE_COUNT
 std::uint64_t visits=0;
+std::array<std::uint64_t,4> hint_counts{};
 #endif
 std::array<std::shared_ptr<const PackedEndgame>,5> production_tables{};
 std::size_t slot(const Canonical& k){
@@ -131,6 +132,10 @@ int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=
     previous_context=context;
 #ifdef PREFERANS_NODE_COUNT
     visits+=solver.m_nodes;
+#ifdef PREF_DD_TT_MOVE
+    hint_counts[0]+=solver.m_hintMatched;hint_counts[1]+=solver.m_hintLegal;
+    hint_counts[2]+=solver.m_hintPromoted;hint_counts[3]+=solver.m_hintCutoffs;
+#endif
 #endif
     solver.m_endgameProbe=nullptr;solver.m_endgameContext=nullptr;
     return solver.m_playerTricks;
@@ -175,6 +180,7 @@ void reset_solver_metrics(bool clear_cache){
 SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
 #ifdef PREFERANS_NODE_COUNT
 std::uint64_t research_search_visits(){std::lock_guard<std::mutex> guard(solver_lock);return visits;}
+std::array<std::uint64_t,4> research_hint_counts(){std::lock_guard<std::mutex> guard(solver_lock);return hint_counts;}
 #endif
 std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
 std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}

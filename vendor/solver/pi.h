@@ -88,6 +88,10 @@ i = (m_code[0] << 9) ^ (m_code[1] << 6) ^ m_code[2] ^ (m_code[3] << 3);
 i = (i ^ w[0]) & m_andKey;
 #ifdef PREF_DD_PACKED_HASH
 const auto packedKey=dd_experimental::key(m_code,w[0]);
+#ifdef PREF_DD_TT_MOVE
+std::uint8_t storedMove=255,preferredMove=255;
+int preferredBound=-128;
+#endif
 #endif
 
 #ifdef PREFERANS_ONE_HASH_ITEM
@@ -119,6 +123,13 @@ for(j=0;j<HASH_ITEMS;j++) {
 			if (h.f == HASH_BETA && h.v >= b) {
 				return b;
 			}
+#ifdef PREF_DD_TT_MOVE
+            // Only a previously witnessed fail-high move is a hint.
+            // Full key, generation, context and bound checks unchanged.
+            if(h.f==HASH_BETA && he.preferred[j]<32 && h.v>preferredBound){
+                preferredMove=he.preferred[j];preferredBound=h.v;
+            }
+#endif
 		}
 	}
 
@@ -163,6 +174,23 @@ SC c;
 #undef w
 #undef O
 
+#if defined(PREF_DD_TT_MOVE) && !defined(STOREBEST)
+if(preferredMove<32){
+#ifdef PREFERANS_NODE_COUNT
+    ++m_hintMatched;
+#endif
+    for(int k=0;k<c.length;++k){
+        if(c.a[k].s*8+c.a[k].c!=preferredMove)continue;
+#ifdef PREFERANS_NODE_COUNT
+        ++m_hintLegal;
+        if(k)++m_hintPromoted;
+#endif
+        // Stable promotion: exactly the same representatives, no deletion.
+        std::rotate(c.a,c.a+k,c.a+k+1);
+        break;
+    }
+}
+#endif
 #ifdef STOREBEST
 	m_best = c[0].toIndex();
 #endif
@@ -216,6 +244,12 @@ for (i = 0; i < c.length; i++, c1.length = c2.length = 0) {
 #endif
 		if ((a = a1) >= b) {
 #ifndef STOREBEST
+#ifdef PREF_DD_TT_MOVE
+            storedMove=static_cast<std::uint8_t>(sc0.s*8+sc0.c);
+#ifdef PREFERANS_NODE_COUNT
+            if(i==0 && preferredMove==storedMove)++m_hintCutoffs;
+#endif
+#endif
 			RECORD_HASH(b, HASH_BETA);
 #endif
 			return b;
