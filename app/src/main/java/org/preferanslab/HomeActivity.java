@@ -23,7 +23,12 @@ public final class HomeActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(0xff111e30);
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(24),dp(32),dp(24),dp(24));l.setGravity(Gravity.CENTER_HORIZONTAL);sc.addView(l);setContentView(sc);
-        TextView logo=new TextView(this);logo.setText("♠   ♥   ♦   ♣");logo.setTextSize(36);logo.setTextColor(0xffd9b477);l.addView(logo);
+        ImageButton logo=new ImageButton(this);
+        logo.setImageResource(R.mipmap.ic_launcher);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setBackgroundColor(Color.TRANSPARENT);logo.setPadding(0,0,0,0);
+        logo.setContentDescription(tr("about","О программе"));logo.setTooltipText(tr("about","О программе"));
+        l.addView(logo,new LinearLayout.LayoutParams(dp(78),dp(78)));
+        logo.setOnClickListener(v->startActivity(new Intent(this,AboutActivity.class)));
         TextView title=new TextView(this);title.setText(tr("app_title","Лаборатория преферанса"));title.setTypeface(Typeface.SERIF,Typeface.BOLD);title.setGravity(Gravity.CENTER);title.setTextSize(26);title.setTextColor(0xfffaf4e5);l.addView(title);
         TextView sub=new TextView(this);sub.setText(tr("app_subtitle","Розыгрыш · Анализ · Тренировка"));sub.setTextColor(0xffb6c4d2);sub.setTextSize(15);l.addView(sub);
         add(l,tr("play_table","Игровой стол"),()->new AlertDialog.Builder(this).setTitle(tr("choose_profile","Конвенция")).setItems(new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")},(d,i)->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true).putExtra("profile",i))).show());

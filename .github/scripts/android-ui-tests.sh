@@ -19,6 +19,11 @@ rm -rf app/build/outputs/androidTest-results/connected
 gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.EngineDiagnosticsTest
 diagnostics_rc=$?
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/diagnostics/ || true
+rm -rf app/build/outputs/androidTest-results/connected
+mkdir -p test-evidence/mascot
+gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.MascotTest
+mascot_rc=$?
+cp -R app/build/outputs/androidTest-results/connected/. test-evidence/mascot/ || true
 # Verify the real home screen once more with enlarged system fonts.
 # Preserve and restore the emulator setting even on test failure.
 original_font_scale=$(adb shell settings get system font_scale | tr -d '\r')
@@ -38,4 +43,4 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 fi
 printf "Large-text layout exit: %s\n" "$font_rc" | tee -a ui-proof/test-status.txt
 printf "Engine diagnostics exit: %s\n" "$diagnostics_rc" | tee -a ui-proof/test-status.txt
-if [ "$resource_rc" -ne 0 ] || [ "$gameplay_rc" -ne 0 ] || [ "$font_rc" -ne 0 ] || [ "$diagnostics_rc" -ne 0 ]; then exit 1; fi
+if [ "$resource_rc" -ne 0 ] || [ "$gameplay_rc" -ne 0 ] || [ "$font_rc" -ne 0 ] || [ "$diagnostics_rc" -ne 0 ] || [ "$mascot_rc" -ne 0 ]; then exit 1; fi

@@ -1,9 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application android:name=".LabApplication" android:usesCleartextTraffic="false" android:label="Preferans Lab" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
+    <application android:name=".LabApplication" android:usesCleartextTraffic="false" android:label="Preferans Lab" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false">
         <activity android:name=".TrainingActivity" android:exported="false" android:configChanges="orientation|screenSize" />
 
         <activity android:name=".TableActivity" android:screenOrientation="landscape" android:exported="false" android:configChanges="orientation|screenSize" />
+        <activity android:name=".AboutActivity" android:exported="false" />
         <activity android:name=".EngineDiagnosticsActivity" android:exported="false" />
         <activity android:name=".WordsActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
