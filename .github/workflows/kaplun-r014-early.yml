@@ -1,0 +1,47 @@
+name: AK-R-014 early exhaustive diagnostic
+on:
+  push:
+    branches: ['research/kaplun-r014-early-exhaustive']
+    paths: ['tests/literature/kaplun_r014_early.cpp', 'tests/literature/kaplun_r014_early_aggregate.py', '.github/workflows/kaplun-r014-early.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: g++ -std=c++20 -O3 -Wall -Wextra -pthread -I src tests/literature/kaplun_r014_early.cpp -o early
+      - name: Solve shard
+        run: |
+          mkdir -p evidence
+          /usr/bin/time -v ./early ${{ matrix.shard }} 12 evidence/worlds-${{ matrix.shard }}.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r014-early-${{ matrix.shard }}
+          path: evidence/
+  aggregate:
+    if: always()
+    needs: shard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r014-early-*
+          path: collected
+      - run: python3 tests/literature/kaplun_r014_early_aggregate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r014-early-summary
+          path: summary.json
