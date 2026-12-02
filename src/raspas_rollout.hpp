@@ -22,13 +22,43 @@ struct State {
         for(int i=0;i<3;i++)check(!(r.p.hand[i]&voids[i]),"void deduction invalid");
     }
 };
+// Value-only observer snapshot: no actual hidden holdings, deal seed or State reference.
+struct PublicPosition {
+    Mask own=0,seen=0,known=0;
+    std::array<Mask,3> voids{};
+    std::array<int,3> tricks{};
+    std::vector<int> table;
+    int leader=0,first=0;
+    unsigned played=0;
+    c::Convention convention=c::Convention::Sochi;
+    std::array<int,2> revealed{-1,-1};
+    int actor()const{return (leader+static_cast<int>(table.size()))%3;}
+    int remaining(int who)const{
+        int n=10-static_cast<int>(played/3);
+        for(unsigned i=0;i<table.size();++i)if((leader+static_cast<int>(i))%3==who)--n;
+        return n;
+    }
+    // Only the acting hand is populated until a hypothetical allocation is installed.
+    c::Raspas ownView()const{
+        c::Raspas r;r.p.hand={};r.p.hand[actor()]=own;r.p.leader=leader;
+        r.p.table=table;r.tricks=tricks;r.first=first;r.played=played;
+        r.convention=convention;r.talon=revealed;return r;
+    }
+};
+inline PublicPosition project(const State& s){
+    PublicPosition p;p.own=s.r.p.hand[s.r.p.next()];p.seen=s.seen;p.known=s.publicDead();
+    p.voids=s.voids;p.tricks=s.r.tricks;p.table=s.r.p.table;p.leader=s.r.p.leader;
+    p.first=s.r.first;p.played=s.r.played;p.convention=s.r.convention;
+    if(!c::rostov(p.convention)){p.revealed[0]=s.r.talon[0];if(p.played>=3)p.revealed[1]=s.r.talon[1];}
+    return p;
+}
 struct Sampler{
     int actor,a,b,na,nb,n=0;Mask own,known,unseen;int ids[22]{};
     std::array<Mask,3> forbidden;std::uint64_t dp[23][11][11]{};
-    explicit Sampler(const State& s){
-        actor=s.r.p.next();a=(actor+1)%3;b=(actor+2)%3;
-        own=s.r.p.hand[actor];known=s.publicDead();unseen=~(own|known|s.seen);
-        na=pop(s.r.p.hand[a]);nb=pop(s.r.p.hand[b]);forbidden=s.voids;
+    explicit Sampler(const PublicPosition& s){
+        actor=s.actor();a=(actor+1)%3;b=(actor+2)%3;
+        own=s.own;known=s.known;unseen=~(own|known|s.seen);
+        na=s.remaining(a);nb=s.remaining(b);forbidden=s.voids;
         check(pop(unseen)<=22&&pop(unseen)-na-nb>=0&&pop(unseen)-na-nb<=2,"sampling capacities");
         for(Mask m=unseen;m;m&=m-1)ids[n++]=first(m);
         dp[n][0][0]=1;
@@ -41,8 +71,8 @@ struct Sampler{
         }check(dp[0][na][nb]>0,"empty public support");
     }
     std::uint64_t count()const{return dp[0][na][nb];}
-    State at(const State& src,std::uint64_t rank)const{
-        check(rank<count(),"unranking range");State s=src;s.r.p.hand={};s.r.p.hand[actor]=own;
+    State at(const PublicPosition& src,std::uint64_t rank)const{
+        check(rank<count(),"unranking range");State s{src.ownView(),src.seen,src.voids};s.r.p.hand={};s.r.p.hand[actor]=own;
         int x=na,y=nb;Mask dead=known;
         for(int i=0;i<n;i++){
             Mask v=bit(ids[i]);auto ca=x&&!(forbidden[a]&v)?dp[i+1][x-1][y]:0;
@@ -61,12 +91,12 @@ struct Sampler{
 
 // Every candidate uses identical sampled worlds. Actual deal seed is not an input.
 struct Result{int card=-1;unsigned worlds=0;bool exact=false;std::array<unsigned,32> sum{};};
-inline Result decide(const State& s,unsigned budget,std::uint64_t analysisSeed){
+inline Result decide(const PublicPosition& s,unsigned budget,std::uint64_t analysisSeed){
     check(budget>0&&budget<=512,"invalid rollout budget");
-    Mask legal=c::legal_raspas(s.r);check(legal!=0,"empty legal set");
-    Result out;out.card=c::raspas_bot(s.r);
+    auto view=s.ownView();Mask legal=c::legal_raspas(view);check(legal!=0,"empty legal set");
+    Result out;out.card=c::raspas_bot(view);
     if(pop(legal)==1)return out;
-    int actor=s.r.p.next();Sampler sampler(s);std::mt19937_64 rng(analysisSeed);
+    int actor=s.actor();Sampler sampler(s);std::mt19937_64 rng(analysisSeed);
     out.exact=sampler.count()<=budget;out.worlds=static_cast<unsigned>(std::min<std::uint64_t>(budget,sampler.count()));
     for(unsigned i=0;i<out.worlds;i++){
         auto rank=out.exact?i:std::uniform_int_distribution<std::uint64_t>(0,sampler.count()-1)(rng);

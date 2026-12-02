@@ -10,13 +10,13 @@ int main(){
         auto d=table_deal(0x9e3779b97f4a7c15ULL*(1+deal+1000*cv),deal%3);
         auto s=rr::replay(d,static_cast<c::Convention>(cv),{});
         while(s.r.played<30){
-            auto key=analysis();auto a=rr::decide(s,32,key);
+            auto key=analysis();auto a=rr::decide(rr::project(s),32,key);
             auto legal=c::legal_raspas(s.r);rr::check(legal&bit(a.card),"illegal recommendation");
             if(rr::pop(legal)==1){++forced;rr::check(!a.worlds,"forced move sampled");}
             else{
-                ++decisions;exact+=a.exact;rr::Sampler sampler(s);
+                ++decisions;exact+=a.exact;rr::Sampler sampler(rr::project(s));
                 for(auto rank:{std::uint64_t(0),sampler.count()-1}){
-                    auto w=sampler.at(s,rank);auto b=rr::decide(w,32,key);
+                    auto w=sampler.at(rr::project(s),rank);auto b=rr::decide(rr::project(w),32,key);
                     rr::check(a.card==b.card&&a.sum==b.sum&&a.worlds==b.worlds&&a.exact==b.exact,"hidden world changed analysis");
                 }
             }

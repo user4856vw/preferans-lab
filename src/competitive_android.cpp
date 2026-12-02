@@ -58,11 +58,12 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
             bool done=r.played==30;unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
             int card=-2;raspas_rollout::Result result;bool fallback=false;
             if(action&&!done&&(action==2||r.p.next()==0)){
-                card=c::raspas_bot(r);
+                const auto publicPosition=raspas_rollout::project(replay);
+                card=c::raspas_bot(publicPosition.ownView());
                 try{
                     std::mt19937_64 rng(static_cast<std::uint64_t>(analysis));
                     for(unsigned i=0;i<moves.size();++i)rng();
-                    result=raspas_rollout::decide(replay,samples,rng());card=result.card;
+                    result=raspas_rollout::decide(publicPosition,samples,rng());card=result.card;
                 }catch(const std::exception&){fallback=true;}
             }
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
