@@ -1,0 +1,29 @@
+name: Kaplun AK-R-006 and 007 external QA
+on:
+  push:
+    branches: ['research/kaplun-raspas-ak-r001']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          g++ -std=c++20 -O2 -Wall -Wextra -pthread -I src tests/literature/kaplun_r006_007.cpp -o kaplun-r006-007
+          set -o pipefail
+          ./kaplun-r006-007 | tee evidence/native.txt
+      - name: Sanitizers
+        run: |
+          g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -I src tests/literature/kaplun_r006_007.cpp -o sanitized
+          set -o pipefail
+          ./sanitized | tee evidence/sanitizer.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-r006-007-evidence
+          path: evidence/
