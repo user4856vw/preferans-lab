@@ -1,0 +1,98 @@
+name: DD integrated endgame ablation
+on:
+  push:
+    branches: ['research/dd-integrated-endgames']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and independently verify original packed tables
+        run: |
+          set -euxo pipefail
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target packed-study
+          mkdir -p assets
+          build/packed-study assets | tee assets/validation.txt
+          (cd assets && sha256sum endgame3.bin endgame4.bin > SHA256SUMS)
+          cat assets/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dd-verified-endgames
+          path: assets/
+  ablation:
+    needs: assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dd-verified-endgames
+          path: assets/
+      - name: Four builds and common validated assets
+        run: |
+          set -euxo pipefail
+          (cd assets && sha256sum -c SHA256SUMS)
+          mkdir -p evidence
+          cp assets/validation.txt assets/SHA256SUMS evidence/
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          g++ --version > evidence/compiler.txt
+          for v in base arith packed combined; do
+            flags=""
+            case "$v" in arith) flags="-DPREF_DD_ARITH_REMOVE";; packed) flags="-DPREF_DD_PACKED_HASH";; combined) flags="-DPREF_DD_ARITH_REMOVE -DPREF_DD_PACKED_HASH";; esac
+            cmake -S . -B "build-$v" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$flags"
+            cmake --build "build-$v" --parallel 2 --target dd-integrated-perf
+          done
+      - name: Balanced same-runner four-way comparison with and without assets
+        run: |
+          set -euxo pipefail
+          variants=(base arith packed combined)
+          for rep in 0 1 2 3; do
+            for offset in 0 1 2 3; do
+              v=${variants[$(((rep+offset)%4))]}
+              if (( (rep+offset)%2 )); then modes=(on off); else modes=(off on); fi
+              for mode in "${modes[@]}"; do
+                arg=off
+                if [[ "$mode" == on ]]; then arg=assets; fi
+                stem="$mode-$v-$rep"
+                /usr/bin/time -v -o "evidence/$stem-rss.txt" "build-$v/dd-integrated-perf" "$arg" full > "evidence/$stem.csv" 2> "evidence/$stem.log"
+                cat "evidence/$stem.log"
+              done
+            done
+          done
+          python3 tests/dd_integrated_summary.py | tee evidence/integrated-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dd-integrated-evidence
+          path: evidence/
+  sanitized:
+    needs: assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dd-verified-endgames
+          path: assets/
+      - run: |
+          set -euxo pipefail
+          (cd assets && sha256sum -c SHA256SUMS)
+          mkdir -p evidence
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-DPREF_DD_ARITH_REMOVE -DPREF_DD_PACKED_HASH -fsanitize=address,undefined -fno-omit-frame-pointer -O1" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build --parallel 2 --target dd-integrated-perf
+          build/dd-integrated-perf off quick > evidence/off.csv
+          build/dd-integrated-perf assets quick > evidence/on.csv
+          python3 -c 'import csv; a=list(csv.DictReader(open("evidence/off.csv"))); b=list(csv.DictReader(open("evidence/on.csv"))); assert len(a)==len(b)==240; assert all(x["values"]==y["values"] for x,y in zip(a,b)); print("sanitizer exact vector equality",len(a))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dd-integrated-sanitizer-evidence
+          path: evidence/
