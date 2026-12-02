@@ -4,6 +4,7 @@
         <activity android:name=".TrainingActivity" android:exported="false" android:configChanges="orientation|screenSize" />
 
         <activity android:name=".TableActivity" android:screenOrientation="landscape" android:exported="false" android:configChanges="orientation|screenSize" />
+        <activity android:name=".EngineDiagnosticsActivity" android:exported="false" />
         <activity android:name=".WordsActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".HomeActivity" android:exported="true">

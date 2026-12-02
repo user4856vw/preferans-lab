@@ -87,7 +87,11 @@ int main(int argc,char** argv){
                 for(int k=0;k<3;++k){positions.push_back(p);reference.push_back(optimized_uncached(p));
                     p=play(p,std::countr_zero(legal(p))).first;}}
         }
+        EngineDiagnostics unloaded;check(try_engine_diagnostics(unloaded),"diagnostic unavailable on idle solver");
+        check(!unloaded.databases[0].loaded&&!unloaded.databases[1].loaded,"unexpected loaded table");
         install_packed_endgame(three);install_packed_endgame(four);
+        EngineDiagnostics before;check(try_engine_diagnostics(before),"diagnostic after install");
+        check(before.databases[0].loaded&&before.databases[1].loaded&&before.databases[0].entries==three->size()&&before.databases[1].entries==four->size(),"diagnostic loaded counts");
         auto h3=three->hits(),h4=four->hits(),m3=three->misses(),m4=four->misses();
         auto start=Clock::now();
         for(unsigned i=0;i<positions.size();++i)check(optimized(positions[i])==reference[i],"production path mismatch");
@@ -99,7 +103,13 @@ int main(int argc,char** argv){
         check(three->hits()>h3&&four->hits()>h4,"tablebase never used");
         std::cout<<"combined_production_checks="<<2*positions.size()<<" recursive_hits3="<<three->hits()-h3
           <<" recursive_hits4="<<four->hits()-h4<<" elapsed_seconds="<<std::chrono::duration<double>(Clock::now()-start).count()<<std::endl;
+        EngineDiagnostics after,again;check(try_engine_diagnostics(after)&&try_engine_diagnostics(again),"diagnostic snapshot");
+        check(after.databases[0].hits==three->hits()&&after.databases[1].hits==four->hits()&&after.databases[0].misses==three->misses()&&after.databases[1].misses==four->misses(),"diagnostic counters");
+        check(after.databases[0].hits>before.databases[0].hits&&after.databases[1].hits>before.databases[1].hits,"diagnostic no traffic");
+        check(after.root.solves==again.root.solves&&after.root.hits==again.root.hits&&after.databases[0].hits==again.databases[0].hits&&after.databases[1].hits==again.databases[1].hits,"read changed engine");
         clear_packed_endgames();
+        EngineDiagnostics cleared;check(try_engine_diagnostics(cleared)&&!cleared.databases[0].loaded&&!cleared.databases[1].loaded,"diagnostic clear");
+        std::cout<<"diagnostic snapshots verified (unloaded, loaded, active, read-only, cleared)"<<std::endl;
         // Compare an identical larger set with and without packed lookup;
         // TT reuse remains enabled in both treatments.
         for(int size:{6,8,10})for(int mode:{0,4,5}){

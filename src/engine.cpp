@@ -167,6 +167,15 @@ void reset_solver_metrics(bool clear_cache){
     if(clear_cache)for(auto& e:root_cache)e.value=-1;
 }
 SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
+bool try_engine_diagnostics(EngineDiagnostics& out){
+    std::unique_lock<std::mutex> guard(solver_lock,std::try_to_lock);
+    if(!guard.owns_lock())return false;
+    EngineDiagnostics s;s.root=metrics;
+    for(int depth:{3,4})if(const auto& t=production_tables[depth]){
+        s.databases[depth-3]={true,t->size(),t->hits(),t->misses()};
+    }
+    out=s;return true;
+}
 std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
 std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}
 Position sample_reference(const InformationSet& x,std::mt19937_64& rng){

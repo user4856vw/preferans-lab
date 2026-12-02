@@ -32,6 +32,7 @@ public final class HomeActivity extends Activity {
         add(l,tr("auto_home","Автоматические эксперименты"),()->startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",true)));
         add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
         add(l,tr("device_resources","Устройство и нагрузка"),()->new AlertDialog.Builder(this).setTitle(tr("device_resources","Устройство и нагрузка")).setMessage(LabApplication.resources.read().report()).setPositiveButton(tr("close","Закрыть"),null).show());
+        add(l,tr("engine_diagnostics","Диагностика движка"),()->startActivity(new Intent(this,EngineDiagnosticsActivity.class)));
         add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
         add(l,tr("research","Исследовательская консоль"),()->startActivity(new Intent(this,MainActivity.class)));
         TextView note=new TextView(this);note.setText(tr("preview_note","0.4.2 · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);

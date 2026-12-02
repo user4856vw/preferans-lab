@@ -33,6 +33,7 @@ public final class WordsActivity extends Activity {
         defaults.put("discard","Снос");
         defaults.put("discard_prompt","Выберите две карты в снос");
         defaults.put("error","Ошибка");
+        defaults.put("engine_diagnostics","Диагностика движка");
         defaults.put("estimate_note","Оценка по возможным раскладам, не гарантия.");
         defaults.put("expected","вз.");
         defaults.put("failed","Контракт не сыгран");

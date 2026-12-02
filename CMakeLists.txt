@@ -15,10 +15,18 @@ if(ANDROID)
   # Keep symbols for diagnosis; optimize the computational targets only.
   target_compile_options(upstream PRIVATE -O3)
   target_compile_options(pref PRIVATE -O3)
-  add_library(preferans_jni SHARED src/android.cpp src/table_android.cpp src/competitive_android.cpp src/endgame_android.cpp src/device_android.cpp)
+  add_library(preferans_jni SHARED src/android.cpp src/table_android.cpp src/competitive_android.cpp src/endgame_android.cpp src/device_android.cpp src/diagnostics_android.cpp)
   target_link_libraries(preferans_jni PRIVATE pref upstream android)
   target_compile_definitions(preferans_jni PRIVATE CONSOLE FINAL_RELEASE)
   target_compile_options(preferans_jni PRIVATE -O3)
+  # This is the configured source revision, not a claim that local files
+  # are clean. CI checks out the precise source and configures a fresh build.
+  execute_process(COMMAND git rev-parse HEAD WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    OUTPUT_VARIABLE PREF_DIAG_REV OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET RESULT_VARIABLE PREF_DIAG_GIT_RESULT)
+  if(NOT PREF_DIAG_GIT_RESULT EQUAL 0 OR NOT PREF_DIAG_REV MATCHES "^[0-9a-f]+$")
+    set(PREF_DIAG_REV "unknown")
+  endif()
+  target_compile_definitions(preferans_jni PRIVATE PREF_DIAG_REV="${PREF_DIAG_REV}")
 else()
   add_executable(preferans-lab src/main.cpp)
   target_link_libraries(preferans-lab PRIVATE pref)

@@ -27,6 +27,15 @@ int optimized_reuse_experimental(const Position&);
 struct SolverMetrics {std::uint64_t solves=0,hits=0;};
 void reset_solver_metrics(bool clear_cache=false);
 SolverMetrics solver_metrics();
+// Read-only snapshot. Uses try_lock: false means solver/install busy,
+// caller must keep the previous sample and label it stale. No search,
+// cache clear, counter reset, hidden position data or per-node instrumentation.
+struct EngineDiagnostics {
+    SolverMetrics root{};
+    struct Database {bool loaded=false;std::uint64_t entries=0,hits=0,misses=0;};
+    std::array<Database,2> databases{}; // depths 3, 4
+};
+bool try_engine_diagnostics(EngineDiagnostics&);
 std::vector<Move> evaluate(const Position&);
 std::vector<Move> evaluate_uncached(const Position&);
 // No full position input: only observer hand, public history-derived constraints.
