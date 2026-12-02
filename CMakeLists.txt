@@ -147,3 +147,10 @@ else()
   add_test(NAME cli_legacy COMMAND preferans-lab benchmark 2 4 2 2026 4 0)
   set_tests_properties(cli_invalid_cards cli_invalid_misere cli_unknown_option cli_missing_value cli_duplicate_option PROPERTIES WILL_FAIL TRUE)
 endif()
+
+# Opt-in headless experiment; default targets and Android flags unchanged.
+if(NOT ANDROID)
+  add_executable(dd-perf tests/dd_perf.cpp)
+  target_link_libraries(dd-perf PRIVATE pref upstream)
+  target_compile_definitions(dd-perf PRIVATE CONSOLE FINAL_RELEASE)
+endif()

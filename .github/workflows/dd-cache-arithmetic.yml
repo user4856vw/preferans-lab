@@ -1,0 +1,72 @@
+name: DD arithmetic and packed hash ablation
+on:
+  push:
+    branches: ['research/dd-cache-arithmetic']
+    paths: ['vendor/solver/**','tests/dd_perf.cpp','tests/dd_perf_summary.py','CMakeLists.txt','.github/workflows/dd-cache-arithmetic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ablation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build four variants
+        run: |
+          set -eux
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          g++ --version > evidence/compiler.txt
+          for v in base arith packed combined; do
+            flags=""
+            case "$v" in arith) flags="-DPREF_DD_ARITH_REMOVE";; packed) flags="-DPREF_DD_PACKED_HASH";; combined) flags="-DPREF_DD_ARITH_REMOVE -DPREF_DD_PACKED_HASH";; esac
+            cmake -S . -B "build-$v" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$flags"
+            cmake --build "build-$v" --parallel 2 --target dd-perf pref-tests
+            "build-$v/pref-tests" > "evidence/$v-correctness.txt"
+          done
+      - name: Counter availability
+        run: |
+          if command -v perf && perf stat -e cycles,instructions,branches,branch-misses,cache-misses -- true > evidence/perf-access.txt 2>&1; then
+            echo yes > evidence/perf-available.txt
+          else
+            echo no > evidence/perf-available.txt
+          fi
+      - name: Paired single-runner ablation
+        run: |
+          set -eux
+          variants=(base arith packed combined)
+          for rep in 0 1 2; do
+            for offset in 0 1 2 3; do
+              v=${variants[$(((rep+offset)%4))]}
+              if grep -qx yes evidence/perf-available.txt; then
+                /usr/bin/time -v -o "evidence/$v-$rep-rss.txt" perf stat -x, -o "evidence/$v-$rep-pmu.csv" -e cycles,instructions,branches,branch-misses,cache-misses -- "build-$v/dd-perf" > "evidence/$v-$rep.csv" 2> "evidence/$v-$rep.log"
+              else
+                /usr/bin/time -v -o "evidence/$v-$rep-rss.txt" "build-$v/dd-perf" > "evidence/$v-$rep.csv" 2> "evidence/$v-$rep.log"
+              fi
+            done
+          done
+          python3 tests/dd_perf_summary.py | tee evidence/summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dd-cache-arithmetic-evidence
+          path: evidence/
+  sanitized:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-DPREF_DD_ARITH_REMOVE -DPREF_DD_PACKED_HASH -fsanitize=address,undefined -fno-omit-frame-pointer -O1" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build --parallel 2 --target dd-perf pref-tests
+          set -o pipefail
+          build/dd-perf quick > evidence/quick.csv
+          build/pref-tests | tee evidence/sanitizer.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dd-sanitizer-evidence
+          path: evidence/

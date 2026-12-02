@@ -13,6 +13,7 @@
 
 #include "BridgePreferansBase.h"
 #include <cstddef>
+#include "dd_experimental.h"
 
 #ifdef CONSOLE
 	#include <cmath>
@@ -151,6 +152,22 @@ static_assert(PREFERANS_HASH_TYPE >= 2);
 	static const int HASH_BITS = 23;
 #endif
 
+#ifdef PREF_DD_PACKED_HASH
+    // 72 bits of complete suit words + 2 bits of leader. Store a 12-byte
+    // entry using naturally aligned 32-bit words. 48+8 bytes, aligned/padded
+    // to 64; keep bucket count, replacement order and epochs unchanged.
+    struct HashItem {
+        std::uint32_t lo,mid;
+        std::uint16_t hi;
+        std::int8_t f,v;
+    };
+    struct alignas(64) Hash {
+        HashItem i[HASH_ITEMS];
+        int32_t next;
+        uint32_t epoch;
+    };
+    static_assert(sizeof(HashItem)==12 && sizeof(Hash)==64 && alignof(Hash)==64);
+#else
 #pragma pack(push, 4)
 	struct HashItem {
 		int32_t code[4];
@@ -170,6 +187,7 @@ static_assert(PREFERANS_HASH_TYPE >= 2);
 	};
 #endif
 #pragma pack(pop)
+#endif
 	Hash *m_hashTable;
 	uint32_t m_epoch = 0;
 

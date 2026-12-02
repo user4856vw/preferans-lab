@@ -33,11 +33,19 @@ const int Preferans::endgameMultiplier=getMinBijectionMultiplier(false);
 int8_t (*Preferans::m_moves)[3 * 5];
 
 #define CUT3LASTLAYERS
+#ifdef PREF_DD_ARITH_REMOVE
+#define REMOVE_CARD_NS(i) m_code[sc##i.s]=dd_experimental::remove_card(m_code[sc##i.s],r##i);
+#else
 #define REMOVE_CARD_NS(i) m_code[sc##i.s]=m_r[ (m_code[sc##i.s]<<3) | r##i ];
+#endif
 #define REMOVE_CARD(i) rc##i=m_code[sc##i.s];REMOVE_CARD_NS(i);
 #define RESTORE_CARD(i) m_code[sc##i.s]=rc##i;
 
+#ifdef PREF_DD_PACKED_HASH
+#define RECORD_HASH_C(e, flag) h.lo=packedKey.lo;h.mid=packedKey.mid;h.hi=packedKey.hi;h.v=e;h.f=flag;
+#else
 #define	RECORD_HASH_C(e, flag) for (i = 0; i < 4; i++) {h.code[i] = m_code[i];}h.leader = w[0];h.v = e;h.f = flag;
+#endif
 
 #ifdef PREFERANS_ONE_HASH_ITEM
 	#define	RECORD_HASH(e, flag) RECORD_HASH_C(e, flag)
@@ -88,6 +96,7 @@ void Preferans::staticInit() {
 
 	int i, j, k, l, d, c;
 	const int s = MAX_SUIT_CODE_ARRAY_SIZE * 8;
+#ifndef PREF_DD_ARITH_REMOVE
 	m_r = new int32_t[s]; //240 299*8*4/1024/1024=7.33mb
 	for (d = 1; d < 9; d++) {
 		Permutations p(d, 3, Permutations::PERMUTATIONS_WITH_REPLACEMENTS);
@@ -108,6 +117,7 @@ void Preferans::staticInit() {
 		} while (p.next());
 	}
 
+#endif
 	i = 0;
 	for (int &a : m_w) {
 		a = i % 3;
@@ -197,7 +207,9 @@ void Preferans::staticInit() {
 }
 
 void Preferans::staticDeinit() {
+#ifndef PREF_DD_ARITH_REMOVE
 	delete[] m_r;
+#endif
 	delete[] m_moves;
 
 #ifdef PREFERANS_ENDGAME

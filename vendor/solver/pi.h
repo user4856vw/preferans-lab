@@ -86,6 +86,9 @@ i = (m_code[0] << 9) ^ (m_code[1] << 6) ^ m_code[2] ^ (m_code[3] << 3);
 //i = ((m_code[0]*m_code[1]) << 6) ^ m_code[2] ^ (m_code[3] << 2);
 #endif
 i = (i ^ w[0]) & m_andKey;
+#ifdef PREF_DD_PACKED_HASH
+const auto packedKey=dd_experimental::key(m_code,w[0]);
+#endif
 
 #ifdef PREFERANS_ONE_HASH_ITEM
 Hash& h = m_hashTable[i];
@@ -100,9 +103,13 @@ for(j=0;j<HASH_ITEMS;j++) {
 	HashItem& h = he.i[j];
 #endif
 	if (h.f != HASH_INVALID) {
+#ifdef PREF_DD_PACKED_HASH
+        if(h.lo==packedKey.lo && h.mid==packedKey.mid && h.hi==packedKey.hi) {
+#else
 		for (i = 0; i < 4 && h.code[i] == m_code[i]; i++)
 		;
 		if (i == 4 && h.leader == w[0]) {
+#endif
 			if (h.f == HASH_EXACT) {
 				return h.v;
 			}
