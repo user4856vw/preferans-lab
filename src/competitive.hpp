@@ -110,9 +110,29 @@ inline Raspas raspas(const TableDeal& d,Convention convention=Convention::Sochi)
     Raspas r;r.convention=convention;r.p.hand=d.hands;r.p.leader=r.first=d.leader;r.talon={d.own_order.at(10),d.own_order.at(11)};return r;
 }
 inline int led_suit(const Raspas& r){unsigned t=r.played/3;return t<2&&!rostov(r.convention)?r.talon[t]/8:r.p.table.empty()?-1:r.p.table[0]/8;}
-inline Mask legal_raspas(const Raspas& r){
-    Mask h=r.p.hand[r.p.next()];int s=led_suit(r);Mask f=s<0?0:h&(Mask{255}<<(s*8));return f?f:h;
+// Actor-local policy input. No full deal, opponent hands, or unrevealed talon.
+// Own cards, cards already played in this trick, and the public required suit
+// are sufficient for the unchanged greedy policy.
+struct RaspasTurn {
+    Mask own=0;
+    std::array<int,2> table{-1,-1};
+    unsigned size=0;
+    int led=-1;
+    bool operator==(const RaspasTurn&)const=default;
+};
+inline RaspasTurn raspas_turn(Mask own,const std::vector<int>& table,int led){
+    if(table.size()>2||led<-1||led>=4)throw std::invalid_argument("invalid raspas policy turn");
+    RaspasTurn t;t.own=own;t.size=unsigned(table.size());t.led=led;
+    for(unsigned i=0;i<t.size;++i)t.table[i]=table[i];
+    return t;
 }
+inline RaspasTurn actor_turn(const Raspas& r){
+    return raspas_turn(r.p.hand[r.p.next()],r.p.table,led_suit(r));
+}
+inline Mask legal_raspas_turn(const RaspasTurn& t){
+    Mask f=t.led<0?0:t.own&(Mask{255}<<(t.led*8));return f?f:t.own;
+}
+inline Mask legal_raspas(const Raspas& r){return legal_raspas_turn(actor_turn(r));}
 inline void play_raspas(Raspas& r,int c){
     if(c<0||c>=32||!(legal_raspas(r)&bit(c)))throw std::invalid_argument("illegal raspas move");
     int led=led_suit(r);if(led<0)led=c/8;
@@ -125,14 +145,17 @@ inline void play_raspas(Raspas& r,int c){
         r.p.leader=r.played<9&&!rostov(r.convention)?r.first:r.last_winner;
     }
 }
-inline int raspas_bot(const Raspas& r){
-    Mask m=legal_raspas(r);int led=led_suit(r),winner=-1;
-    for(int c:r.p.table)if(c/8==led&&(winner<0||c<winner))winner=c;
+inline int raspas_greedy(const RaspasTurn& t){
+    Mask m=legal_raspas_turn(t);int led=t.led,winner=-1;
+    for(unsigned i=0;i<t.size;++i){int c=t.table[i];if(c/8==led&&(winner<0||c<winner))winner=c;}
     int best=-1,score=-1000;
     for(;m;m&=m-1){int c=std::countr_zero(m);bool loses=led>=0&&(c/8!=led||(winner>=0&&c>winner));int q=loses?100+(7-c%8):c%8;
         if(q>score){score=q;best=c;}}
     return best;
 }
+// Compatibility adapter for game controllers and historical tests.
+// The decision algorithm itself can only accept an actor-local RaspasTurn.
+inline int raspas_bot(const Raspas& r){return raspas_greedy(actor_turn(r));}
 inline Ledger raspas_settlement(const Raspas& r,unsigned streak=0,const std::array<int,3>& mountain={}){
     Ledger l;
     if(rostov(r.convention)){

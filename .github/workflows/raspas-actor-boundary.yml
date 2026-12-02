@@ -1,0 +1,35 @@
+name: Raspas P0.1 actor policy boundary
+on:
+  push:
+    branches: ['research/raspas-actor-policy-boundary']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Actor boundary and frozen policy differential
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          g++ -std=c++20 -O3 -Wall -Wextra -pthread -I src tests/raspas_actor_boundary.cpp -o boundary
+          set -o pipefail
+          /usr/bin/time -v ./boundary 600 2>evidence/resources.txt | tee evidence/boundary.txt
+      - name: Existing serial and parallel regression
+        run: |
+          g++ -std=c++20 -O3 -Wall -Wextra -pthread -I src tests/raspas_public.cpp -o existing
+          set -o pipefail
+          ./existing 300 --no-timing | tee evidence/existing.txt
+      - name: Sanitizers
+        run: |
+          g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -I src tests/raspas_actor_boundary.cpp -o sanitized
+          set -o pipefail
+          ./sanitized 90 | tee evidence/sanitizer.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actor-boundary-evidence
+          path: evidence/

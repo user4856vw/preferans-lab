@@ -21,7 +21,9 @@ struct View {
 inline View public_view(const c::Raspas& r,Mask seen,const std::array<Mask,3>& voids){
     View v;v.own=r.p.hand[r.p.next()];v.seen=seen;v.voids=voids;v.tricks=r.tricks;v.table=r.p.table;
     v.leader=r.p.leader;v.first=r.first;v.played=r.played;v.convention=r.convention;
-    for(int i=0;i<3;i++)v.remaining[i]=std::popcount(r.p.hand[i]);
+    // Hand sizes are determined by the public trick count and turn order.
+    // Do not inspect even the sizes of opponents' private hands.
+    for(int i=0;i<3;i++)v.remaining[i]=10-int(v.played/3)-((i-v.leader+3)%3<int(v.table.size()));
     if(!c::rostov(r.convention)){v.talon[0]=r.talon[0];if(r.played>=3)v.talon[1]=r.talon[1];}
     return v;
 }
@@ -92,10 +94,36 @@ struct Result {
     std::uint64_t support=0;std::array<unsigned,32> sums{};
     bool operator==(const Result&)const=default;
 };
-inline Mask legal(const View& v){
+inline c::RaspasTurn actor_turn(const View& v){
     int led=v.played<6&&!c::rostov(v.convention)?v.talon[v.played/3]/8:v.table.empty()?-1:v.table[0]/8;
-    Mask follow=led<0?0:v.own&(Mask(255)<<(8*led));return follow?follow:v.own;
+    return c::raspas_turn(v.own,v.table,led);
 }
+inline Mask legal(const View& v){return c::legal_raspas_turn(actor_turn(v));}
+
+// Full hypothetical state belongs to the transition engine, not to a policy.
+// Reproject for each simulated actor and maintain public observations after
+// every move. Future richer continuations may consume View, never Raspas.
+// View does not yet include a complete ordered behavioural history.
+class PublicSimulation {
+    c::Raspas state_;
+    Mask seen_;
+    std::array<Mask,3> voids_;
+public:
+    PublicSimulation(const c::Raspas& world,const View& start):
+        state_(world),seen_(start.seen),voids_(start.voids){
+        require(public_view(state_,seen_,voids_)==start,"simulation initial public view mismatch");
+    }
+    bool done()const{return state_.played==30;}
+    c::RaspasTurn turn()const{return c::actor_turn(state_);}
+    View view()const{return public_view(state_,seen_,voids_);}
+    std::array<int,3> totals()const{return state_.tricks;}
+    void play(int card){
+        int actor=state_.p.next(),led=c::led_suit(state_);
+        c::play_raspas(state_,card);
+        if(led>=0&&card/8!=led)voids_[actor]|=Mask(255)<<(8*led);
+        seen_|=bit(card);
+    }
+};
 inline std::uint64_t decision_seed(std::uint64_t analysis,unsigned played){
     // Separate analysis seed supplied by caller, never the deal-generation seed.
     std::mt19937_64 rng(analysis^0xb4f292ce2ad3b73bULL);
@@ -114,15 +142,15 @@ inline Result choose(const View& v,unsigned budget,std::uint64_t seed,unsigned w
     // Repeated samples retain their multiplicity, exact support is enumerated once.
     std::mt19937_64 rng(seed);std::vector<c::Raspas> worlds;worlds.reserve(out.worlds);
     for(unsigned i=0;i<out.worlds;i++)worlds.push_back(sampler.at(out.exact?i:std::uniform_int_distribution<std::uint64_t>(0,out.support-1)(rng)));
-    out.card=c::raspas_bot(worlds.front()); // greedy tie-break is actor-local
+    out.card=c::raspas_greedy(actor_turn(v)); // no sampled hidden world at the root tie-break
     unsigned n=std::min(workers,out.worlds);
     std::array<std::array<unsigned,32>,4> totals{};std::array<std::exception_ptr,4> errors{};
     auto eval=[&](unsigned worker){
         try{
             for(unsigned i=worker;i<out.worlds;i+=n)for(Mask m=moves;m;m&=m-1){
-                int card=std::countr_zero(m);auto w=worlds[i];c::play_raspas(w,card);
-                while(w.played<30)c::play_raspas(w,c::raspas_bot(w));
-                totals[worker][card]+=w.tricks[v.actor()];
+                int card=std::countr_zero(m);PublicSimulation sim(worlds[i],v);sim.play(card);
+                while(!sim.done())sim.play(c::raspas_greedy(sim.turn()));
+                totals[worker][card]+=sim.totals()[v.actor()];
             }
         }catch(...){errors[worker]=std::current_exception();}
     };
