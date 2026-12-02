@@ -1,0 +1,31 @@
+name: Raspas P0.3 paired outcome distributions
+on:
+  push:
+    branches: ['research/raspas-outcome-distributions']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          g++ -std=c++20 -O3 -Wall -Wextra -pthread -I src tests/raspas_outcomes.cpp -o outcomes
+          /usr/bin/time -v ./outcomes 300 2>evidence/resources.txt | tee evidence/native.txt
+          g++ -std=c++20 -O3 -pthread -I src tests/raspas_public.cpp -o existing
+          ./existing 300 --no-timing | tee evidence/regression.txt
+      - name: Sanitizers
+        run: |
+          set -euxo pipefail
+          g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -I src tests/raspas_outcomes.cpp -o sanitized
+          ./sanitized 90 --no-timing | tee evidence/sanitizer.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raspas-outcomes-evidence
+          path: evidence/

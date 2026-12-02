@@ -129,15 +129,49 @@ inline std::uint64_t decision_seed(std::uint64_t analysis,unsigned played){
     std::mt19937_64 rng(analysis^0xb4f292ce2ad3b73bULL);
     rng.discard(played);return rng();
 }
-inline Result choose(const View& v,unsigned budget,std::uint64_t seed,unsigned workers=1){
+// Optional diagnostics: joint final trick counts in absolute seat order.
+// Every row is paired across legal candidates using exactly the same world.
+// Illegal candidates are zero; forced moves deliberately have no outcomes.
+// Values are model outcomes, not claims about optimal continuation.
+struct Outcomes {
+    using World=std::array<std::array<std::uint8_t,3>,32>;
+    Result decision{};
+    Mask evaluated=0;
+    int actor=-1;
+    std::vector<World> rows;
+    bool operator==(const Outcomes&)const=default;
+    struct Distribution {
+        std::array<std::array<unsigned,11>,11> joint{}; // seat0,seat1; seat2=10-seat0-seat1
+        std::array<std::array<unsigned,11>,3> marginal{};
+        std::array<unsigned,3> sums{};
+        bool operator==(const Distribution&)const=default;
+    };
+    Distribution distribution(int card)const{
+        require(card>=0&&card<32&&(evaluated&bit(card)),"candidate not evaluated");
+        Distribution d;
+        for(const auto& row:rows){const auto& t=row[card];++d.joint[t[0]][t[1]];for(int s=0;s<3;s++){++d.marginal[s][t[s]];d.sums[s]+=t[s];}}
+        return d;
+    }
+    // Candidate minus reference, for each absolute seat; bin 10 is equal.
+    // Positive delta means more tricks, not necessarily worse settlement.
+    std::array<std::array<unsigned,21>,3> paired(int card,int reference)const{
+        require(card>=0&&card<32&&reference>=0&&reference<32&&(evaluated&bit(card))&&(evaluated&bit(reference)),"candidate not evaluated");
+        std::array<std::array<unsigned,21>,3> d{};
+        for(const auto& row:rows)for(int s=0;s<3;s++)++d[s][10+int(row[card][s])-int(row[reference][s])];
+        return d;
+    }
+};
+template<bool capture> inline Result choose_impl(const View& v,unsigned budget,std::uint64_t seed,unsigned workers,Outcomes* evidence){
     require(budget>=1&&budget<=512&&workers>=1&&workers<=4,"raspas budget/worker limit");
 #ifdef __ANDROID__
     require(workers==1,"Android parallelism not yet calibrated");
 #endif
     Sampler sampler(v);Mask moves=legal(v);require(moves!=0,"empty legal raspas");
     Result out;out.support=sampler.count();
-    if(std::has_single_bit(moves)){out.card=std::countr_zero(moves);return out;}
+    if constexpr(capture){*evidence=Outcomes{};evidence->actor=v.actor();}
+    if(std::has_single_bit(moves)){out.card=std::countr_zero(moves);if constexpr(capture)evidence->decision=out;return out;}
     out.exact=out.support<=budget;out.worlds=unsigned(std::min<std::uint64_t>(out.support,budget));
+    if constexpr(capture){evidence->evaluated=moves;evidence->rows.resize(out.worlds);}
     // Generate the entire world stream serially; identical for all worker counts.
     // Repeated samples retain their multiplicity, exact support is enumerated once.
     std::mt19937_64 rng(seed);std::vector<c::Raspas> worlds;worlds.reserve(out.worlds);
@@ -150,7 +184,9 @@ inline Result choose(const View& v,unsigned budget,std::uint64_t seed,unsigned w
             for(unsigned i=worker;i<out.worlds;i+=n)for(Mask m=moves;m;m&=m-1){
                 int card=std::countr_zero(m);PublicSimulation sim(worlds[i],v);sim.play(card);
                 while(!sim.done())sim.play(c::raspas_greedy(sim.turn()));
-                totals[worker][card]+=sim.totals()[v.actor()];
+                const auto t=sim.totals();
+                totals[worker][card]+=t[v.actor()];
+                if constexpr(capture)for(int s=0;s<3;s++)evidence->rows[i][card][s]=static_cast<std::uint8_t>(t[s]);
             }
         }catch(...){errors[worker]=std::current_exception();}
     };
@@ -167,6 +203,13 @@ inline Result choose(const View& v,unsigned budget,std::uint64_t seed,unsigned w
     }
     for(unsigned i=0;i<n;i++){if(errors[i])std::rethrow_exception(errors[i]);for(int card=0;card<32;card++)out.sums[card]+=totals[i][card];}
     for(Mask m=moves;m;m&=m-1){int card=std::countr_zero(m);if(out.sums[card]<out.sums[out.card])out.card=card;}
+    if constexpr(capture)evidence->decision=out;
     return out;
+}
+inline Result choose(const View& v,unsigned budget,std::uint64_t seed,unsigned workers=1){
+    return choose_impl<false>(v,budget,seed,workers,nullptr);
+}
+inline Outcomes outcomes(const View& v,unsigned budget,std::uint64_t seed,unsigned workers=1){
+    Outcomes e;choose_impl<true>(v,budget,seed,workers,&e);return e;
 }
 }
