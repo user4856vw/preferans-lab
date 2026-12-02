@@ -86,7 +86,9 @@ public class TableSmokeTest {
             for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))if(a instanceof HomeActivity)home=(HomeActivity)a;
             assertNotNull("No resumed home",home);
             List<Button> buttons=new ArrayList<>();collectButtons(home.getWindow().getDecorView(),buttons);
-            assertEquals("All menu buttons",8,buttons.size());
+            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Тренировка с открытыми и закрытыми картами","Автоматические эксперименты","Статистика","Устройство и нагрузка","Диагностика движка","Язык и термины","Исследовательская консоль"));
+            Set<String> actual=new HashSet<>();for(Button b:buttons)actual.add(b.getText().toString());
+            assertEquals("All menu actions",expected,actual);assertEquals(expected.size(),buttons.size());
             for(Button b:buttons)assertTextFits(b);
         });
         proof(c,"00-home-menu");
@@ -354,7 +356,7 @@ public class TableSmokeTest {
         UiObject2 confirmation=device.findObject(By.pkg("com.android.systemui").text("Got it"));
         if(confirmation!=null){confirmation.click();device.waitForIdle();assertTrue("Full-screen education still visible",device.wait(Until.gone(By.pkg("com.android.systemui").text("Got it")),5000));}
     }
-    private UiObject2 contractCell(String s) throws UiObjectNotFoundException {
+    private Rect contractCell(String s) throws UiObjectNotFoundException {
         dismissFullscreenEducation();
         UiObject2 container=device.wait(Until.findObject(By.res(PKG,"contract_scroll")),15000);
         assertNotNull("Contract grid missing",container);
@@ -374,16 +376,22 @@ public class TableSmokeTest {
             scroll.scrollTo(0,Math.max(0,rect.centerY()-scroll.getHeight()/2));
         });
         device.waitForIdle();
-        UiObject2 v=device.wait(Until.findObject(By.res(PKG,"contract_scroll").hasDescendant(By.text(s))),15000);
-        assertNotNull("Contract container disappeared",v);
-        UiObject2 cell=v.findObject(By.text(s));assertNotNull("Contract cell missing: "+s,cell);
-        Rect visible=cell.getVisibleBounds();
-        assertEquals("Contract clipped horizontally: "+s,dimensions[0],visible.width());
-        assertEquals("Contract clipped vertically: "+s,dimensions[1],visible.height());
-        return cell;
+        // Inspect a current, fully laid-out button on the UI thread, not
+        // an accessibility object that may expire during the scroll.
+        Rect visible=new Rect();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertNotNull(t.contractDialog);
+            ScrollView scroll=t.contractDialog.findViewById(R.id.contract_scroll);
+            Button button=findCell(scroll,s);assertNotNull("Contract cell missing: "+s,button);
+            assertTrue("Contract not visible: "+s,button.getGlobalVisibleRect(visible));
+            assertEquals("Contract clipped horizontally: "+s,dimensions[0],visible.width());
+            assertEquals("Contract clipped vertically: "+s,dimensions[1],visible.height());
+        });
+        return visible;
     }
     private void selectContract(String s) throws Exception {
-        contractCell(s).click();
+        Rect r=contractCell(s);
+        assertTrue("Contract touch injection failed: "+s,device.click(r.centerX(),r.centerY()));
         assertTrue("Contract dialog did not close after selecting "+s,device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
         device.waitForIdle();
     }
@@ -485,6 +493,8 @@ public class TableSmokeTest {
         assertTrue("Current card not visible/enabled: "+t.cardName(card),v.isShown()&&v.isEnabled());
         Rect visible=new Rect();
         assertTrue("Card outside viewport: "+t.cardName(card),v.getGlobalVisibleRect(visible));
+        assertEquals("Card clipped width: "+t.cardName(card),v.getWidth(),visible.width());
+        assertEquals("Card clipped height: "+t.cardName(card),v.getHeight(),visible.height());
         int oldPath=t.path.size();long oldSelected=t.selected;
         assertTrue("Card listener missing: "+t.cardName(card),v.performClick());
         assertTrue("Card click did not advance state: "+t.cardName(card),
@@ -513,7 +523,7 @@ public class TableSmokeTest {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                 TableActivity t=activeTable();
                 if(t.done()){settledNow[0]=true;return;}
-                if(t.busy||t.hold||t.next()!=0)return;
+                if(t.busy||t.hold||t.next()!=0||t.hand.isLayoutRequested())return;
                 String action=null;
                 if(t.selecting()){
                     if(Long.bitCount(t.selected)==2)action="Подтвердить снос";
@@ -575,13 +585,13 @@ public class TableSmokeTest {
         text("Выбрать контракт").click();assertInitialContractLayout();
         proof(c,"01-contract-grid");
         // All 25 ordinary contracts have explicit suit/level controls.
-        android.graphics.Rect reference=contractCell("6 ♠").getVisibleBounds();
+        android.graphics.Rect reference=contractCell("6 ♠");
         for(String suit:new String[]{"♠","♣","♦","♥","БК"}){
-            android.graphics.Rect r=contractCell("6 "+suit).getVisibleBounds();
+            android.graphics.Rect r=contractCell("6 "+suit);
             assertEquals(reference.width(),r.width());assertEquals(reference.height(),r.height());
         }
         // Scroll if the landscape dialog cannot display the entire grid.
-        android.graphics.Rect mr=contractCell("Мизер").getVisibleBounds();
+        android.graphics.Rect mr=contractCell("Мизер");
         assertEquals(reference.width(),mr.width());assertEquals(reference.height(),mr.height());
         selectContract("7 ♦");
         assertTrue("Contract dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
@@ -633,6 +643,12 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();
             for(int i=0;i<30;i++){assertTrue(t.backButton.isEnabled());assertTrue(t.backButton.performClick());}
+        });
+        // Android has to perform an actual layout pass before a touch on
+        // the restored opening. Do not waive visibility assertions.
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
             assertEquals(0,t.path.size());assertEquals(0,t.next());assertTrue(t.paused);
             long legal=t.model.optLong("legal")&~(1L<<completed.get(0));
             assertTrue("Opening must have a different legal card",legal!=0);
@@ -650,5 +666,61 @@ public class TableSmokeTest {
         }
         assertTrue("Opponent did not respond after replay branch",advanced);
         proof(c,"16-replayed-alternative");
+    }
+
+    @Test public void diamondSevenAndHandLayout() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putBoolean("grouped",true).putInt("rankMode",1).putString("suits","2013").commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Выбрать контракт");
+        // Find an actual deterministic deal with 7 diamonds and at least
+        // one other diamond; no fabricated model and no hidden info in UI.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();boolean found=false;
+            for(long seed=20261202;seed<20261458;seed++){
+                try{
+                    JSONObject m=new JSONObject(TableActivity.state(seed,123,0,-1,0,new int[0],8,true,0));
+                    long own=m.optLong("own");
+                    if((own&(1L<<23))!=0&&Long.bitCount(own&0xff0000L)>=2){
+                        t.seed=seed;t.analysis=123;t.leader=0;t.load();found=true;break;
+                    }
+                }catch(Exception e){throw new AssertionError(e);}
+            }
+            assertTrue("fixture deal not found",found);
+        });
+        for(boolean pinned:new boolean[]{false,true}){
+            for(int rank:new int[]{0,1,2}){
+                final int mode=rank;
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();t.rankMode=mode;t.applyPanelPreference(pinned);t.render();
+                });
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();assertFalse("hand still requesting layout",t.hand.isLayoutRequested());
+                    long own=t.model.optLong("own");assertEquals(Long.bitCount(own),t.hand.getChildCount());
+                    int prev=-1,previousRank=-1,previousRight=-1;
+                    Map<Integer,View> identities=new HashMap<>();
+                    for(int i=0;i<t.hand.getChildCount();i++){
+                        View v=t.hand.getChildAt(i);int id=((TableActivity.CardButton)v).card;
+                        int suit=id/8,idx=suit==2?0:suit==0?1:suit==1?2:3;
+                        assertTrue("suit interleaving",idx>=prev);
+                        if(idx==prev&&mode<2)assertTrue("rank order",mode==0?id%8>=previousRank:id%8<=previousRank);
+                        prev=idx;previousRank=id%8;
+                        Rect r=new Rect();assertTrue("card not visible: "+id,v.getGlobalVisibleRect(r));
+                        assertTrue("zero card width",v.getWidth()>0);
+                        assertEquals(v.getWidth(),r.width());assertEquals(v.getHeight(),r.height());
+                        assertTrue("card overlap",r.left>=previousRight);previousRight=r.right;
+                        assertEquals(t.cardName(id),v.getContentDescription().toString());identities.put(id,v);
+                    }
+                    View seven=t.hand.findViewWithTag("card-23");assertNotNull(seven);assertEquals("7♦",seven.getContentDescription().toString());
+                    if(mode==1)assertSame("seven must begin diamond group",seven,t.hand.getChildAt(0));
+                    t.render();
+                    for(Map.Entry<Integer,View> e:identities.entrySet())assertSame("unnecessary card replacement",e.getValue(),t.hand.findViewWithTag("card-"+e.getKey()));
+                });
+            }
+        }
+        proof(c,"17-seven-diamonds-pinned");
     }
 }

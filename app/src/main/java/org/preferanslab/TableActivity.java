@@ -45,10 +45,10 @@ public final class TableActivity extends Activity {
     final ArrayList<Integer> path=new ArrayList<>();
     final Map<String,LinkedHashSet<Integer>> branches=new HashMap<>();
     AlertDialog contractDialog,hintDialog;
-    TextView hintDetail; boolean pinAnalysis; HorizontalScrollView handViewport;
+    TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -155,14 +155,41 @@ public final class TableActivity extends Activity {
         if(allPass){auction.add(-1);auction.add(-1);auction.add(-1);}
         load();
     }
-    int handCardWidth(int count){
-        int available=handViewport==null?0:handViewport.getWidth();
-        if(available<=0)available=Math.max(dp(240),getResources().getDisplayMetrics().widthPixels-dp((pinAnalysis?sideWidth:0)+36));
-        return Math.min(dp(58),Math.max(dp(31),(available-dp(8))/Math.max(count,1)-dp(2)));
+    // Measure against the actual parent allocation, including insets and
+    // pinned analysis. Never force a minimum width that overflows the hand.
+    final class HandStrip extends LinearLayout {
+        HandStrip(){super(TableActivity.this);setGravity(Gravity.CENTER);}
+        @Override protected void onMeasure(int ws,int hs){
+            int count=getChildCount();
+            int available=Math.max(0,MeasureSpec.getSize(ws)-getPaddingLeft()-getPaddingRight());
+            int gap=count==0?0:Math.min(dp(1),available/(4*count));
+            int width=count==0?0:Math.min(dp(58),Math.max(0,available/count-2*gap));
+            for(int i=0;i<count;i++){
+                LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)getChildAt(i).getLayoutParams();
+                lp.width=width;lp.height=dp(80);lp.setMargins(gap,0,gap,0);
+            }
+            super.onMeasure(ws,hs);
+        }
     }
-    void resizeHand(){
-        if(hand==null)return;int width=handCardWidth(hand.getChildCount());
-        for(int i=0;i<hand.getChildCount();i++){View v=hand.getChildAt(i);android.view.ViewGroup.LayoutParams lp=v.getLayoutParams();if(lp.width!=width){lp.width=width;v.setLayoutParams(lp);}}
+    void renderHand(ArrayList<Integer> cards,long legal,boolean selecting,boolean turn){
+        // Keep the identity of every unchanged card. Selection, busy state,
+        // hint updates and opponent moves must not recreate its accessibility node.
+        for(int i=hand.getChildCount()-1;i>=0;i--){
+            CardButton v=(CardButton)hand.getChildAt(i);
+            if(!cards.contains(v.card))hand.removeViewAt(i);
+        }
+        for(int i=0;i<cards.size();i++){
+            int c=cards.get(i);
+            CardButton v=(CardButton)hand.findViewWithTag("card-"+c);
+            if(v==null){
+                v=new CardButton(c,false,false);v.setContentDescription(cardName(c));v.setTag("card-"+c);
+                v.setOnClickListener(w->tap(c));
+                hand.addView(v,i,new LinearLayout.LayoutParams(0,dp(80)));
+            }else if(hand.indexOfChild(v)!=i){
+                hand.removeView(v);hand.addView(v,i);
+            }
+            v.update((selected&(1L<<c))!=0,!busy&&!auto&&(selecting||(turn&&(legal&(1L<<c))!=0)));
+        }
     }
     LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
     @Override public void onCreate(Bundle b){
@@ -223,9 +250,7 @@ public final class TableActivity extends Activity {
         status=label("",14,IVORY);status.setGravity(Gravity.CENTER);status.setMaxLines(2);status.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         controls.addView(status,new LinearLayout.LayoutParams(0,-1,1));
         actions=new LinearLayout(this);controls.addView(actions,new LinearLayout.LayoutParams(0,-1,1.5f));
-        HorizontalScrollView hs=new HorizontalScrollView(this);hs.setFillViewport(true);hs.setHorizontalScrollBarEnabled(false);
-        handViewport=hs;hand=new LinearLayout(this);hand.setGravity(Gravity.CENTER);hs.addView(hand,new HorizontalScrollView.LayoutParams(-2,-1));left.addView(hs,new LinearLayout.LayoutParams(-1,dp(88)));
-        hs.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{if(r-l!=or-ol)resizeHand();});
+        hand=new HandStrip();left.addView(hand,new LinearLayout.LayoutParams(-1,dp(88)));
         side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));content.addView(side,new LinearLayout.LayoutParams(dp(sideWidth),-1));
         LinearLayout panelHeader=new LinearLayout(this);panelHeader.setGravity(Gravity.CENTER_VERTICAL);side.addView(panelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
         TextView title=label(tr("kibitzer","Подсказчик"),16,GOLD);title.setTypeface(Typeface.SERIF,Typeface.BOLD);panelHeader.addView(title,new LinearLayout.LayoutParams(0,-1,1));
@@ -393,16 +418,11 @@ public final class TableActivity extends Activity {
     void render(){
         if(model==null)return;
         heading.setText((competitive?profileName()+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);heading.setMaxLines(2);heading.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        hand.removeAllViews();actions.removeAllViews();
+        actions.removeAllViews();
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
         ArrayList<Integer> cards=sorted(own,model.optJSONArray("order"));
-        int width=handCardWidth(cards.size());
-        for(int c:cards){
-            boolean chosen=(selected&(1L<<c))!=0;boolean enabled=!busy&&!auto&&(selecting||(turn&&(legal&(1L<<c))!=0));
-            CardButton b=new CardButton(c,chosen,enabled);b.setContentDescription(cardName(c));b.setTag("card-"+c);b.setEnabled(enabled);
-            b.setOnClickListener(v->tap(c));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,dp(chosen?80:74));lp.setMargins(dp(1),0,dp(1),0);hand.addView(b,lp);
-        }
+        renderHand(cards,legal,selecting,turn);
         board.invalidate();
         if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
         if(auctionMode()&&phase()==0){
@@ -529,7 +549,7 @@ public final class TableActivity extends Activity {
         if(dialog.getWindow()!=null)dialog.getWindow().setLayout(dialogWidth,-2);
     }
     void tap(int c){
-        if(busy||auto)return;
+        if(busy||auto||c<0||c>=32||model==null||(model.optLong("own")&(1L<<c))==0)return;
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
             // A new human move after rewinding explicitly resumes normal play.
@@ -572,11 +592,11 @@ public final class TableActivity extends Activity {
         // A displayed recommendation is the decision autoplay must execute.
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
         if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
-        busy=true;render();final int e=epoch,sz=path.size(),n=samples;
+        busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
         worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
             final JSONObject r=result;final String error=err;
-            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
+            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;if(!key.equals(decisionKey())){render();schedule();return;}
                 if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
@@ -662,10 +682,11 @@ public final class TableActivity extends Activity {
         if(!enabled){p.setColor(0x550c1724);c.drawRoundRect(r,dp(5),dp(5),p);}
     }
     final class CardButton extends View {
-        final int card;final boolean selectedCard,active;
+        final int card;boolean selectedCard,active;
         CardButton(int c,boolean s,boolean a){super(TableActivity.this);card=c;selectedCard=s;active=a;setFocusable(true);setClickable(true);}
+        void update(boolean s,boolean a){selectedCard=s;active=a;setEnabled(a);setSelected(s);invalidate();}
         @Override public CharSequence getAccessibilityClassName(){return Button.class.getName();}
-        @Override protected void onDraw(Canvas c){super.onDraw(c);paintCard(c,new RectF(dp(1),dp(1),getWidth()-dp(1),getHeight()-dp(1)),card,active||!playing(),selectedCard);}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);if(getWidth()<=dp(2)||getHeight()<=dp(8))return;float inset=selectedCard?dp(1):dp(4);paintCard(c,new RectF(dp(1),inset,getWidth()-dp(1),getHeight()-inset),card,active||!playing(),selectedCard);}
     }
     final class Board extends View {
         Paint p=new Paint(3);Board(){super(TableActivity.this);}

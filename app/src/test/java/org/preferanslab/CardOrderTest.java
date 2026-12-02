@@ -18,4 +18,24 @@ public class CardOrderTest {
       }
     }assertEquals(24,count);
  }
+ @Test public void sevenDiamondsMixedHandsAndEveryPermutation(){
+    Random rng=new Random(20261202);
+    for(int count:new int[]{1,2,7,10,12,32})for(int trial=0;trial<32;trial++){
+      List<Integer> hand=new ArrayList<>();for(int i=0;i<32;i++)if(i!=23)hand.add(i);
+      Collections.shuffle(hand,rng);hand=new ArrayList<>(hand.subList(0,count-1));hand.add(23);Collections.shuffle(hand,rng);
+      for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++)for(int d=0;d<4;d++)if(a!=b&&a!=c&&a!=d&&b!=c&&b!=d&&c!=d){
+        int[] suits={a,b,c,d};
+        for(int mode=0;mode<3;mode++){
+          ArrayList<Integer> expected=new ArrayList<>();
+          for(int suit:suits){
+            ArrayList<Integer> group=new ArrayList<>();
+            for(int x:hand)if(x/8==suit)group.add(x);
+            if(mode==0)Collections.sort(group);else if(mode==1)group.sort(Collections.reverseOrder());
+            expected.addAll(group);
+          }
+          assertEquals(expected,CardOrder.sort(hand,suits,true,mode));
+        }
+      }
+    }
+ }
 }
