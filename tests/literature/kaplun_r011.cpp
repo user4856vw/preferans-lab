@@ -25,19 +25,19 @@ struct Self{
   return memo.emplace(k,t).first->second;
  }
 };
-void run(bool alternate){
+void run(){
  TableDeal d;d.leader=0;
- d.hands={hand(alternate?"S7 S8 SQ C8 CT D9 DA H7 HT HA":"S7 S8 SJ C8 CT D9 DA H7 HT HA"),hand("SA ST C7 CJ CA D8 DT DJ DK H9"),hand("SK S9 C9 CQ CK D7 DQ HJ HQ HK")};
- d.talon=hand(alternate?"SJ H8":"SQ H8");
- d.own_order=seq(alternate?"S7 S8 SQ C8 CT D9 DA H7 HT HA SJ H8":"S7 S8 SJ C8 CT D9 DA H7 HT HA SQ H8");
+ d.hands={hand("S7 S8 SJ C8 CT D9 DA H7 H8 HA"),hand("SA ST C7 CJ CA D8 DT DJ DK H9"),hand("SK S9 C9 CQ CK D7 DQ HJ HQ HK")};
+ d.talon=hand("SQ HT");
+ d.own_order=seq("S7 S8 SJ C8 CT D9 DA H7 H8 HA SQ HT");
  Mask all=d.talon;for(auto h:d.hands){check(std::popcount(h)==10&&!(all&h),"deck duplicate");all|=h;}check(all==~Mask(0),"deck coverage");
- // Kaplun p211: columns second/third/first. Two possible readings
- // of the blurred first-hand and talon spade honours. No claim of source certainty.
+ // Kaplun p211: columns second/third/first. Confirmed from replacement photo:
+ // first hand SJ and H8, talon SQ and HT. Previous ambiguous fixture retained in git history.
  auto hist=seq("S7 SA SK H7 H9 HJ D9 D8 D7 DA DK DQ CT");rr::View v;
  auto r=rr::replay(d,c::Convention::Sochi,hist,v);check(v.actor()==1&&v.tricks==Totals{2,1,1}&&rr::legal(v)==hand("CA CJ C7"),"critical");
  auto bad=r;for(int x:seq("C7 C9 C8 CJ CK S9 S8 ST"))c::play_raspas(bad,x);
  check(finish(bad)==Totals{3,5,2},"historical totals");
- auto planned=r;for(int x:seq(alternate?"CA CK ST S9 S8 CJ C9 C8 C7 CQ HA HQ HT DJ HK SQ DT":"CA CK ST S9 S8 CJ C9 C8 C7 CQ HA HQ HT DJ HK SJ DT"))c::play_raspas(planned,x);
+ auto planned=r;for(int x:seq("CA CK ST S9 S8 CJ C9 C8 C7 CQ HA HQ H8 DJ HK SJ DT"))c::play_raspas(planned,x);
  check(planned.played==30&&planned.tricks==Totals{2,4,4},"Kaplun plan witness");
  check(v.voids[0]==0&&v.voids[2]==0,"no opposing hard void");
  rr::Sampler sampler(v);check(sampler.count()==462,"support");
@@ -51,8 +51,8 @@ void run(bool alternate){
  ++delta[greedy(w,card("CA"))[1]-greedy(w,card("C7"))[1]];
  }
  check(actual==brute&&actual.size()==462&&truth==1,"independent support");
- std::map<int,unsigned> expected{{card("CA"),alternate?2167u:2195u},{card("CJ"),2119},{card("C7"),alternate?1881u:1929u}};
- std::cout<<"alternate="<<alternate<<" support=462 baseline="<<c::raspas_bot(r)<<" exact_choice="<<exact.card<<"\n";
+ std::map<int,unsigned> expected{{card("CA"),2090u},{card("CJ"),1989},{card("C7"),1883u}};
+ std::cout<<"confirmed_source=1 support=462 baseline="<<c::raspas_bot(r)<<" exact_choice="<<exact.card<<"\n";
  Self asc{false,{}},desc{true,{}};
  for(auto [x,sum]:expected){check(sums[x]==sum&&exact.sums[x]==sum,"independent Python sum");auto q=r;c::play_raspas(q,x);auto a=asc.solve(q),b=desc.solve(q);check(a[1]==b[1]&&a[1]==(x==card("CA")?3:x==card("CJ")?4:6),"actual self-interested values");
  std::cout<<"card="<<x<<" sum="<<sum<<" actual_greedy="<<greedy(r,x)[1]<<" self_asc="<<a[1]<<" self_desc="<<b[1]<<" histogram=";for(auto [k,n]:histograms[x])std::cout<<k<<":"<<n<<",";std::cout<<"\n";}
@@ -60,4 +60,4 @@ void run(bool alternate){
  std::mt19937_64 rng(2026120211);std::array<std::uint64_t,128> seeds{};for(auto& x:seeds)x=rng();
  for(unsigned budget:{8u,32u,128u,462u}){std::array<unsigned,32> counts{};for(auto seed:seeds){auto a=rr::choose(v,budget,seed,1);++counts[a.card];auto b=ref::decide(ref::replay(d,c::Convention::Sochi,hist),budget,seed);check(a.card==b.card&&a.worlds==b.worlds&&a.exact==b.exact&&a.sums==b.sum,"serial reference");check(a==rr::choose(v,budget,seed,2)&&a==rr::choose(v,budget,seed,4),"worker equality");}std::cout<<"budget="<<budget<<" choices=";for(auto [x,sum]:expected)std::cout<<x<<":"<<counts[x]<<",";std::cout<<"\n";}
 }
-int main(){try{run(false);run(true);return 0;}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}
+int main(){try{run();return 0;}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}
