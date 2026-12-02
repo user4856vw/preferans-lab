@@ -1,0 +1,72 @@
+name: DD alpha-beta ordering held-out ablation
+on:
+  push:
+    branches: ['research/dd-move-ordering']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euxo pipefail
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target packed-study
+          mkdir -p assets
+          build/packed-study assets | tee assets/validation.txt
+          (cd assets && sha256sum endgame3.bin endgame4.bin > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ordering-assets
+          path: assets/
+  ablation:
+    needs: assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ordering-assets
+          path: assets/
+      - name: Separate counted and uninstrumented builds
+        run: |
+          set -euxo pipefail
+          (cd assets && sha256sum -c SHA256SUMS)
+          mkdir -p order-evidence
+          lscpu > order-evidence/cpu.txt
+          for v in old packed count; do
+            flags=""
+            case "$v" in packed) flags="-DPREF_DD_PACKED_HASH";; count) flags="-DPREF_DD_PACKED_HASH -DPREFERANS_NODE_COUNT";; esac
+            cmake -S . -B "build-$v" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$flags"
+            cmake --build "build-$v" --parallel 2 --target dd-ordering-perf
+          done
+      - name: Tune only on independent training corpus and freeze configuration
+        run: python3 tests/dd_ordering_study.py tune
+      - name: Untouched holdout four balanced rounds and separate visit count
+        run: |
+          set -euxo pipefail
+          read -ra tuned <<< "$(python3 -c 'import json; print(*json.load(open("order-evidence/frozen.json")))')"
+          default=(2 246 2 6 5 0)
+          variants=(old-default old-tuned packed-default packed-tuned)
+          for rep in 0 1 2 3; do
+            for offset in 0 1 2 3; do
+              v=${variants[$(((rep+offset)%4))]}
+              cfg=("${default[@]}")
+              if [[ "$v" == *-tuned ]]; then cfg=("${tuned[@]}"); fi
+              stem="order-evidence/$v-$rep"
+              /usr/bin/time -v -o "$stem-rss.txt" "build-${v%-*}/dd-ordering-perf" assets holdout all "${cfg[@]}" > "$stem.csv" 2> "$stem.log"
+              cat "$stem.log"
+            done
+          done
+          build-count/dd-ordering-perf assets holdout all "${default[@]}" > order-evidence/count-default.csv
+          build-count/dd-ordering-perf assets holdout all "${tuned[@]}" > order-evidence/count-tuned.csv
+          python3 tests/dd_ordering_study.py summary | tee order-evidence/summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dd-ordering-evidence
+          path: order-evidence/

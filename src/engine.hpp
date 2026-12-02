@@ -27,6 +27,10 @@ int optimized_reuse_experimental(const Position&);
 struct SolverMetrics {std::uint64_t solves=0,hits=0;};
 void reset_solver_metrics(bool clear_cache=false);
 SolverMetrics solver_metrics();
+#ifdef PREFERANS_NODE_COUNT
+// Existing vendor mixed search-layer visit counter, not unique tree nodes.
+std::uint64_t research_search_visits();
+#endif
 std::vector<Move> evaluate(const Position&);
 std::vector<Move> evaluate_uncached(const Position&);
 // No full position input: only observer hand, public history-derived constraints.

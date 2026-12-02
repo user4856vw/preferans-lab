@@ -242,7 +242,7 @@ static_assert(PREFERANS_HASH_TYPE >= 2);
 public:
 
 #ifdef PREFERANS_NODE_COUNT
-	int m_nodes;
+	std::uint64_t m_nodes;
 #endif
 
 	int m_e; //estimate from player who do move

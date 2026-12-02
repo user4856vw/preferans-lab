@@ -85,6 +85,9 @@ constexpr std::size_t cache_slots=1u<<16; // bounded memory, not strategic tunin
 std::array<CacheEntry,cache_slots> root_cache{};
 std::mutex solver_lock;
 SolverMetrics metrics{};
+#ifdef PREFERANS_NODE_COUNT
+std::uint64_t visits=0;
+#endif
 std::array<std::shared_ptr<const PackedEndgame>,5> production_tables{};
 std::size_t slot(const Canonical& k){
     std::uint64_t h=k.context+1;
@@ -126,6 +129,9 @@ int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=
     const int context=p.trump+5*(p.declarer+3*int(p.misere));
     solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,!reuse||context!=previous_context);
     previous_context=context;
+#ifdef PREFERANS_NODE_COUNT
+    visits+=solver.m_nodes;
+#endif
     solver.m_endgameProbe=nullptr;solver.m_endgameContext=nullptr;
     return solver.m_playerTricks;
 }
@@ -167,6 +173,9 @@ void reset_solver_metrics(bool clear_cache){
     if(clear_cache)for(auto& e:root_cache)e.value=-1;
 }
 SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
+#ifdef PREFERANS_NODE_COUNT
+std::uint64_t research_search_visits(){std::lock_guard<std::mutex> guard(solver_lock);return visits;}
+#endif
 std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
 std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}
 Position sample_reference(const InformationSet& x,std::mt19937_64& rng){
