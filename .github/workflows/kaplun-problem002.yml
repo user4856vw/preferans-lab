@@ -1,0 +1,41 @@
+name: Kaplun problem 002 - blind production and equivalence
+on:
+  push:
+    branches: ['research/kaplun-problems']
+    paths: ['.github/workflows/kaplun-problem002.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build exact frozen revisions
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git fetch origin research/card-equivalence
+          git worktree add --detach /tmp/kaplun002-old b37151842d7a589c5378947fe220897e80567773
+          git worktree add --detach /tmp/kaplun002-new 6f54417a3a940577bc6fc53c306b535a1654374a
+          for d in /tmp/kaplun002-old /tmp/kaplun002-new; do
+            cp tests/literature/kaplun_problem002.cpp "$d/tests/"
+            printf '\nadd_executable(kaplun-problem002 tests/kaplun_problem002.cpp)\ntarget_link_libraries(kaplun-problem002 PRIVATE pref)\n' >> "$d/CMakeLists.txt"
+            cmake -S "$d" -B "$d/build" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$d/build" --parallel 2 --target kaplun-problem002
+            git -C "$d" rev-parse HEAD | tee -a evidence/revisions.txt
+          done
+          lscpu > evidence/cpu.txt
+      - name: Blind solution and paired timing
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          python3 -u tests/literature/kaplun_problem002.py /tmp/kaplun002-old/build/kaplun-problem002 /tmp/kaplun002-new/build/kaplun-problem002 evidence | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-problem002-blind-evidence
+          path: evidence/
