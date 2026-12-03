@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include <map>
+#include <tuple>
 #include <bit>
 using namespace pref;
 void check(bool v,const char* s){if(!v)throw std::runtime_error(s);}
@@ -16,7 +17,7 @@ Position root(){Position p;p.declarer=0;p.trump=3;p.leader=0;
  Mask all=hand("HJ HT");for(auto h:p.hand){check(std::popcount(h)==10&&!(all&h),"deck");all|=h;}check(all==~Mask(0),"coverage");validate(p);return p;
 }
 // Pages 224-225: opening CA printed in auction/lead row; concession after
-// two cards of sixth trick. Page 226 not accessible at transcription time.
+// two cards of sixth trick. Page 226 subsequently supplied and checked.
 const auto printed=seq("CA C7 CT HA H7 HQ C9 C8 CK HK CJ H8 DK DA DQ DT D9");
 using Values=std::map<int,int>;
 Values parse(const char* str){Values out;std::istringstream s(str);std::string x;while(s>>x){check(x.size()==4&&x[2]=='=',"expected token");check(out.emplace(card(x.substr(0,2)),x[3]-'0').second,"duplicate expected");}return out;}
@@ -26,6 +27,31 @@ unsigned compare(const Position& p,int taken,int value,const char* expected){
     check(a==parse(expected)&&a==b&&a.size()==std::popcount(legal(p)),"candidate vector");
     for(auto [x,v]:a)std::cout<<" "<<name(x)<<"="<<v;
     std::cout<<'\n';return a.size();
+}
+// Within scalar-optimal moves, can declarer guarantee a specified trick
+// composition against every scalar-optimal defensive continuation?
+// Fixed root and suit ownership; boundary keys include needed suit counts.
+using Composition=std::array<int,4>;
+using CompositionKey=std::tuple<std::array<Mask,3>,int,Composition>;
+bool guarantees(const Position& p,Composition need,std::map<CompositionKey,bool>& memo){
+    for(int n:need)if(n<0)return false;
+    if(!legal(p))return need==Composition{};
+    CompositionKey key{p.hand,p.leader,need};
+    if(p.table.empty())if(auto it=memo.find(key);it!=memo.end())return it->second;
+    bool maximizing=p.next()==p.declarer,ok=!maximizing;
+    int target=optimized(p);
+    for(Mask m=legal(p);m;m&=m-1){
+        int c=std::countr_zero(m);auto [q,g]=play(p,c);
+        if(g+optimized(q)!=target)continue;
+        auto left=need;
+        if(g){check(q.table.empty()&&q.leader==p.declarer,"winning trick");
+            int winnerCard=q.leader==(p.leader+2)%3?c:p.table[(q.leader+3-p.leader)%3];
+            --left[winnerCard/8];}
+        bool a=guarantees(q,left,memo);
+        if(maximizing&&a){ok=true;break;}
+        if(!maximizing&&!a){ok=false;break;}
+    }
+    if(p.table.empty())memo.emplace(key,ok);return ok;
 }
 int main(){try{
  load_endgames_from_environment();
@@ -66,7 +92,29 @@ int main(){try{
  }
  check(taken==7&&!legal(p),"winning witness terminal");
  p=altLow;taken=1;step(card("D9"));std::cout<<"alternative_low_diamond";comparisons+=compare(p,taken,7,"S9=7 S8=7 H9=7 H8=7 DT=7 D8=7 C8=7 C7=7");
- check(comparisons==108,"coverage");
+ // Page 226: low diamond after corrected opening. All eight returns
+ // have value seven, but a heart return realizes the author's composition.
+ Position low=p;int lowTaken=taken;
+ for(const char* heart:{"H8","H9"}){
+    p=low;taken=lowTaken;step(card(heart));
+    std::cout<<"p226_heart="<<heart;comparisons+=compare(p,taken,7,"HK=7");
+    std::map<CompositionKey,bool> memo;
+    check(guarantees(p,{2,0,0,4},memo),"author composition not guaranteed against scalar-optimal defence");
+    step(card("HK"));
+    std::cout<<"p226_ruff="<<heart;comparisons+=compare(p,taken,7,"CA=6 CQ=7 CJ=7 C9=7");
+ }
+ p=low;taken=lowTaken;
+ // H8 branch: legal scalar-optimal witness with 2 spades, 1 heart,
+ // 0 diamonds, 4 clubs won by declarer. The initial HA was already won.
+ Composition composition{0,1,0,0};
+ for(int c:seq("H8 HK CQ DJ DT DQ SK SA S9 SQ S8 SJ D7 D8 CK ST CA C8 CJ C7 CT C9 H9 S7")){
+    Position before=p;int old=taken;step(c);
+    check(taken+optimized(p)==7,"p226 witness value");
+    if(taken>old){int winning=p.leader==(before.leader+2)%3?c:before.table[(p.leader+3-before.leader)%3];++composition[winning/8];}
+ }
+ check(taken==7&&!legal(p)&&composition==Composition{2,1,0,4},"p226 composition");
+ std::cout<<"p226 optimal composition 2S/1H/0D/4C confirmed for both heart returns\n";
+ check(comparisons==118,"coverage");
  std::cout<<"AK-O-004 verified prefixes=18 alternative_vectors=8 candidate_values="<<comparisons<<" terminal=6/7\n";
  return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
