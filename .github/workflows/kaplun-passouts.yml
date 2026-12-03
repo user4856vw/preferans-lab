@@ -1,0 +1,49 @@
+name: Raspas P0.4 consolidated Kaplun regression
+on:
+  push:
+    branches: ['research/raspas-literature-regression','research/raspas-provenance']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frozen-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ['001', '002', '003', '004', '005', '006_007', '008', '009', '010', '011', '012', '013', '014', '015']
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          g++ -std=c++20 -O2 -Wall -Wextra -pthread -I src tests/literature/kaplun_r${{ matrix.case }}.cpp -o fixture
+          ./fixture | tee evidence/native.txt
+          g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -I src tests/literature/kaplun_r${{ matrix.case }}.cpp -o sanitized
+          ./sanitized > evidence/sanitized.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-frozen-${{ matrix.case }}
+          path: evidence/
+  consolidated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          g++ -std=c++20 -O3 -Wall -Wextra -pthread -I src tests/literature/kaplun_passouts.cpp -o suite
+          ./suite > evidence/candidates.csv
+          cat evidence/candidates.csv
+          g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -I src tests/literature/kaplun_passouts.cpp -o sanitized
+          ./sanitized > evidence/sanitized.csv
+          cmp evidence/candidates.csv evidence/sanitized.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-principal-evidence
+          path: evidence/
