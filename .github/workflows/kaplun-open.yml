@@ -1,4 +1,4 @@
-name: Kaplun open play AK-O-001–007
+name: Kaplun open play AK-O-001–008
 on:
   push:
     branches: ['research/kaplun-open-play']
@@ -15,7 +15,7 @@ jobs:
           set -euxo pipefail
           mkdir -p evidence
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 2 --target literature-ako001 literature-ako002 literature-ako003 literature-ako004 literature-ako005 literature-ako006 literature-ako007 packed-study
+          cmake --build build --parallel 2 --target literature-ako001 literature-ako002 literature-ako003 literature-ako004 literature-ako005 literature-ako006 literature-ako007 literature-ako008 packed-study
           env -u PREFERANS_ENDGAME_DIR build/literature-ako001 | tee evidence/no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako002 | tee evidence/ako002-no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako003 | tee evidence/ako003-no-tables.txt
@@ -23,6 +23,7 @@ jobs:
           env -u PREFERANS_ENDGAME_DIR build/literature-ako005 | tee evidence/ako005-no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako006 | tee evidence/ako006-no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako007 | tee evidence/ako007-no-tables.txt
+          env -u PREFERANS_ENDGAME_DIR build/literature-ako008 | tee evidence/ako008-no-tables.txt
           build/packed-study endgames > evidence/table-validation.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako001 | tee evidence/tables.txt
           cmp evidence/no-tables.txt evidence/tables.txt
@@ -38,8 +39,10 @@ jobs:
           cmp evidence/ako006-no-tables.txt evidence/ako006-tables.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako007 | tee evidence/ako007-tables.txt
           cmp evidence/ako007-no-tables.txt evidence/ako007-tables.txt
+          PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako008 | tee evidence/ako008-tables.txt
+          cmp evidence/ako008-no-tables.txt evidence/ako008-tables.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kaplun-open001-007-evidence
+          name: kaplun-open001-008-evidence
           path: evidence/
