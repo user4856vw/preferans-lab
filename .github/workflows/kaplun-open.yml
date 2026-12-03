@@ -1,4 +1,4 @@
-name: Kaplun open play AK-O-001–014
+name: Kaplun open play AK-O-001–015
 on:
   push:
     branches: ['research/kaplun-open-play']
@@ -15,7 +15,7 @@ jobs:
           set -euxo pipefail
           mkdir -p evidence
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 2 --target literature-ako001 literature-ako002 literature-ako003 literature-ako004 literature-ako005 literature-ako006 literature-ako007 literature-ako008 literature-ako009 literature-ako010 literature-ako011 literature-ako012 literature-ako013 literature-ako014 packed-study
+          cmake --build build --parallel 2 --target literature-ako001 literature-ako002 literature-ako003 literature-ako004 literature-ako005 literature-ako006 literature-ako007 literature-ako008 literature-ako009 literature-ako010 literature-ako011 literature-ako012 literature-ako013 literature-ako014 literature-ako015 packed-study
           env -u PREFERANS_ENDGAME_DIR build/literature-ako001 | tee evidence/no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako002 | tee evidence/ako002-no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako003 | tee evidence/ako003-no-tables.txt
@@ -30,6 +30,7 @@ jobs:
           env -u PREFERANS_ENDGAME_DIR build/literature-ako012 | tee evidence/ako012-no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako013 | tee evidence/ako013-no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako014 | tee evidence/ako014-no-tables.txt
+          env -u PREFERANS_ENDGAME_DIR build/literature-ako015 | tee evidence/ako015-no-tables.txt
           build/packed-study endgames > evidence/table-validation.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako001 | tee evidence/tables.txt
           cmp evidence/no-tables.txt evidence/tables.txt
@@ -59,8 +60,10 @@ jobs:
           cmp evidence/ako013-no-tables.txt evidence/ako013-tables.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako014 | tee evidence/ako014-tables.txt
           cmp evidence/ako014-no-tables.txt evidence/ako014-tables.txt
+          PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako015 | tee evidence/ako015-tables.txt
+          cmp evidence/ako015-no-tables.txt evidence/ako015-tables.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kaplun-open001-014-evidence
+          name: kaplun-open001-015-evidence
           path: evidence/
