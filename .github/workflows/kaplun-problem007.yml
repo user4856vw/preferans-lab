@@ -1,0 +1,41 @@
+name: Kaplun problem 007 - blind three-way exact verification
+on:
+  push:
+    branches: ['research/kaplun-problems']
+    paths: ['.github/workflows/kaplun-problem007.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build exact frozen revisions
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git fetch origin research/card-equivalence
+          git worktree add --detach /tmp/kaplun007-old b37151842d7a589c5378947fe220897e80567773
+          git worktree add --detach /tmp/kaplun007-new 6f54417a3a940577bc6fc53c306b535a1654374a
+          for d in /tmp/kaplun007-old /tmp/kaplun007-new; do
+            cp tests/literature/kaplun_problem007.cpp "$d/tests/"
+            printf '\nadd_executable(kaplun-problem007 tests/kaplun_problem007.cpp)\ntarget_link_libraries(kaplun-problem007 PRIVATE pref)\n' >> "$d/CMakeLists.txt"
+            cmake -S "$d" -B "$d/build" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$d/build" --parallel 2 --target kaplun-problem007
+            git -C "$d" rev-parse HEAD | tee -a evidence/revisions.txt
+          done
+      - name: Three-way blind solution and opening branches and prior line audit
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          g++ -std=c++20 -O3 tests/literature/kaplun_problem007_independent.cpp -o /tmp/kaplun007-independent
+          python3 -u tests/literature/kaplun_problem007.py /tmp/kaplun007-old/build/kaplun-problem007 /tmp/kaplun007-new/build/kaplun-problem007 /tmp/kaplun007-independent evidence | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-problem007-blind-evidence
+          path: evidence/
