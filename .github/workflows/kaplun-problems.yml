@@ -1,0 +1,91 @@
+name: Kaplun problems - blind evaluation AK-P-001
+on:
+  push:
+    branches: ['research/kaplun-problems']
+    paths: ['.github/workflows/kaplun-problems.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blind-001:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production position evaluator
+        run: |
+          set -euxo pipefail
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target preferans-position
+      - name: Blind full-information misere evaluation
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          unset PREFERANS_ENDGAME_DIR
+          git rev-parse HEAD | tee evidence/revision.txt
+          python3 -u - <<'PY' | tee evidence/AK-P-001.txt
+          import json, subprocess
+          # Kaplun pp.259-260, problem 1, cards after discard.
+          # Clockwise: South (0), West (1, declarer), East (2).
+          # No published solution or expected trick count supplied.
+          hands = [
+              'SQ SJ C9 C7 DA DK DQ DJ HJ H7'.split(),
+              'ST S9 S8 S7 C8 D9 D8 D7 H9 H8'.split(),
+              'SA SK CA CJ CT DT HA HK HQ HT'.split(),
+          ]
+          discards = ['CK', 'CQ']
+          deck = {s+r for s in 'SHDC' for r in 'AKQJT987'}
+          cards = [c for h in hands for c in h] + discards
+          assert all(len(h)==10 for h in hands) and len(cards)==len(set(cards))==32 and set(cards)==deck
+          rank = {r:i for i,r in enumerate('AKQJT987')}
+          seat = ['South','West','East']
+          leader, declarer, table, taken = 0, 1, [], 0
+          data = {'problem':'AK-P-001','source_pages':[259,260],
+                  'initial_hands':dict(zip(seat,[h[:] for h in hands])),
+                  'discard':discards,'declarer':'West','lead':'South',
+                  'information':'all hands known; optimal coalition defence',
+                  'positions':[],'tricks':[]}
+          initial_value = None
+          for ply in range(30):
+              actor = (leader + len(table)) % 3
+              legal = [c for c in hands[actor] if not table or c[0]==table[0][0]]
+              if not legal: legal = hands[actor][:]
+              cmd = ['build/preferans-position','dd','M',str(leader),str(declarer)] + [
+                  ','.join(h) or '-' for h in hands] + [','.join(table) or '-', '1']
+              raw = subprocess.check_output(cmd,text=True)
+              result = json.loads(raw.strip().splitlines()[-1])
+              moves = result['moves']
+              assert len(moves)==len(legal) and {m['card'] for m in moves}==set(legal), (cmd,moves,legal)
+              best = (min if actor==declarer else max)(m['tricks'] for m in moves)
+              assert all(m['optimal']==(m['tricks']==best) for m in moves)
+              if initial_value is None: initial_value=best
+              assert taken+best==initial_value, (ply,taken,best,initial_value)
+              choice = sorted(m['card'] for m in moves if m['tricks']==best)[0]
+              rec = {'ply':ply+1,'leader':seat[leader],'actor':seat[actor],
+                     'hands':dict(zip(seat,[h[:] for h in hands])),
+                     'table':table[:],'taken_before':taken,'choice':choice,
+                     'evaluation':result}
+              data['positions'].append(rec)
+              print(json.dumps(rec,ensure_ascii=False),flush=True)
+              hands[actor].remove(choice)
+              table.append(choice)
+              if len(table)==3:
+                  suited = [(i,c) for i,c in enumerate(table) if c[0]==table[0][0]]
+                  winner = (leader+min(suited,key=lambda p:rank[p[1][1]])[0])%3
+                  data['tricks'].append({'number':len(data['tricks'])+1,
+                    'leader':seat[leader],'cards_in_play_order':table[:],'winner':seat[winner]})
+                  taken += int(winner==declarer)
+                  leader,table=winner,[]
+          assert taken==initial_value and all(not h for h in hands) and not table
+          data['forced_declarer_tricks']=taken
+          print('BLIND RESULT:',taken,'forced West tricks')
+          print('OPENING MOVES:',json.dumps(data['positions'][0]['evaluation']['moves']))
+          for trick in data['tricks']: print('TRICK:',json.dumps(trick))
+          with open('evidence/AK-P-001.json','w') as f: json.dump(data,f,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-problem-001-blind
+          path: evidence/
