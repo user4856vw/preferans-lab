@@ -1,4 +1,4 @@
-name: Kaplun open play AK-O-001–002
+name: Kaplun open play AK-O-001–003
 on:
   push:
     branches: ['research/kaplun-open-play']
@@ -15,16 +15,19 @@ jobs:
           set -euxo pipefail
           mkdir -p evidence
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 2 --target literature-ako001 literature-ako002 packed-study
+          cmake --build build --parallel 2 --target literature-ako001 literature-ako002 literature-ako003 packed-study
           env -u PREFERANS_ENDGAME_DIR build/literature-ako001 | tee evidence/no-tables.txt
           env -u PREFERANS_ENDGAME_DIR build/literature-ako002 | tee evidence/ako002-no-tables.txt
+          env -u PREFERANS_ENDGAME_DIR build/literature-ako003 | tee evidence/ako003-no-tables.txt
           build/packed-study endgames > evidence/table-validation.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako001 | tee evidence/tables.txt
           cmp evidence/no-tables.txt evidence/tables.txt
           PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako002 | tee evidence/ako002-tables.txt
           cmp evidence/ako002-no-tables.txt evidence/ako002-tables.txt
+          PREFERANS_ENDGAME_DIR="$PWD/endgames" build/literature-ako003 | tee evidence/ako003-tables.txt
+          cmp evidence/ako003-no-tables.txt evidence/ako003-tables.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kaplun-open001-002-evidence
+          name: kaplun-open001-003-evidence
           path: evidence/
