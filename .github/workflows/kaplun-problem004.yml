@@ -1,0 +1,40 @@
+name: Kaplun problem 004 - blind misere and discard verification
+on:
+  push:
+    branches: ['research/kaplun-problems']
+    paths: ['.github/workflows/kaplun-problem004.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build exact frozen revisions
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git fetch origin research/card-equivalence
+          git worktree add --detach /tmp/kaplun004-old b37151842d7a589c5378947fe220897e80567773
+          git worktree add --detach /tmp/kaplun004-new 6f54417a3a940577bc6fc53c306b535a1654374a
+          for d in /tmp/kaplun004-old /tmp/kaplun004-new; do
+            cp tests/literature/kaplun_problem004.cpp "$d/tests/"
+            printf '\nadd_executable(kaplun-problem004 tests/kaplun_problem004.cpp)\ntarget_link_libraries(kaplun-problem004 PRIVATE pref)\n' >> "$d/CMakeLists.txt"
+            cmake -S "$d" -B "$d/build" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$d/build" --parallel 2 --target kaplun-problem004
+            git -C "$d" rev-parse HEAD | tee -a evidence/revisions.txt
+          done
+      - name: Blind solution and discard branches
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          python3 -u tests/literature/kaplun_problem004.py /tmp/kaplun004-old/build/kaplun-problem004 /tmp/kaplun004-new/build/kaplun-problem004 evidence | tee evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-problem004-blind-evidence
+          path: evidence/
