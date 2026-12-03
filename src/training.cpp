@@ -132,6 +132,8 @@ AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsig
     PreparedSampler sampler(x);std::mt19937_64 rng(seed);
     std::map<std::array<Mask,seats>,std::vector<Move>> worlds;
     AdaptiveResult result;std::vector<double> utility_sum;
+    const auto classes=equivalent_moves(x);
+    std::vector<unsigned> representatives;
     bool maximize=(x.observer==x.declarer)!=x.misere;
     // The primary objective is bounded in [0,1]. For mean tricks use
     // the number of uncompleted tricks as range; constant taken cancels.
@@ -144,7 +146,17 @@ AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsig
         if(it==worlds.end())it=worlds.emplace(p.hand,evaluate(p)).first;
         const auto& moves=it->second;
         if(moves.empty())throw std::invalid_argument("finished decision");
-        if(i==1){for(auto m:moves)result.estimates.push_back({m.card,0,0,0});utility_sum.resize(moves.size());}
+        if(i==1){
+            for(auto m:moves)result.estimates.push_back({m.card,0,0,0});
+            utility_sum.resize(moves.size());
+            for(Mask group:classes){
+                int card=std::countr_zero(group);
+                auto it=std::find_if(moves.begin(),moves.end(),[&](Move m){return m.card==card;});
+                if(it==moves.end())throw std::logic_error("missing equivalence representative");
+                representatives.push_back(unsigned(it-moves.begin()));
+            }
+            if(representatives.empty())throw std::logic_error("empty equivalence partition");
+        }
         int best=maximize?-1:11;
         for(auto m:moves)best=maximize?std::max(best,m.tricks):std::min(best,m.tricks);
         for(unsigned j=0;j<moves.size();++j){
@@ -158,14 +170,15 @@ AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsig
         }
         if(i!=looks[next_look])continue;
         ++next_look;result.samples=i;
-        unsigned k=utility_sum.size();
+        unsigned k=representatives.size();
         // One-sided Hoeffding for paired differences in [-1,1].
         // Union bound over all ordered card pairs and prespecified looks:
         // protects selection of the empirical leader and optional stopping.
         double margin=k>1?std::sqrt(2.*std::log(double(k)*(k-1)*looks.size()/alpha)/i):0.;
-        auto lead=std::max_element(utility_sum.begin(),utility_sum.end())-utility_sum.begin();
+        auto lead=*std::max_element(representatives.begin(),representatives.end(),
+            [&](unsigned a,unsigned b){return utility_sum[a]<utility_sum[b];});
         bool separated=true;
-        for(unsigned j=0;j<k;++j)if(j!=unsigned(lead)&&(utility_sum[lead]-utility_sum[j])/i<=margin)separated=false;
+        for(unsigned j:representatives)if(j!=lead&&(utility_sum[lead]-utility_sum[j])/i<=margin)separated=false;
         if(separated||i==maximum){
             result.certified=separated;
             for(auto& r:result.estimates)r.mean/=i;

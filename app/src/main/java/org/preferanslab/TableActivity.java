@@ -582,7 +582,20 @@ public final class TableActivity extends Activity {
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
                     if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
-                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
+                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();
+                    if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");
+                    long seen=0;
+                    for(int i=0;i<a.length();i++){
+                        JSONObject x=a.optJSONObject(i);int id=x.optInt("card",-1);if(id<0||id>=32)continue;
+                        long group=x.optLong("equivalentMask",1L<<id);
+                        if((group&(1L<<id))==0)group=1L<<id;
+                        if((seen&(1L<<id))!=0)continue;seen|=group;
+                        text.append(Long.bitCount(group)>1?names(group).trim():cardName(id))
+                            .append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз."))
+                            .append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"");
+                        if(Long.bitCount(group)>1)text.append("  ·  ").append(tr("equivalent_moves","Эквивалентные карты"));
+                        text.append('\n');
+                    }
                     if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
                     else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
                     try{rememberAdvice(c,text.toString());LabStats.increment(this,"training/closed/analyses");schedule();}

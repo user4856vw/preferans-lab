@@ -38,6 +38,12 @@ struct InformationSet {
     std::array<Mask,seats> forbidden{}; // hard exclusions, not bid heuristics
     std::vector<int> table;
 };
+// Structural equivalence under the exact trick-count objective. Masks partition
+// legal moves, ordered by lowest card ID. The information-set overload is
+// conservative: any possibly live unseen rank or current table card separates runs.
+// Never pass a sampled/full hidden deal to construct UI or adaptive classes.
+std::vector<Mask> equivalent_moves(const Position&);
+std::vector<Mask> equivalent_moves(const InformationSet&);
 // Exact uniform draw from all allocations consistent with capacities and exclusions.
 Position sample(const InformationSet&,std::mt19937_64&);
 Position sample_reference(const InformationSet&,std::mt19937_64&);

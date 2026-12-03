@@ -49,6 +49,45 @@ Mask legal(const Position& p){
     if(p.trump!=no_trump){f=h&suit_mask(p.trump);if(f)return f;}
     return h;
 }
+namespace {
+std::vector<Mask> rank_runs(Mask legal_cards,Mask blockers){
+    std::vector<Mask> result;
+    for(int s=0;s<suits;++s){
+        Mask run=0;
+        for(int r=0;r<ranks;++r){
+            Mask b=bit(s*ranks+r);
+            if(legal_cards&b)run|=b;
+            else if((blockers&b)&&run){result.push_back(run);run=0;}
+        }
+        if(run)result.push_back(run);
+    }
+    return result;
+}
+Mask table_mask(const std::vector<int>& table){
+    Mask m=0;
+    for(int c:table){require(c>=0&&c<deck,"invalid table card");m|=bit(c);}
+    return m;
+}
+}
+std::vector<Mask> equivalent_moves(const Position& p){
+    validate(p);
+    Mask blockers=table_mask(p.table);
+    for(int i=0;i<seats;++i)if(i!=p.next())blockers|=p.hand[i];
+    return rank_runs(legal(p),blockers);
+}
+std::vector<Mask> equivalent_moves(const InformationSet& x){
+    require(x.observer>=0&&x.observer<seats&&x.leader>=0&&x.leader<seats&&x.table.size()<seats&&
+            x.observer==(x.leader+int(x.table.size()))%seats&&x.trump>=0&&x.trump<=no_trump,"invalid equivalence state");
+    Mask table=table_mask(x.table);
+    require(!(x.own&x.unseen)&&!((x.own|x.unseen)&table),"overlapping equivalence state");
+    Mask moves=x.own;
+    if(!x.table.empty()){
+        Mask follow=moves&suit_mask(suit(x.table.front()));
+        Mask trump=x.trump==no_trump?0:moves&suit_mask(x.trump);
+        if(follow)moves=follow;else if(trump)moves=trump;
+    }
+    return rank_runs(moves,x.unseen|table);
+}
 std::pair<Position,int> play(const Position& p,int c){
     require(c>=0&&c<deck&&(legal(p)&bit(c)),"illegal move");Position q=p;q.hand[q.next()]&=~bit(c);q.table.push_back(c);
     if(q.table.size()!=seats)return {q,0};
@@ -167,7 +206,17 @@ void reset_solver_metrics(bool clear_cache){
     if(clear_cache)for(auto& e:root_cache)e.value=-1;
 }
 SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
-std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
+std::vector<Move> evaluate(const Position& p){
+    std::vector<Move> out;
+    // Rank permutations within one uninterrupted run preserve every legal
+    // continuation and trick winner. Solve once, retain all public move entries.
+    for(Mask group:equivalent_moves(p)){
+        auto [q,g]=play(p,std::countr_zero(group));
+        int value=g+optimized(q);
+        for(Mask m=group;m;m&=m-1)out.push_back({std::countr_zero(m),value});
+    }
+    return out;
+}
 std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}
 Position sample_reference(const InformationSet& x,std::mt19937_64& rng){
     require(x.observer>=0&&x.observer<seats,"invalid observer");

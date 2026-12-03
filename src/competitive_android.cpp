@@ -101,19 +101,23 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         }
         auto r=table_replay(initial,d.talon,moves);const auto& p=r.p;bool done=!(p.hand[0]|p.hand[1]|p.hand[2]);
         bool exposed=misere_exposed(open&&p.misere,leader,dec,moves.size());
-        int card=-2;WorldEstimate estimate;
+        int card=-2;WorldEstimate estimate;std::vector<Mask> classes;
         if(action&&!done&&(action==2||p.next()==0)){
             auto x=table_information(r,dead,exposed);std::mt19937_64 rng(static_cast<std::uint64_t>(analysis));for(unsigned i=0;i<moves.size();++i)rng();
             auto key=rng();auto policy=p.misere&&p.next()==dec?DecisionPolicy::Zero:DecisionPolicy::Vote;
             if(action==2&&std::has_single_bit(legal(p)))card=std::countr_zero(legal(p));
-            else{estimate=world_estimates(x,samples,key,r.tricks[dec],true);card=select_move(x,estimate.estimates,policy,r.tricks[dec]);}
+            else{classes=equivalent_moves(x);estimate=world_estimates(x,samples,key,r.tricks[dec],true);card=select_move(x,estimate.estimates,policy,r.tricks[dec]);}
         }
         view(o,2,p.hand[0],d.talon,p.next(),b,dec,{},calls,card);
         o<<",\"whistMask\":"<<whistMask;
         playing(o,p,r.tricks,r.last,r.last_leader,r.last_winner,p.next()==0?legal(p):0,done,exposed,dec);
         if(done)ledger(o,c::settlement(dec,b,whistMask,r.tricks,true,convention));
         o<<",\"order\":[";bool first=true;for(int i:d.own_order)if(p.hand[0]&bit(i)){if(!first)o<<',';first=false;o<<i;}o<<"],\"analysisCount\":"<<estimate.worlds<<",\"analysisExact\":"<<(estimate.exact?"true":"false")<<",\"analysis\":[";
-        first=true;if(action==1)for(auto m:estimate.estimates){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<m.mean<<",\"zero\":"<<m.zero<<",\"votes\":"<<m.votes<<'}';}
+        first=true;if(action==1)for(auto m:estimate.estimates){
+            Mask group=bit(m.card);
+            for(Mask g:classes)if(g&bit(m.card)){group=g;break;}
+            if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"equivalentMask\":"<<group<<",\"mean\":"<<m.mean<<",\"zero\":"<<m.zero<<",\"votes\":"<<m.votes<<'}';
+        }
         o<<']';return finish();
     }catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}
 }

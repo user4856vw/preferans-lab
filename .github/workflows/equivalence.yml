@@ -1,0 +1,27 @@
+name: Structural card equivalence
+on:
+  push:
+    branches: ['research/card-equivalence']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target equivalence-tests optimization-tests training-tests cache-tests preferans-position
+          build/equivalence-tests | tee evidence/equivalence.txt
+          ctest --test-dir build --output-on-failure -R 'prepared_sampler_and_experimental_reuse|training_information_boundary|cache_equivalence' | tee evidence/regressions.txt
+          build/preferans-position dd M 0 1 SQ,SJ,C9,C7,DA,DK,DQ,DJ,HJ,H7 ST,S9,S8,S7,C8,D9,D8,D7,H9,H8 SA,SK,CA,CJ,CT,DT,HA,HK,HQ,HT - 1 | tee evidence/kaplun.json
+          g++ -std=c++20 -DCONSOLE -DFINAL_RELEASE -I src -I vendor/solver -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux" -fsyntax-only src/table_android.cpp src/competitive_android.cpp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: structural-equivalence-evidence
+          path: evidence/

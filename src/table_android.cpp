@@ -29,16 +29,20 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_state(J
         arr(o,p.table);o<<",\"last\":";arr(o,r.last);o<<",\"order\":[";
         bool first=true;for(int c:d.own_order)if(p.hand[0]&bit(c)){if(!first)o<<',';first=false;o<<c;}
         o<<"],\"recommendation\":";
-        int chosen=-1;WorldEstimate estimate;
+        int chosen=-1;WorldEstimate estimate;std::vector<Mask> classes;
         if(action&&!done&&(action==2||next==0)){
             auto x=table_information(r,discard,exposed);
             std::mt19937_64 rng(static_cast<std::uint64_t>(analysis));for(unsigned i=0;i<moves.size();++i)rng();
             auto key=rng();auto policy=p.misere&&next==p.declarer?DecisionPolicy::Zero:DecisionPolicy::Vote;
             if(action==2&&std::has_single_bit(legal(p)))chosen=std::countr_zero(legal(p));
-            else{estimate=world_estimates(x,samples,key,r.tricks[p.declarer],true);chosen=select_move(x,estimate.estimates,policy,r.tricks[p.declarer]);}
+            else{classes=equivalent_moves(x);estimate=world_estimates(x,samples,key,r.tricks[p.declarer],true);chosen=select_move(x,estimate.estimates,policy,r.tricks[p.declarer]);}
         }
         o<<chosen<<",\"analysisCount\":"<<estimate.worlds<<",\"analysisExact\":"<<(estimate.exact?"true":"false")<<",\"analysis\":[";
-        first=true;if(action==1)for(auto m:estimate.estimates){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<m.mean<<",\"zero\":"<<m.zero<<",\"votes\":"<<m.votes<<'}';}
+        first=true;if(action==1)for(auto m:estimate.estimates){
+            Mask group=bit(m.card);
+            for(Mask g:classes)if(g&bit(m.card)){group=g;break;}
+            if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"equivalentMask\":"<<group<<",\"mean\":"<<m.mean<<",\"zero\":"<<m.zero<<",\"votes\":"<<m.votes<<'}';
+        }
         o<<"]}";return env->NewStringUTF(o.str().c_str());
     }catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}
 }
