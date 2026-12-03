@@ -52,7 +52,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis; HorizontalScrollView handViewport;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+raspasRollout+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+raspasRollout+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -576,19 +576,22 @@ public final class TableActivity extends Activity {
         // A displayed recommendation is the decision autoplay must execute.
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
         if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
-        busy=true;render();final int e=epoch,sz=path.size(),n=samples;
+        busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),useRollout=raspasRollout;
         worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileStateNative(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap,useRollout):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
             final JSONObject r=result;final String error=err;
-            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
+            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;if(!key.equals(decisionKey())){render();schedule();return;}
                 if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
+                    if(raspas())text.append(RaspasAdviceFormat.describe(r,this::tr,this::cardName));
+                    else{
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
                     if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
                     JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(r.optBoolean("raspasRollout")?tr("raspas_rollout_note","Прогноз итоговых взяток при моделировании продолжения. Цель — меньше своих взяток; стратегия соперников приближённая.")+"\n":tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
                     if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
                     else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
+                    }
                     try{rememberAdvice(c,text.toString());LabStats.increment(this,"training/closed/analyses");schedule();}
                     catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
                 }

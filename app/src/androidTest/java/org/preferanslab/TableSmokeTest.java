@@ -310,12 +310,45 @@ public class TableSmokeTest {
                 assertEquals(on.optLong("own"),off.optLong("own"));assertEquals(on.optInt("next"),off.optInt("next"));
                 JSONArray visible=on.getJSONArray("hands");assertTrue(visible.isNull(1));assertTrue(visible.isNull(2));
                 int card=on.getInt("recommendation");assertTrue(card>=0&&card<32);
+                if(on.optInt("next")!=0){
+                    assertEquals("none",on.getString("analysisKind"));assertEquals("none",on.getString("analysisPolicy"));
+                    assertEquals(0,on.getLong("analysisSupport"));assertEquals(0,on.getInt("analysisCount"));assertFalse(on.getBoolean("analysisExact"));
+                    assertEquals(0,on.getJSONArray("analysis").length());
+                    assertEquals("none",off.getString("analysisKind"));
+                }
                 if(on.optInt("next")==0){
                     JSONObject hint=new JSONObject(TableActivity.profileStateNative(77312+cv,90213,0,auction,0,-1,empty,hist,32,true,1,cv,0,heap,true));
                     assertEquals(card,hint.optInt("recommendation"));assertEquals(on.optInt("analysisCount"),hint.optInt("analysisCount"));
                     long legal=hint.optLong("legal");assertTrue((legal&(1L<<card))!=0);
-                    if(Long.bitCount(legal)==1)assertEquals(0,hint.optInt("analysisCount"));
-                    else{assertTrue(hint.optInt("analysisCount")>0);assertEquals(Long.bitCount(legal),hint.getJSONArray("analysis").length());}
+                    assertEquals(on.getString("analysisKind"),hint.getString("analysisKind"));
+                    assertEquals(on.getLong("analysisSupport"),hint.getLong("analysisSupport"));
+                    if(Long.bitCount(legal)==1){
+                        assertEquals(0,hint.optInt("analysisCount"));assertEquals("forced",hint.getString("analysisKind"));assertEquals("rules",hint.getString("analysisPolicy"));
+                        assertEquals("forced",off.getString("analysisKind"));
+                    }else{
+                        int count=hint.getInt("analysisCount");long support=hint.getLong("analysisSupport");
+                        assertTrue(count>0&&support>=count);assertEquals(Long.bitCount(legal),hint.getJSONArray("analysis").length());
+                        assertEquals(support==count?"exhaustive_rollout":"sampled_rollout",hint.getString("analysisKind"));
+                        assertEquals("greedy_continuation",hint.getString("analysisPolicy"));assertEquals("heuristic",off.getString("analysisKind"));
+                        assertEquals(0,off.getLong("analysisSupport"));
+                        JSONArray candidates=hint.getJSONArray("analysis");
+                        for(int j=0;j<candidates.length();j++){
+                            JSONObject x=candidates.getJSONObject(j);JSONArray marginal=x.getJSONArray("trickMarginals"),paired=x.getJSONArray("pairedVsRecommended"),joint=x.getJSONArray("joint");
+                            assertEquals(3,marginal.length());assertEquals(3,paired.length());
+                            int jointCount=0;for(int k=0;k<joint.length();k++){JSONArray row=joint.getJSONArray(k);assertEquals(10,row.getInt(0)+row.getInt(1)+row.getInt(2));jointCount+=row.getInt(3);}
+                            assertEquals(count,jointCount);
+                            for(int p=0;p<3;p++){
+                                JSONArray m=marginal.getJSONArray(p),d=paired.getJSONArray(p);int total=0,delta=0;
+                                for(int k=0;k<m.length();k++)total+=m.getInt(k);
+                                for(int k=0;k<d.length();k++)delta+=d.getInt(k);
+                                assertEquals(count,total);assertEquals(count,delta);
+                                if(x.getInt("card")==card)assertEquals(count,d.getInt(10));
+                            }
+                        }
+                        String formatted=RaspasAdviceFormat.describe(hint,(k,d)->d,x->""+x);
+                        assertTrue(formatted.contains("приближённая модель"));assertTrue(formatted.contains("Допустимых раскладов"));
+                        assertFalse(formatted.contains("точная стратегия"));
+                    }
                 }
                 path.add(card);
             }

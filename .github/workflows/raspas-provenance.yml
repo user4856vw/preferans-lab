@@ -1,0 +1,25 @@
+name: Raspas P0.5 decision provenance
+on:
+  push:
+    branches: ['research/raspas-provenance']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          g++ -std=c++20 -O3 -Wall -Wextra -pthread -I src tests/raspas_provenance.cpp -o provenance
+          ./provenance | tee evidence/native.txt
+          g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -I src tests/raspas_provenance.cpp -o sanitized
+          ./sanitized | tee evidence/sanitizer.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raspas-provenance-evidence
+          path: evidence/

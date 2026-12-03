@@ -1,5 +1,5 @@
 #include "competitive.hpp"
-#include "raspas_public.hpp"
+#include "raspas_provenance.hpp"
 #include "training.hpp"
 #include <jni.h>
 #include <sstream>
@@ -56,22 +56,41 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
             if(dead||declared!=-1||!whists.empty())throw std::invalid_argument("raspas cannot have contract");
             raspas_public::View publicView;auto r=raspas_public::replay(d,convention,moves,publicView);
             bool done=r.played==30;unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
-            int card=-2;raspas_public::Result estimate;
+            int card=-2;raspas_public::Decision decision;
             if(action&&!done&&(action==2||r.p.next()==0)){
-                if(rollout){
-                    // Android stays serial; parallelism is a headless research option.
-                    estimate=raspas_public::choose(publicView,samples,raspas_public::decision_seed(static_cast<std::uint64_t>(analysis),r.played),1);
-                    card=estimate.card;
-                }else card=c::raspas_bot(r);
+                // One actor-local entry point for hint and autoplay. Capture
+                // only the human's requested analysis; never an opponent's.
+                decision=raspas_public::decide(publicView,rollout,samples,
+                    raspas_public::decision_seed(static_cast<std::uint64_t>(analysis),r.played),
+                    action==1&&r.p.next()==0);
+                card=decision.result.card;
             }
+            auto origin=raspas_public::visible_provenance(publicView,decision,0);
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
             o<<",\"raspas\":true,\"talonCard\":"<<(!c::rostov(convention)&&trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
             playing(o,r.p,r.tricks,r.last,r.last_leader,r.last_winner,r.p.next()==0?c::legal_raspas(r):0,done,false,-1);
             if(done)ledger(o,c::raspas_settlement(r,streak,hills));
-            o<<",\"raspasRollout\":"<<(rollout?"true":"false")<<",\"analysisCount\":"<<estimate.worlds<<",\"analysisExact\":"<<(estimate.exact?"true":"false")<<",\"analysis\":[";
-            bool sep=false;if(action==1&&estimate.worlds)for(Mask m=raspas_public::legal(publicView);m;m&=m-1){
+            o<<",\"raspasRollout\":"<<(rollout?"true":"false")
+             <<",\"analysisKind\":\""<<raspas_public::kind_name(origin.kind)
+             <<"\",\"analysisPolicy\":\""<<raspas_public::policy_name(origin.kind)
+             <<"\",\"analysisSupport\":"<<origin.support
+             <<",\"analysisCount\":"<<origin.evaluated
+             <<",\"analysisExact\":"<<(origin.kind==raspas_public::DecisionKind::Exhaustive?"true":"false")<<",\"analysis\":[";
+            bool sep=false;
+            if(action==1&&r.p.next()==0&&origin.evaluated)for(Mask m=decision.evidence.evaluated;m;m&=m-1){
                 int i=std::countr_zero(m);if(sep)o<<',';sep=true;
-                o<<"{\"card\":"<<i<<",\"mean\":"<<double(estimate.sums[i])/estimate.worlds<<'}';
+                auto dist=decision.evidence.distribution(i);
+                auto paired=decision.evidence.paired(i,card);
+                o<<"{\"card\":"<<i<<",\"mean\":"<<double(dist.sums[0])/origin.evaluated<<",\"trickMarginals\":[";
+                for(int s=0;s<3;s++){if(s)o<<',';array(o,dist.marginal[s]);}
+                o<<"],\"pairedVsRecommended\":[";
+                for(int s=0;s<3;s++){if(s)o<<',';array(o,paired[s]);}
+                o<<"],\"joint\":[";bool first=true;
+                for(int a=0;a<=10;a++)for(int b=0;b<=10-a;b++)if(dist.joint[a][b]){
+                    if(!first)o<<',';first=false;
+                    array(o,std::array<unsigned,4>{unsigned(a),unsigned(b),unsigned(10-a-b),dist.joint[a][b]});
+                }
+                o<<"]}";
             }
             o<<']';order(r.p.hand[0]);
             return finish();

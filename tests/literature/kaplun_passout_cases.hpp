@@ -9,7 +9,7 @@ namespace rr=raspas_public;namespace c=competitive;
 // Notes distinguish author preference, historical move and editorial hypothesis.
 struct Case {const char* id;std::array<const char*,3> hands;const char* talon;const char* order;const char* history;unsigned support;const char* reference;const char* note;};
 inline const std::array<Case,18> cases{{
-    {"AK-R-001",{"SK HQ HJ H9 H8 DQ D8 CA C9 C7","SA SQ ST S7 HK DK CQ CJ CT C8","SJ S8 HA HT H7 DA DT D9 D7 CK"},"DJ S9","SK HQ HJ H9 H8 DQ D8 CA C9 C7 DJ S9","D8 DK DT SK SQ SJ DQ HK D9 C9 C8 CK S8 CA S7 HT",21,"HQ","author plan; HJ also compatible in frozen fixture"},
+    {"AK-R-001",{"SK HQ HJ H9 H8 DQ D8 CA C9 C7","SA SQ ST S7 HK DK CQ CJ CT C8","SJ S8 HA HT H7 DA DT D9 D7 CK"},"DJ S9","SK HQ HJ H9 H8 DQ D8 CA C9 C7 DJ S9","D8 DK DT SK SQ SJ DQ HK D9 C9 C8 CK S8 CA S7 HT",21,"HQ HJ","author plan; HJ also compatible in frozen fixture"},
     {"AK-R-002",{"S7 S9 SJ SA CA C8 D8 D9 DT HJ","S8 SQ C7 CT D7 DJ DQ DK DA H8","ST SK C9 CQ CJ H7 H9 HT HK HA"},"CK HQ","S7 S9 SJ SA CA C8 D8 D9 DT HJ CK HQ","C8 CT CQ HJ H8 HT CA C7 CJ DT DA SK",210,"S8","author risk avoidance; dealer settlement distinction"},
     {"AK-R-003",{"S8 S9 SJ CK CA DT DA H7 HJ HT","ST C8 CJ CQ D8 D9 DQ DK H9 HA","S7 SQ SK SA C7 C9 CT D7 DJ HQ"},"H8 HK","S8 S9 SJ CK CA DT DA H7 HJ HT H8 HK","HT HA HQ HJ H9 DJ CA CQ CT CK CJ C9 DA DQ D7 DT D8 C7 S9 ST",20,"S7","author preference"},
     {"AK-R-004",{"SA S9 S7 HA DK D9 D7 CK CJ C8","SK SJ ST HK H7 DQ DT CA CT C7","SQ S8 HQ HJ HT H9 DJ D8 CQ C9"},"DA H8","SA S9 S7 HA DK D9 D7 CK CJ C8 DA H8","D9 DQ DJ HA HK HQ S9 SJ S8 DT D8 D7 H7 HT CK SQ SA ST S7 SK CQ",4,"C7","author preference"},
