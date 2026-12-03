@@ -1,0 +1,42 @@
+name: Card equivalence paired performance
+on:
+  push:
+    branches: ['research/card-equivalence-performance']
+    paths: ['.github/workflows/equivalence-performance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build identical driver against baseline and candidate
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git worktree add --detach /tmp/equivalence-baseline b37151842d7a589c5378947fe220897e80567773
+          cp tests/equivalence_performance.cpp /tmp/equivalence-baseline/tests/
+          for d in /tmp/equivalence-baseline "$PWD"; do
+            printf '\nadd_executable(equivalence-performance tests/equivalence_performance.cpp)\ntarget_link_libraries(equivalence-performance PRIVATE pref)\n' >> "$d/CMakeLists.txt"
+            cmake -S "$d" -B "$d/build" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$d/build" --parallel 2 --target equivalence-performance
+          done
+          cmake --build build --parallel 2 --target packed-study
+          build/packed-study "$PWD/endgames" | tee evidence/table-validation.txt
+          git rev-parse HEAD | tee evidence/candidate.txt
+          git -C /tmp/equivalence-baseline rev-parse HEAD | tee evidence/baseline.txt
+          lscpu > evidence/cpu.txt
+      - name: Paired benchmark with identical verified tablebases
+        run: |
+          set -euxo pipefail
+          export PREFERANS_ENDGAME_DIR="$PWD/endgames"
+          python3 -u tests/equivalence_performance.py /tmp/equivalence-baseline/build/equivalence-performance build/equivalence-performance evidence | tee evidence/benchmark.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equivalence-paired-performance
+          path: evidence/
