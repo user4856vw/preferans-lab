@@ -1,0 +1,33 @@
+name: Kaplun problem 003 - blind discard and settlement search
+on:
+  push:
+    branches: ['research/kaplun-problems']
+    paths: ['.github/workflows/kaplun-problem003.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production solver and search harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(kaplun-problem003 tests/literature/kaplun_problem003.cpp)\ntarget_link_libraries(kaplun-problem003 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-problem003
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Bounded search and ledger analysis
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-problem003 | tee evidence/search.log
+          python3 tests/literature/kaplun_problem003.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-problem003-blind
+          path: evidence/
