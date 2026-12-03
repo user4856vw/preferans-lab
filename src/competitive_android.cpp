@@ -117,3 +117,20 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         o<<']';return finish();
     }catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}
 }
+
+#include "razboynik.hpp"
+// Read-only programme inspection plus validated reservation rehearsal.
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_RazboynikActivity_programmeNative(JNIEnv* env,jclass,jint format,jint first,jint slot){
+    try{
+        namespace r=pref::razboynik;
+        auto f=static_cast<r::Format>(format);
+        r::Session s(f,first);auto choices=s.available();
+        if(slot!=-1)s.reserve(first,slot);
+        std::ostringstream o;
+        o<<"{\"players\":"<<r::rules(f).players<<",\"player\":"<<s.player()<<",\"leader\":"<<s.leader()<<",\"declarer\":"<<s.declarer()<<",\"reserved\":"<<s.reserved()<<",\"declared\":"<<s.declared()<<",\"choices\":";array(o,choices);
+        o<<",\"remaining\":[";
+        for(int p=0;p<r::rules(f).players;p++){if(p)o<<',';array(o,s.remaining()[p]);}
+        o<<"]}";
+        return env->NewStringUTF(o.str().c_str());
+    }catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}
+}

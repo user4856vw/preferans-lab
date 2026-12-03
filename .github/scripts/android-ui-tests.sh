@@ -20,6 +20,11 @@ gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationR
 diagnostics_rc=$?
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/diagnostics/ || true
 rm -rf app/build/outputs/androidTest-results/connected
+mkdir -p test-evidence/razboynik
+gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.RazboynikTest
+raz_rc=$?
+cp -R app/build/outputs/androidTest-results/connected/. test-evidence/razboynik/ || true
+rm -rf app/build/outputs/androidTest-results/connected
 mkdir -p test-evidence/mascot
 gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.MascotTest
 mascot_rc=$?
@@ -43,4 +48,4 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 fi
 printf "Large-text layout exit: %s\n" "$font_rc" | tee -a ui-proof/test-status.txt
 printf "Engine diagnostics exit: %s\n" "$diagnostics_rc" | tee -a ui-proof/test-status.txt
-if [ "$resource_rc" -ne 0 ] || [ "$gameplay_rc" -ne 0 ] || [ "$font_rc" -ne 0 ] || [ "$diagnostics_rc" -ne 0 ] || [ "$mascot_rc" -ne 0 ]; then exit 1; fi
+if [ "$resource_rc" -ne 0 ] || [ "$gameplay_rc" -ne 0 ] || [ "$font_rc" -ne 0 ] || [ "$diagnostics_rc" -ne 0 ] || [ "$mascot_rc" -ne 0 ] || [ "$raz_rc" -ne 0 ]; then exit 1; fi
