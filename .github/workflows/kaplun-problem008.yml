@@ -1,0 +1,33 @@
+name: Kaplun problem 008 - blind robust and statistical contract search
+on:
+  push:
+    branches: ['research/kaplun-problems']
+    paths: ['.github/workflows/kaplun-problem008.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build exact production evaluator
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(kaplun-problem008 tests/literature/kaplun_problem008.cpp)\ntarget_link_libraries(kaplun-problem008 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-problem008
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Blind bounded search and held-out settlement analysis
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-problem008 > evidence/search.log
+          python3 -u tests/literature/kaplun_problem008.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-problem008-blind-evidence
+          path: evidence/
