@@ -1,0 +1,57 @@
+name: H5a fresh closed play and controlled selector latency
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['tests/hybrid_closed.cpp', 'tests/contract_closed_harness.hpp', 'tests/hybrid_closed.py', '.github/workflows/hybrid-closed.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        convention: [0, 1, 2]
+        shard: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build benchmark
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target hybrid-closed-study competitive-tests
+          ctest --test-dir build -R '^competitive_rules$' --output-on-failure
+      - name: Matched closed play and cold-root-cache latency
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v build/hybrid-closed-study ${{ matrix.convention }} ${{ matrix.shard }} > evidence/cases.log 2> evidence/time.log
+          cat evidence/time.log
+          python3 -u tests/hybrid_closed.py evidence/cases.log | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-h5a-${{ matrix.convention }}-${{ matrix.shard }}
+          path: evidence/
+  aggregate:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hybrid-h5a-*
+          path: results
+      - name: Aggregate paired and deal-clustered results
+        run: |
+          set -euxo pipefail
+          python3 -u tests/hybrid_closed.py results/*/cases.log | tee summary.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-h5a-summary
+          path: summary.log
