@@ -160,7 +160,7 @@ std::map<std::pair<int,int>,std::vector<Mask>> audit_support(Mask twelve,int s,i
 }
 void validate_config(OrderConfig cfg){
     if(!cfg.discovery||!cfg.confirmation||cfg.discovery>population||cfg.confirmation>population||
-       !cfg.comparison||cfg.comparison>population||!cfg.audit_min||cfg.audit_min>population||cfg.audit_proportional>population||
+       !cfg.comparison||cfg.comparison>population||!cfg.hierarchy_confirmation||cfg.hierarchy_confirmation>population||!cfg.audit_min||cfg.audit_min>population||cfg.audit_proportional>population||
        !(cfg.alpha>0&&cfg.alpha<1))throw std::invalid_argument("invalid search budget");
 }
 }
@@ -221,20 +221,19 @@ PairedScores paired_scores(const ContractOrderView& v,ContractOrder a,ContractOr
     validate_view(v);validate_order(v,a);validate_order(v,b);
     Batch batch(v,n,seed);return differences(v,batch,a,b);
 }
-Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,std::uint64_t seed,std::uint64_t audit_seed,bool compare_levels){
-    validate_view(v);validate_config(cfg);validate_order(v,a);validate_order(v,b);
-    if(seed==audit_seed)throw std::invalid_argument("audit must use a separate seed");
+namespace {
+Confirmation uniform_confirmation(const ContractOrderView& v,ContractOrder a,ContractOrder b,
+    Batch& uniform,double alpha,bool compare_levels,double level_alpha){
     auto ab=bound(v,a),bb=bound(v,b);auto [lo,hi]=difference_range(v,ab,bb);
     Confirmation r;r.theoretical_lo=lo;r.theoretical_hi=hi;
-    Batch uniform(v,cfg.confirmation,seed);
-    r.uniform=differences(v,uniform,a,b);r.dd_requests=uniform.requests;
+    r.uniform=differences(v,uniform,a,b);
     if(r.uniform.minimum<lo||r.uniform.maximum>hi)throw std::logic_error("paired range violated");
-    r.old_hoeffding=paired_lower_bound(r.uniform.mean,ab.lo-bb.hi,ab.hi-bb.lo,r.uniform.n,cfg.alpha);
-    r.tight_hoeffding=paired_lower_bound(r.uniform.mean,lo,hi,r.uniform.n,cfg.alpha);
+    r.old_hoeffding=paired_lower_bound(r.uniform.mean,ab.lo-bb.hi,ab.hi-bb.lo,r.uniform.n,alpha);
+    r.tight_hoeffding=paired_lower_bound(r.uniform.mean,lo,hi,r.uniform.n,alpha);
     // Only Bernstein is used for statistical acceptance. The other bounds
     // are diagnostics: choosing the maximum without error allocation would
     // inflate the false-acceptance probability.
-    r.bernstein=empirical_bernstein_lower(r.uniform.mean,r.uniform.variance,lo,hi,r.uniform.n,cfg.alpha);
+    r.bernstein=empirical_bernstein_lower(r.uniform.mean,r.uniform.variance,lo,hi,r.uniform.n,alpha);
     // Final sample may veto a frozen challenger, but NEVER select a new
     // one. Same tactical key => no extra solver calls for other levels.
     // Bonferroni over all legal same-denomination alternatives; conditional
@@ -245,11 +244,16 @@ Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractO
         for(int k=0;k<=last_bid;++k)if(k!=a.bid&&v.auction.contract_allowed(k)&&mode(k)==mode(a.bid)){
             ContractOrder other{k,a.discard};auto d=differences(v,uniform,other,a);
             auto [l,h]=difference_range(v,bound(v,other),ab);
-            double lcb=empirical_bernstein_lower(d.mean,d.variance,l,h,d.n,cfg.alpha/count);
+            double lcb=empirical_bernstein_lower(d.mean,d.variance,l,h,d.n,level_alpha);
             r.level_comparisons.push_back({k,d.mean,lcb});
             if(lcb>0)r.level_veto=true;
         }
     }
+    return r;
+}
+void audit_confirmation(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,
+    std::uint64_t audit_seed,Confirmation& r){
+    auto [lo,hi]=difference_range(v,bound(v,a),bound(v,b));
     auto [s,t]=audit_suits(v,a,b);r.first_suit=s;r.second_suit=t;
     auto groups=audit_support(v.twelve,s,t);std::mt19937_64 rng(audit_seed);
     unsigned total=0;
@@ -268,10 +272,18 @@ Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractO
         r.weighted_audit_downside+=double(size)/population*d.negative/n;
     }
     if(total!=population||r.strata.empty())throw std::logic_error("incomplete stratum population");
-    // Audit is an independent, weighted falsification gate, NOT a second
-    // confidence interval. It may veto but cannot create acceptance, so
-    // the one-sided uniform Bernstein error budget remains valid.
     r.accepted=r.bernstein>0&&r.weighted_audit_mean>0;
+}
+}
+Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,std::uint64_t seed,std::uint64_t audit_seed,bool compare_levels){
+    validate_view(v);validate_config(cfg);validate_order(v,a);validate_order(v,b);
+    if(seed==audit_seed)throw std::invalid_argument("audit must use a separate seed");
+    unsigned count=0;
+    if(compare_levels)for(int k=0;k<=last_bid;++k)if(k!=a.bid&&v.auction.contract_allowed(k)&&mode(k)==mode(a.bid))++count;
+    Batch uniform(v,cfg.confirmation,seed);
+    auto r=uniform_confirmation(v,a,b,uniform,cfg.alpha,compare_levels,count?cfg.alpha/count:cfg.alpha);
+    r.dd_requests=uniform.requests;
+    audit_confirmation(v,a,b,cfg,audit_seed,r);
     return r;
 }
 std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView& v,const std::vector<ContractOrder>& orders,unsigned n,std::uint64_t seed){
@@ -280,7 +292,8 @@ std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView& v,const st
     for(auto o:orders)out.push_back(batch.eval(o));
     return out;
 }
-static OrderSearch search_impl(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed,bool comparative){
+static OrderSearch search_impl(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed,int revision){
+    bool comparative=revision>=4;
     validate_view(v);
     validate_config(cfg);
     OrderSearch out;
@@ -346,6 +359,69 @@ static OrderSearch search_impl(const ContractOrderView& v,OrderConfig cfg,std::u
         }
         out.comparison_requests=comparison.requests;out.dd_requests+=comparison.requests;
         out.challenger=best.order;
+        if(revision>=5){
+            // Freeze the entire positive-mean comparative family before
+            // seeing any final worlds. Exclude only the fallback itself and
+            // nonpositive comparative means. Retain all shortlisted levels
+            // and discards, not merely the winner per bid.
+            struct Ranked {OrderEvaluation e;double mean,lcb;};
+            std::vector<Ranked> family;
+            auto base=comparison.eval(fallback.order);
+            for(auto e:out.comparison)
+                if(e.order!=fallback.order&&e.score3>base.score3)
+                    family.push_back({e,0,0});
+            out.hierarchy_candidates=family.size();
+            if(family.empty()){out.challenger=fallback.order;return out;}
+            // Equal Bonferroni allocation for the frozen finite family.
+            // Separate veto-family budget controls declarations that a
+            // same-key level is superior; vetoes cannot inflate baseline
+            // false acceptance. No adaptive draws or repeated uncorrected tests.
+            double alpha=cfg.alpha/family.size();
+            unsigned level_tests=0;
+            for(auto& q:family)for(int k=0;k<=last_bid;++k)
+                if(k!=q.e.order.bid&&v.auction.contract_allowed(k)&&mode(k)==mode(q.e.order.bid))++level_tests;
+            double level_alpha=level_tests?cfg.alpha/level_tests:cfg.alpha;
+            out.hierarchy_alpha=alpha;out.hierarchy_level_alpha=level_alpha;out.hierarchy_level_tests=level_tests;
+            // Ranking is conservative paired evidence on the COMPARISON
+            // sample only. No hard-coded bid penalty, nor use of final data.
+            for(auto& q:family){
+                auto d=differences(v,comparison,q.e.order,fallback.order);
+                auto [lo,hi]=difference_range(v,bound(v,q.e.order),fallback);
+                q.mean=d.mean;q.lcb=empirical_bernstein_lower(d.mean,d.variance,lo,hi,d.n,alpha);
+            }
+            std::sort(family.begin(),family.end(),[](const Ranked& a,const Ranked& b){
+                if(a.lcb!=b.lcb)return a.lcb>b.lcb;
+                return better(a.e,b.e);
+            });
+            // Same final IID worlds reused across every candidate (and
+            // levels sharing a tactical key). Test only until first pass;
+            // family size and order are frozen, so Bonferroni remains valid.
+            auto uniform_seed=rng(),audit_seed=rng();
+            Batch final(v,cfg.hierarchy_confirmation,uniform_seed);
+            std::mt19937_64 audit_rng(audit_seed);
+            out.confirmation_worlds=cfg.hierarchy_confirmation;
+            for(auto& q:family){
+                auto key_seed=audit_rng();
+                auto r=uniform_confirmation(v,q.e.order,fallback.order,final,alpha,true,level_alpha);
+                HierarchyAttempt t;t.order=q.e.order;t.comparison_mean3=q.mean;t.comparison_lcb3=q.lcb;
+                t.final_mean3=r.uniform.mean;t.final_lcb3=r.bernstein;t.level_veto=r.level_veto;
+                if(r.bernstein>0&&!r.level_veto){
+                    audit_confirmation(v,q.e.order,fallback.order,cfg,key_seed,r);
+                    t.audited=true;t.audit_mean3=r.weighted_audit_mean;
+                    out.dd_requests+=r.dd_requests;
+                }
+                t.accepted=r.accepted&&!r.level_veto;
+                out.attempts.push_back(t);
+                out.challenger=q.e.order;out.confirmation_delta3=r.uniform.mean;
+                out.confirmation_lcb3=r.bernstein;out.confirmation=std::move(r);
+                if(t.accepted){
+                    out.confirmed=true;out.chosen=q.e.order;out.chosen_lower=bound(v,q.e.order).tricks;
+                    break;
+                }
+            }
+            out.dd_requests+=final.requests;
+            return out;
+        }
     }
     if(best.order==fallback.order)return out;
     auto cb=bound(v,best.order);
@@ -363,9 +439,12 @@ static OrderSearch search_impl(const ContractOrderView& v,OrderConfig cfg,std::u
     return out;
 }
 OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
-    return search_impl(v,cfg,seed,true);
+    return search_impl(v,cfg,seed,5);
 }
 OrderSearch search_order_revision3(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
-    return search_impl(v,cfg,seed,false);
+    return search_impl(v,cfg,seed,3);
+}
+OrderSearch search_order_revision4(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
+    return search_impl(v,cfg,seed,4);
 }
 }

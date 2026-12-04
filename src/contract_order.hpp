@@ -35,6 +35,7 @@ struct OrderConfig {
     double alpha; // one-sided per-decision error budget, not a strategic bonus
     unsigned audit_min=4,audit_proportional=128; // explicit research sampling budgets
     unsigned comparison=512; // independent comparative selection budget
+    unsigned hierarchy_confirmation=2048; // fixed independent family-test budget
 };
 struct PairedScores {
     unsigned n=0,negative=0,zero=0,positive=0;
@@ -63,6 +64,12 @@ struct Confirmation {
     bool level_veto=false;
     std::vector<LevelComparison> level_comparisons;
 };
+struct HierarchyAttempt {
+    ContractOrder order;
+    double comparison_mean3=0,comparison_lcb3=0;
+    double final_mean3=0,final_lcb3=0,audit_mean3=0;
+    bool level_veto=false,audited=false,accepted=false;
+};
 struct OrderSearch {
     ContractOrder chosen, fallback, challenger, baseline;
     unsigned legal_orders=0,equivalence_orders=0,dominated_orders=0;
@@ -76,6 +83,9 @@ struct OrderSearch {
     double confirmation_delta3=0,confirmation_lcb3=0;
     std::vector<OrderEvaluation> discovery,comparison;
     Confirmation confirmation;
+    unsigned hierarchy_candidates=0,hierarchy_level_tests=0;
+    double hierarchy_alpha=0,hierarchy_level_alpha=0;
+    std::vector<HierarchyAttempt> attempts;
 };
 // Conditional single-whist, linearized three-player marginal settlement.
 int single_whist_score3(int bid,int tricks,Convention convention);
@@ -84,6 +94,8 @@ int single_whist_score3(int bid,int tricks,Convention convention);
 OrderSearch search_order(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
 // Frozen revision 3 control for matched research benchmarks only.
 OrderSearch search_order_revision3(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
+// Frozen revision 4 control for matched research benchmarks only.
+OrderSearch search_order_revision4(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
 std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView&,
     const std::vector<ContractOrder>&,unsigned worlds,std::uint64_t analysis_seed);
 // Fixed-sample one-sided Hoeffding lower bound for paired score differences.

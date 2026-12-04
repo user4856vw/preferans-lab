@@ -51,7 +51,7 @@ void verify_search(const ContractOrderView& v,const OrderSearch& r){
         check(v.auction.contract_allowed(o.bid)&&std::popcount(o.discard)==2&&!(o.discard&~v.twelve),"illegal order");
     check(r.chosen_lower==cash_certificate(v,r.chosen).lower(),"selected certificate");
     if(r.confirmed)check(r.confirmation_lcb3>0&&r.chosen==r.challenger&&r.confirmation.accepted&&!r.confirmation.level_veto,"confirmation contract");
-    if(r.confirmation_worlds){
+    if(r.confirmation.audit_worlds){
         auto& c=r.confirmation;unsigned pop=0,n=0;double mean=0,down=0;
         for(auto s:c.strata){pop+=s.population;n+=s.n;
             check(s.n&&s.n<=s.population&&s.scores.n==s.n,"audit sample count");
@@ -61,6 +61,20 @@ void verify_search(const ContractOrderView& v,const OrderSearch& r){
         check(c.accepted==(c.bernstein>0&&mean>0),"acceptance gate");
     }
     if(r.confirmation.level_veto)check(!r.confirmed&&r.chosen==r.fallback,"veto changed candidate");
+    if(r.hierarchy_candidates){
+        check(r.hierarchy_alpha>0&&r.attempts.size()<=r.hierarchy_candidates&&!r.attempts.empty(),"hierarchy accounting");
+        check(r.hierarchy_alpha*r.hierarchy_candidates<=.05+1e-12,"baseline family error budget");
+        check(r.hierarchy_level_alpha*r.hierarchy_level_tests<=.05+1e-12,"level family error budget");
+        bool accepted=false;
+        for(unsigned i=0;i<r.attempts.size();++i){
+            auto a=r.attempts[i];check(!accepted,"continued after acceptance");
+            if(i)check(a.comparison_lcb3<=r.attempts[i-1].comparison_lcb3,"ranking changed after freeze");
+            if(a.accepted)check(a.audited&&!a.level_veto&&a.final_lcb3>0&&a.audit_mean3>0&&a.order==r.chosen,"invalid hierarchical acceptance");
+            accepted|=a.accepted;
+        }
+        check(r.confirmed==accepted,"hierarchy decision mismatch");
+        if(!accepted)check(r.chosen==r.fallback,"unconfirmed candidate chosen");
+    }
     if(r.comparison_worlds){
         check(r.comparison_keys>0&&r.comparison_requests<=r.dd_requests,"comparison accounting");
         for(auto e:r.comparison)check(std::accumulate(e.histogram.begin(),e.histogram.end(),0u)==r.comparison_worlds,"comparison histogram count");
@@ -83,6 +97,10 @@ void report(const char* label,int id,const ContractOrderView& v,const OrderSearc
       <<" holdout_down="<<pair.negative<<" holdout_min3="<<pair.minimum<<" challenger_down="<<proposed.negative<<" challenger_min3="<<proposed.minimum
       <<" holdout="<<holdout<<" holdout_old="<<test[0].score3<<" holdout_chosen="<<test[1].score3<<" holdout_challenger="<<test[2].score3
       <<" old_hist=";for(auto n:test[0].histogram)std::cout<<n<<",";std::cout<<" chosen_hist=";for(auto n:test[1].histogram)std::cout<<n<<",";std::cout<<std::endl;
+    if(r.hierarchy_candidates){
+        std::cout<<"HIERARCHY "<<label<<" id="<<id<<" candidates="<<r.hierarchy_candidates<<" attempted="<<r.attempts.size()<<" alpha="<<r.hierarchy_alpha<<" level_tests="<<r.hierarchy_level_tests<<" level_alpha="<<r.hierarchy_level_alpha<<" comparison_dd="<<r.comparison_requests<<std::endl;
+        for(auto a:r.attempts)std::cout<<"ATTEMPT "<<label<<" id="<<id<<" bid="<<a.order.bid<<" discard="<<a.order.discard<<" cmp_mean3="<<a.comparison_mean3<<" cmp_lcb3="<<a.comparison_lcb3<<" final_mean3="<<a.final_mean3<<" final_lcb3="<<a.final_lcb3<<" veto="<<a.level_veto<<" audited="<<a.audited<<" audit_mean3="<<a.audit_mean3<<" accepted="<<a.accepted<<std::endl;
+    }
     if(r.confirmation_worlds)for(auto s:c.strata)std::cout<<"STRATUM "<<label<<" id="<<id<<" s="<<c.first_suit<<" t="<<c.second_suit<<" k="<<s.first_count<<" j="<<s.second_count<<" population="<<s.population<<" n="<<s.n<<" delta3="<<s.scores.mean<<" down="<<s.scores.negative<<" min3="<<s.scores.minimum<<std::endl;
 }
 // Exact binomial coverage check, not simulated draws. X=1 with p, else 0.
@@ -203,6 +221,17 @@ int main(){
         ContractOrderView z{kaplun,auction(leader,0),static_cast<Convention>(co)};
         auto r=search_order(z,{32,512,.05},202612040503ULL+leader);
         verify_search(z,r);report("AK-B-004",leader*3+co,z,r,512,202612040504ULL+leader);
+        auto prev=search_order_revision3(z,{32,512,.05},202612040503ULL+leader);
+        // Same historical evaluation as before, plus a separate common
+        // holdout to detect financial regression vs revision 3. No forced
+        // denomination or contract level in the selector.
+        auto pair=paired_scores(z,r.chosen,prev.chosen,2048,202612041101ULL+leader);
+        std::cout<<"AK004_VS_REV3 id="<<leader*3+co<<" rev3="<<prev.chosen.bid<<" rev5="<<r.chosen.bid<<" gain3="<<pair.mean<<" down="<<pair.negative<<" min3="<<pair.minimum<<std::endl;
+        check(r.chosen!=r.fallback,"AK-B-004 fell back to old heuristic");
+        // Preserve the accepted historical order in all nine configs or
+        // independently demonstrate financial noninferiority. A different
+        // order with a negative empirical paired mean is a regression gate.
+        check(pair.mean>=-1e-9,"AK-B-004 financial regression vs rev3");
     }
     // Preregistered fresh diverse deals (not filtered by favorable result).
     // For ordinary 6S/7S/8S floors these are diagnostic conditional orders,
@@ -220,7 +249,7 @@ int main(){
     bool rejected=false;try{evaluate_orders(only,{{rank(6,0),q.chosen.discard}},1,1);}catch(const std::invalid_argument&){rejected=true;}
     check(rejected,"accepted below auction floor");
     // Original #55 exact pre-registered deal/analysis stream. Revision 3
-    // must reproduce the bad order; revision 4 must not retain it.
+    // must reproduce the bad order; revision 5 must not retain it.
     std::mt19937_64 dr(202612040701ULL),ar(202612040711ULL);
     std::uint64_t ds=0,as=0;for(int i=0;i<=55;++i){ds=dr();as=ar();}
     auto d55=table_deal(ds,55%3);Auction a55(d55.leader);
@@ -230,8 +259,9 @@ int main(){
         auto old=search_order_revision3(z,{32,512,.05,4,128,512},as);
         auto now=search_order(z,{32,512,.05,4,128,512},as);verify_search(z,now);
         check(old.chosen.bid==rank(10,2)&&old.chosen.discard==(bit(2)|bit(26)),"rev3 #55 not reproduced");
-        check(now.chosen!=old.chosen,"rev4 retained #55 failure");
+        check(now.chosen!=old.chosen,"rev5 retained #55 failure");
         auto pair=paired_scores(z,now.chosen,old.chosen,2048,202612041001ULL);
+        report("FIX55",co,z,now,512,202612041102ULL);
         std::cout<<"FIX55 co="<<co<<" discovery="<<now.discovery_winner.bid<<" selected="<<now.challenger.bid<<" chosen="<<now.chosen.bid<<" discard="<<now.chosen.discard
           <<" veto="<<now.confirmation.level_veto<<" cmp_keys="<<now.comparison_keys<<" cmp_dd="<<now.comparison_requests<<" gain3="<<pair.mean<<" down="<<pair.negative<<" min3="<<pair.minimum<<std::endl;
         check(pair.mean>0,"#55 no independent financial improvement");
