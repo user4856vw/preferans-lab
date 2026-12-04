@@ -1,5 +1,6 @@
 #include "contract_order.hpp"
 #include <algorithm>
+#include <limits>
 #include <cmath>
 #include <map>
 #include <numeric>
@@ -55,6 +56,7 @@ class Batch {
 public:
     std::uint64_t requests=0;
     Batch(const ContractOrderView& v,unsigned n,std::uint64_t seed):v(v),worlds(worlds_for(v.twelve,n,seed)){}
+    Batch(const ContractOrderView& v,std::vector<Mask> draws):v(v),worlds(std::move(draws)){}
     const Tactical& get(ContractOrder o){
         Key k{canonical_discard(v.twelve,o.discard),mode(o.bid)};
         auto it=cache.find(k);if(it!=cache.end())return it->second;
@@ -102,6 +104,65 @@ bool better(const OrderEvaluation& a,const OrderEvaluation& b){
     if(a.guaranteed!=b.guaranteed)return a.guaranteed>b.guaranteed;
     return tie_order(a.order,b.order);
 }
+// Range of a paired difference: when tactical positions are identical
+// (same trump and canonical hand), both payoff functions see the SAME t.
+// Otherwise use the proven individual ranges, never a sample min/max.
+std::pair<int,int> difference_range(const ContractOrderView& v,Bound a,Bound b){
+    if(mode(a.order.bid)==mode(b.order.bid)&&
+       canonical_discard(v.twelve,a.order.discard)==canonical_discard(v.twelve,b.order.discard)){
+        int lo=std::numeric_limits<int>::max(),hi=std::numeric_limits<int>::min();
+        for(int t=std::max(a.tricks,b.tricks);t<=10;++t){
+            int d=single_whist_score3(a.order.bid,t,v.convention)-single_whist_score3(b.order.bid,t,v.convention);
+            lo=std::min(lo,d);hi=std::max(hi,d);
+        }
+        return {lo,hi};
+    }return {a.lo-b.hi,a.hi-b.lo};
+}
+PairedScores differences(const ContractOrderView& v,Batch& batch,ContractOrder a,ContractOrder b){
+    const auto& x=batch.get(a).tricks;const auto& y=batch.get(b).tricks;
+    PairedScores r;r.n=x.size();r.minimum=std::numeric_limits<int>::max();r.maximum=std::numeric_limits<int>::min();
+    if(!r.n||x.size()!=y.size())throw std::logic_error("invalid paired batch");
+    double m=0,ss=0;unsigned i=0;
+    for(int t:x){
+        int d=single_whist_score3(a.bid,t,v.convention)-single_whist_score3(b.bid,y[i],v.convention);
+        ++i;double z=d-m;m+=z/i;ss+=z*(d-m);
+        r.minimum=std::min(r.minimum,d);r.maximum=std::max(r.maximum,d);
+        if(d<0)++r.negative;else if(d>0)++r.positive;else ++r.zero;
+    }
+    r.mean=m;r.variance=r.n>1?std::max(0.0,ss/(r.n-1)):0;return r;
+}
+// Both relevant trump denominations first; otherwise longest known suits,
+// ties in fixed suit order. Only actor-local input; frozen before draws.
+std::pair<int,int> audit_suits(const ContractOrderView& v,ContractOrder a,ContractOrder b){
+    std::vector<int> s;
+    auto add=[&](int x){if(x<4&&std::find(s.begin(),s.end(),x)==s.end())s.push_back(x);};
+    add(mode(a.bid));add(mode(b.bid));
+    std::array<int,4> order{0,1,2,3};
+    std::stable_sort(order.begin(),order.end(),[&](int x,int y){
+        return std::popcount(v.twelve&suit_mask(x))>std::popcount(v.twelve&suit_mask(y));});
+    for(int x:order)add(x);
+    return {s[0],s[1]};
+}
+// Enumerate exactly once, grouping the labeled allocations by two chosen
+// suit counts. This includes every possible 4-0, 3-0 etc. split and their
+// combinations. No conditioning on observed opponent behavior.
+std::map<std::pair<int,int>,std::vector<Mask>> audit_support(Mask twelve,int s,int t){
+    std::array<int,20> cards{};int j=0;
+    for(Mask m=~twelve;m;m&=m-1)cards[j++]=std::countr_zero(m);
+    std::map<std::pair<int,int>,std::vector<Mask>> groups;
+    // Gosper's enumeration of exactly ten selected indices, not all 2^20.
+    for(unsigned a=(1u<<10)-1;a<(1u<<20);){
+        Mask w=0;for(unsigned q=a;q;q&=q-1)w|=bit(cards[std::countr_zero(q)]);
+        groups[{std::popcount(w&suit_mask(s)),std::popcount(w&suit_mask(t))}].push_back(w);
+        unsigned c=a&(~a+1),r=a+c;a=(((r^a)>>2)/c)|r;
+    }
+    return groups;
+}
+void validate_config(OrderConfig cfg){
+    if(!cfg.discovery||!cfg.confirmation||cfg.discovery>population||cfg.confirmation>population||
+       !cfg.audit_min||cfg.audit_min>population||cfg.audit_proportional>population||
+       !(cfg.alpha>0&&cfg.alpha<1))throw std::invalid_argument("invalid search budget");
+}
 }
 Mask canonical_discard(Mask twelve,Mask discard){
     if(std::popcount(twelve)!=12||std::popcount(discard)!=2||(discard&~twelve))
@@ -148,6 +209,56 @@ double paired_lower_bound(double mean,double lo,double hi,unsigned n,double alph
         throw std::invalid_argument("invalid paired confidence bound");
     return std::max(lo,mean-(hi-lo)*std::sqrt(std::log(1/alpha)/(2*n)));
 }
+double empirical_bernstein_lower(double mean,double variance,double lo,double hi,unsigned n,double alpha){
+    if(!std::isfinite(variance)||variance<0)throw std::invalid_argument("invalid paired variance");
+    // Shared validation and safe fallback for singleton samples.
+    double h=paired_lower_bound(mean,lo,hi,n,alpha);
+    if(n==1||lo==hi)return h;
+    double logterm=std::log(2/alpha);
+    return std::max(lo,mean-std::sqrt(2*variance*logterm/n)-7*(hi-lo)*logterm/(3*(n-1)));
+}
+PairedScores paired_scores(const ContractOrderView& v,ContractOrder a,ContractOrder b,unsigned n,std::uint64_t seed){
+    validate_view(v);validate_order(v,a);validate_order(v,b);
+    Batch batch(v,n,seed);return differences(v,batch,a,b);
+}
+Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,std::uint64_t seed,std::uint64_t audit_seed){
+    validate_view(v);validate_config(cfg);validate_order(v,a);validate_order(v,b);
+    if(seed==audit_seed)throw std::invalid_argument("audit must use a separate seed");
+    auto ab=bound(v,a),bb=bound(v,b);auto [lo,hi]=difference_range(v,ab,bb);
+    Confirmation r;r.theoretical_lo=lo;r.theoretical_hi=hi;
+    Batch uniform(v,cfg.confirmation,seed);
+    r.uniform=differences(v,uniform,a,b);r.dd_requests=uniform.requests;
+    if(r.uniform.minimum<lo||r.uniform.maximum>hi)throw std::logic_error("paired range violated");
+    r.old_hoeffding=paired_lower_bound(r.uniform.mean,ab.lo-bb.hi,ab.hi-bb.lo,r.uniform.n,cfg.alpha);
+    r.tight_hoeffding=paired_lower_bound(r.uniform.mean,lo,hi,r.uniform.n,cfg.alpha);
+    // Only Bernstein is used for statistical acceptance. The other bounds
+    // are diagnostics: choosing the maximum without error allocation would
+    // inflate the false-acceptance probability.
+    r.bernstein=empirical_bernstein_lower(r.uniform.mean,r.uniform.variance,lo,hi,r.uniform.n,cfg.alpha);
+    auto [s,t]=audit_suits(v,a,b);r.first_suit=s;r.second_suit=t;
+    auto groups=audit_support(v.twelve,s,t);std::mt19937_64 rng(audit_seed);
+    unsigned total=0;
+    for(auto& [key,worlds]:groups){
+        unsigned size=worlds.size();total+=size;
+        // Exact inclusion of every feasible stratum. Proportional part plus
+        // a minimum per stratum; census small strata rather than resample.
+        unsigned n=std::min(size,cfg.audit_min+static_cast<unsigned>((std::uint64_t(cfg.audit_proportional)*size+population-1)/population));
+        std::vector<Mask> draws;draws.reserve(n);
+        for(unsigned i=0;i<n;++i){std::uniform_int_distribution<unsigned> pick(i,size-1);
+            std::swap(worlds[i],worlds[pick(rng)]);draws.push_back(worlds[i]);}
+        Batch batch(v,std::move(draws));auto d=differences(v,batch,a,b);
+        if(d.minimum<lo||d.maximum>hi)throw std::logic_error("audit range violated");
+        r.strata.push_back({key.first,key.second,size,n,d});r.audit_worlds+=n;r.dd_requests+=batch.requests;
+        r.weighted_audit_mean+=double(size)/population*d.mean;
+        r.weighted_audit_downside+=double(size)/population*d.negative/n;
+    }
+    if(total!=population||r.strata.empty())throw std::logic_error("incomplete stratum population");
+    // Audit is an independent, weighted falsification gate, NOT a second
+    // confidence interval. It may veto but cannot create acceptance, so
+    // the one-sided uniform Bernstein error budget remains valid.
+    r.accepted=r.bernstein>0&&r.weighted_audit_mean>0;
+    return r;
+}
 std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView& v,const std::vector<ContractOrder>& orders,unsigned n,std::uint64_t seed){
     validate_view(v);for(auto o:orders)validate_order(v,o);
     Batch batch(v,n,seed);std::vector<OrderEvaluation> out;
@@ -156,8 +267,7 @@ std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView& v,const st
 }
 OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
     validate_view(v);
-    if(!cfg.discovery||!cfg.confirmation||cfg.discovery>population||cfg.confirmation>population||
-       !(cfg.alpha>0&&cfg.alpha<1))throw std::invalid_argument("invalid search budget");
+    validate_config(cfg);
     OrderSearch out;
     out.baseline={v.auction.high,discard_bot(v.twelve,v.auction.high,seed)};
     auto baseline=bound(v,out.baseline);
@@ -205,16 +315,12 @@ OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_
     }
     // One fixed challenger, selected before independent confirmation.
     // Paired same-world scores. No reuse of confirmation for selection.
-    Batch confirmation(v,cfg.confirmation,rng());
-    auto& a=confirmation.get(best.order);auto& b=confirmation.get(fallback.order);
-    std::int64_t sum=0;
-    for(unsigned i=0;i<cfg.confirmation;++i)
-        sum+=single_whist_score3(best.order.bid,a.tricks[i],v.convention)-
-             single_whist_score3(fallback.order.bid,b.tricks[i],v.convention);
-    out.confirmation_worlds=cfg.confirmation;out.dd_requests+=confirmation.requests;
-    out.confirmation_delta3=double(sum)/cfg.confirmation;
-    out.confirmation_lcb3=paired_lower_bound(out.confirmation_delta3,cb.lo-fallback.hi,cb.hi-fallback.lo,cfg.confirmation,cfg.alpha);
-    if(out.confirmation_lcb3>0){out.confirmed=true;out.chosen=best.order;out.chosen_lower=cb.tricks;}
+    auto uniform_seed=rng(),audit_seed=rng();
+    out.confirmation=confirm_orders(v,best.order,fallback.order,cfg,uniform_seed,audit_seed);
+    out.confirmation_worlds=cfg.confirmation;out.dd_requests+=out.confirmation.dd_requests;
+    out.confirmation_delta3=out.confirmation.uniform.mean;
+    out.confirmation_lcb3=out.confirmation.bernstein;
+    if(out.confirmation.accepted){out.confirmed=true;out.chosen=best.order;out.chosen_lower=cb.tricks;}
     return out;
 }
 }

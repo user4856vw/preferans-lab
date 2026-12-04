@@ -1,4 +1,4 @@
-name: P0 contract evaluation hierarchy - AK-B-004
+name: P0.4a variance-sensitive confirmation and adverse-distribution audit
 on:
   push:
     branches: ['research/p0-contract-order']

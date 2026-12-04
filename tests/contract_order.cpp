@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <set>
 #include <cmath>
+#include <iomanip>
 using namespace pref;
 using namespace pref::competitive;
 void check(bool b,const char* why){if(!b)throw std::runtime_error(why);}
@@ -49,21 +50,58 @@ void verify_search(const ContractOrderView& v,const OrderSearch& r){
     for(auto o:{r.chosen,r.fallback,r.baseline,r.challenger})
         check(v.auction.contract_allowed(o.bid)&&std::popcount(o.discard)==2&&!(o.discard&~v.twelve),"illegal order");
     check(r.chosen_lower==cash_certificate(v,r.chosen).lower(),"selected certificate");
-    if(r.confirmed)check(r.confirmation_lcb3>0&&r.chosen==r.challenger,"confirmation contract");
+    if(r.confirmed)check(r.confirmation_lcb3>0&&r.chosen==r.challenger&&r.confirmation.accepted,"confirmation contract");
+    if(r.confirmation_worlds){
+        auto& c=r.confirmation;unsigned pop=0,n=0;double mean=0,down=0;
+        for(auto s:c.strata){pop+=s.population;n+=s.n;
+            check(s.n&&s.n<=s.population&&s.scores.n==s.n,"audit sample count");
+            mean+=double(s.population)/184756*s.scores.mean;
+            down+=double(s.population)/184756*s.scores.negative/s.n;}
+        check(pop==184756&&n==c.audit_worlds&&std::abs(mean-c.weighted_audit_mean)<1e-8&&std::abs(down-c.weighted_audit_downside)<1e-8,"audit weighting");
+        check(c.accepted==(c.bernstein>0&&mean>0),"acceptance gate");
+    }
     if(r.proven_optimum)check(!r.dd_requests&&!r.discovery_worlds&&!r.confirmation_worlds,"unneeded sampling");
     for(auto e:r.discovery)check(std::accumulate(e.histogram.begin(),e.histogram.end(),0u)==r.discovery_worlds,"histogram count");
 }
 void report(const char* label,int id,const ContractOrderView& v,const OrderSearch& r,unsigned holdout,std::uint64_t seed){
     auto test=evaluate_orders(v,{r.baseline,r.chosen,r.challenger},holdout,seed);
+    auto pair=paired_scores(v,r.chosen,r.baseline,holdout,seed);
+    auto proposed=paired_scores(v,r.challenger,r.baseline,holdout,seed);
+    const auto& c=r.confirmation;
     std::cout<<"CASE "<<label<<" id="<<id<<" twelve="<<v.twelve<<" leader="<<v.auction.first<<" owner="<<v.auction.owner<<" convention="<<int(v.convention)
       <<" old="<<r.baseline.bid<<" chosen="<<r.chosen.bid<<" challenger="<<r.challenger.bid<<" discard_old="<<r.baseline.discard<<" discard_chosen="<<r.chosen.discard
       <<" guaranteed="<<r.chosen_lower<<" proof="<<r.proven_optimum<<" confirmed="<<r.confirmed
       <<" legal="<<r.legal_orders<<" canonical="<<r.equivalence_orders<<" dominated="<<r.dominated_orders<<" dd="<<r.dd_requests
       <<" discovery="<<r.discovery_worlds<<" confirmation="<<r.confirmation_worlds<<" delta3="<<r.confirmation_delta3<<" lcb3="<<r.confirmation_lcb3
+      <<" old_lcb3="<<c.old_hoeffding<<" tight_lcb3="<<c.tight_hoeffding<<" range_lo="<<c.theoretical_lo<<" range_hi="<<c.theoretical_hi
+      <<" audit_strata="<<c.strata.size()<<" audit_worlds="<<c.audit_worlds<<" audit_mean3="<<c.weighted_audit_mean<<" audit_down="<<c.weighted_audit_downside
+      <<" holdout_down="<<pair.negative<<" holdout_min3="<<pair.minimum<<" challenger_down="<<proposed.negative<<" challenger_min3="<<proposed.minimum
       <<" holdout="<<holdout<<" holdout_old="<<test[0].score3<<" holdout_chosen="<<test[1].score3<<" holdout_challenger="<<test[2].score3
       <<" old_hist=";for(auto n:test[0].histogram)std::cout<<n<<",";std::cout<<" chosen_hist=";for(auto n:test[1].histogram)std::cout<<n<<",";std::cout<<std::endl;
+    if(r.confirmation_worlds)for(auto s:c.strata)std::cout<<"STRATUM "<<label<<" id="<<id<<" s="<<c.first_suit<<" t="<<c.second_suit<<" k="<<s.first_count<<" j="<<s.second_count<<" population="<<s.population<<" n="<<s.n<<" delta3="<<s.scores.mean<<" down="<<s.scores.negative<<" min3="<<s.scores.minimum<<std::endl;
+}
+// Exact binomial coverage check, not simulated draws. X=1 with p, else 0.
+// Enumerate every sample count and sum exact probabilities of LCB > truth.
+void test_bernstein(){
+    check(empirical_bernstein_lower(1,0,1,1,2,.05)==1,"deterministic Bernstein");
+    check(empirical_bernstein_lower(1,0,0,1,2,.05)<1,"zero variance treated as certainty");
+    check(empirical_bernstein_lower(1,0,0,1,512,.05)<1,"unseen tail penalty absent");
+    double worst=0;unsigned cases=0;
+    for(unsigned n:{2u,8u,32u,128u,256u,512u,1024u})
+        for(double p:{.0001,.001,.003095975232,.01,.025,.05,.1,.25,.5,.75,.9,.95,.975,.99,.999,.9999}){
+            double err=0;
+            for(unsigned k=0;k<=n;++k){
+                double m=double(k)/n,var=m*(1-m)*n/(n-1);
+                double l=empirical_bernstein_lower(m,var,0,1,n,.05);
+                if(l>p+1e-12)err+=std::exp(std::lgamma(n+1.)-std::lgamma(k+1.)-std::lgamma(n-k+1.)+k*std::log(p)+(n-k)*std::log1p(-p));
+            }
+            worst=std::max(worst,err);++cases;check(err<=.05+1e-10,"Bernstein coverage violated");
+        }
+    std::cout<<"BERNSTEIN_COVERAGE cases="<<cases<<" max_noncoverage="<<worst<<std::endl;
 }
 int main(){
+    std::cout<<std::setprecision(10);
+    test_bernstein();
     static_assert(!std::is_constructible_v<ContractOrderView,TableDeal>);
     auto start=std::chrono::steady_clock::now();
     for(auto c:{Convention::Sochi,Convention::Rostov,Convention::Leningrad})
@@ -133,9 +171,29 @@ int main(){
         check(x==evaluate_orders(view(d),{o},4,42),"concealed swap changed result");
     }
     std::cout<<"DIFFERENTIAL comparisons="<<comparisons<<" nontrivial_equivalence="<<nontrivial<<" positive_bounds="<<certified<<std::endl;
+    // Audit the former failure directly, independently of discovery. A
+    // safe ten-trick contract dominates a speculative ten-trick contract
+    // even when an IID sample happens to be favorable.
+    auto risk=confirm_orders(v,bad,good,{2,2,.05,4,128},202612040601ULL,202612040602ULL);
+    check(!risk.accepted&&risk.weighted_audit_mean<0,"speculative discard displaced guaranteed contract");
+    check(risk.theoretical_hi==0,"speculative candidate can exceed global optimum");
+    std::cout<<"ADVERSE_FIXTURE mean3="<<risk.weighted_audit_mean<<" downside="<<risk.weighted_audit_downside<<" strata="<<risk.strata.size()<<" audit_worlds="<<risk.audit_worlds<<std::endl;
     // Actual historical hand after talon, hypothetical legal six-spade
     // floor. Independent third seed reserved for out-of-sample assessment.
     Mask kaplun=cards({"SA","SK","SJ","S8","S7","CA","CK","C8","C7","DA","H8","H7"});
+    // Fixed AK-B-004 pair: audit every spade/club length combination.
+    // The exact mass of Kaplun's excluded layouts must not disappear.
+    ContractOrderView kv{kaplun,auction(0,0),Convention::Sochi};
+    Mask hearts=cards({"H8","H7"});
+    auto kr=confirm_orders(kv,{rank(8,0),hearts},{rank(6,0),hearts},{32,512,.05,4,128},202612040603ULL,202612040604ULL);
+    check(kr.first_suit==0&&kr.second_suit==3&&kr.strata.size()==20,"wrong AK-B-004 audit partition");
+    unsigned extreme=0,extreme_samples=0;
+    for(auto s:kr.strata)if((s.first_count==0&&s.second_count==0)||(s.first_count==3&&s.second_count==4)){
+        extreme+=s.population;extreme_samples+=s.n;
+        check(s.scores.negative==s.n,"extreme payoff not penalized");
+    }
+    check(extreme==572&&extreme_samples>=8,"missing Kaplun extremes");
+    std::cout<<"KAPLUN_EXTREMES population="<<extreme<<" n="<<extreme_samples<<" total_strata="<<kr.strata.size()<<" mean3="<<kr.uniform.mean<<" old_lcb3="<<kr.old_hoeffding<<" tight_lcb3="<<kr.tight_hoeffding<<" bernstein3="<<kr.bernstein<<" audit_mean3="<<kr.weighted_audit_mean<<" accepted="<<kr.accepted<<std::endl;
     for(int leader=0;leader<3;++leader)for(int co=0;co<3;++co){
         ContractOrderView z{kaplun,auction(leader,0),static_cast<Convention>(co)};
         auto r=search_order(z,{32,512,.05},202612040503ULL+leader);

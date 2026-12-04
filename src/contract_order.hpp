@@ -33,6 +33,28 @@ struct OrderEvaluation {
 struct OrderConfig {
     unsigned discovery,confirmation;
     double alpha; // one-sided per-decision error budget, not a strategic bonus
+    unsigned audit_min=4,audit_proportional=128; // explicit research sampling budgets
+};
+struct PairedScores {
+    unsigned n=0,negative=0,zero=0,positive=0;
+    double mean=0,variance=0;
+    int minimum=0,maximum=0;
+};
+struct StratumAudit {
+    int first_count=0,second_count=0;
+    unsigned population=0,n=0;
+    PairedScores scores;
+};
+struct Confirmation {
+    PairedScores uniform;
+    int theoretical_lo=0,theoretical_hi=0;
+    double old_hoeffding=0,tight_hoeffding=0,bernstein=0;
+    int first_suit=-1,second_suit=-1;
+    double weighted_audit_mean=0,weighted_audit_downside=0;
+    unsigned audit_worlds=0;
+    std::uint64_t dd_requests=0;
+    std::vector<StratumAudit> strata;
+    bool accepted=false;
 };
 struct OrderSearch {
     ContractOrder chosen, fallback, challenger, baseline;
@@ -43,6 +65,7 @@ struct OrderSearch {
     int chosen_lower=0;
     double confirmation_delta3=0,confirmation_lcb3=0;
     std::vector<OrderEvaluation> discovery;
+    Confirmation confirmation;
 };
 // Conditional single-whist, linearized three-player marginal settlement.
 int single_whist_score3(int bid,int tricks,Convention convention);
@@ -54,4 +77,9 @@ std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView&,
 // Fixed-sample one-sided Hoeffding lower bound for paired score differences.
 // The range must be a proved bound, not an observed range.
 double paired_lower_bound(double mean,double lo,double hi,unsigned n,double alpha);
+// Maurer-Pontil (2009), Theorem 4, applied to the negated bounded IID
+// paired difference; variance uses n-1 denominator. n=1 uses Hoeffding.
+double empirical_bernstein_lower(double mean,double variance,double lo,double hi,unsigned n,double alpha);
+PairedScores paired_scores(const ContractOrderView&,ContractOrder challenger,ContractOrder fallback,unsigned n,std::uint64_t seed);
+Confirmation confirm_orders(const ContractOrderView&,ContractOrder challenger,ContractOrder fallback,OrderConfig,std::uint64_t uniform_seed,std::uint64_t audit_seed);
 }
