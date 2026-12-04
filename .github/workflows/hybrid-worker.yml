@@ -1,0 +1,35 @@
+name: H5b cooperative cancellation and versioned publication
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['src/decision_control.hpp', 'src/decision_android.cpp', 'tests/decision_control.cpp', 'app/src/main/java/org/preferanslab/DecisionWorker.java', 'app/src/main/java/org/preferanslab/NativeDecision.java', 'app/src/main/java/org/preferanslab/TableActivity.java', 'tests/DecisionWorkerHostTest.java', '.github/workflows/hybrid-worker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native control and existing policy tests
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target decision-control-tests competitive-tests policy-tests
+          unset PREFERANS_ENDGAME_DIR
+          ctest --test-dir build -R '^(decision_control|competitive_rules|exact_world_and_scoring)$' --output-on-failure -V | tee evidence/native.log
+      - name: JVM worker tests and JNI syntax
+        run: |
+          set -euxo pipefail
+          mkdir -p build/java
+          javac -d build/java app/src/main/java/org/preferanslab/{DecisionWorker,NativeDecision}.java tests/DecisionWorkerHostTest.java
+          java -cp build/java org.preferanslab.DecisionWorkerHostTest | tee evidence/worker.log
+          g++ -std=c++20 -fsyntax-only -Isrc -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" src/decision_android.cpp
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-h5b-host
+          path: evidence/

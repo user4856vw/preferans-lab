@@ -37,7 +37,8 @@ public final class TableActivity extends Activity {
     TextView scorePreview;
     static final int[] BID_SUITS={0,3,2,1,4};
     static final int NAVY=0xff111e30,PANEL=0xff1d2c40,GOLD=0xffd9b477,IVORY=0xfffaf4e5,MUTED=0xffaebccc;
-    final SecureRandom rng=new SecureRandom();final ExecutorService worker=Executors.newSingleThreadExecutor();
+    final SecureRandom rng=new SecureRandom();final DecisionWorker worker=new DecisionWorker(this::runOnUiThread);
+    final Handler progressHandler=new Handler(Looper.getMainLooper());
     final Handler handler=new Handler(Looper.getMainLooper());
     long seed,analysis,discard=0,selected=0;int mode=-1,level=6,leader=0,samples=32,epoch=0,autoCount=0;
     boolean open=true,busy=false,auto=false,grouped=true,four=true,paused=false,hold=false,finishedRecorded=false,usedAuto=false,usedHint=false,usedReplay=false;
@@ -48,7 +49,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis; HorizontalScrollView handViewport;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
+    String decisionKey(){return auctionMode()+":"+Arrays.toString(initialMountain)+":"+seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -246,7 +247,7 @@ public final class TableActivity extends Activity {
     }
     void fresh(boolean rotate){
         sessionReady=true;
-        epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
+        invalidateDecision();busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
         if(rotate&&model!=null&&done()){
             if(raspas())streak=Math.min(2,streak+1);
             else if(mode!=5&&model.optJSONObject("settlement")!=null&&model.optJSONObject("settlement").optJSONArray("pool").optInt(declarer())>0)streak=0;
@@ -266,7 +267,7 @@ public final class TableActivity extends Activity {
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
     JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
-    void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
+    void load(){invalidateDecision();try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
     boolean selecting(){return auctionMode()?phase()==1:mode>=0&&!playing();}
     void say(int b){if(!auctionMode()||busy||next()!=0||phase()!=0||!allowed(b))return;auction.add(b);load();}
@@ -465,7 +466,7 @@ public final class TableActivity extends Activity {
                 if(hold&&!auto)addButton(actions,tr("continue","Продолжить"),()->{hold=false;render();schedule();});
                 if(!competitive){
                     autoButton=button(auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{
-                        boolean start=!auto;epoch++;handler.removeCallbacksAndMessages(null);busy=false;hold=false;
+                        boolean start=!auto;invalidateDecision();handler.removeCallbacksAndMessages(null);busy=false;hold=false;
                         auto=start;paused=!start;if(start)usedAuto=true;render();schedule();
                     });addAction(autoButton);
                 }
@@ -476,6 +477,7 @@ public final class TableActivity extends Activity {
             Button resume=button("▷",()->{paused=false;hold=false;render();schedule();});resume.setContentDescription(tr("resume","Продолжить"));resume.setEnabled(!busy&&!auto&&paused&&!done());arrows.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
             addButton(actions,tr("history","История ходов"),this::history);
         }
+        if(busy)addButton(actions,tr("cancel_calculation","Отменить расчёт"),this::cancelCalculation);
         actions.setVisibility(actions.getChildCount()==0?View.GONE:View.VISIBLE);
         for(int i=0;i<actions.getChildCount();i++){View v=actions.getChildAt(i);if(v instanceof Button){Button b=(Button)v;b.setMaxLines(2);b.setPadding(dp(3),0,dp(3),0);b.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);}}
     }
@@ -533,12 +535,12 @@ public final class TableActivity extends Activity {
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
             // A new human move after rewinding explicitly resumes normal play.
-            if(paused&&!competitive){paused=false;epoch++;handler.removeCallbacksAndMessages(null);}
+            if(paused&&!competitive){paused=false;invalidateDecision();handler.removeCallbacksAndMessages(null);}
             append(c);
         }
     }
     void append(int c){
-        String prefix=path.toString();path.add(c);detail.setText("");
+        invalidateDecision();String prefix=path.toString();path.add(c);detail.setText("");
         try{JSONObject nextModel=read(0);branches.computeIfAbsent(prefix,k->new LinkedHashSet<>()).add(c);model=nextModel;syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
             if(hold){if(adviceWanted())refreshAdvice();int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?autoTrickDelay():trickDelay);}
             else schedule();
@@ -562,6 +564,25 @@ public final class TableActivity extends Activity {
         if(!playing()||done()||busy||paused||hold||(!auto&&next()==0))return;
         int e=epoch;handler.postDelayed(()->{if(e==epoch&&!busy&&!paused&&!hold&&!done()&&(auto||next()!=0))compute(2);},auto?autoStepDelay():250);
     }
+    void invalidateDecision(){
+        epoch++;worker.cancel();progressHandler.removeCallbacksAndMessages(null);busy=false;
+    }
+    void cancelCalculation(){
+        invalidateDecision();handler.removeCallbacksAndMessages(null);auto=false;paused=true;hold=false;
+        render();status.setText(tr("calculation_cancelled","Расчёт отменён"));saveSession();
+    }
+    void watchProgress(int e,String key){
+        if(!foreground||!busy||e!=epoch||!key.equals(decisionKey()))return;
+        long p=worker.progress();int phase=(int)(p>>>56);
+        long mask=(1L<<28)-1,done=(p>>>28)&mask,total=p&mask;
+        if(phase==1&&total>0)status.setText(tr("thinking","Расчёт хода…")+" "+done+"/"+total);
+        else if(phase>=2){
+            String[] stages={"","","Подготовка","Поиск","Сравнение","Проверка","Аудит"};
+            if(phase<stages.length)status.setText(stages[phase]+(done>0?" · "+done:""));
+        }
+        // Display refresh interval only, not a decision threshold.
+        progressHandler.postDelayed(()->watchProgress(e,key),100);
+    }
     void compute(int action){
         if(busy||done()||!playing()||(action==1&&next()!=0))return;
         DeviceResources.Snapshot resources=auto?LabApplication.resources.read():null;
@@ -572,12 +593,12 @@ public final class TableActivity extends Activity {
         // A displayed recommendation is the decision autoplay must execute.
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
         if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
-        busy=true;render();final int e=epoch,sz=path.size(),n=samples;
+        busy=true;render();final int e=epoch,n=samples;final String key=decisionKey();
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
-        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
-            final JSONObject r=result;final String error=err;
-            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;
-                if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
+        try{worker.submit(new NativeDecision(),()->new JSONObject(useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action)),(r,error)->{
+                if(isDestroyed()||!foreground||e!=epoch||!key.equals(decisionKey()))return;
+                progressHandler.removeCallbacksAndMessages(null);busy=false;
+                if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error.toString());return;}
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
@@ -588,19 +609,19 @@ public final class TableActivity extends Activity {
                     try{rememberAdvice(c,text.toString());LabStats.increment(this,"training/closed/analyses");schedule();}
                     catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
                 }
-            });
-        });
+            });watchProgress(e,key);
+        }catch(RuntimeException|LinkageError ex){invalidateDecision();auto=false;paused=true;render();detail.setText(ex.toString());}
     }
     void rewind(){
         if(competitive||path.isEmpty())return;
-        usedReplay=true;epoch++;handler.removeCallbacksAndMessages(null);paused=true;hold=false;auto=false;busy=false;
+        usedReplay=true;invalidateDecision();handler.removeCallbacksAndMessages(null);paused=true;hold=false;auto=false;busy=false;
         path.remove(path.size()-1);detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));load();
     }
     void replayCard(int card){
         if(competitive||busy||auto)return;
         LinkedHashSet<Integer> choices=branches.get(path.toString());
         if(choices==null||!choices.contains(card))return;
-        epoch++;handler.removeCallbacksAndMessages(null);paused=true;hold=false;usedReplay=true;append(card);
+        invalidateDecision();handler.removeCallbacksAndMessages(null);paused=true;hold=false;usedReplay=true;append(card);
         if(!done()&&!adviceWanted())detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));
     }
     void forward(){
@@ -653,8 +674,8 @@ public final class TableActivity extends Activity {
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
         if(sessionReady&&model!=null)render();schedule();
     }
-    @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
-    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}worker.shutdownNow();super.onDestroy();}
+    @Override protected void onPause(){foreground=false;invalidateDecision();handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
+    @Override protected void onDestroy(){invalidateDecision();handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}worker.close();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}

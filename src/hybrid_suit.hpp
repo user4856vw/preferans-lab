@@ -1,5 +1,6 @@
 #pragma once
 #include "contract_order.hpp"
+#include "decision_control.hpp"
 #include <map>
 #include <tuple>
 #include <bit>
@@ -50,7 +51,7 @@ public:
         // Every labeled rank allocation exactly once, conditional on
         // opponent 1's suit count. Joint capacity weighting is later.
         for(unsigned a=unseen;;a=(a-1)&unseen){
-            int x=suit_value({own,a,unseen^a},lead);
+            decision_checkpoint();int x=suit_value({own,a,unseen^a},lead);
             ++h[std::popcount(a)][x/2][x%2];
             if(!a)break;
         }

@@ -1,3 +1,4 @@
+#include "decision_control.hpp"
 #include "engine.hpp"
 #include "Preferans.h"
 #include "endgame.hpp"
@@ -156,11 +157,11 @@ void clear_packed_endgames(){
     for(auto& entry:root_cache)entry.value=-1;
 }
 int optimized(const Position& p){
-    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    decision_checkpoint();validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
     auto key=canonical(p);std::lock_guard<std::mutex> guard(solver_lock);
-    auto& e=root_cache[slot(key)];
+    decision_checkpoint();auto& e=root_cache[slot(key)];
     if(e.value>=0&&e.key==key){++metrics.hits;return e.value;}
-    ++metrics.solves;int v=solve_locked(p,true,nullptr,nullptr,true);e={key,v};return v;
+    ++metrics.solves;int v=solve_locked(p,true,nullptr,nullptr,true);e={key,v};decision_checkpoint();return v;
 }
 void reset_solver_metrics(bool clear_cache){
     std::lock_guard<std::mutex> guard(solver_lock);metrics={};

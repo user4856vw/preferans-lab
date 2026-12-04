@@ -1,3 +1,4 @@
+#include "decision_control.hpp"
 #include "training.hpp"
 #include <algorithm>
 #include <bit>
@@ -49,6 +50,7 @@ InformationSet training_information(const Position& initial,const std::vector<in
 }
 // The caller owns the prepared support; the fallback must not build it again.
 static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,const PreparedSampler& sampler,unsigned n,std::uint64_t seed,int taken){
+    decision_phase(DecisionPhase::worlds,n);
     std::mt19937_64 rng(seed);
     std::vector<TrainingEstimate> result;
     // Each distinct sampled world is solved once. Repeated draws still count
@@ -59,9 +61,10 @@ static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,c
         bool max=(x.observer==x.declarer)!=x.misere;int best=max?-1:11;
         for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);
         for(auto m:moves){int total=taken+m.tricks;if(total<0||total>10)throw std::invalid_argument("invalid trick count");TrainingEstimate r{m.card,double(total),m.tricks==best?n:0u,total==0?n:0u};r.histogram[total]=n;result.push_back(r);}
-        return result;
+        decision_advance(n);return result;
     }
     for(unsigned i=0;i<n;++i){
+        decision_checkpoint();
         auto p=sampler.draw(rng);
         auto it=worlds.find(p.hand);
         if(it==worlds.end())it=worlds.emplace(p.hand,evaluate(p)).first;
@@ -78,6 +81,7 @@ static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,c
             if(taken+m.tricks<0||taken+m.tricks>10)throw std::invalid_argument("invalid trick count");
             r.mean+=taken+m.tricks;r.votes+=m.tricks==best;r.zero+=taken+m.tricks==0;++r.histogram[taken+m.tricks];
         }
+        decision_advance();
     }
     for(auto& r:result)r.mean/=n;
     return result;
@@ -92,14 +96,16 @@ WorldEstimate world_estimates(const InformationSet& x,unsigned budget,std::uint6
     PreparedSampler sampler(x);
     if(!enumerate_small||sampler.world_count()>budget)return {sampled_estimates(x,sampler,budget,seed,taken),budget,sampler.world_count()==1};
     unsigned n=static_cast<unsigned>(sampler.world_count());WorldEstimate out;out.worlds=n;out.exact=true;
+    decision_phase(DecisionPhase::worlds,n);
     for(unsigned i=0;i<n;++i){
-        auto moves=evaluate(sampler.at(i));if(moves.empty())throw std::invalid_argument("finished position");
+        decision_checkpoint();auto moves=evaluate(sampler.at(i));if(moves.empty())throw std::invalid_argument("finished position");
         bool max=(x.observer==x.declarer)!=x.misere;int best=max?-1:11;
         for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);
         if(i==0)for(auto m:moves)out.estimates.push_back({m.card,0,0,0});
         for(unsigned j=0;j<moves.size();++j){auto m=moves[j];auto& r=out.estimates[j];int total=taken+m.tricks;
             if(total<0||total>10||r.card!=m.card)throw std::logic_error("invalid exact result");
             r.mean+=total;r.votes+=m.tricks==best;r.zero+=total==0;++r.histogram[total];}
+        decision_advance();
     }
     for(auto& r:out.estimates)r.mean/=n;
     return out;

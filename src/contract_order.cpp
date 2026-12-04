@@ -1,3 +1,4 @@
+#include "decision_control.hpp"
 #include "contract_order.hpp"
 #include "hybrid_suit.hpp"
 #include <algorithm>
@@ -39,7 +40,7 @@ std::vector<Mask> worlds_for(Mask twelve,unsigned n,std::uint64_t seed){
     // Each independent Fisher-Yates draw gives a uniform labeled allocation.
     // Repeated allocations are allowed; independent holdout is not a census.
     for(unsigned i=0;i<n;++i){
-        auto a=cards;Mask w=0;
+        decision_checkpoint();auto a=cards;Mask w=0;
         for(int k=0;k<10;++k){std::uniform_int_distribution<int> pick(k,19);
             std::swap(a[k],a[pick(rng)]);w|=bit(a[k]);}
         out.push_back(w);
@@ -70,10 +71,10 @@ public:
         Position p;p.declarer=v.auction.owner;p.leader=v.auction.first;p.trump=k.second;
         p.hand[p.declarer]=v.twelve&~o.discard;
         for(std::size_t i=t.tricks.size();i<worlds.size();++i){
-            Mask w=worlds[i];int x=10;
+            decision_checkpoint();Mask w=worlds[i];int x=10;
             if(lower!=10){
                 p.hand[(p.declarer+1)%3]=w;p.hand[(p.declarer+2)%3]=~v.twelve&~w;
-                validate(p);x=optimized(p);++requests;
+                validate(p);x=optimized(p);++requests;decision_advance();
             }
             if(x<lower||x>10)throw std::logic_error("DD violates cash certificate");
             ++t.hist[x];t.tricks.push_back(x);
@@ -156,6 +157,7 @@ std::map<std::pair<int,int>,std::vector<Mask>> audit_support(Mask twelve,int s,i
     std::map<std::pair<int,int>,std::vector<Mask>> groups;
     // Gosper's enumeration of exactly ten selected indices, not all 2^20.
     for(unsigned a=(1u<<10)-1;a<(1u<<20);){
+        decision_checkpoint();
         Mask w=0;for(unsigned q=a;q;q&=q-1)w|=bit(cards[std::countr_zero(q)]);
         groups[{std::popcount(w&suit_mask(s)),std::popcount(w&suit_mask(t))}].push_back(w);
         unsigned c=a&(~a+1),r=a+c;a=(((r^a)>>2)/c)|r;
@@ -257,6 +259,7 @@ Confirmation uniform_confirmation(const ContractOrderView& v,ContractOrder a,Con
 }
 void audit_confirmation(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,
     std::uint64_t audit_seed,Confirmation& r){
+    decision_phase(DecisionPhase::audit);
     auto [lo,hi]=difference_range(v,bound(v,a),bound(v,b));
     auto [s,t]=audit_suits(v,a,b);r.first_suit=s;r.second_suit=t;
     auto groups=audit_support(v.twelve,s,t);std::mt19937_64 rng(audit_seed);
@@ -454,7 +457,7 @@ OrderSearch search_order_revision4(const ContractOrderView& v,OrderConfig cfg,st
 }
 
 static HybridResult hybrid_impl(const ContractOrderView& v,OrderConfig cfg,unsigned initial,std::uint64_t seed,bool adaptive){
-    validate_view(v);validate_config(cfg);
+    decision_phase(DecisionPhase::prepare);validate_view(v);validate_config(cfg);
     if(!initial||initial>cfg.discovery)throw std::invalid_argument("invalid hybrid prefix");
     HybridResult r;
     Bound base=bound(v,{v.auction.high,discard_bot(v.twelve,v.auction.high,seed)});
@@ -484,7 +487,7 @@ static HybridResult hybrid_impl(const ContractOrderView& v,OrderConfig cfg,unsig
     static thread_local hybrid::SuitTables tables;
     std::vector<Candidate*> active;
     for(auto& [key,c]:candidates){
-        auto hist=hybrid::histogram(tables,v,c.orders.front().order);
+        decision_checkpoint();auto hist=hybrid::histogram(tables,v,c.orders.front().order);
         if(std::accumulate(hist.begin(),hist.end(),std::uint64_t(0))!=population)throw std::logic_error("hybrid mass");
         c.proxy=std::numeric_limits<std::int64_t>::min();
         for(auto b:c.orders)c.proxy=std::max(c.proxy,hybrid::surrogate_score(hist,b.order.bid,v.convention));
@@ -492,6 +495,7 @@ static HybridResult hybrid_impl(const ContractOrderView& v,OrderConfig cfg,unsig
     }
     r.keys=active.size();
     std::mt19937_64 rng(seed);
+    decision_phase(DecisionPhase::discovery);
     Batch discovery(v,initial,rng());unsigned n=initial;
     auto dd_order=[](const Candidate* a,const Candidate* b){return better(a->best,b->best);};
     for(;;){
@@ -529,6 +533,7 @@ static HybridResult hybrid_impl(const ContractOrderView& v,OrderConfig cfg,unsig
         auto i=per_bid.find(b.order.bid);if(i==per_bid.end()||better(e,i->second))per_bid[b.order.bid]=e;}
     std::set<Key> keys{fk};
     for(auto& [b,e]:per_bid)keys.emplace(e.order.discard,mode(b));
+    decision_phase(DecisionPhase::comparison);
     Batch comparison(v,cfg.comparison,rng());
     std::vector<Bound> family;
     Bound reference=fallback;double support=0;
@@ -553,6 +558,7 @@ static HybridResult hybrid_impl(const ContractOrderView& v,OrderConfig cfg,unsig
     std::set<Key> final_keys{fk};
     for(auto b:family)final_keys.emplace(b.order.discard,mode(b.order.bid));
     r.final_keys=final_keys.size();
+    decision_phase(DecisionPhase::confirmation);
     if(adaptive){
         // Fixed finite look schedule, independent of all final outcomes.
         // Begin at cfg.confirmation/2, double through 2*old final horizon.
