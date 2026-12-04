@@ -1,0 +1,33 @@
+name: Kaplun bidding 003 - bid versus raspas
+on:
+  push:
+    branches: ['research/kaplun-bidding']
+    paths: ['.github/workflows/kaplun-bidding003.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated paired research harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(kaplun-bidding003 tests/literature/kaplun_bidding003.cpp)\ntarget_link_libraries(kaplun-bidding003 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-bidding003
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Historical fixtures and stratified paired pilot
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-bidding003 > evidence/search.log
+          python3 -u tests/literature/kaplun_bidding003.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-bidding003-evidence
+          path: evidence/
