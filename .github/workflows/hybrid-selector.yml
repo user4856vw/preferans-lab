@@ -1,4 +1,4 @@
-name: Hybrid H3-H4 progressive paired research
+name: Hybrid H3-H4 adaptive confirmation pilot
 on:
   push:
     branches: ['research/hybrid-contract-order']

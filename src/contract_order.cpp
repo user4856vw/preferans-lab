@@ -453,7 +453,7 @@ OrderSearch search_order_revision4(const ContractOrderView& v,OrderConfig cfg,st
     return search_impl(v,cfg,seed,4);
 }
 
-HybridResult search_order_hybrid(const ContractOrderView& v,OrderConfig cfg,unsigned initial,std::uint64_t seed){
+static HybridResult hybrid_impl(const ContractOrderView& v,OrderConfig cfg,unsigned initial,std::uint64_t seed,bool adaptive){
     validate_view(v);validate_config(cfg);
     if(!initial||initial>cfg.discovery)throw std::invalid_argument("invalid hybrid prefix");
     HybridResult r;
@@ -553,6 +553,102 @@ HybridResult search_order_hybrid(const ContractOrderView& v,OrderConfig cfg,unsi
     std::set<Key> final_keys{fk};
     for(auto b:family)final_keys.emplace(b.order.discard,mode(b.order.bid));
     r.final_keys=final_keys.size();
+    if(adaptive){
+        // Fixed finite look schedule, independent of all final outcomes.
+        // Begin at cfg.confirmation/2, double through 2*old final horizon.
+        // Resource budgets are experimental, not strategic thresholds.
+        unsigned max_n=std::min(population,2*cfg.hierarchy_confirmation);
+        unsigned first=std::min(max_n,std::max(1u,cfg.confirmation/2));
+        std::vector<unsigned> schedule{first};
+        while(schedule.back()<max_n)schedule.push_back(std::min(max_n,2*schedule.back()));
+        // At most the old full confirmation expense, except reserve room
+        // for two-key close comparisons to reach the extended horizon.
+        // Bound by tactical requests, not by elapsed time or CPU frequency.
+        r.final_budget=std::max<std::uint64_t>(std::uint64_t(final_keys.size())*cfg.hierarchy_confirmation,std::uint64_t(std::min<std::size_t>(2,final_keys.size()))*max_n);
+        // All lower confidence statements (two directions per candidate,
+        // baseline and frozen reference) over ALL planned looks.
+        // No inferiority claim for resource-deferred keys. No upper tests.
+        const double alpha=cfg.alpha/(2*family.size()*schedule.size());
+        struct State {Bound b;double mean=0,base=0,ref=0;unsigned n=0;};
+        std::vector<State> states;
+        for(auto b:family)states.push_back({b,0,-std::numeric_limits<double>::infinity(),-std::numeric_limits<double>::infinity(),0});
+        auto key_of=[](ContractOrder o){return Key{o.discard,mode(o.bid)};};
+        const Key rk=key_of(reference.order);
+        std::set<Key> active=final_keys;
+        auto final_seed=rng();Batch final(v,first,final_seed);
+        auto eligible=[&](const State& s,bool terminal){
+            return s.base>0&&(reference.order==fallback.order||s.b.order==reference.order||s.ref>0||
+                (terminal&&!r.reference_confirmed));
+        };
+        auto best_mean=[&](bool qualified,bool terminal){
+            State* best=nullptr;
+            for(auto& s:states)if(s.n&&(!qualified||eligible(s,terminal))){
+                if(!best||s.mean>best->mean||(s.mean==best->mean&&safer(s.b,best->b)))best=&s;
+            }
+            return best;
+        };
+        // At each planned look certify against both fixed comparators.
+        // Cache each valid certificate permanently; repeated looks are
+        // accounted for by the fixed Bonferroni budget.
+        for(std::size_t i=0;i<schedule.size();++i){
+            unsigned n=schedule[i];
+            if(i)final.extend(n-schedule[i-1],rng());
+            for(auto& s:states)if(active.contains(key_of(s.b.order))){
+                auto d=differences(v,final,s.b.order,fallback.order);
+                s.mean=d.mean;s.n=n;
+                s.base=std::max(s.base,lower(final,s.b,fallback,alpha));
+                s.ref=std::max(s.ref,lower(final,s.b,reference,alpha));
+                if(s.b.order==reference.order&&s.base>0)r.reference_confirmed=true;
+            }
+            if(final.requests>r.final_budget)throw std::logic_error("confirmation budget exceeded");
+            unsigned count=0;for(auto& s:states)count+=eligible(s,false);
+            auto best=best_mean(false,false),safe=best_mean(true,false);
+            r.looks.push_back({n,unsigned(active.size()),count,unsigned(final_keys.size()-active.size()),final.requests,alpha});
+            // Stop only if the leading evaluated mean is certified, not
+            // simply because any candidate beats the original fallback.
+            // This is an empirical decision rule, not a proof of optimality.
+            if(best&&eligible(*best,false))break;
+            if(i+1==schedule.size())break;
+            // Keep the comparators and all keys with an observed mean
+            // exceeding the current certified alternative. All levels of
+            // an active key remain available at no additional DD cost.
+            // A deferred key may be better in truth; report it as unresolved.
+            std::set<Key> next{fk,rk};
+            for(auto& s:states)if(active.contains(key_of(s.b.order))&&(!safe||s.mean>=safe->mean))next.insert(key_of(s.b.order));
+            if(safe)next.insert(key_of(safe->b.order));
+            unsigned extra=schedule[i+1]-n;
+            // Every retained key has its current prefix populated, except
+            // comparator keys may be present only as comparators (populated
+            // by differences above). This upper bound is conservative for
+            // proven ten-trick keys. Never start an unaffordable checkpoint.
+            if(final.requests+std::uint64_t(next.size())*extra>r.final_budget){r.budget_limited=true;break;}
+            active=std::move(next);
+        }
+        r.final_requests=final.requests;
+        std::vector<State*> qualified;
+        for(auto& s:states){
+            bool ok=eligible(s,true);
+            if(!ok)++r.unresolved;
+            r.trials.push_back({s.b.order,s.mean,s.base,s.ref,ok,false});
+            if(ok)qualified.push_back(&s);
+        }
+        // A terminal baseline-only candidate is legal only if the fixed
+        // reference was never certified. All claims remain covered.
+        std::sort(qualified.begin(),qualified.end(),[](auto a,auto b){return a->mean!=b->mean?a->mean>b->mean:safer(a->b,b->b);});
+        for(auto s:qualified){
+            Confirmation audit;audit.bernstein=s->base;
+            audit_confirmation(v,s->b.order,fallback.order,cfg,rng(),audit);
+            r.audit_requests+=audit.dd_requests;bool ok=audit.accepted;
+            if(ok&&r.reference_confirmed&&s->b.order!=reference.order){
+                Confirmation direct;direct.bernstein=s->ref;
+                audit_confirmation(v,s->b.order,reference.order,cfg,rng(),direct);
+                r.audit_requests+=direct.dd_requests;ok=direct.accepted;
+            }
+            for(auto& t:r.trials)if(t.order==s->b.order){t.audited=true;t.accepted=ok;}
+            if(ok){r.chosen=s->b.order;r.confirmed=true;break;}
+        }
+        return r;
+    }
     Batch final(v,cfg.hierarchy_confirmation,rng());
     // Freeze reference and family before independent final sample.
     // Allocate one error budget over both kinds of directional tests.
@@ -590,4 +686,10 @@ HybridResult search_order_hybrid(const ContractOrderView& v,OrderConfig cfg,unsi
     return r;
 }
 
+HybridResult search_order_hybrid(const ContractOrderView& v,OrderConfig cfg,unsigned initial,std::uint64_t seed){
+    return hybrid_impl(v,cfg,initial,seed,false);
+}
+HybridResult search_order_hybrid_adaptive(const ContractOrderView& v,OrderConfig cfg,unsigned initial,std::uint64_t seed){
+    return hybrid_impl(v,cfg,initial,seed,true);
+}
 }
