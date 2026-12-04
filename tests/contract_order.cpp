@@ -68,7 +68,7 @@ void verify_search(const ContractOrderView& v,const OrderSearch& r){
         bool accepted=false;
         for(unsigned i=0;i<r.attempts.size();++i){
             auto a=r.attempts[i];check(!accepted,"continued after acceptance");
-            if(i)check(a.comparison_lcb3<=r.attempts[i-1].comparison_lcb3,"ranking changed after freeze");
+            if(i)check(a.comparison_mean3<=r.attempts[i-1].comparison_mean3+1e-8,"ranking changed after freeze");
             if(a.accepted)check(a.audited&&!a.level_veto&&a.final_lcb3>0&&a.audit_mean3>0&&a.order==r.chosen,"invalid hierarchical acceptance");
             accepted|=a.accepted;
         }
@@ -217,6 +217,7 @@ int main(){
     }
     check(extreme==572&&extreme_samples>=8,"missing Kaplun extremes");
     std::cout<<"KAPLUN_EXTREMES population="<<extreme<<" n="<<extreme_samples<<" total_strata="<<kr.strata.size()<<" mean3="<<kr.uniform.mean<<" old_lcb3="<<kr.old_hoeffding<<" tight_lcb3="<<kr.tight_hoeffding<<" bernstein3="<<kr.bernstein<<" audit_mean3="<<kr.weighted_audit_mean<<" accepted="<<kr.accepted<<std::endl;
+    unsigned strategic_failures=0;
     for(int leader=0;leader<3;++leader)for(int co=0;co<3;++co){
         ContractOrderView z{kaplun,auction(leader,0),static_cast<Convention>(co)};
         auto r=search_order(z,{32,512,.05},202612040503ULL+leader);
@@ -227,11 +228,11 @@ int main(){
         // denomination or contract level in the selector.
         auto pair=paired_scores(z,r.chosen,prev.chosen,2048,202612041101ULL+leader);
         std::cout<<"AK004_VS_REV3 id="<<leader*3+co<<" rev3="<<prev.chosen.bid<<" rev5="<<r.chosen.bid<<" gain3="<<pair.mean<<" down="<<pair.negative<<" min3="<<pair.minimum<<std::endl;
-        check(r.chosen!=r.fallback,"AK-B-004 fell back to old heuristic");
+        if(r.chosen==r.fallback){++strategic_failures;std::cout<<"STRATEGIC_FAILURE AK-B-004 id="<<leader*3+co<<" reason=fallback"<<std::endl;}
         // Preserve the accepted historical order in all nine configs or
         // independently demonstrate financial noninferiority. A different
         // order with a negative empirical paired mean is a regression gate.
-        check(pair.mean>=-1e-9,"AK-B-004 financial regression vs rev3");
+        if(pair.mean< -1e-9){++strategic_failures;std::cout<<"STRATEGIC_FAILURE AK-B-004 id="<<leader*3+co<<" reason=paired_financial_regression"<<std::endl;}
     }
     // Preregistered fresh diverse deals (not filtered by favorable result).
     // For ordinary 6S/7S/8S floors these are diagnostic conditional orders,
@@ -259,16 +260,18 @@ int main(){
         auto old=search_order_revision3(z,{32,512,.05,4,128,512},as);
         auto now=search_order(z,{32,512,.05,4,128,512},as);verify_search(z,now);
         check(old.chosen.bid==rank(10,2)&&old.chosen.discard==(bit(2)|bit(26)),"rev3 #55 not reproduced");
-        check(now.chosen!=old.chosen,"rev5 retained #55 failure");
+        if(now.chosen==old.chosen){++strategic_failures;std::cout<<"STRATEGIC_FAILURE FIX55 co="<<co<<" reason=retained_bad_order"<<std::endl;}
         auto pair=paired_scores(z,now.chosen,old.chosen,2048,202612041001ULL);
         report("FIX55",co,z,now,512,202612041102ULL);
         std::cout<<"FIX55 co="<<co<<" discovery="<<now.discovery_winner.bid<<" selected="<<now.challenger.bid<<" chosen="<<now.chosen.bid<<" discard="<<now.chosen.discard
           <<" veto="<<now.confirmation.level_veto<<" cmp_keys="<<now.comparison_keys<<" cmp_dd="<<now.comparison_requests<<" gain3="<<pair.mean<<" down="<<pair.negative<<" min3="<<pair.minimum<<std::endl;
-        check(pair.mean>0,"#55 no independent financial improvement");
+        if(pair.mean<=0){++strategic_failures;std::cout<<"STRATEGIC_FAILURE FIX55 co="<<co<<" reason=no_paired_gain"<<std::endl;}
         // Verify final-sample veto directly on old risky choice, without
         // selecting a new candidate from this sample.
         auto veto=confirm_orders(z,old.chosen,old.baseline,{32,2048,.05,4,128,512},202612040902ULL,202612040903ULL,true);
-        check(veto.level_veto,"#55 final level veto missing");
+        if(!veto.level_veto){++strategic_failures;std::cout<<"STRATEGIC_FAILURE FIX55 co="<<co<<" reason=missing_veto"<<std::endl;}
     }
+    std::cout<<"STRATEGIC_FAILURE_COUNT "<<strategic_failures<<std::endl;
+    if(strategic_failures){std::cout<<"CONTRACT ORDER HIERARCHY REJECTED"<<std::endl;return 1;}
     std::cout<<"CONTRACT ORDER HIERARCHY VERIFIED elapsed_ms="<<std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<<std::endl;
 }

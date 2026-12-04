@@ -382,15 +382,16 @@ static OrderSearch search_impl(const ContractOrderView& v,OrderConfig cfg,std::u
                 if(k!=q.e.order.bid&&v.auction.contract_allowed(k)&&mode(k)==mode(q.e.order.bid))++level_tests;
             double level_alpha=level_tests?cfg.alpha/level_tests:cfg.alpha;
             out.hierarchy_alpha=alpha;out.hierarchy_level_alpha=level_alpha;out.hierarchy_level_tests=level_tests;
-            // Ranking is conservative paired evidence on the COMPARISON
-            // sample only. No hard-coded bid penalty, nor use of final data.
+            // Comparison estimates rank expected payoff; confidence bounds
+            // are diagnostic here and serve as acceptance gates on the final
+            // sample. Ranking by lower bounds changes the economic objective
+            // and can prefer a less profitable but more certain improvement.
             for(auto& q:family){
                 auto d=differences(v,comparison,q.e.order,fallback.order);
                 auto [lo,hi]=difference_range(v,bound(v,q.e.order),fallback);
                 q.mean=d.mean;q.lcb=empirical_bernstein_lower(d.mean,d.variance,lo,hi,d.n,alpha);
             }
             std::sort(family.begin(),family.end(),[](const Ranked& a,const Ranked& b){
-                if(a.lcb!=b.lcb)return a.lcb>b.lcb;
                 return better(a.e,b.e);
             });
             // Same final IID worlds reused across every candidate (and
