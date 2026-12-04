@@ -34,6 +34,7 @@ struct OrderConfig {
     unsigned discovery,confirmation;
     double alpha; // one-sided per-decision error budget, not a strategic bonus
     unsigned audit_min=4,audit_proportional=128; // explicit research sampling budgets
+    unsigned comparison=512; // independent comparative selection budget
 };
 struct PairedScores {
     unsigned n=0,negative=0,zero=0,positive=0;
@@ -45,6 +46,10 @@ struct StratumAudit {
     unsigned population=0,n=0;
     PairedScores scores;
 };
+struct LevelComparison {
+    int bid=-1;
+    double mean3=0,lcb3=0; // alternative minus frozen challenger
+};
 struct Confirmation {
     PairedScores uniform;
     int theoretical_lo=0,theoretical_hi=0;
@@ -54,17 +59,22 @@ struct Confirmation {
     unsigned audit_worlds=0;
     std::uint64_t dd_requests=0;
     std::vector<StratumAudit> strata;
-    bool accepted=false;
+    bool accepted=false; // baseline gate alone
+    bool level_veto=false;
+    std::vector<LevelComparison> level_comparisons;
 };
 struct OrderSearch {
     ContractOrder chosen, fallback, challenger, baseline;
     unsigned legal_orders=0,equivalence_orders=0,dominated_orders=0;
-    unsigned discovery_worlds=0,confirmation_worlds=0;
+    unsigned discovery_worlds=0,comparison_worlds=0,confirmation_worlds=0;
+    unsigned comparison_keys=0;
+    std::uint64_t comparison_requests=0;
+    ContractOrder discovery_winner;
     std::uint64_t dd_requests=0;
     bool proven_optimum=false,confirmed=false;
     int chosen_lower=0;
     double confirmation_delta3=0,confirmation_lcb3=0;
-    std::vector<OrderEvaluation> discovery;
+    std::vector<OrderEvaluation> discovery,comparison;
     Confirmation confirmation;
 };
 // Conditional single-whist, linearized three-player marginal settlement.
@@ -72,6 +82,8 @@ int single_whist_score3(int bid,int tricks,Convention convention);
 // Separate seeds for independent discovery and confirmation. IID uniform
 // allocations (with replacement); no actual deal or hidden hands enter.
 OrderSearch search_order(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
+// Frozen revision 3 control for matched research benchmarks only.
+OrderSearch search_order_revision3(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
 std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView&,
     const std::vector<ContractOrder>&,unsigned worlds,std::uint64_t analysis_seed);
 // Fixed-sample one-sided Hoeffding lower bound for paired score differences.
@@ -81,5 +93,5 @@ double paired_lower_bound(double mean,double lo,double hi,unsigned n,double alph
 // paired difference; variance uses n-1 denominator. n=1 uses Hoeffding.
 double empirical_bernstein_lower(double mean,double variance,double lo,double hi,unsigned n,double alpha);
 PairedScores paired_scores(const ContractOrderView&,ContractOrder challenger,ContractOrder fallback,unsigned n,std::uint64_t seed);
-Confirmation confirm_orders(const ContractOrderView&,ContractOrder challenger,ContractOrder fallback,OrderConfig,std::uint64_t uniform_seed,std::uint64_t audit_seed);
+Confirmation confirm_orders(const ContractOrderView&,ContractOrder challenger,ContractOrder fallback,OrderConfig,std::uint64_t uniform_seed,std::uint64_t audit_seed,bool compare_levels=false);
 }

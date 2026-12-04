@@ -1,0 +1,28 @@
+name: P0.4c revision 4 contract-level correction regressions
+on:
+  push:
+    branches: ['research/p0-contract-order']
+    paths: ['.github/workflows/p0-contract-revision4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target contract-order-tests
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v build/contract-order-tests 2>&1 | tee evidence/revision4.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-revision4-regression
+          path: evidence/

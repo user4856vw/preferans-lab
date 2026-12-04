@@ -50,7 +50,7 @@ void verify_search(const ContractOrderView& v,const OrderSearch& r){
     for(auto o:{r.chosen,r.fallback,r.baseline,r.challenger})
         check(v.auction.contract_allowed(o.bid)&&std::popcount(o.discard)==2&&!(o.discard&~v.twelve),"illegal order");
     check(r.chosen_lower==cash_certificate(v,r.chosen).lower(),"selected certificate");
-    if(r.confirmed)check(r.confirmation_lcb3>0&&r.chosen==r.challenger&&r.confirmation.accepted,"confirmation contract");
+    if(r.confirmed)check(r.confirmation_lcb3>0&&r.chosen==r.challenger&&r.confirmation.accepted&&!r.confirmation.level_veto,"confirmation contract");
     if(r.confirmation_worlds){
         auto& c=r.confirmation;unsigned pop=0,n=0;double mean=0,down=0;
         for(auto s:c.strata){pop+=s.population;n+=s.n;
@@ -60,7 +60,12 @@ void verify_search(const ContractOrderView& v,const OrderSearch& r){
         check(pop==184756&&n==c.audit_worlds&&std::abs(mean-c.weighted_audit_mean)<1e-8&&std::abs(down-c.weighted_audit_downside)<1e-8,"audit weighting");
         check(c.accepted==(c.bernstein>0&&mean>0),"acceptance gate");
     }
-    if(r.proven_optimum)check(!r.dd_requests&&!r.discovery_worlds&&!r.confirmation_worlds,"unneeded sampling");
+    if(r.confirmation.level_veto)check(!r.confirmed&&r.chosen==r.fallback,"veto changed candidate");
+    if(r.comparison_worlds){
+        check(r.comparison_keys>0&&r.comparison_requests<=r.dd_requests,"comparison accounting");
+        for(auto e:r.comparison)check(std::accumulate(e.histogram.begin(),e.histogram.end(),0u)==r.comparison_worlds,"comparison histogram count");
+    }
+    if(r.proven_optimum)check(!r.dd_requests&&!r.discovery_worlds&&!r.comparison_worlds&&!r.confirmation_worlds,"unneeded sampling");
     for(auto e:r.discovery)check(std::accumulate(e.histogram.begin(),e.histogram.end(),0u)==r.discovery_worlds,"histogram count");
 }
 void report(const char* label,int id,const ContractOrderView& v,const OrderSearch& r,unsigned holdout,std::uint64_t seed){
@@ -214,5 +219,26 @@ int main(){
     check(q.chosen.bid==high.high&&q.proven_optimum,"only legal contract");
     bool rejected=false;try{evaluate_orders(only,{{rank(6,0),q.chosen.discard}},1,1);}catch(const std::invalid_argument&){rejected=true;}
     check(rejected,"accepted below auction floor");
+    // Original #55 exact pre-registered deal/analysis stream. Revision 3
+    // must reproduce the bad order; revision 4 must not retain it.
+    std::mt19937_64 dr(202612040701ULL),ar(202612040711ULL);
+    std::uint64_t ds=0,as=0;for(int i=0;i<=55;++i){ds=dr();as=ar();}
+    auto d55=table_deal(ds,55%3);Auction a55(d55.leader);
+    while(!a55.finished)a55.say(bid_bot(a55,d55.hands[a55.turn]));
+    for(int co=0;co<3;++co){
+        ContractOrderView z{d55.hands[a55.owner]|d55.talon,a55,static_cast<Convention>(co)};
+        auto old=search_order_revision3(z,{32,512,.05,4,128,512},as);
+        auto now=search_order(z,{32,512,.05,4,128,512},as);verify_search(z,now);
+        check(old.chosen.bid==rank(10,2)&&old.chosen.discard==(bit(2)|bit(26)),"rev3 #55 not reproduced");
+        check(now.chosen!=old.chosen,"rev4 retained #55 failure");
+        auto pair=paired_scores(z,now.chosen,old.chosen,2048,202612041001ULL);
+        std::cout<<"FIX55 co="<<co<<" discovery="<<now.discovery_winner.bid<<" selected="<<now.challenger.bid<<" chosen="<<now.chosen.bid<<" discard="<<now.chosen.discard
+          <<" veto="<<now.confirmation.level_veto<<" cmp_keys="<<now.comparison_keys<<" cmp_dd="<<now.comparison_requests<<" gain3="<<pair.mean<<" down="<<pair.negative<<" min3="<<pair.minimum<<std::endl;
+        check(pair.mean>0,"#55 no independent financial improvement");
+        // Verify final-sample veto directly on old risky choice, without
+        // selecting a new candidate from this sample.
+        auto veto=confirm_orders(z,old.chosen,old.baseline,{32,2048,.05,4,128,512},202612040902ULL,202612040903ULL,true);
+        check(veto.level_veto,"#55 final level veto missing");
+    }
     std::cout<<"CONTRACT ORDER HIERARCHY VERIFIED elapsed_ms="<<std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<<std::endl;
 }

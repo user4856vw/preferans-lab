@@ -160,7 +160,7 @@ std::map<std::pair<int,int>,std::vector<Mask>> audit_support(Mask twelve,int s,i
 }
 void validate_config(OrderConfig cfg){
     if(!cfg.discovery||!cfg.confirmation||cfg.discovery>population||cfg.confirmation>population||
-       !cfg.audit_min||cfg.audit_min>population||cfg.audit_proportional>population||
+       !cfg.comparison||cfg.comparison>population||!cfg.audit_min||cfg.audit_min>population||cfg.audit_proportional>population||
        !(cfg.alpha>0&&cfg.alpha<1))throw std::invalid_argument("invalid search budget");
 }
 }
@@ -221,7 +221,7 @@ PairedScores paired_scores(const ContractOrderView& v,ContractOrder a,ContractOr
     validate_view(v);validate_order(v,a);validate_order(v,b);
     Batch batch(v,n,seed);return differences(v,batch,a,b);
 }
-Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,std::uint64_t seed,std::uint64_t audit_seed){
+Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractOrder b,OrderConfig cfg,std::uint64_t seed,std::uint64_t audit_seed,bool compare_levels){
     validate_view(v);validate_config(cfg);validate_order(v,a);validate_order(v,b);
     if(seed==audit_seed)throw std::invalid_argument("audit must use a separate seed");
     auto ab=bound(v,a),bb=bound(v,b);auto [lo,hi]=difference_range(v,ab,bb);
@@ -235,6 +235,21 @@ Confirmation confirm_orders(const ContractOrderView& v,ContractOrder a,ContractO
     // are diagnostics: choosing the maximum without error allocation would
     // inflate the false-acceptance probability.
     r.bernstein=empirical_bernstein_lower(r.uniform.mean,r.uniform.variance,lo,hi,r.uniform.n,cfg.alpha);
+    // Final sample may veto a frozen challenger, but NEVER select a new
+    // one. Same tactical key => no extra solver calls for other levels.
+    // Bonferroni over all legal same-denomination alternatives; conditional
+    // on selection, each comparison has an independent final sample.
+    if(compare_levels){
+        unsigned count=0;
+        for(int k=0;k<=last_bid;++k)if(k!=a.bid&&v.auction.contract_allowed(k)&&mode(k)==mode(a.bid))++count;
+        for(int k=0;k<=last_bid;++k)if(k!=a.bid&&v.auction.contract_allowed(k)&&mode(k)==mode(a.bid)){
+            ContractOrder other{k,a.discard};auto d=differences(v,uniform,other,a);
+            auto [l,h]=difference_range(v,bound(v,other),ab);
+            double lcb=empirical_bernstein_lower(d.mean,d.variance,l,h,d.n,cfg.alpha/count);
+            r.level_comparisons.push_back({k,d.mean,lcb});
+            if(lcb>0)r.level_veto=true;
+        }
+    }
     auto [s,t]=audit_suits(v,a,b);r.first_suit=s;r.second_suit=t;
     auto groups=audit_support(v.twelve,s,t);std::mt19937_64 rng(audit_seed);
     unsigned total=0;
@@ -265,7 +280,7 @@ std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView& v,const st
     for(auto o:orders)out.push_back(batch.eval(o));
     return out;
 }
-OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
+static OrderSearch search_impl(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed,bool comparative){
     validate_view(v);
     validate_config(cfg);
     OrderSearch out;
@@ -291,7 +306,7 @@ OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_
     fallback.order.discard=canonical_discard(v.twelve,fallback.order.discard);
     if(anchor.lo>=baseline.hi)fallback=anchor;
     out.fallback=fallback.order;out.chosen=fallback.order;out.chosen_lower=fallback.tricks;
-    out.challenger=anchor.order;
+    out.challenger=out.discovery_winner=anchor.order;
     for(auto b:bounds)if(b.hi<anchor.lo)++out.dominated_orders;
     if(anchor.lo>=global_hi){
         out.chosen=out.fallback=anchor.order;out.chosen_lower=anchor.tricks;
@@ -307,20 +322,50 @@ OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_
         auto e=discovery.eval(b.order);out.discovery.push_back(e);
         if(better(e,best))best=e;
     }
-    out.dd_requests=discovery.requests;out.challenger=best.order;
+    out.dd_requests=discovery.requests;out.challenger=out.discovery_winner=best.order;
+    if(comparative){
+        // Freeze the shortlist before independent comparison. Keep the
+        // best discovered tactical key for EACH legal bid, not just the
+        // global winner, and the fallback key. Evaluate every legal level
+        // on every retained key, unless already deductively dominated.
+        std::map<int,OrderEvaluation> per_bid;
+        for(auto e:out.discovery){
+            auto it=per_bid.find(e.order.bid);
+            if(it==per_bid.end()||better(e,it->second))per_bid[e.order.bid]=e;
+        }
+        std::set<Key> keys;
+        for(auto& [b,e]:per_bid)keys.emplace(e.order.discard,mode(b));
+        keys.emplace(fallback.order.discard,mode(fallback.order.bid));
+        out.comparison_keys=keys.size();
+        Batch comparison(v,cfg.comparison,rng());out.comparison_worlds=cfg.comparison;
+        best=comparison.eval(fallback.order);
+        for(auto b:bounds){
+            if(b.hi<anchor.lo||!keys.contains({b.order.discard,mode(b.order.bid)}))continue;
+            auto e=comparison.eval(b.order);out.comparison.push_back(e);
+            if(better(e,best))best=e;
+        }
+        out.comparison_requests=comparison.requests;out.dd_requests+=comparison.requests;
+        out.challenger=best.order;
+    }
     if(best.order==fallback.order)return out;
     auto cb=bound(v,best.order);
-    if(cb.lo>fallback.hi){
+    if(!comparative&&cb.lo>fallback.hi){
         out.chosen=cb.order;out.chosen_lower=cb.tricks;return out;
     }
     // One fixed challenger, selected before independent confirmation.
     // Paired same-world scores. No reuse of confirmation for selection.
     auto uniform_seed=rng(),audit_seed=rng();
-    out.confirmation=confirm_orders(v,best.order,fallback.order,cfg,uniform_seed,audit_seed);
+    out.confirmation=confirm_orders(v,best.order,fallback.order,cfg,uniform_seed,audit_seed,comparative);
     out.confirmation_worlds=cfg.confirmation;out.dd_requests+=out.confirmation.dd_requests;
     out.confirmation_delta3=out.confirmation.uniform.mean;
     out.confirmation_lcb3=out.confirmation.bernstein;
-    if(out.confirmation.accepted){out.confirmed=true;out.chosen=best.order;out.chosen_lower=cb.tricks;}
+    if(out.confirmation.accepted&&!out.confirmation.level_veto){out.confirmed=true;out.chosen=best.order;out.chosen_lower=cb.tricks;}
     return out;
+}
+OrderSearch search_order(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
+    return search_impl(v,cfg,seed,true);
+}
+OrderSearch search_order_revision3(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
+    return search_impl(v,cfg,seed,false);
 }
 }
