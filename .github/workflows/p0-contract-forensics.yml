@@ -1,0 +1,29 @@
+name: P0.4c targeted contract-level and tactical forensics
+on:
+  push:
+    branches: ['research/p0-contract-order']
+    paths: ['.github/workflows/p0-contract-forensics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and trace
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          printf '\nadd_executable(p0-contract-forensics tests/contract_order_forensics.cpp)\ntarget_link_libraries(p0-contract-forensics PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target p0-contract-forensics
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v build/p0-contract-forensics 2>&1 | tee evidence/forensics.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-contract-forensics
+          path: evidence/
