@@ -1,4 +1,4 @@
-name: P0 final contract selection - AK-B-004
+name: P0 contract evaluation hierarchy - AK-B-004
 on:
   push:
     branches: ['research/p0-contract-order']
@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Build and verify
