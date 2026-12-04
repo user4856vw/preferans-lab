@@ -1,0 +1,33 @@
+name: Open defence - exact discard and objective ablation
+on:
+  push:
+    branches: ['research/open-defence']
+    paths: ['.github/workflows/open-defence-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated research harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(open-defence-pilot tests/literature/open_defence_pilot.cpp)\ntarget_link_libraries(open-defence-pilot PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target open-defence-pilot
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Exact opening analysis and paired fair-information games
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/open-defence-pilot > evidence/search.log
+          python3 -u tests/literature/open_defence_pilot.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: open-defence-pilot-evidence
+          path: evidence/
