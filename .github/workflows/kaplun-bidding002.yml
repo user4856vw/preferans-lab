@@ -1,0 +1,33 @@
+name: Kaplun bidding 002 - open versus closed whist
+on:
+  push:
+    branches: ['research/kaplun-bidding']
+    paths: ['.github/workflows/kaplun-bidding002.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build frozen production solver and isolated whist pilot
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(kaplun-bidding002 tests/literature/kaplun_bidding002.cpp)\ntarget_link_libraries(kaplun-bidding002 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-bidding002
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Exact fixtures and paired information-set games
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-bidding002 > evidence/search.log
+          python3 -u tests/literature/kaplun_bidding002.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-bidding002-evidence
+          path: evidence/
