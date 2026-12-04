@@ -1,0 +1,29 @@
+name: P0 final contract selection - AK-B-004
+on:
+  push:
+    branches: ['research/p0-contract-order']
+    paths: ['src/contract_order.cpp', 'src/contract_order.hpp', 'tests/contract_order.cpp', '.github/workflows/p0-contract-order.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target competitive-tests contract-order-tests
+          unset PREFERANS_ENDGAME_DIR
+          ctest --test-dir build -R '^competitive_rules$' --output-on-failure | tee evidence/rules.log
+          /usr/bin/time -v build/contract-order-tests 2>&1 | tee evidence/order.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-contract-order-evidence
+          path: evidence/
