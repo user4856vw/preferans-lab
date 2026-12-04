@@ -1,0 +1,33 @@
+name: Kaplun bidding 004 - safety play and extreme layouts
+on:
+  push:
+    branches: ['research/kaplun-bidding']
+    paths: ['.github/workflows/kaplun-bidding004.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated safety-play harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(kaplun-bidding004 tests/literature/kaplun_bidding004.cpp)\ntarget_link_libraries(kaplun-bidding004 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-bidding004
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Exact extreme census and stratified safety pilot
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-bidding004 > evidence/search.log
+          python3 -u tests/literature/kaplun_bidding004.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-bidding004-evidence
+          path: evidence/
