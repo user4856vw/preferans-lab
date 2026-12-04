@@ -1,6 +1,7 @@
 name: Preferans Lab CI
 on:
   push:
+    branches-ignore: ['research/hybrid-contract-order'] # dedicated H3/H4 research gate; full CI required before integration
   pull_request:
   workflow_dispatch:
     inputs:

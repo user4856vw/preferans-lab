@@ -1,0 +1,33 @@
+name: Hybrid H3-H4 progressive paired research
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['src/contract_order.cpp', 'src/contract_order.hpp', 'src/hybrid_suit.hpp', 'tests/hybrid_selector.cpp', '.github/workflows/hybrid-selector.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        cohort: [fixtures, new]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target hybrid-selector-study competitive-tests
+          ctest --test-dir build -R '^competitive_rules$' --output-on-failure
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v build/hybrid-selector-study ${{ matrix.cohort }} 2>&1 | tee evidence/hybrid.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-h3-h4-${{ matrix.cohort }}
+          path: evidence/

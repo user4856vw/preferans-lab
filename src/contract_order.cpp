@@ -1,4 +1,5 @@
 #include "contract_order.hpp"
+#include "hybrid_suit.hpp"
 #include <algorithm>
 #include <limits>
 #include <cmath>
@@ -51,29 +52,32 @@ struct Tactical {
 };
 class Batch {
     const ContractOrderView& v;
-    const std::vector<Mask> worlds;
+    std::vector<Mask> worlds;
     std::map<Key,Tactical> cache;
 public:
     std::uint64_t requests=0;
     Batch(const ContractOrderView& v,unsigned n,std::uint64_t seed):v(v),worlds(worlds_for(v.twelve,n,seed)){}
     Batch(const ContractOrderView& v,std::vector<Mask> draws):v(v),worlds(std::move(draws)){}
+    void extend(unsigned n,std::uint64_t seed){
+        auto more=worlds_for(v.twelve,n,seed);worlds.insert(worlds.end(),more.begin(),more.end());
+    }
     const Tactical& get(ContractOrder o){
         Key k{canonical_discard(v.twelve,o.discard),mode(o.bid)};
-        auto it=cache.find(k);if(it!=cache.end())return it->second;
+        auto& t=cache[k];if(t.tricks.size()==worlds.size())return t;
         o.discard=k.first;
         int lower=cash_certificate(v,o).lower();
-        Tactical t;t.tricks.reserve(worlds.size());
+        t.tricks.reserve(worlds.size());
         Position p;p.declarer=v.auction.owner;p.leader=v.auction.first;p.trump=k.second;
         p.hand[p.declarer]=v.twelve&~o.discard;
-        for(Mask w:worlds){
-            int x=10;
+        for(std::size_t i=t.tricks.size();i<worlds.size();++i){
+            Mask w=worlds[i];int x=10;
             if(lower!=10){
                 p.hand[(p.declarer+1)%3]=w;p.hand[(p.declarer+2)%3]=~v.twelve&~w;
                 validate(p);x=optimized(p);++requests;
             }
             if(x<lower||x>10)throw std::logic_error("DD violates cash certificate");
             ++t.hist[x];t.tricks.push_back(x);
-        }return cache.emplace(k,std::move(t)).first->second;
+        }return t;
     }
     OrderEvaluation eval(ContractOrder o){
         const auto& t=get(o);OrderEvaluation e;
@@ -448,4 +452,142 @@ OrderSearch search_order_revision3(const ContractOrderView& v,OrderConfig cfg,st
 OrderSearch search_order_revision4(const ContractOrderView& v,OrderConfig cfg,std::uint64_t seed){
     return search_impl(v,cfg,seed,4);
 }
+
+HybridResult search_order_hybrid(const ContractOrderView& v,OrderConfig cfg,unsigned initial,std::uint64_t seed){
+    validate_view(v);validate_config(cfg);
+    if(!initial||initial>cfg.discovery)throw std::invalid_argument("invalid hybrid prefix");
+    HybridResult r;
+    Bound base=bound(v,{v.auction.high,discard_bot(v.twelve,v.auction.high,seed)});
+    std::set<std::pair<int,Mask>> unique;
+    std::vector<Bound> all;
+    for(Mask a=v.twelve;a;a&=a-1)for(Mask b=a&(a-1);b;b&=b-1){
+        Mask d=canonical_discard(v.twelve,bit(std::countr_zero(a))|bit(std::countr_zero(b)));
+        for(int bid=0;bid<=last_bid;++bid)if(v.auction.contract_allowed(bid)&&unique.emplace(bid,d).second)
+            all.push_back(bound(v,{bid,d}));
+    }
+    auto anchor=all.front();int hi=anchor.hi;
+    for(auto b:all){if(safer(b,anchor))anchor=b;hi=std::max(hi,b.hi);}
+    Bound fallback=base;fallback.order.discard=canonical_discard(v.twelve,base.order.discard);
+    if(anchor.lo>=base.hi)fallback=anchor;
+    r.chosen=r.fallback=r.reference=fallback.order;
+    if(anchor.lo>=hi){r.chosen=r.fallback=r.reference=anchor.order;r.proven_optimum=true;return r;}
+    struct Candidate {Key key;std::vector<Bound> orders;std::int64_t proxy=0;int strength=0;OrderEvaluation best;};
+    std::map<Key,Candidate> candidates;
+    for(auto b:all){
+        if(b.hi<anchor.lo){++r.dominated;continue;}
+        Key key{b.order.discard,mode(b.order.bid)};
+        auto& c=candidates[key];c.key=key;c.orders.push_back(b);
+    }
+    Key fk{fallback.order.discard,mode(fallback.order.bid)};
+    if(!candidates.contains(fk))throw std::logic_error("fallback eliminated");
+    // Per-thread lazy cache: no mutable global state shared by callers.
+    static thread_local hybrid::SuitTables tables;
+    std::vector<Candidate*> active;
+    for(auto& [key,c]:candidates){
+        auto hist=hybrid::histogram(tables,v,c.orders.front().order);
+        if(std::accumulate(hist.begin(),hist.end(),std::uint64_t(0))!=population)throw std::logic_error("hybrid mass");
+        c.proxy=std::numeric_limits<std::int64_t>::min();
+        for(auto b:c.orders)c.proxy=std::max(c.proxy,hybrid::surrogate_score(hist,b.order.bid,v.convention));
+        c.strength=strength(v.twelve&~key.first,key.second);active.push_back(&c);
+    }
+    r.keys=active.size();
+    std::mt19937_64 rng(seed);
+    Batch discovery(v,initial,rng());unsigned n=initial;
+    auto dd_order=[](const Candidate* a,const Candidate* b){return better(a->best,b->best);};
+    for(;;){
+        for(auto c:active){
+            c->best=discovery.eval(c->orders.front().order);
+            for(auto b:c->orders){auto e=discovery.eval(b.order);if(better(e,c->best))c->best=e;}
+        }
+        std::sort(active.begin(),active.end(),dd_order);
+        r.stages.push_back({n,unsigned(active.size()),r.keys-unsigned(active.size()),discovery.requests});
+        if(n==cfg.discovery)break;
+        // Doubling samples and halving active keys is a research resource
+        // schedule, not a confidence test. Reserve fallback and best DD
+        // key of each legal denomination, then interleave three rankings.
+        std::vector<Candidate*> next;std::set<Key> included;
+        auto add=[&](Candidate* c){if(included.insert(c->key).second)next.push_back(c);};
+        add(&candidates.at(fk));std::set<int> modes;
+        for(auto c:active)if(modes.insert(c->key.second).second)add(c);
+        auto p=active,s=active;
+        std::sort(p.begin(),p.end(),[](auto a,auto b){return a->proxy!=b->proxy?a->proxy>b->proxy:a->key<b->key;});
+        std::sort(s.begin(),s.end(),[](auto a,auto b){return a->strength!=b->strength?a->strength>b->strength:a->key<b->key;});
+        std::size_t target=std::max(next.size(),(active.size()+1)/2);
+        // Equal turns, not calibrated coefficients; ensure the DD ordering
+        // supplies first proposal, then each independent cheap ranking.
+        for(std::size_t i=0;i<active.size()&&next.size()<target;++i)
+            for(auto q:{active[i],p[i],s[i]})if(next.size()<target)add(q);
+        if(next.size()!=target)throw std::logic_error("hybrid allocation");
+        active=std::move(next);unsigned more=std::min(n,cfg.discovery-n);
+        discovery.extend(more,rng());n+=more;
+    }
+    r.discovery_requests=discovery.requests;
+    // Preserve each legal level's best discovered key (rev4 precedent)
+    // and fallback, not just the leading denomination.
+    std::map<int,OrderEvaluation> per_bid;
+    for(auto c:active)for(auto b:c->orders){auto e=discovery.eval(b.order);
+        auto i=per_bid.find(b.order.bid);if(i==per_bid.end()||better(e,i->second))per_bid[b.order.bid]=e;}
+    std::set<Key> keys{fk};
+    for(auto& [b,e]:per_bid)keys.emplace(e.order.discard,mode(b));
+    Batch comparison(v,cfg.comparison,rng());
+    std::vector<Bound> family;
+    Bound reference=fallback;double support=0;
+    auto lower=[&](Batch& batch,Bound a,Bound b,double alpha){
+        auto d=differences(v,batch,a.order,b.order);auto [lo,hi]=difference_range(v,a,b);
+        return empirical_bernstein_lower(d.mean,d.variance,lo,hi,d.n,alpha);
+    };
+    auto ce=comparison.eval(fallback.order);
+    for(auto key:keys)for(auto b:candidates.at(key).orders){
+        auto e=comparison.eval(b.order);
+        if(b.order==fallback.order||e.score3<=ce.score3)continue;
+        family.push_back(b);
+        // A well-supported reference is only an unresolved-case anchor.
+        // Comparison evidence is selection-only, never a confidence claim.
+        double l=lower(comparison,b,fallback,cfg.alpha);
+        if(l>support){support=l;reference=b;}
+    }
+    // If no positive comparison LCB, retain the baseline reference.
+    r.reference=reference.order;r.comparison_requests=comparison.requests;
+    if(family.empty())return r;
+    r.final_orders=family.size();
+    std::set<Key> final_keys{fk};
+    for(auto b:family)final_keys.emplace(b.order.discard,mode(b.order.bid));
+    r.final_keys=final_keys.size();
+    Batch final(v,cfg.hierarchy_confirmation,rng());
+    // Freeze reference and family before independent final sample.
+    // Allocate one error budget over both kinds of directional tests.
+    // A reference that fails its own baseline gate cannot be an anchor.
+    const double alpha=cfg.alpha/(2*family.size());
+    if(reference.order!=fallback.order)r.reference_confirmed=lower(final,reference,fallback,alpha)>0;
+    struct Final {Bound b;double mean,base,ref;};
+    std::vector<Final> qualified;
+    for(auto b:family){
+        auto d=differences(v,final,b.order,fallback.order);
+        double bl=lower(final,b,fallback,alpha),rl=lower(final,b,reference,alpha);
+        bool eligible=bl>0&&(!r.reference_confirmed||b.order==reference.order||rl>0);
+        r.trials.push_back({b.order,d.mean,bl,rl,eligible,false});
+        if(eligible)qualified.push_back({b,d.mean,bl,rl});
+    }
+    r.final_requests=final.requests;
+    std::sort(qualified.begin(),qualified.end(),[](const Final& a,const Final& b){
+        return a.mean!=b.mean?a.mean>b.mean:safer(a.b,b.b);
+    });
+    // Audits veto only, never create a new statistically eligible order.
+    // If reference is the anchor, also audit each upgrade directly vs it.
+    for(auto q:qualified){
+        Confirmation audit;audit.bernstein=q.base;
+        audit_confirmation(v,q.b.order,fallback.order,cfg,rng(),audit);
+        r.audit_requests+=audit.dd_requests;
+        bool accepted=audit.accepted;
+        if(accepted&&r.reference_confirmed&&q.b.order!=reference.order){
+            Confirmation direct;direct.bernstein=q.ref;
+            audit_confirmation(v,q.b.order,reference.order,cfg,rng(),direct);
+            r.audit_requests+=direct.dd_requests;accepted=direct.accepted;
+        }
+        for(auto& t:r.trials)if(t.order==q.b.order){t.audited=true;t.accepted=accepted;}
+        if(accepted){r.chosen=q.b.order;r.confirmed=true;break;}
+    }
+    return r;
+}
+
 }

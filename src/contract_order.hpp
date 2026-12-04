@@ -96,6 +96,20 @@ OrderSearch search_order(const ContractOrderView&,OrderConfig,std::uint64_t anal
 OrderSearch search_order_revision3(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
 // Frozen revision 4 control for matched research benchmarks only.
 OrderSearch search_order_revision4(const ContractOrderView&,OrderConfig,std::uint64_t analysis_seed);
+// Research only: initial discovery prefix, doubling to cfg.discovery.
+// Deferral is a resource allocation, not a proof of inferiority.
+struct HybridStage {unsigned worlds=0,keys=0,deferred=0;std::uint64_t requests=0;};
+struct HybridTrial {ContractOrder order;double mean3=0,base_lcb3=0,reference_lcb3=0;bool accepted=false,audited=false;};
+struct HybridResult {
+    ContractOrder chosen,fallback,reference;
+    bool proven_optimum=false,confirmed=false,reference_confirmed=false;
+    unsigned keys=0,dominated=0,final_keys=0,final_orders=0;
+    std::uint64_t discovery_requests=0,comparison_requests=0,final_requests=0,audit_requests=0;
+    std::vector<HybridStage> stages;
+    std::vector<HybridTrial> trials;
+    std::uint64_t requests()const{return discovery_requests+comparison_requests+final_requests+audit_requests;}
+};
+HybridResult search_order_hybrid(const ContractOrderView&,OrderConfig,unsigned initial_worlds,std::uint64_t seed);
 std::vector<OrderEvaluation> evaluate_orders(const ContractOrderView&,
     const std::vector<ContractOrder>&,unsigned worlds,std::uint64_t analysis_seed);
 // Fixed-sample one-sided Hoeffding lower bound for paired score differences.
