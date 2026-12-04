@@ -1,0 +1,28 @@
+name: Hybrid H1-H2 isolated-suit ranking pilot
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['src/hybrid_suit.hpp', 'tests/hybrid_order.cpp', '.github/workflows/hybrid-contract-order.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target hybrid-order-study
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v build/hybrid-order-study 2>&1 | tee evidence/hybrid.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-h1-h2-evidence
+          path: evidence/
