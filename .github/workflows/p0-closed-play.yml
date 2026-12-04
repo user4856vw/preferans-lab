@@ -1,0 +1,57 @@
+name: P0.4c actor-local closed-play validation
+on:
+  push:
+    branches: ['research/p0-contract-order']
+    paths: ['.github/workflows/p0-closed-play.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        convention: [0, 1, 2]
+        shard: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build benchmark
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          printf '\nadd_executable(p0-closed-play tests/contract_order_closed.cpp)\ntarget_link_libraries(p0-closed-play PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target p0-closed-play
+      - name: Play matched games
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v build/p0-closed-play ${{ matrix.convention }} ${{ matrix.shard }} > evidence/cases.log 2> evidence/time.log
+          cat evidence/time.log
+          python3 -u tests/contract_order_closed.py evidence/cases.log | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-closed-play-${{ matrix.convention }}-${{ matrix.shard }}
+          path: evidence/
+  aggregate:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p0-closed-play-*
+          path: results
+      - name: Aggregate independent hand-level results
+        run: |
+          set -euxo pipefail
+          python3 -u tests/contract_order_closed.py results/*/cases.log | tee summary.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p0-closed-play-summary
+          path: summary.log
