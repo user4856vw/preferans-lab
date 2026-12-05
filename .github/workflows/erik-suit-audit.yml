@@ -1,0 +1,26 @@
+name: Erik P0 published suit mathematics and tactical audit
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['tests/literature/erik_suit_audit.cpp','tests/literature/erik/**','.github/workflows/erik-suit-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile header-level audit and run exact census
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          g++ -std=c++20 -O2 -Wall -Wextra -Isrc tests/literature/erik_suit_audit.cpp -o /tmp/erik-suit-audit
+          /usr/bin/time -v /tmp/erik-suit-audit tests/literature/erik 2>&1 | tee evidence/audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erik-p0-audit
+          path: evidence/
