@@ -1,0 +1,32 @@
+name: Erik extended pickup and misere research
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['tests/erik_extended.cpp','.github/workflows/erik-extended.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [pickup, misere]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and execute
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target pref
+          g++ -std=c++20 -O2 -Isrc tests/erik_extended.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/erik-extended
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v /tmp/erik-extended ${{ matrix.mode }} 2>&1 | tee evidence/audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erik-extended-${{ matrix.mode }}
+          path: evidence/
