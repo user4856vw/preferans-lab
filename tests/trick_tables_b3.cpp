@@ -37,17 +37,32 @@ public:
   for(unsigned own=0;own<256;++own)for(unsigned dead=0;dead<256;++dead){
    if((own&dead)||std::popcount(dead)>2)continue;
    unsigned unknown=255^(own|dead);int u=std::popcount(unknown);Entry e;
+   // Count integer masses exactly, then divide once per bin. Both
+   // distributions have exact combinatorial denominators. In particular
+   // deterministic outcomes must equal 1, not a sum of rounded fractions.
+   std::array<std::array<std::array<uint64_t,9>,2>,2> counts{};
+   const std::array<uint64_t,2> denom{uint64_t(1)<<u,binom(20,10)};
    for(unsigned a=unknown;;a=(a-1)&unknown){
-    unsigned b=unknown^a;double w=double(binom(20-u,10-std::popcount(a)))/binom(20,10);
-    for(int l=0;l<2;++l){int t=solve({own,a,b},l?0:1);check(t>=0&&t<=std::popcount(own),"suit result");e.h[l][0][t]+=std::ldexp(1.,-u);e.h[l][1][t]+=w;}
+    unsigned b=unknown^a;uint64_t w=binom(20-u,10-std::popcount(a));
+    for(int l=0;l<2;++l){int t=solve({own,a,b},l?0:1);check(t>=0&&t<=std::popcount(own),"suit result");++counts[l][0][t];counts[l][1][t]+=w;}
     ++partitions;if(!a)break;
    }
-   for(auto& ls:e.h)for(auto& z:ls)check(std::abs(std::accumulate(z.begin(),z.end(),0.)-1)<1e-10,"table mass");
+   for(int l=0;l<2;++l)for(int m=0;m<2;++m){
+    check(std::accumulate(counts[l][m].begin(),counts[l][m].end(),uint64_t(0))==denom[m],"exact table mass");
+    for(int t=0;t<9;++t)e.h[l][m][t]=double(counts[l][m][t])/double(denom[m]);
+   }
    idx[own*256+dead]=rows.size();rows.push_back(e);
   }
   check(rows.size()==3072,"table size");
   for(int m=0;m<2;++m)for(int l=0;l<2;++l){
    check(at(1,0,l,m)[1]==1,"ace");check(at(0,0,l,m)[0]==1,"empty");
+   // Every uninterrupted top-card run wins all its cards regardless of lead.
+   // Preserve the exact equality test for genuinely deterministic outcomes.
+   for(unsigned n=0;n<=8;++n){
+    unsigned own=(1u<<n)-1;
+    for(unsigned dead=0;dead<256;++dead)if(!(own&dead)&&std::popcount(dead)<=2)
+     check(at(own,dead,l,m)[n]==1,"top-run certificate");
+   }
   }
  }
  const SuitDist& at(unsigned own,unsigned dead,int lead,int model)const{int i=idx.at(own*256+dead);check(i>=0,"invalid lookup");return rows[i].h[lead][model];}
