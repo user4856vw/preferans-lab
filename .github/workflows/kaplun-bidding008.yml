@@ -1,0 +1,33 @@
+name: Kaplun bidding 008 - competitive bidding information
+on:
+  push:
+    branches: ['research/kaplun-bidding']
+    paths: ['.github/workflows/kaplun-bidding008.yml','tests/literature/kaplun_bidding008.cpp']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated AK-B-008 harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          printf '\nadd_executable(kaplun-bidding008 tests/literature/kaplun_bidding008.cpp)\ntarget_link_libraries(kaplun-bidding008 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-bidding008
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Historical regression and conditional allocation pilot
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-bidding008 | tee evidence/search.log
+          grep -q '^AK-B-008 VERIFIED$' evidence/search.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-bidding008-evidence
+          path: evidence/
