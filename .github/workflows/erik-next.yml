@@ -1,0 +1,36 @@
+name: Erik P1-P2 source economics and pickup pilot
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['tests/erik_next.cpp','.github/workflows/erik-next.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Freeze P0 verified expectations
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          g++ -std=c++20 -O2 -Isrc tests/literature/erik_suit_audit.cpp -o /tmp/erik-p0
+          /tmp/erik-p0 tests/literature/erik > evidence/p0.log
+          grep -Fx 'MINIMAX_CHECK assignments=19683 keys=768' evidence/p0.log
+          grep -Fx 'T2_SUMMARY rows=81 expanded_holdings=740 arithmetic_flags=3 claims_hold_in_model=81 unsafe_rows=0 omitted_rows=46' evidence/p0.log
+          grep -Fx 'T4_SUMMARY printed_sequence_groups=49 unique_groups=47 expanded_worlds=508 robust_rows=49 wildcard_sensitive_rows=0 failed_rows=0 suboptimal_rows=4' evidence/p0.log
+          grep -Fx 'JOINT_CHECK cases=15 full_worlds_per_case=184756' evidence/p0.log
+      - name: Source economics and exact probabilities
+        run: |
+          set -euxo pipefail
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target pref
+          g++ -std=c++20 -O2 -Isrc tests/erik_next.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/erik-next
+          /usr/bin/time -v /tmp/erik-next 2>&1 | tee evidence/next.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erik-next-evidence
+          path: evidence/
