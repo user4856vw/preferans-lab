@@ -20,7 +20,8 @@ void check(bool b,const char* s){if(!b)throw std::runtime_error(s);}
 U pop(U x){return std::popcount(x);}
 std::vector<std::string> split(const std::string& s,char sep){
     std::vector<std::string> r;std::stringstream ss(s);std::string t;
-    while(std::getline(ss,t,sep))r.push_back(t);return r;
+    while(std::getline(ss,t,sep))r.push_back(t);
+    return r;
 }
 std::vector<std::vector<std::string>> read(const char* path){
     std::ifstream f(path);check(bool(f),"missing source transcription");
@@ -28,10 +29,10 @@ std::vector<std::vector<std::string>> read(const char* path){
     while(std::getline(f,line))if(!line.empty()&&line[0]!='#')out.push_back(split(line,'|'));
     return out;
 }
-constexpr std::string_view ranks="AKQJT987";
+constexpr std::string_view source_rank_symbols="AKQJT987";
 U named(const std::string& s){
     U r=0;for(char ch:s)if(ch!='x'){
-        auto i=ranks.find(ch);check(i<8,"rank");check(!(r&(1u<<i)),"duplicate named rank");r|=1u<<i;
+        auto i=source_rank_symbols.find(ch);check(i<8,"rank");check(!(r&(1u<<i)),"duplicate named rank");r|=1u<<i;
     }return r;
 }
 bool match(const std::string& p,U a){return pop(a)==p.size()&&(a&named(p))==named(p);}
@@ -50,8 +51,10 @@ bool favorable(const std::string& p,U a,U b){
     return false;
 }
 std::uint64_t binom(U n,U k){
-    if(k>n)return 0;std::uint64_t r=1;
-    for(U i=1;i<=k;++i)r=r*(n-i+1)/i;return r;
+    if(k>n)return 0;
+    std::uint64_t r=1;
+    for(U i=1;i<=k;++i)r=r*(n-i+1)/i;
+    return r;
 }
 std::uint64_t weight(U k,U j){return j>10?0:binom(20-k,10-j);}
 constexpr std::uint64_t full=184756;
@@ -130,7 +133,8 @@ int main(int argc,char** argv){
                 U b=unseen^a;bool f=favorable(r[4],a,b);
                 bool ok=h::suit_value({own,a,b},0)/2>=int(target);
                 auto w=weight(k,pop(a));claim+=f;actual+=ok;total+=w;
-                if(f)book_weighted+=w;if(ok)weighted+=w;
+                if(f)book_weighted+=w;
+                if(ok)weighted+=w;
                 if(f&&!ok){++bad;unsafe=true;std::cout<<"T2_COUNTER row="<<row<<" own="<<own<<" opp1="<<a<<" opp2="<<b<<"\n";}
                 if(ok&&!f){++miss;omitted=true;}
                 ++tested;if(!a)break;
