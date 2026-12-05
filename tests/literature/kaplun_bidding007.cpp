@@ -9,6 +9,7 @@
 #include <bit>
 #include <vector>
 #include <stdexcept>
+#include <tuple>
 using namespace pref;
 namespace c=pref::competitive;
 void check(bool x,const char* s){if(!x)throw std::runtime_error(s);}
