@@ -1,0 +1,33 @@
+name: Erik follow-up matched misere and hybrid pickup
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['src/erik_misere.hpp','src/raspas_clean_profile.hpp','tests/erik_followup.cpp','.github/workflows/erik-followup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [misere0, misere1, pickup0, pickup1, clean]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build research harness and execute
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target pref
+          g++ -std=c++20 -O2 -Isrc tests/erik_followup.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/erik-followup
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v /tmp/erik-followup ${{ matrix.mode }} 2>&1 | tee evidence/audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: erik-followup-${{ matrix.mode }}
+          path: evidence/
