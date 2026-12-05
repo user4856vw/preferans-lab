@@ -1,0 +1,53 @@
+name: Auction counterfactual A1 paired pass economics
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['tests/auction_counterfactual.cpp','tests/auction_counterfactual.py','.github/workflows/auction-counterfactual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and execute
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/revision.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target pref
+          g++ -std=c++20 -O2 -Isrc -Itests tests/auction_counterfactual.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/auction-counterfactual
+          unset PREFERANS_ENDGAME_DIR
+          /usr/bin/time -v /tmp/auction-counterfactual ${{ matrix.shard }} > evidence/cases.log 2> evidence/time.log
+          cat evidence/time.log
+          tail -n 2 evidence/cases.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auction-a1-${{ matrix.shard }}
+          path: evidence/
+  aggregate:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: auction-a1-*
+          path: results
+      - name: Matched holding-level aggregation
+        run: |
+          set -euxo pipefail
+          python3 tests/auction_counterfactual.py results/*/cases.log | tee summary.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auction-a1-summary
+          path: summary.log
