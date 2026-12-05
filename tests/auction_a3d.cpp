@@ -10,7 +10,7 @@
 #include <tuple>
 #include <limits>
 namespace a3d {
-constexpr unsigned N=24, uniform=12, shards=12, hold_n=64, P=9;
+constexpr unsigned N=24, uniform=12, shards=12, hold_n=64, P=10;
 using Key=std::pair<int,Mask>; // denomination, canonical discard
 using Dist=std::array<double,11>;
 using Orders=std::array<c::ContractOrder,3>;
@@ -107,7 +107,7 @@ Fit fit(const c::ContractOrderView& v,const Policy& p,uint64_t s){
  reset_solver_metrics(true);auto start=std::chrono::steady_clock::now();Batch b(v,p.n,s);
  Fit r;for(int co=0;co<3;++co){double best=-1e100;auto cv=static_cast<c::Convention>(co);
   for(auto k:p.keys)for(int bid:levels(v.auction,k.first)){
-   if(p.fixed_level&&bid!=v.auction.high)continue;
+   if(p.fixed_level&&c::level(bid)!=c::level(v.auction.high))continue;
    c::ContractOrder o{bid,k.second};double q=b.score(o,cv);
    if(q>best||(q==best&&std::pair{o.bid,o.discard}<std::pair{r.o[co].bid,r.o[co].discard})){best=q;r.o[co]=o;}
   }
@@ -123,7 +123,7 @@ void run(const Item& it){
  std::vector<Key> legacy{r.baseline};for(auto k:r.legacy)if(std::find(legacy.begin(),legacy.end(),k)==legacy.end())legacy.push_back(k);
  std::array<Policy,P> ps{{{prefix_keys(r.fixed,8),8,true},{prefix_keys(r.fixed,8),8,false},{legacy,8,false},
   {prefix_keys(r.strength,8),4,false},{prefix_keys(r.strength,8),8,false},{prefix_keys(r.strength,16),8,false},
-  {prefix_keys(r.analytic,8),4,false},{prefix_keys(r.analytic,8),8,false},{prefix_keys(r.analytic,16),8,false}}};
+  {prefix_keys(r.analytic,8),4,false},{prefix_keys(r.analytic,8),8,false},{prefix_keys(r.analytic,16),8,false},{legacy,8,true}}};
  std::array<Fit,P> fs;for(unsigned p=0;p<P;++p)fs[p]=fit(v,ps[p],seed(it.id,2));
  // Differential: independently reimplement a small native batch and check its exact histogram score.
  // Native Batch and our Batch use the same common Fisher-Yates draws.
@@ -154,7 +154,7 @@ void run(const Item& it){
  for(unsigned p=0;p<P;++p){
   std::cout<<"A3D_COST id="<<it.id<<" p="<<p<<" keys="<<ps[p].keys.size()<<" worlds="<<ps[p].n<<" dd="<<fs[p].dd<<" ms="<<fs[p].ms<<"\n";
   for(int co=0;co<3;++co){auto cv=static_cast<c::Convention>(co);auto o=fs[p].o[co],f=ref[co];auto rk=key(v.twelve,f);
-   bool recall=std::find(ps[p].keys.begin(),ps[p].keys.end(),rk)!=ps[p].keys.end()&&(!ps[p].fixed_level||f.bid==a.high);
+   bool recall=std::find(ps[p].keys.begin(),ps[p].keys.end(),rk)!=ps[p].keys.end()&&(!ps[p].fixed_level||c::level(f.bid)==c::level(a.high));
    bool match=o.bid==f.bid&&key(v.twelve,o)==rk;
    auto& xs=hold.get(key(v.twelve,o));auto& ys=hold.get(rk);auto& bs=hold.get(key(v.twelve,baseline));
    double gain=0,delta=0,worst=0;unsigned down=0,up=0;
