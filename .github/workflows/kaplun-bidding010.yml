@@ -1,0 +1,35 @@
+name: Kaplun bidding 010 - closed whist opening lead
+on:
+  push:
+    branches: ['research/kaplun-bidding']
+    paths: ['.github/workflows/kaplun-bidding010.yml','tests/literature/kaplun_bidding010.cpp','tests/literature/kaplun_bidding010.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated AK-B-010 harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          python3 -m py_compile tests/literature/kaplun_bidding010.py
+          printf '\nadd_executable(kaplun-bidding010 tests/literature/kaplun_bidding010.cpp)\ntarget_link_libraries(kaplun-bidding010 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-bidding010
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Historical regression and paired lead sensitivity
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-bidding010 | tee evidence/search.log
+          grep -q '^AK-B-010 VERIFIED$' evidence/search.log
+          python3 -u tests/literature/kaplun_bidding010.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-bidding010-evidence
+          path: evidence/
