@@ -26,13 +26,7 @@ jobs:
           set -euxo pipefail
           unset PREFERANS_ENDGAME_DIR
           build/kaplun-bidding009 | tee evidence/search.log
-          grep -q '^AK-B-009 VERIFIED
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: kaplun-bidding009-evidence
-          path: evidence/
- evidence/search.log
+          grep -q '^AK-B-009 VERIFIED$' evidence/search.log
           python3 -u tests/literature/kaplun_bidding009.py evidence | tee evidence/summary.log
       - uses: actions/upload-artifact@v4
         if: always()
