@@ -410,6 +410,10 @@ Play cheap_play(const TableDeal& d,const c::Auction& a,c::ContractOrder o,unsign
  p.played=true;++audit.played_games;PublicPlay pub(d.leader,a.owner,q.trump,d.talon);std::mt19937_64 rng(key);
  for(unsigned ply=0;ply<30;++ply){int who=q.next();check(who==pub.next(),"cheap turn");auto x=pub.view(q.hand[who],who==a.owner?o.discard:0);x.misere=q.misere;
   auto s=rng();int k=budget?look(x,budget,s):a3b::proxy_move(x);
+  // Test actual allocation replacement on the first ply of each played lookahead game.
+  if(budget&&ply==0){PreparedSampler sampler(x);std::mt19937_64 ar(s^0x9e3779b97f4a7c15ULL);auto alt=sampler.draw(ar);
+   auto ref=table_replay(q,d.talon,{});ref.p=alt;Mask dead=pub.available&~(alt.hand[0]|alt.hand[1]|alt.hand[2]);
+   auto y=table_information(ref,dead,false);check(same(x,y)&&look(y,budget,s)==k,"lookahead hidden substitution");++audit.swaps;audit.distinct+=alt.hand!=q.hand;}
   check(legal(q)&bit(k),"cheap illegal");++audit.views;q=play(q,k).first;pub.observe(k);
  }p.tricks=pub.tricks;check(std::accumulate(p.tricks.begin(),p.tricks.end(),0)==10,"cheap trick mass");return p;
 }
@@ -434,7 +438,7 @@ Values terminal(const TableDeal& d,const End& e,const View& v,unsigned id,unsign
  if(!ref)return ret;
  std::map<std::pair<int,Mask>,Play> greedy,vote;
  auto play_cached=[&](c::ContractOrder o,bool rich)->const Play&{auto& m=rich?vote:greedy;auto z=std::pair{o.bid,o.discard};auto p=m.find(z);
-  if(p==m.end())p=m.emplace(z,rich?contract_play(d,e.a,a2::play_budget,tkey,cost.reference,false,&o):cheap_play(d,e.a,o,0,tkey,cost.cheap)).first;return p->second;};
+  if(p==m.end())p=m.emplace(z,rich?contract_play(d,e.a,a2::play_budget,tkey,cost.reference,w==100,&o):cheap_play(d,e.a,o,0,tkey,cost.cheap)).first;return p->second;};
  for(int co=0;co<3;++co){
   auto cv=static_cast<c::Convention>(co);c::ContractOrderView local{d.hands[e.a.owner]|d.talon,e.a,cv};auto hy=fixed;
   if(e.a.high!=c::misere_bid){reset_solver_metrics(true);auto q=a2b::lower_budget(local,seed(id,w,1));hy=q.order;cost.dd+=q.dd;
@@ -458,15 +462,15 @@ void run(const a2::State& st){
  Costs fit,hold;Samples sum{};
  for(unsigned w=0;w<fit_n;++w){auto a=sample(v,st.id,w,false,fit);for(unsigned k=0;k<K;++k)for(int co=0;co<3;++co){sum[k].delta[co]+=a[k].delta[co];sum[k].base[co]+=a[k].base[co];}}
  std::array<std::array<int,3>,K> action{};for(unsigned k=0;k<K;++k)for(int co=0;co<3;++co){double best=sum[k].base[co];int a=base;if(0>best){a=c::pass;best=0;}if(sum[k].delta[co]>best)a=cont;action[k][co]=a;}
- std::cout<<"A3C_HAND id="<<st.id<<" cohort="<<(st.id>=uniform)<<" own="<<st.own<<" baseline="<<base<<" cont="<<cont<<" views="<<fit.cheap.views<<"\n";
+ std::cout<<"A3C_HAND id="<<st.id<<" cohort="<<(st.id>=uniform)<<" own="<<st.own<<" baseline="<<base<<" cont="<<cont<<" views="<<fit.cheap.views<<" swaps="<<fit.cheap.swaps<<" distinct="<<fit.cheap.distinct<<"\n";
  for(unsigned k=0;k<K;++k)std::cout<<"A3C_COST id="<<st.id<<" k="<<k<<" ms="<<fit.ms[k]<<"\n";
  for(unsigned w=0;w<hold_n;++w){auto a=sample(v,st.id,100+w,true,hold);auto r=a[K+D-1];
   for(int co=0;co<3;++co){
-   for(unsigned k=0;k<K;++k){int p=action[k][co];std::cout<<"A3C_CASE id="<<st.id<<" co="<<co<<" w="<<w<<" k="<<k<<" action="<<p<<" gain="<<a3b::value(r,co,p,base,cont)-r.base[co]<<" predicted="<<(a3b::value(sum[k],co,p,base,cont)-sum[k].base[co])/fit_n<<" delta_error="<<a[k].delta[co]-r.delta[co]<<" base_error="<<a[k].base[co]-r.base[co]<<"\n";}
+   for(unsigned k=0;k<K;++k){int p=action[k][co];std::cout<<"A3C_CASE id="<<st.id<<" co="<<co<<" w="<<w<<" k="<<k<<" action="<<p<<" gain="<<a3b::value(r,co,p,base,cont)-r.base[co]<<" predicted="<<(a3b::value(sum[k],co,p,base,cont)-sum[k].base[co])/fit_n<<" model_gain="<<a3b::value(a[k],co,p,base,cont)-a[k].base[co]<<" delta_error="<<a[k].delta[co]-r.delta[co]<<" base_error="<<a[k].base[co]-r.base[co]<<"\n";}
    std::cout<<"A3C_FACT id="<<st.id<<" co="<<co<<" w="<<w<<" fg="<<a[K].delta[co]<<" fv="<<a[K+1].delta[co]<<" hg="<<a[K+2].delta[co]<<" hv="<<r.delta[co]<<" oracle="<<std::max({0.,r.delta[co],r.base[co]})-r.base[co]<<"\n";
   }}
  check(fit.cheap.views==30*fit.cheap.played_games&&hold.cheap.views==30*hold.cheap.played_games&&hold.reference.views==30*hold.reference.played_games,"play census");
- std::cout<<"A3C_HOLD id="<<st.id<<" dd="<<hold.dd<<" refviews="<<hold.reference.views<<" cheapviews="<<hold.cheap.views<<"\n";
+ std::cout<<"A3C_HOLD id="<<st.id<<" dd="<<hold.dd<<" refviews="<<hold.reference.views<<" cheapviews="<<hold.cheap.views<<" refswaps="<<hold.reference.swaps<<" cheapswaps="<<hold.cheap.swaps<<"\n";
 }
 }
 int main(int argc,char** argv){check(argc==2,"shard");unsigned s=std::stoul(argv[1]);check(s<a3c::shards,"shard");std::cout<<std::setprecision(12);for(auto& x:a3c::panel())if(x.id%a3c::shards==s)a3c::run(x);std::cout<<"A3C_PASS\n";}
