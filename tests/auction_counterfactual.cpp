@@ -1,6 +1,8 @@
 // Auction counterfactual pilot. No production bidder changes.
 #include "contract_closed_harness.hpp"
 #include <set>
+#include <map>
+#include <tuple>
 #include <string>
 #include <limits>
 #include <numeric>

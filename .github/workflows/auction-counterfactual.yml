@@ -7,7 +7,27 @@ on:
 permissions:
   contents: read
 jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile once and validate aggregation syntax
+        run: |
+          set -euxo pipefail
+          mkdir -p executable
+          git rev-parse HEAD | tee executable/revision.txt
+          g++ -std=c++20 -Isrc -Itests -fsyntax-only tests/auction_counterfactual.cpp
+          python3 -m py_compile tests/auction_counterfactual.py
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target pref
+          g++ -std=c++20 -O2 -Isrc -Itests tests/auction_counterfactual.cpp build/libpref.a build/libupstream.a -pthread -o executable/auction-counterfactual
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auction-a1-executable
+          path: executable/
   benchmark:
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -15,23 +35,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - name: Build and execute
+      - uses: actions/download-artifact@v4
+        with:
+          name: auction-a1-executable
+          path: executable
+      - name: Execute identical verified build
         run: |
           set -euxo pipefail
           mkdir -p evidence
-          git rev-parse HEAD | tee evidence/revision.txt
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 2 --target pref
-          g++ -std=c++20 -O2 -Isrc -Itests tests/auction_counterfactual.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/auction-counterfactual
+          test "$(cat executable/revision.txt)" = "$GITHUB_SHA"
+          cp executable/revision.txt evidence/revision.txt
+          chmod +x executable/auction-counterfactual
           unset PREFERANS_ENDGAME_DIR
-          /usr/bin/time -v /tmp/auction-counterfactual ${{ matrix.shard }} > evidence/cases.log 2> evidence/time.log
+          rc=0
+          /usr/bin/time -v executable/auction-counterfactual ${{ matrix.shard }} > evidence/cases.log 2> evidence/time.log || rc=$?
           cat evidence/time.log
-          tail -n 2 evidence/cases.log
+          tail -n 8 evidence/cases.log
+          exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: auction-a1-${{ matrix.shard }}
+          name: auction-a1-shard-${{ matrix.shard }}
           path: evidence/
   aggregate:
     needs: benchmark
@@ -41,11 +65,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: auction-a1-*
+          pattern: auction-a1-shard-*
           path: results
       - name: Matched holding-level aggregation
         run: |
           set -euxo pipefail
+          for revision in results/*/revision.txt; do test "$(cat "$revision")" = "$GITHUB_SHA"; done
           python3 tests/auction_counterfactual.py results/*/cases.log | tee summary.log
       - uses: actions/upload-artifact@v4
         with:
