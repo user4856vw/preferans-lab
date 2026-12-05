@@ -29,7 +29,7 @@ def paired(b,a):
  return dict(n=n,pass_minus_bid=m,pass_only=sum(v==1 for v in x),bid_only=sum(v==-1 for v in x),ties=sum(v==0 for v in x),approx95=[m-1.96*se,m+1.96*se] if se is not None else None)
 def win(m):return m[1]<min(m[0],m[2],*m[3:]) if len(m)==4 else m[1]<min(m[0],m[2])
 for label,q in [('forced',rows),('pass_proxy',[r for r in rows if r['first_pass_proxy'] and r['third_pass_proxy'] and r['third_after_bid_proxy']])]:
- print('BID_PILOT',json.dumps(dict(cohort=label,n=len(q),success=compare([r['dd']>=6 for r in q]),hist=dict(collections.Counter(r['dd'] for r in q)),modes=dict(collections.Counter(r['mode'] for r in q))),flush=True)
+ print('BID_PILOT',json.dumps(dict(cohort=label,n=len(q),success=compare([r['dd']>=6 for r in q]),hist=dict(collections.Counter(r['dd'] for r in q)),modes=dict(collections.Counter(r['mode'] for r in q)))),flush=True)
  if not q:continue
  for price in (2,4,6):
   for policy in (0,1):
