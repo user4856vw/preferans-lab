@@ -1,0 +1,78 @@
+name: Auction A3d bounded contract shortlist frontier
+on:
+  push:
+    branches: ['research/hybrid-contract-order']
+    paths: ['tests/auction_a3d.cpp','tests/auction_a2.cpp','tests/auction_a3d.py','.github/workflows/auction-a3d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile once and validate aggregation syntax
+        run: |
+          set -euxo pipefail
+          mkdir -p executable
+          git rev-parse HEAD | tee executable/revision.txt
+          g++ -std=c++20 -Isrc -Itests -fsyntax-only tests/auction_a3d.cpp
+          python3 -m py_compile tests/auction_a3d.py
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target pref
+          g++ -std=c++20 -O2 -Isrc -Itests tests/auction_a3d.cpp build/libpref.a build/libupstream.a -pthread -o executable/auction-a3d
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auction-a3d-executable
+          path: executable/
+  benchmark:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: auction-a3d-executable
+          path: executable
+      - name: Execute identical verified build
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          test "$(cat executable/revision.txt)" = "$GITHUB_SHA"
+          cp executable/revision.txt evidence/revision.txt
+          chmod +x executable/auction-a3d
+          unset PREFERANS_ENDGAME_DIR
+          rc=0
+          /usr/bin/time -v executable/auction-a3d ${{ matrix.shard }} > evidence/cases.log 2> evidence/time.log || rc=$?
+          cat evidence/time.log
+          tail -n 8 evidence/cases.log
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auction-a3d-shard-${{ matrix.shard }}
+          path: evidence/
+  aggregate:
+    needs: benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: auction-a3d-shard-*
+          path: results
+      - name: Matched holding-level aggregation
+        run: |
+          set -euxo pipefail
+          for revision in results/*/revision.txt; do test "$(cat "$revision")" = "$GITHUB_SHA"; done
+          python3 tests/auction_a3d.py results/*/cases.log | tee summary.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auction-a3d-summary
+          path: summary.log
