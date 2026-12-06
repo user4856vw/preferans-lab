@@ -1060,4 +1060,155 @@ public class TableSmokeTest {
         proof(c,"23-portrait-replay");
     }
 
+    private List<Integer> independentHandOrder(TableActivity t) throws Exception {
+        long mask=t.model.optLong("own");
+        JSONArray source=t.model.optJSONArray("order");
+        List<Integer> dealt=new ArrayList<>();
+        if(source!=null)for(int i=0;i<source.length();i++){
+            int card=source.getInt(i);
+            if(card>=0&&card<32&&(mask&(1L<<card))!=0&&!dealt.contains(card))dealt.add(card);
+        }
+        for(int card=0;card<32;card++)if((mask&(1L<<card))!=0&&!dealt.contains(card))dealt.add(card);
+        List<Integer> out=new ArrayList<>();
+        for(int g=0;g<(t.grouped?4:1);g++){
+            int suit=t.grouped?t.order[g]:-1;
+            if(t.rankMode==2){
+                for(int card:dealt)if(suit<0||card/8==suit)out.add(card);
+            }else for(int r=0;r<8;r++){
+                int rank=t.rankMode==0?r:7-r;
+                for(int card:dealt)if((suit<0||card/8==suit)&&card%8==rank)out.add(card);
+            }
+        }
+        return out;
+    }
+
+    private void assertSelection(TableActivity t,long expected,Map<Integer,View> identities,String model){
+        assertEquals("Selected mask",expected,t.selected);
+        assertEquals("Selection modified native model",model,t.model.toString());
+        assertEquals(identities.size(),t.hand.getChildCount());
+        for(Map.Entry<Integer,View> e:identities.entrySet()){
+            View v=t.hand.findViewWithTag("card-"+e.getKey());
+            assertSame("Card identity changed: "+e.getKey(),e.getValue(),v);
+            assertEquals("Selected appearance mismatch: "+e.getKey(),(expected&(1L<<e.getKey()))!=0,v.isSelected());
+        }
+        Button confirm=(Button)t.actions.findViewWithTag("action-confirm_discard");
+        assertNotNull(confirm);assertEquals(Long.bitCount(expected)==2,confirm.isEnabled());
+    }
+
+    private void touchIdentity(TableActivity identity,int card,long expected) throws Exception {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        final int[] point=new int[2];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertSame(identity,t);
+            View v=t.hand.findViewWithTag("card-"+card);
+            assertNotNull(v);assertTrue(v.isEnabled()&&v.isShown());
+            Rect r=new Rect();assertTrue(v.getGlobalVisibleRect(r));
+            assertEquals(v.getWidth(),r.width());assertEquals(v.getHeight(),r.height());
+            v.getLocationOnScreen(point);point[0]+=v.getWidth()/2;point[1]+=v.getHeight()/2;
+        });
+        assertTrue(device.click(point[0],point[1]));device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertSame(identity,t);
+            assertEquals("Actual touch selected wrong card: "+card,expected,t.selected);
+        });
+    }
+
+    @Test public void allCardIdentitiesInBothOrientationsAndPanelStates() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Выбрать контракт");
+        // Use actual public native 12-card holdings; greedily retain a small,
+        // deterministic corpus covering every identity. Never forge model JSON.
+        final List<Long> seeds=new ArrayList<>();
+        long covered=0;
+        for(long seed=2026120600L;seed<2026120856L&&covered!=0xffffffffL;seed++){
+            JSONObject m=new JSONObject(TableActivity.state(seed,123,0,2,0,new int[0],8,true,0));
+            long own=m.getLong("own");assertEquals(12,Long.bitCount(own));
+            if((own&~covered)!=0){seeds.add(seed);covered|=own;}
+        }
+        assertEquals("Corpus must cover all 32 identities",0xffffffffL,covered);
+        final TableActivity[] identity=new TableActivity[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->identity[0]=activeTable());
+        long touched=0;
+        int contexts=0;
+        for(boolean portrait:new boolean[]{false,true}){
+            if(portrait)rotateTable(true,identity[0]);
+            for(boolean pinned:new boolean[]{false,true}){
+                final int context=contexts++;
+                long exercised=0;
+                for(int index=0;index<seeds.size();index++){
+                    final long seed=seeds.get(index);
+                    final int trial=index;
+                    final Map<Integer,View> identities=new LinkedHashMap<>();
+                    final String[] model=new String[1];
+                    final long[] mask={0};
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                        TableActivity t=activeTable();assertSame(identity[0],t);assertEquals(portrait,t.portraitLayout);
+                        t.seed=seed;t.analysis=123;t.leader=0;t.mode=2;t.level=7;
+                        t.discard=0;t.selected=0;t.path.clear();t.branches.clear();
+                        t.grouped=(context+trial)%2==0;t.rankMode=(context+trial)%3;
+                        for(int i=0;i<4;i++)t.order[i]=(i+context+trial)%4;
+                        t.applyPanelPreference(pinned);t.load();
+                        assertTrue(t.selecting());assertFalse(t.busy);
+                    });
+                    InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                        TableActivity t=activeTable();assertResponsiveTable(t,portrait);assertEquals(pinned,t.pinAnalysis);
+                        assertEquals(pinned?View.VISIBLE:View.GONE,t.side.getVisibility());
+                        assertEquals(12,t.hand.getChildCount());
+                        List<Integer> actual=new ArrayList<>();
+                        String[] ranks={"Т","К","Д","В","10","9","8","7"};
+                        String[] suits={"♠","♥","♦","♣"};
+                        for(int i=0;i<t.hand.getChildCount();i++){
+                            View v=t.hand.getChildAt(i);int card=((TableActivity.CardButton)v).card;
+                            assertNull("Duplicate view identity",identities.put(card,v));
+                            assertEquals(ranks[card%8]+suits[card/8],v.getContentDescription().toString());
+                            actual.add(card);
+                            mask[0]|=1L<<card;
+                        }
+                        assertEquals(t.model.optLong("own"),mask[0]);
+                        try{assertEquals(independentHandOrder(t),actual);}catch(Exception e){throw new AssertionError(e);}
+                        model[0]=t.model.toString();
+                        for(Map.Entry<Integer,View> e:identities.entrySet()){
+                            int card=e.getKey();View v=e.getValue();
+                            assertTrue(v.isEnabled());assertTrue(v.performClick());
+                            assertSelection(t,1L<<card,identities,model[0]);
+                            assertTrue(v.performClick());assertSelection(t,0,identities,model[0]);
+                        }
+                        // A third choice must not displace either selected
+                        // card. Deselecting one then permits the next choice.
+                        List<Integer> ids=new ArrayList<>(identities.keySet());
+                        int a=ids.get(0),b=ids.get(1),d=ids.get(2);
+                        identities.get(a).performClick();identities.get(b).performClick();
+                        assertSelection(t,(1L<<a)|(1L<<b),identities,model[0]);
+                        identities.get(d).performClick();
+                        assertSelection(t,(1L<<a)|(1L<<b),identities,model[0]);
+                        identities.get(a).performClick();identities.get(d).performClick();
+                        assertSelection(t,(1L<<b)|(1L<<d),identities,model[0]);
+                        identities.get(b).performClick();identities.get(d).performClick();
+                        assertSelection(t,0,identities,model[0]);
+                    });
+                    exercised|=mask[0];
+                    // Every ID receives real coordinate-based select and
+                    // deselect events once, distributed across four contexts.
+                    long touchHere=mask[0]&~touched;
+                    while(touchHere!=0){
+                        int card=Long.numberOfTrailingZeros(touchHere);touchHere&=touchHere-1;
+                        if(card%4!=context)continue;
+                        touchIdentity(identity[0],card,1L<<card);touchIdentity(identity[0],card,0);
+                        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->assertSelection(activeTable(),0,identities,model[0]));
+                        touched|=1L<<card;
+                    }
+                }
+                assertEquals("Missing identity in orientation/pin context "+context,0xffffffffL,exercised);
+                proof(c,"25-all-cards-context-"+context);
+            }
+        }
+        assertEquals(4,contexts);assertEquals("Missing actual touch coverage",0xffffffffL,touched);
+        android.util.Log.i("PreferansLab","Card matrix verified: "+seeds.size()+" real deals, 128 identity/context pairs, 64 coordinate touches");
+    }
+
 }
