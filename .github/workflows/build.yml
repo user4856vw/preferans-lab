@@ -59,6 +59,17 @@ jobs:
         with:
           name: verified-packed-endgames
           path: verified-assets
+      - name: Proactive strategic defect census
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/strategy-audit 10000 32 8 | tee strategy-audit.csv
+          grep -E '^(FIXTURE|CENSUS|DD_COHORT|PLAY),' strategy-audit.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strategy-audit-evidence
+          path: strategy-audit.csv
       - name: Confirm identical headless outputs with and without packed tables
         shell: bash
         run: |
