@@ -156,11 +156,6 @@ public final class TableActivity extends Activity {
         }
         if(!competitive||paused)addAction(replayActions);
     }
-    Button toolbarIcon(int kind,String description,Runnable action){
-        Button b=button("",action);b.setContentDescription(description);b.setTooltipText(description);b.setPadding(0,0,0,0);
-        android.graphics.drawable.Drawable icon=new ToolbarGlyph(kind,GOLD);icon.setBounds(0,0,dp(26),dp(26));
-        b.setCompoundDrawables(null,icon,null,null);b.setGravity(Gravity.CENTER);return b;
-    }
     void switchMode(boolean targetCompetitive){
         if(targetCompetitive==competitive)return;
         // A mode change is a navigation operation, not a rule mutation.
@@ -229,7 +224,7 @@ public final class TableActivity extends Activity {
     // Reflow the existing table in place. Configuration changes must not
     // invoke load(), fresh(), saveSession(), schedule() or alter the epoch.
     LinearLayout tableRoot,tableBar,toolRow,tableContent,tableLeft,tableControls;
-    final ArrayList<View> tableTools=new ArrayList<>();
+    TableHeader tableHeader;
     boolean portraitLayout;
     void applyResponsiveLayout(){
         if(tableRoot==null||side==null)return;
@@ -237,16 +232,7 @@ public final class TableActivity extends Activity {
         boolean portrait=cfg.orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT;
         portraitLayout=portrait;
         sideWidth=Math.max(164,Math.min(236,cfg.screenWidthDp/3));
-        for(View tool:tableTools){
-            LinearLayout parent=portrait?toolRow:tableBar;
-            if(tool.getParent()!=parent){
-                ((android.view.ViewGroup)tool.getParent()).removeView(tool);
-                parent.addView(tool,new LinearLayout.LayoutParams(portrait?0:dp(44),-1,portrait?1f:0f));
-            }
-        }
-        tableBar.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(dp(portrait?62:70),-1));
-        tableBar.getChildAt(1).setLayoutParams(new LinearLayout.LayoutParams(dp(portrait?140:158),-1));
-        toolRow.setVisibility(portrait?View.VISIBLE:View.GONE);
+        tableHeader.configure(TableHeader.stackedFor(cfg));
         tableContent.setOrientation(portrait?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
         tableLeft.setLayoutParams(new LinearLayout.LayoutParams(portrait?-1:0,portrait?0:-1,1));
         side.setLayoutParams(new LinearLayout.LayoutParams(portrait?-1:dp(sideWidth),portrait?dp(152):-1));
@@ -365,31 +351,15 @@ public final class TableActivity extends Activity {
             });
             root.post(()->{if(!isDestroyed()){WindowInsetsController c=root.getWindowInsetsController();if(c!=null){c.hide(WindowInsets.Type.systemBars());c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}root.requestApplyInsets();}});
         }
-        // Full-width toolbar independent of optional pinned panel.
-        LinearLayout bar=new LinearLayout(this);tableBar=bar;bar.setGravity(Gravity.CENTER_VERTICAL);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
-        toolRow=new LinearLayout(this);toolRow.setGravity(Gravity.CENTER_VERTICAL);root.addView(toolRow,new LinearLayout.LayoutParams(-1,dp(44)));toolRow.setVisibility(View.GONE);
-        Button home=button("‹ "+tr("menu","Меню"),()->finish());home.setPadding(dp(2),0,dp(2),0);home.setMaxLines(1);home.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);bar.addView(home,new LinearLayout.LayoutParams(dp(70),-1));
-        LinearLayout toggle=new LinearLayout(this);toggle.setBackground(bg(PANEL,0xff52647a,9));bar.addView(toggle,new LinearLayout.LayoutParams(dp(158),-1));
-        Button play=button(tr("play_mode","Игра"),()->switchMode(true));
-        Button train=button(tr("practice_mode","Тренировка"),()->switchMode(false));
-        play.setContentDescription(tr("play_mode","Игра"));train.setContentDescription(tr("practice_mode","Тренировка"));
-        play.setSelected(competitive);train.setSelected(!competitive);play.setSingleLine(true);train.setSingleLine(true);
-        play.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        train.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        play.setBackground(bg(competitive?0xff24654d:PANEL,competitive?GOLD:0xff52647a,8));
-        train.setBackground(bg(!competitive?0xff24654d:PANEL,!competitive?GOLD:0xff52647a,8));
-        android.graphics.drawable.Drawable brain=new ToolbarGlyph(ToolbarGlyph.TRAIN,GOLD);brain.setBounds(0,0,dp(18),dp(18));train.setCompoundDrawables(brain,null,null,null);train.setCompoundDrawablePadding(dp(3));train.setPadding(dp(3),0,dp(3),0);train.setTextSize(11);
-        toggle.addView(play,new LinearLayout.LayoutParams(0,-1,.65f));toggle.addView(train,new LinearLayout.LayoutParams(0,-1,1.35f));
-        heading=label("",15,GOLD);heading.setGravity(Gravity.CENTER);bar.addView(heading,new LinearLayout.LayoutParams(0,-1,1));
-        bar.addView(toolbarIcon(ToolbarGlyph.WIZARD,tr("hint_title","Подсказка"),this::showHint),new LinearLayout.LayoutParams(dp(44),-1));
-        bar.addView(toolbarIcon(ToolbarGlyph.SCORE,tr("pool_table","Пуля · гора · висты"),()->{
-            if(competitive)showLedger();
-            else new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setMessage(tr("practice_no_pool","Учебные раздачи не входят в игровую пулю. Переключитесь в режим игры для просмотра записи.")).setPositiveButton(tr("close","Закрыть"),null).show();
-        }),new LinearLayout.LayoutParams(dp(44),-1));
-        bar.addView(toolbarIcon(ToolbarGlyph.STATS,tr("stats","Статистика"),this::showStats),new LinearLayout.LayoutParams(dp(44),-1));
-        bar.addView(toolbarIcon(ToolbarGlyph.SHARE,tr("share","Поделиться"),this::sharePosition),new LinearLayout.LayoutParams(dp(44),-1));
-        Button prefs=button("⚙",this::settings);prefs.setContentDescription(tr("settings","Настройки"));bar.addView(prefs,new LinearLayout.LayoutParams(dp(44),-1));
-        for(int i=3;i<bar.getChildCount();i++)tableTools.add(bar.getChildAt(i));
+        // Full-width navigation and separate context heading. Reflow
+        // preserves these exact view instances and the live decision worker.
+        tableHeader=new TableHeader(this,competitive,this::finish,()->switchMode(true),
+            ()->switchMode(false),this::showHint,()->{
+                if(competitive)showLedger();
+                else new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setMessage(tr("practice_no_pool","Учебные раздачи не входят в игровую пулю. Переключитесь в режим игры для просмотра записи.")).setPositiveButton(tr("close","Закрыть"),null).show();
+            },this::showStats,this::sharePosition,this::settings);
+        tableBar=tableHeader.tableBar;toolRow=tableHeader.toolRow;heading=tableHeader.heading;
+        root.addView(tableHeader,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout content=new LinearLayout(this);tableContent=content;root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout left=vertical();tableLeft=left;left.setPadding(dp(6),0,dp(6),0);content.addView(left,new LinearLayout.LayoutParams(0,-1,1));
         board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
@@ -565,7 +535,7 @@ public final class TableActivity extends Activity {
     }
     void render(){
         if(model==null)return;
-        heading.setText((competitive?profileName()+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);heading.setMaxLines(2);heading.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        heading.setText((competitive?profileName()+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
         desiredActions.clear();
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;

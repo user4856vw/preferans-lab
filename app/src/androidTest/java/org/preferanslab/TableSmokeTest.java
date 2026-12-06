@@ -139,11 +139,16 @@ public class TableSmokeTest {
         assertTrue("No text lines: "+v.getText(),layout.getLineCount()>0);
         int height=v.getHeight()-v.getCompoundPaddingTop()-v.getCompoundPaddingBottom();
         assertTrue("Text vertically clipped: "+v.getText()+" layout="+layout.getHeight()+" available="+height,layout.getHeight()<=height);
+        int width=v.getWidth()-v.getCompoundPaddingLeft()-v.getCompoundPaddingRight();
+        assertTrue("No actual text viewport: "+v.getText(),width>0);
         for(int i=0;i<layout.getLineCount();i++){
             assertEquals("Text ellipsized: "+v.getText(),0,layout.getEllipsisCount(i));
-            assertTrue("Text horizontally clipped: "+v.getText(),layout.getLineWidth(i)<=layout.getWidth()+1f);
+            // A singleLine horizontally-scrolling TextView may report a
+            // virtual layout width far larger than its actual visible width.
+            assertTrue("Text horizontally clipped: "+v.getText()+" line="+layout.getLineWidth(i)+" available="+width,
+                layout.getLineWidth(i)<=width+1f&&layout.getLineLeft(i)>=-1f&&layout.getLineRight(i)<=width+1f);
         }
-        assertEquals("Text not fully laid out: "+v.getText(),layout.getText().length(),layout.getLineEnd(layout.getLineCount()-1));
+        assertEquals("Text not fully laid out: "+v.getText(),v.getText().length(),layout.getLineEnd(layout.getLineCount()-1));
     }
     private void collectButtons(View v,List<Button> out){
         if(v instanceof Button)out.add((Button)v);
@@ -403,21 +408,114 @@ public class TableSmokeTest {
         });
         proof(c,"20-forced-replay-advice");
     }
-    private void assertToolbarFits(TableActivity t){
-        android.view.ViewGroup bar=(android.view.ViewGroup)t.heading.getParent();
-        Rect previous=new Rect();int previousRight=Integer.MIN_VALUE;
-        List<Button> buttons=new ArrayList<>();collectButtons(bar,buttons);
+    private void assertHeaderGeometry(TableHeader h,boolean attached){
+        List<Button> buttons=new ArrayList<>();collectButtons(h,buttons);
         assertEquals("Menu, both modes, wizard, pulya, stats, share, settings",8,buttons.size());
-        for(Button b:buttons){
-            Rect rect=new Rect();
-            assertTrue("Toolbar button hidden: "+b.getContentDescription(),b.getGlobalVisibleRect(rect));
-            assertEquals("Toolbar button width clipped: "+b.getContentDescription(),b.getWidth(),rect.width());
-            assertEquals("Toolbar button height clipped: "+b.getContentDescription(),b.getHeight(),rect.height());
-            assertTrue("Toolbar buttons overlap: "+b.getContentDescription(),rect.left>=previousRight);
-            previousRight=rect.right;
-            if(b.getText().length()>0)assertTextFits(b);
+        List<View> controls=new ArrayList<>(buttons);controls.add(h.heading);
+        List<Rect> bounds=new ArrayList<>();
+        Rect extent=new Rect(0,0,h.getWidth(),h.getHeight());
+        for(View v:controls){
+            assertTrue("Empty control",v.getWidth()>0&&v.getHeight()>0);
+            Rect r=new Rect(0,0,v.getWidth(),v.getHeight());
+            h.offsetDescendantRectToMyCoords(v,r);
+            assertTrue("Control exceeds header: "+r+" / "+extent,extent.contains(r));
+            for(Rect prev:bounds)assertFalse("Header control overlap: "+prev+" / "+r,Rect.intersects(prev,r));
+            bounds.add(r);
+            if(attached){
+                Rect global=new Rect();assertTrue("Toolbar control hidden",v.getGlobalVisibleRect(global));
+                assertEquals(v.getWidth(),global.width());assertEquals(v.getHeight(),global.height());
+            }
+            if(v instanceof Button){
+                int min=Math.round(TableHeader.MIN_TARGET_DP*h.getResources().getDisplayMetrics().density);
+                assertTrue("Touch target too small: "+v.getContentDescription()+" "+r,r.width()>=min&&r.height()>=min);
+            }
+            if(v instanceof android.widget.TextView){
+                android.widget.TextView label=(android.widget.TextView)v;
+                if(label.getText().length()>0)assertTextFits(label);
+            }
         }
-        assertTextFits(t.heading);
+        for(android.widget.TextView label:new android.widget.TextView[]{h.home,h.play,h.train,h.heading}){
+            float min=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                label==h.heading?TableHeader.HEADING_TEXT_SP:TableHeader.NAV_TEXT_SP,h.getResources().getDisplayMetrics());
+            assertTrue("Label artificially shrunk: "+label.getText(),label.getTextSize()+.5f>=min);
+        }
+        assertTrue("Both or neither mode selected",h.play.isSelected()!=h.train.isSelected());
+    }
+    private void assertToolbarFits(TableActivity t){
+        assertHeaderGeometry(t.tableHeader,true);
+        assertEquals(t.competitive,t.tableHeader.play.isSelected());
+        assertEquals(!t.competitive,t.tableHeader.train.isSelected());
+    }
+
+    @Test public void toolbarWidthAndFontScaleMatrix() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        final int[] cases={0};
+        final String[] headings={"Сочи · Торговля · Пас · Раздача 1",
+            "Ленинград · Закажите игру · 10 БК · Раздача 9999"};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            Runnable noop=()->{};
+            for(int shortSide:new int[]{320,360,393,412,480})
+            for(float scale:new float[]{1f,1.15f,1.3f,1.5f})
+            for(boolean portrait:new boolean[]{false,true})
+            for(boolean competitive:new boolean[]{false,true}){
+                int longSide=Math.round(shortSide*16f/9f);
+                int screenWidth=portrait?shortSide:longSide;
+                android.content.res.Configuration cfg=new android.content.res.Configuration(c.getResources().getConfiguration());
+                cfg.fontScale=scale;cfg.orientation=portrait?android.content.res.Configuration.ORIENTATION_PORTRAIT:android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+                cfg.screenWidthDp=screenWidth;cfg.screenHeightDp=portrait?longSide:shortSide;
+                Context configured=c.createConfigurationContext(cfg);
+                assertEquals(scale,configured.getResources().getConfiguration().fontScale,.001f);
+                android.view.ContextThemeWrapper themed=new android.view.ContextThemeWrapper(configured,c.getTheme());
+                TableHeader header=new TableHeader(themed,competitive,noop,noop,noop,noop,noop,noop,noop,noop);
+                // The live root consumes 8dp padding on either side. Use
+                // real Android text measurement, not an estimated glyph width.
+                int w=Math.round((screenWidth-16)*header.getResources().getDisplayMetrics().density);
+                for(String label:headings){
+                    header.heading.setText(label);
+                    header.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+                    header.layout(0,0,header.getMeasuredWidth(),header.getMeasuredHeight());
+                    try{assertHeaderGeometry(header,false);}
+                    catch(AssertionError e){throw new AssertionError("shortSide="+shortSide+" scale="+scale+
+                        " portrait="+portrait+" competitive="+competitive+" heading="+label,e);}
+                    assertEquals(competitive,header.play.isSelected());
+                    cases[0]++;
+                }
+            }
+        });
+        assertEquals("Matrix coverage",160,cases[0]);
+        android.util.Log.i("PreferansLab","Verified header width/font-scale matrix: "+cases[0]+" Android view measurements");
+    }
+
+    @Test public void tableHeaderLiveBothModes() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch,false);
+        text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");
+        for(boolean competitive:new boolean[]{true,false}){
+            final TableActivity[] holder=new TableActivity[1];
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(competitive,t.competitive);holder[0]=t;
+            });
+            for(boolean portrait:new boolean[]{true,false}){
+                if(holder[0].portraitLayout!=portrait)rotateTable(portrait,holder[0]);
+                for(boolean pinned:new boolean[]{false,true}){
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync(()->activeTable().applyPanelPreference(pinned));
+                    InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                        TableActivity t=activeTable();assertSame(holder[0],t);assertEquals(competitive,t.competitive);
+                        assertEquals(portrait,t.portraitLayout);assertEquals(pinned,t.pinAnalysis);
+                        assertToolbarFits(t);
+                    });
+                    proof(c,"28-header-"+(competitive?"game":"practice")+"-"+(portrait?"portrait":"landscape")+"-"+(pinned?"pinned":"free"));
+                }
+            }
+            if(competitive){toolbar("Тренировка").click();text("Выбрать контракт");}
+        }
     }
     private String tableStateOnMain(TableActivity t){
         return t.seed+":"+t.analysis+":"+t.auction+":"+t.defence+":"+t.path+":"+t.discard+":"+t.selected+":"+t.declared+":"+Arrays.toString(t.pool)+":"+Arrays.toString(t.mountain)+":"+Arrays.deepToString(t.whists);
@@ -958,15 +1056,8 @@ public class TableSmokeTest {
     private void assertResponsiveTable(TableActivity t,boolean portrait){
         assertEquals(portrait,t.portraitLayout);
         assertTrue(t.board.getWidth()>0&&t.board.getHeight()>=t.dp(100));
-        assertEquals(portrait?View.VISIBLE:View.GONE,t.toolRow.getVisibility());
-        List<Button> tools=new ArrayList<>();collectButtons(t.tableBar,tools);collectButtons(t.toolRow,tools);
-        assertEquals(8,tools.size());
-        for(Button b:tools){
-            Rect r=new Rect();assertTrue("toolbar control hidden",b.getGlobalVisibleRect(r));
-            assertEquals(b.getWidth(),r.width());assertEquals(b.getHeight(),r.height());
-            if(b.getText().length()>0)assertTextFits(b);
-        }
-        assertTextFits(t.heading);
+        assertEquals(TableHeader.stackedFor(t.getResources().getConfiguration()),t.tableHeader.stacked);
+        assertToolbarFits(t);
         ArrayList<Rect> bounds=new ArrayList<>();ArrayList<Integer> ids=new ArrayList<>();
         for(int i=0;i<t.hand.getChildCount();i++){
             View v=t.hand.getChildAt(i);Rect r=new Rect();assertTrue(v.getGlobalVisibleRect(r));

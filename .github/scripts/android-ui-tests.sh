@@ -27,13 +27,13 @@ mkdir -p test-evidence/mascot
 gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.MascotTest
 mascot_rc=$?
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/mascot/ || true
-# Verify the real home screen once more with enlarged system fonts.
+# Verify the real home and table navigation again with enlarged system fonts.
 # Preserve and restore the emulator setting even on test failure.
 original_font_scale=$(adb shell settings get system font_scale | tr -d '\r')
 adb shell settings put system font_scale 1.3
 mkdir -p test-evidence/large-text
 rm -rf app/build/outputs/androidTest-results/connected
-gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.TableSmokeTest#homeMenuTextFits
+gradle --no-daemon :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.TableSmokeTest#homeMenuTextFits,org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes'
 font_rc=$?
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/large-text/ || true
 adb shell cp /data/local/tmp/preferans-ui-proof/00-home-menu.png /data/local/tmp/preferans-ui-proof/00-home-menu-large-text.png || true
