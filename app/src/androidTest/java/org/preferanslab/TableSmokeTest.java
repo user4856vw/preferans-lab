@@ -41,7 +41,9 @@ public class TableSmokeTest {
     private void launchHome(Intent launch,boolean landscape) throws Exception {
         device.wakeUp();
         boolean recovered=closePixelLauncherAnr();
-        if(landscape)device.setOrientationLeft();else device.setOrientationNatural();
+        // Do not request rotation while the launcher owns the foreground.
+        // On this emulator it may ignore the request or restore portrait
+        // during the subsequent app launch.
         device.executeShellCommand("wm dismiss-keyguard");
         Activity home=InstrumentationRegistry.getInstrumentation().startActivitySync(launch);
         assertTrue("Unexpected launch activity: "+home,home instanceof HomeActivity);
@@ -64,7 +66,42 @@ public class TableSmokeTest {
             Thread.sleep(100);
         }
         assertTrue("Home not accessible after launch; foreground package="+device.getCurrentPackageName(),ready);
-        device.waitForIdle();
+        orientHome(landscape);
+    }
+    private void orientHome(boolean landscape) throws Exception {
+        // Rotation can recreate HomeActivity. Inspect the currently resumed
+        // instance and the measured window, not the old Activity reference.
+        assertEquals("Home must own foreground before rotation",PKG,device.getCurrentPackageName());
+        if(landscape)device.setOrientationLeft();else device.setOrientationNatural();
+        final int expected=landscape?android.content.res.Configuration.ORIENTATION_LANDSCAPE:
+            android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        final int expectedRotation=landscape?android.view.Surface.ROTATION_90:android.view.Surface.ROTATION_0;
+        long until=android.os.SystemClock.elapsedRealtime()+15000;
+        boolean ready=false;
+        String[] geometry={"No resumed home"};
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            final boolean[] matched={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)){
+                    if(!(a instanceof HomeActivity))continue;
+                    View decor=a.getWindow().getDecorView();
+                    int w=decor.getWidth(),h=decor.getHeight();
+                    int actual=a.getResources().getConfiguration().orientation;
+                    geometry[0]="configuration="+actual+" window="+w+"x"+h+" focus="+decor.hasWindowFocus();
+                    matched[0]=actual==expected&&decor.hasWindowFocus()&&!decor.isLayoutRequested()&&
+                        w>0&&h>0&&(landscape?w>h:h>w);
+                }
+            });
+            if(matched[0]&&device.getDisplayRotation()==expectedRotation&&PKG.equals(device.getCurrentPackageName())&&
+                device.hasObject(By.pkg(PKG).text("Учебный стол"))&&device.hasObject(By.pkg(PKG).text("Игровой стол"))){
+                ready=true;break;
+            }
+            Thread.sleep(100);
+        }
+        assertTrue("Requested home orientation not achieved: landscape="+landscape+
+            " displayRotation="+device.getDisplayRotation()+" "+geometry[0],ready);
+        android.util.Log.i("PreferansLab","Verified home orientation: "+geometry[0]+" displayRotation="+device.getDisplayRotation());
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
     }
     private UiObject2 text(String s){
         UiObject2 v=device.wait(Until.findObject(By.pkg(PKG).text(s)),15000);
@@ -800,17 +837,27 @@ public class TableSmokeTest {
         proof(c,"16-replayed-alternative");
     }
 
+    private void assertLandscapeHandFixture(TableActivity t){
+        assertFalse("Landscape-only hand test entered portrait layout",t.portraitLayout);
+        assertEquals(android.content.res.Configuration.ORIENTATION_LANDSCAPE,t.getResources().getConfiguration().orientation);
+        assertTrue("Landscape-only hand test has non-landscape window: "+t.tableRoot.getWidth()+"x"+t.tableRoot.getHeight(),
+            t.tableRoot.getWidth()>t.tableRoot.getHeight()&&t.tableRoot.getHeight()>0);
+    }
     @Test public void diamondSevenAndHandLayout() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
         c.getSharedPreferences("table",0).edit().clear().putBoolean("grouped",true).putInt("rankMode",1).putString("suits","2013").commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        // Reproduce the actual failing predecessor orientation explicitly,
+        // independent of JUnit method execution order.
+        launchHome(launch,false);
+        orientHome(true);
         text("Учебный стол").click();text("Выбрать контракт");
         // Find an actual deterministic deal with 7 diamonds and at least
         // one other diamond; no fabricated model and no hidden info in UI.
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();boolean found=false;
+            TableActivity t=activeTable();assertLandscapeHandFixture(t);boolean found=false;
             for(long seed=20261202;seed<20261458;seed++){
                 try{
                     JSONObject m=new JSONObject(TableActivity.state(seed,123,0,-1,0,new int[0],8,true,0));
@@ -830,9 +877,9 @@ public class TableSmokeTest {
                 });
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-                    TableActivity t=activeTable();assertFalse("hand still requesting layout",t.hand.isLayoutRequested());
+                    TableActivity t=activeTable();assertLandscapeHandFixture(t);assertFalse("hand still requesting layout",t.hand.isLayoutRequested());
                     long own=t.model.optLong("own");assertEquals(Long.bitCount(own),t.hand.getChildCount());
-                    int prev=-1,previousRank=-1,previousRight=-1;
+                    int prev=-1,previousRank=-1,previousRight=-1,firstTop=-1;
                     Map<Integer,View> identities=new HashMap<>();
                     for(int i=0;i<t.hand.getChildCount();i++){
                         View v=t.hand.getChildAt(i);int id=((TableActivity.CardButton)v).card;
@@ -843,7 +890,9 @@ public class TableSmokeTest {
                         Rect r=new Rect();assertTrue("card not visible: "+id,v.getGlobalVisibleRect(r));
                         assertTrue("zero card width",v.getWidth()>0);
                         assertEquals(v.getWidth(),r.width());assertEquals(v.getHeight(),r.height());
-                        assertTrue("card overlap",r.left>=previousRight);previousRight=r.right;
+                        if(i==0)firstTop=r.top;
+                        assertEquals("Landscape card row changed at "+id,firstTop,r.top);
+                        assertTrue("card overlap: card="+id+" bounds="+r+" previousRight="+previousRight,r.left>=previousRight);previousRight=r.right;
                         assertEquals(t.cardName(id),v.getContentDescription().toString());identities.put(id,v);
                     }
                     View seven=t.hand.findViewWithTag("card-23");assertNotNull(seven);assertEquals("7♦",seven.getContentDescription().toString());
@@ -860,14 +909,19 @@ public class TableSmokeTest {
         text("Подтвердить снос");device.waitForIdle();
         final int[] point=new int[2];final View[] identity=new View[1];final Button[] confirmIdentity=new Button[1];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertTrue(t.selecting());assertEquals(12,t.hand.getChildCount());
+            TableActivity t=activeTable();assertLandscapeHandFixture(t);assertTrue(t.selecting());assertEquals(12,t.hand.getChildCount());
             confirmIdentity[0]=(Button)t.actions.findViewWithTag("action-confirm_discard");
             assertNotNull(confirmIdentity[0]);assertFalse(confirmIdentity[0].isEnabled());
             t.render();assertSame(confirmIdentity[0],t.actions.findViewWithTag("action-confirm_discard"));
+            int priorRight=-1,firstTop=-1;
             for(int i=0;i<12;i++){
                 View v=t.hand.getChildAt(i);Rect r=new Rect();
                 assertTrue("12-card hand outside viewport",v.getGlobalVisibleRect(r));
                 assertEquals(v.getWidth(),r.width());assertEquals(v.getHeight(),r.height());
+                if(i==0)firstTop=r.top;
+                assertEquals("12-card landscape row changed",firstTop,r.top);
+                assertTrue("12-card overlap at "+i+": "+r,r.left>=priorRight);
+                priorRight=r.right;
             }
             View seven=t.hand.findViewWithTag("card-23");assertNotNull(seven);assertTrue(seven.isEnabled());identity[0]=seven;
             seven.getLocationOnScreen(point);point[0]+=seven.getWidth()/2;point[1]+=seven.getHeight()/2;
