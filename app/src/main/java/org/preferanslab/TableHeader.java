@@ -104,7 +104,7 @@ final class TableHeader extends LinearLayout {
             addView(toolRow,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT));
         }else{
             combined.addView(tableBar,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1));
-            combined.addView(toolRow,new LayoutParams(dp(5*MIN_TARGET_DP),LayoutParams.WRAP_CONTENT));
+            combined.addView(toolRow,new LayoutParams(5*dp(MIN_TARGET_DP),LayoutParams.WRAP_CONTENT));
             addView(combined,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT));
             addView(heading,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT));
         }

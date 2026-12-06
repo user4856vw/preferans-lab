@@ -16,6 +16,8 @@ import java.util.concurrent.*;
 public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
     static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
+    static native String pickupAdvice(long twelve,long required,long allowed,int leader,long analysis,int samples,java.util.concurrent.atomic.AtomicBoolean cancellation);
+    final PickupAdvisor pickup=new PickupAdvisor(this);
     static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
     static String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action){
         return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
@@ -80,7 +82,8 @@ public final class TableActivity extends Activity {
     }
     boolean adviceWanted(){return pinAnalysis||hintDialog!=null&&hintDialog.isShowing();}
     void refreshAdvice(){
-        if(!foreground||!sessionReady||model==null||!adviceWanted())return;
+        pickup.refresh();
+        if(!foreground||!sessionReady||model==null||!adviceWanted()||pickup.applicable())return;
         if(!humanDecision()){
             if(playing()&&!done())detail.setText(hold?tr("hold","Взятка завершена"):tr("hint_wait_turn","Ожидаем вашего хода. Подсказка обновится автоматически."));
             if(!busy&&!auto&&!done()&&auctionMode()&&(phase()==0||phase()==4)&&next()==0)showAuctionAdvice();
@@ -189,19 +192,20 @@ public final class TableActivity extends Activity {
     void applyPanelPreference(boolean value){
         pinAnalysis=value;side.setVisibility(value?View.VISIBLE:View.GONE);side.requestLayout();
         getSharedPreferences("table",0).edit().putBoolean("pin_analysis",value).apply();
-        if(value)schedule();
+        if(value)schedule();else pickup.refresh();
     }
     void showHint(){
         if(hintDialog!=null&&hintDialog.isShowing())return;
         LinearLayout l=vertical();l.setBackgroundColor(NAVY);l.setPadding(dp(16),dp(10),dp(16),dp(12));
         hintDetail=label("",15,IVORY);hintDetail.setText(SuitGlyph.text(detail.getText().toString()));l.addView(hintDetail);
         boolean auctionAdvice=auctionMode()&&(phase()==0||phase()==4)&&next()==0;
-        if(!playing()&&!auctionAdvice&&!done())l.addView(label(tr("hint_play_only","Расчёт подсказки доступен при розыгрыше или вашем слове в торговле."),13,MUTED));
+        if(!playing()&&!auctionAdvice&&!done()&&!pickup.applicable())l.addView(label(tr("hint_play_only","Расчёт подсказки доступен при розыгрыше или вашем слове в торговле."),13,MUTED));
+        pickup.dialogApply=pickup.applyButton();l.addView(pickup.dialogApply,0);
         CheckBox pin=new CheckBox(this);pin.setText(tr("pin_analysis","Закрепить панель анализа"));pin.setTextColor(IVORY);pin.setChecked(pinAnalysis);
         pin.setOnCheckedChangeListener((v,checked)->applyPanelPreference(checked));l.addView(pin);
         ScrollView scroll=new ScrollView(this);scroll.addView(l);
         AlertDialog d=new AlertDialog.Builder(this).setTitle(tr("hint_title","Подсказка")).setView(scroll).setPositiveButton(tr("close","Закрыть"),null).create();
-        hintDialog=d;d.setOnDismissListener(x->{if(hintDialog==d){hintDialog=null;hintDetail=null;}});
+        hintDialog=d;d.setOnDismissListener(x->{if(hintDialog==d){hintDialog=null;hintDetail=null;pickup.dialogApply=null;pickup.refresh();}});
         d.show();schedule();
     }
     void showAuctionAdvice(){
@@ -378,6 +382,7 @@ public final class TableActivity extends Activity {
         }
         ScrollView scroll=new ScrollView(this);info=vertical();scroll.addView(info);side.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         detail=label("",13,IVORY);info.addView(detail);
+        pickup.panelApply=pickup.applyButton();info.addView(pickup.panelApply,0);
         detail.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             public void onTextChanged(CharSequence s,int start,int before,int count){if(hintDetail!=null)hintDetail.setText(SuitGlyph.text(s.toString()));}
@@ -612,6 +617,7 @@ public final class TableActivity extends Activity {
             addButton("history",tr("history","История ходов"),this::history);
         }
         finishActions();
+        pickup.refresh();
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     private Button contractCell(String name,int color,Runnable action){
@@ -807,8 +813,8 @@ public final class TableActivity extends Activity {
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
         if(sessionReady&&model!=null)render();schedule();
     }
-    @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
-    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}if(settingsDialog!=null){settingsDialog.dismiss();settingsDialog=null;}worker.shutdownNow();super.onDestroy();}
+    @Override protected void onPause(){foreground=false;pickup.invalidate();epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
+    @Override protected void onDestroy(){pickup.destroy();epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}if(settingsDialog!=null){settingsDialog.dismiss();settingsDialog=null;}worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}
@@ -820,7 +826,13 @@ public final class TableActivity extends Activity {
         CardButton(int c,boolean s,boolean a){super(TableActivity.this);card=c;selectedCard=s;active=a;setFocusable(true);setClickable(true);}
         void update(boolean s,boolean a){selectedCard=s;active=a;setEnabled(a);setSelected(s);invalidate();}
         @Override public CharSequence getAccessibilityClassName(){return Button.class.getName();}
-        @Override protected void onDraw(Canvas c){super.onDraw(c);if(getWidth()<=dp(2)||getHeight()<=dp(8))return;float inset=selectedCard?dp(1):dp(4);paintCard(c,new RectF(dp(1),inset,getWidth()-dp(1),getHeight()-inset),card,active||!playing(),selectedCard);}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);if(getWidth()<=dp(2)||getHeight()<=dp(8))return;float inset=selectedCard?dp(1):dp(4);paintCard(c,new RectF(dp(1),inset,getWidth()-dp(1),getHeight()-inset),card,active||!playing(),selectedCard);
+            if((pickup.highlight&(1L<<card))!=0){
+                Paint marker=new Paint(Paint.ANTI_ALIAS_FLAG);marker.setColor(0xffed9b32);marker.setStyle(Paint.Style.STROKE);
+                marker.setStrokeWidth(dp(2));marker.setPathEffect(new DashPathEffect(new float[]{dp(4),dp(2)},0));
+                c.drawRoundRect(new RectF(dp(3),inset+dp(2),getWidth()-dp(3),getHeight()-inset-dp(2)),dp(4),dp(4),marker);
+            }
+        }
     }
     final class Board extends View {
         Paint p=new Paint(3);Board(){super(TableActivity.this);}

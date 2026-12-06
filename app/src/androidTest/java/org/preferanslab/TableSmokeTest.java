@@ -1453,4 +1453,84 @@ public class TableSmokeTest {
         }
     }
 
+    private void waitPickup(TableActivity identity) throws Exception {
+        long until=android.os.SystemClock.elapsedRealtime()+90000;
+        boolean ready=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            final boolean[] matched={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertSame(identity,t);matched[0]=t.pickup.ready();
+                if(!matched[0])assertFalse("Pickup error: "+t.detail.getText(),t.detail.getText().toString().startsWith("Ошибка"));
+            });
+            if(matched[0]){ready=true;break;}Thread.sleep(50);
+        }
+        assertTrue("Pickup result not delivered",ready);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+    }
+
+    @Test public void pickupAdviceDiscardAndDeclaration() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Выбрать контракт");
+        final TableActivity[] holder=new TableActivity[1];
+        final long[] twelve={0},proposed={0},chosen={0},accepted={0};
+        final String[] model={""};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();holder[0]=t;t.seed=2026120603L;t.analysis=123;t.leader=0;
+            t.practiceAuction=true;t.auction.clear();t.auction.add(0);t.auction.add(-1);t.auction.add(-1);
+            t.discard=t.selected=0;t.declared=-1;t.load();
+            assertTrue(t.selecting());assertEquals(0,t.selected);assertEquals(0,t.discard);
+            twelve[0]=t.model.optLong("own");assertEquals(12,Long.bitCount(twelve[0]));model[0]=t.model.toString();
+        });
+        toolbar("Подсказка").click();waitPickup(holder[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertNotNull(t.hintDialog);
+            assertEquals(model[0],t.model.toString());assertEquals(0,t.selected);assertEquals(0,t.discard);
+            assertEquals(2,Long.bitCount(t.pickup.recommended));assertEquals(t.pickup.recommended,t.pickup.highlight);
+            assertTrue(t.pickup.recommendedBid>=0&&t.pickup.recommendedBid<=25&&t.pickup.recommendedBid!=15);
+            assertTrue(t.hintDetail.getText().toString().contains("Начальная выборка 8"));
+            assertTrue(t.hintDetail.getText().toString().contains("не денежная оптимизация"));
+            proposed[0]=t.pickup.recommended;assertNotNull(t.pickup.dialogApply);assertTrue(t.pickup.dialogApply.isEnabled());
+            // The apply action selects only; it does not confirm or declare.
+            assertTrue(t.pickup.dialogApply.performClick());
+            assertEquals(proposed[0],t.selected);assertEquals(0,t.discard);assertEquals(-1,t.declared);assertTrue(t.selecting());
+            assertEquals(model[0],t.model.toString());
+        });
+        closeDialog();
+        // Pin, select a genuinely different pair, and check the fixed-choice
+        // evaluation rather than silently reverting to the recommended pair.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();t.applyPanelPreference(true);
+            long a=Long.lowestOneBit(twelve[0]&~proposed[0]);
+            long b=Long.lowestOneBit(twelve[0]&~a);
+            chosen[0]=a|b;assertNotEquals(proposed[0],chosen[0]);
+            t.selected=chosen[0];t.render();
+        });
+        waitPickup(holder[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(chosen[0],t.pickup.recommended);assertEquals(chosen[0],t.selected);
+            assertEquals(0,t.discard);assertEquals(-1,t.declared);assertEquals(model[0],t.model.toString());
+            assertEquals(1,t.pickup.request().required==chosen[0]?1:0);
+            accepted[0]=t.pickup.accepted;
+        });
+        rotateTable(true,holder[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.pickup.ready());assertEquals(chosen[0],t.pickup.recommended);
+            assertEquals(accepted[0],t.pickup.accepted);assertEquals(model[0],t.model.toString());
+        });
+        proof(c,"29-pickup-selected-alternative");
+        text("Подтвердить снос").click();text("Заказать контракт");waitPickup(holder[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(3,t.phase());assertEquals(chosen[0],t.discard);
+            assertEquals(twelve[0]&~chosen[0],t.model.optLong("own"));assertEquals(-1,t.declared);
+            assertEquals(chosen[0],t.pickup.recommended);assertTrue(t.allowed(t.pickup.recommendedBid));
+            assertEquals(0,t.pickup.highlight);assertEquals(accepted[0],t.pickup.accepted);
+            assertTrue(t.detail.getText().toString().contains("Подтверждённый снос"));
+        });
+        proof(c,"30-pickup-declaration");
+    }
+
 }

@@ -1,0 +1,25 @@
+# PreferansLab requirements traceability register
+Revision 1, 2026-12-06. Product acceptance is coverage AND correctness AND strategic evidence AND usability, not a test-count metric. Status is based on inspected GUI branch 7d1634e. Every item requires specification, implementation locator, independent tests, executed evidence and explicit acceptance. “Partial” is not “done”. Convention-dependent items require the exact rule version.
+
+| ID | Human decision / invariant | Existing coverage / implementation | Missing acceptance evidence or implementation |
+|---|---|---|---|
+| K01 | Initial bid versus pass, expected downstream choices | competitive.hpp bid_bot; Java showAuctionAdvice; heuristic only | actual pre-pickup order policy incl pass/raspas costs, calibration, UI alternatives |
+| K02 | Competitive continuation/withdrawal | Auction.allowed, heuristic | public bidding inference and opportunity cost, source examples |
+| K03 | Joint discard/contract after pickup | new pickup_advice core + PickupAdvisor phase 1; B3/B4 candidate and DD samples; select-only action and provisional counts | pending CI, broader independent strategic cases, B6 uncertainty/refinement, phone tests |
+| K04 | Declare using actual remaining 10 | same core + PickupAdvisor phase 3 with actual confirmed 2-card discard | pending CI, verify legal floor, unchanged choice, stale result rejection; calibration and strategy tests |
+| K05 | Whist/pass and permitted half/return/open decisions | restricted whist_bot and phase4 | full rule coverage and individual utility; no claim complete |
+| K06 | Ordinary/misere cardplay | asynchronous table worker; native world estimates | public-information boundary audit across production and research; quality/calibration |
+| K07 | All-pass | provisional heuristic; restricted conventions | actor-policy integration, rules, full utility, no concealed talon leak |
+| K08 | Surrender / without-three if legal | absent | source specification, legal transitions, accounting, advice |
+| G01 | Presentation and lifecycle | round3 emulator accepted e474396; Xiaomi clipping observed; round4 failed | header pixel allocation corrected; reverify, physical phone acceptance |
+| G02 | Replay, branching, orientation, in-flight work | round3 regressions passed | retain all; actual pickup request continuity and cancellation |
+| G03 | Correct card identity/order/touch | adversarial matrix passed e474396 | retain regression; all device sizes not exhaustive |
+| R01 | Supported conventions exactly defined | restricted Sochi/Rostov/Leningrad | complete rule scope; additional named variants per convention audit |
+| R02 | Complete ledger/session/closure/reopen | restricted three-seat ledger/session | final pulya, four-seat rules, variants, migration |
+| F01 | No hidden-info dependence by construction | actor-local pickup interface; research boundary, existing native views | comprehensive production audit of EVERY bot and sampler; no arbitrary full-state policy input |
+| U01 | Explain objective, limitations, alternatives and uncertainty | preliminary text; sampling/exact in play | pickup initial empirical counts and disclosure implemented; other phases, B6 targeted estimates, counterexamples remain |
+| U02 | User authority | explicit selection and confirm | recommendations must never confirm discard, bid or play without explicit authorization |
+| Q01 | Independent test oracles and artifact verification | existing CI | map executed evidence to each requirement; fail if missing; no unsupported acceptance |
+| Q02 | Physical device latency, thermal, resource/rotation | emulator and resource diagnostics | actual Xiaomi measurement, safe cancel/resume, no CI timing inference |
+
+Release gate: no mandatory supported human decision silently lacks advice. Distinguish unsupported rules (not selectable) from a supported rule with an incomplete advisor (explicitly marked). Do not advertise complete financial optimization until settlement, assumptions and full-pulya utility are verified. B3/B4 are trick-estimate research, not calibrated bid probabilities. Independent Kaplun strategic cases and held-out comparisons remain separate from legal/integration checks.
