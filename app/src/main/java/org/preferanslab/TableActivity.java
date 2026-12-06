@@ -15,6 +15,29 @@ import java.util.concurrent.*;
 
 public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
+    static native String trainingReview(long seed,int leader,int mode,long discarded,int[] path);
+    static native String profileReview(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int profile,int streak,int[] mountain,boolean allowUnplayed);
+    DealReview review;
+    boolean revealUnplayed=false;
+    String reviewKey="";
+    void updateReview(){
+        if(!done()||(competitive&&model.optBoolean("unplayed")&&!revealUnplayed)){
+            review.clear();reviewKey="";board.setVisibility(View.VISIBLE);hand.setVisibility(View.VISIBLE);return;
+        }
+        String key=decisionKey()+":"+competitive+":"+revealUnplayed+":"+model.optBoolean("unplayed");
+        try{
+            if(!key.equals(reviewKey)||review.distribution==null){
+                review.clear();String raw=auctionMode()?profileReview(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed):
+                    trainingReview(seed,leader,mode,discard,moves());
+                review.bind(new JSONObject(raw));reviewKey=key;
+            }else review.build();
+            board.setVisibility(View.GONE);hand.setVisibility(View.GONE);
+        }catch(Exception e){
+            review.clear();reviewKey="";board.setVisibility(View.VISIBLE);hand.setVisibility(View.VISIBLE);
+            android.util.Log.e("PreferansLab","Completed deal review failed",e);
+            status.setText(tr("error","Ошибка")+": "+e.getMessage());
+        }
+    }
     static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
     static native String pickupAdvice(long twelve,long required,long allowed,int leader,long analysis,int samples,java.util.concurrent.atomic.AtomicBoolean cancellation);
     final PickupAdvisor pickup=new PickupAdvisor(this);
@@ -367,6 +390,7 @@ public final class TableActivity extends Activity {
         LinearLayout content=new LinearLayout(this);tableContent=content;root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout left=vertical();tableLeft=left;left.setPadding(dp(6),0,dp(6),0);content.addView(left,new LinearLayout.LayoutParams(0,-1,1));
         board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
+        review=new DealReview(this);left.addView(review,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout controls=new LinearLayout(this);tableControls=controls;controls.setGravity(Gravity.CENTER_VERTICAL);left.addView(controls,new LinearLayout.LayoutParams(-1,dp(44)));
         status=label("",14,IVORY);status.setGravity(Gravity.CENTER);status.setMaxLines(2);status.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         controls.addView(status,new LinearLayout.LayoutParams(0,-1,1));
@@ -394,6 +418,7 @@ public final class TableActivity extends Activity {
     }
     void fresh(boolean rotate){
         sessionReady=true;
+        revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
         if(rotate&&model!=null&&done()){
             if(raspas())streak=Math.min(2,streak+1);
@@ -424,7 +449,7 @@ public final class TableActivity extends Activity {
         JSONObject j=new JSONObject();
         j.put("version",1).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
-         .put("open",open).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto)
+         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
@@ -454,7 +479,7 @@ public final class TableActivity extends Activity {
             if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
             seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
             declared=j.getInt("declared");discard=j.getLong("discard");selected=j.getLong("selected");
-            open=j.getBoolean("open");finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
+            open=j.getBoolean("open");revealUnplayed=j.optBoolean("revealUnplayed",false);finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
             if(leader<0||leader>2||dealNumber<1||selected<0||selected>0xffffffffL||Long.bitCount(selected)>2)throw new JSONException("invalid snapshot");
             readList(j.getJSONArray("auction"),auction,60,-1,25);readList(j.getJSONArray("defence"),defence,2,0,1);readList(j.getJSONArray("path"),path,30,0,31);
             readTotals(j.getJSONArray("pool"),pool);readTotals(j.getJSONArray("mountain"),mountain);
@@ -617,6 +642,7 @@ public final class TableActivity extends Activity {
             addButton("history",tr("history","История ходов"),this::history);
         }
         finishActions();
+        updateReview();
         pickup.refresh();
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
@@ -670,7 +696,7 @@ public final class TableActivity extends Activity {
         if(dialog.getWindow()!=null)dialog.getWindow().setLayout(dialogWidth,-2);
     }
     void tap(int c){
-        if(busy||auto||c<0||c>=32||model==null||(model.optLong("own")&(1L<<c))==0)return;
+        if(busy||auto||c<0||c>=32||model==null||done()||(model.optLong("own")&(1L<<c))==0)return;
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
             // A new human move after rewinding explicitly resumes normal play.
@@ -679,6 +705,7 @@ public final class TableActivity extends Activity {
         }
     }
     void append(int c){
+        if(done())return;
         String prefix=path.toString();path.add(c);detail.setText("");
         try{JSONObject nextModel=read(0);branches.computeIfAbsent(prefix,k->new LinkedHashSet<>()).add(c);model=nextModel;syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
             if(hold){if(adviceWanted())refreshAdvice();int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?autoTrickDelay():trickDelay);}
@@ -772,6 +799,11 @@ public final class TableActivity extends Activity {
         Spinner rank=new Spinner(this);rank.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("descending","От туза к семёрке"),tr("ascending","От семёрки к тузу"),tr("dealt","Как сданы")}));rank.setSelection(rankMode);l.addView(rank);
         CheckBox colors=new CheckBox(this);colors.setText(tr("four","Четыре цвета мастей"));colors.setChecked(four);l.addView(colors);
         CheckBox expose=new CheckBox(this);expose.setText(tr("open_defence","Мизер: открытые карты вистующих"));expose.setChecked(open);expose.setEnabled(auctionMode()?phase()==0&&auction.isEmpty():mode<0);l.addView(expose);
+        CheckBox reveal=new CheckBox(this);
+        reveal.setText("Показывать расклад без виста (со следующей раздачи)");
+        reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
+        reveal.setVisibility(competitive?View.VISIBLE:View.GONE);l.addView(reveal);
+
         ArrayList<String> permutations=new ArrayList<>();ArrayList<String> ids=new ArrayList<>();for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++)for(int d=0;d<4;d++)if(a!=b&&a!=c&&a!=d&&b!=c&&b!=d&&c!=d){permutations.add(suits[a]+" "+suits[b]+" "+suits[c]+" "+suits[d]);ids.add(""+a+b+c+d);}
         Spinner suit=new Spinner(this);suit.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,permutations));suit.setSelection(ids.indexOf(""+order[0]+order[1]+order[2]+order[3]));l.addView(suit);
         l.addView(label(tr("analysis_depth","Глубина анализа"),14,0xff29384b));
@@ -796,6 +828,7 @@ public final class TableActivity extends Activity {
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
             grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
+            if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
             android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
             load();
         }).setNegativeButton(tr("cancel","Отмена"),null).create();

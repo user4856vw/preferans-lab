@@ -1,18 +1,19 @@
 # PreferansLab requirements traceability register
-Revision 1, 2026-12-06. Product acceptance is coverage AND correctness AND strategic evidence AND usability, not a test-count metric. Status is based on inspected GUI branch 7d1634e. Every item requires specification, implementation locator, independent tests, executed evidence and explicit acceptance. “Partial” is not “done”. Convention-dependent items require the exact rule version.
+Revision 2, 2026-12-06. Product acceptance is coverage AND correctness AND strategic evidence AND usability, not a test-count metric. Status is based on inspected GUI branch 7d1634e. Every item requires specification, implementation locator, independent tests, executed evidence and explicit acceptance. “Partial” is not “done”. Convention-dependent items require the exact rule version.
 
 | ID | Human decision / invariant | Existing coverage / implementation | Missing acceptance evidence or implementation |
 |---|---|---|---|
 | K01 | Initial bid versus pass, expected downstream choices | competitive.hpp bid_bot; Java showAuctionAdvice; heuristic only | actual pre-pickup order policy incl pass/raspas costs, calibration, UI alternatives |
 | K02 | Competitive continuation/withdrawal | Auction.allowed, heuristic | public bidding inference and opportunity cost, source examples |
-| K03 | Joint discard/contract after pickup | new pickup_advice core + PickupAdvisor phase 1; B3/B4 candidate and DD samples; select-only action and provisional counts | pending CI, broader independent strategic cases, B6 uncertainty/refinement, phone tests |
-| K04 | Declare using actual remaining 10 | same core + PickupAdvisor phase 3 with actual confirmed 2-card discard | pending CI, verify legal floor, unchanged choice, stale result rejection; calibration and strategy tests |
+| K03 | Joint discard/contract after pickup | new pickup_advice core + PickupAdvisor phase 1; B3/B4 candidate and DD samples; select-only action and provisional counts | CI 47692113562/47692113659 passed, broader independent strategic cases, B6 uncertainty/refinement, phone tests |
+| K04 | Declare using actual remaining 10 | same core + PickupAdvisor phase 3 with actual confirmed 2-card discard | initial CI 47692113562/47692113659 passed; broader stale-result stress, calibration and strategy tests |
 | K05 | Whist/pass and permitted half/return/open decisions | restricted whist_bot and phase4 | full rule coverage and individual utility; no claim complete |
 | K06 | Ordinary/misere cardplay | asynchronous table worker; native world estimates | public-information boundary audit across production and research; quality/calibration |
 | K07 | All-pass | provisional heuristic; restricted conventions | actor-policy integration, rules, full utility, no concealed talon leak |
 | K08 | Surrender / without-three if legal | absent | source specification, legal transitions, accounting, advice |
-| G01 | Presentation and lifecycle | round3 emulator accepted e474396; Xiaomi clipping observed; round4 failed | header pixel allocation corrected; reverify, physical phone acceptance |
+| G01 | Presentation and lifecycle | round3 emulator accepted e474396; Xiaomi clipping observed; round4 failed | header correction verified 47692113659; physical phone acceptance |
 | G02 | Replay, branching, orientation, in-flight work | round3 regressions passed | retain all; actual pickup request continuity and cancellation |
+| G04 | Completed deal review: all 32 cards, both distributions, no overlap, unplayed competitive setting, read-only score | DealReview and review-only JNI | normal/large text geometry, terminal gate, frozen policy and ledger tests pending CI; phone acceptance |
 | G03 | Correct card identity/order/touch | adversarial matrix passed e474396 | retain regression; all device sizes not exhaustive |
 | R01 | Supported conventions exactly defined | restricted Sochi/Rostov/Leningrad | complete rule scope; additional named variants per convention audit |
 | R02 | Complete ledger/session/closure/reopen | restricted three-seat ledger/session | final pulya, four-seat rules, variants, migration |

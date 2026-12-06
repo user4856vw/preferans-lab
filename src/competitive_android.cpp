@@ -1,4 +1,5 @@
 #include "competitive.hpp"
+#include "deal_review.hpp"
 #include "training.hpp"
 #include <jni.h>
 #include <sstream>
@@ -31,7 +32,7 @@ void playing(std::ostream& o,const Position& p,const std::array<int,3>& tricks,c
      <<",\"done\":"<<(done?"true":"false")<<",\"exposed\":"<<(exposed?"true":"false")<<",\"table\":";array(o,p.table);o<<",\"last\":";array(o,last);
 }
 }
-extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain){
+static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,bool reviewOnly,bool allowUnplayed){
     try{
         if(samples<1||samples>512||action<0||action>2||discarded<0||static_cast<std::uint64_t>(discarded)>~Mask{0}||declared< -1||declared>25)throw std::invalid_argument("invalid request");
         if(profile<0||profile>2||streak<0||streak>2)throw std::invalid_argument("invalid convention");
@@ -43,7 +44,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         c::Auction a(leader,c::leningrad(convention)?5*streak:0);std::array<int,3> calls{-2,-2,-2};
         for(int b:bids){calls[a.turn]=b;a.say(b);}
         std::ostringstream o;Mask dead=static_cast<Mask>(discarded);
-        auto finish=[&](){o<<'}';return env->NewStringUTF(o.str().c_str());};
+        auto finish=[&](){if(reviewOnly)throw std::invalid_argument("review requires a completed deal");o<<'}';return env->NewStringUTF(o.str().c_str());};
         auto order=[&](Mask own){o<<",\"order\":[";bool first=true;for(int card:d.own_order)if(own&bit(card)){if(!first)o<<',';first=false;o<<card;}o<<']';};
         if(!a.finished){
             if(dead||declared!=-1||!whists.empty()||!moves.empty())throw std::invalid_argument("premature contract");
@@ -54,7 +55,9 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         if(a.owner<0){
             if(dead||declared!=-1||!whists.empty())throw std::invalid_argument("raspas cannot have contract");
             auto r=c::raspas(d,convention);for(int card:moves)c::play_raspas(r,card);
-            bool done=r.played==30;unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
+            bool done=r.played==30;
+            if(reviewOnly){if(!done)throw std::invalid_argument("review requires a completed passout");return env->NewStringUTF(review::json(d,d.hands,0,false).c_str());}
+            unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
             int card=action&&!done&&(action==2||r.p.next()==0)?c::raspas_bot(r):-2;
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
             o<<",\"raspas\":true,\"talonCard\":"<<(!c::rostov(convention)&&trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
@@ -94,12 +97,14 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
             }
             if(!whistMask){
                 if(!moves.empty())throw std::invalid_argument("unwhisted game already settled");
+                if(reviewOnly){if(!allowUnplayed)throw std::invalid_argument("unplayed review disabled");return env->NewStringUTF(review::json(d,initial.hand,dead,true).c_str());}
                 view(o,5,initial.hand[0],d.talon,0,b,dec,{},calls);
                 o<<",\"done\":true,\"unplayed\":true,\"whistMask\":0,\"tricks\":[0,0,0]";
                 ledger(o,c::settlement(dec,b,0,{},false,convention));order(initial.hand[0]);return finish();
             }
         }
         auto r=table_replay(initial,d.talon,moves);const auto& p=r.p;bool done=!(p.hand[0]|p.hand[1]|p.hand[2]);
+        if(reviewOnly){if(!done)throw std::invalid_argument("review requires a completed deal");return env->NewStringUTF(review::json(d,initial.hand,dead,false).c_str());}
         bool exposed=misere_exposed(open&&p.misere,leader,dec,moves.size());
         int card=-2;WorldEstimate estimate;
         if(action&&!done&&(action==2||p.next()==0)){
@@ -116,4 +121,11 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profile
         first=true;if(action==1)for(auto m:estimate.estimates){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<m.mean<<",\"zero\":"<<m.zero<<",\"votes\":"<<m.votes<<'}';}
         o<<']';return finish();
     }catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain){
+    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,samples,open,action,profile,streak,mountain,false,false);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileReview(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint profile,jint streak,jintArray mountain,jboolean allowUnplayed){
+    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,1,false,0,profile,streak,mountain,true,allowUnplayed);
 }

@@ -385,6 +385,7 @@ public class TableSmokeTest {
         assertTrue("Raspas did not finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.done());assertTrue(t.raspas());assertFalse(t.auto);assertEquals(30,t.path.size());
+            assertNotNull(t.review.distribution);assertEquals(0,t.review.distribution.optLong("discard"));assertReviewGeometry(t);
             JSONArray tricks=t.model.optJSONArray("tricks");assertEquals(10,tricks.optInt(0)+tricks.optInt(1)+tricks.optInt(2));
             assertTrue(t.backButton.isEnabled());
             assertEquals("Live advice defects",Collections.emptyList(),defects);
@@ -874,6 +875,7 @@ public class TableSmokeTest {
         touchReplayControl(replayControls[1],"Вперёд");
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(completed,t.path);assertTrue(t.done());assertFalse(t.auto);
+            assertNotNull(t.review.distribution);assertReviewGeometry(t);
         });
         // Deterministic stress on the actual recorded path: every ply, three
         // complete rewind/replay cycles. No stochastic solver work or sleeps.
@@ -1531,6 +1533,106 @@ public class TableSmokeTest {
             assertTrue(t.detail.getText().toString().contains("Подтверждённый снос"));
         });
         proof(c,"30-pickup-declaration");
+    }
+
+    private void assertReviewGeometry(TableActivity t){
+        assertTrue(t.done());assertNotNull(t.review.distribution);
+        assertEquals(View.VISIBLE,t.review.getVisibility());assertEquals(View.GONE,t.board.getVisibility());
+        long seen=0;int cards=0;
+        ArrayList<Rect> bounds=new ArrayList<>();
+        for(String id:new String[]{"hand-1","hand-2","hand-0","two"}){
+            android.widget.TextView label=t.review.body.findViewWithTag("review-label-"+id);
+            DealReview.Strip strip=t.review.body.findViewWithTag("review-strip-"+id);
+            assertNotNull(label);assertNotNull(strip);assertTextFits(label);
+            assertTrue("Heading overlaps cards: "+id,label.getBottom()<=strip.getTop());
+            for(int i=0;i<strip.getChildCount();i++){
+                DealReview.Face face=(DealReview.Face)strip.getChildAt(i);
+                assertFalse(face.isClickable());assertTrue(face.getWidth()>0&&face.getHeight()>0);
+                assertEquals(t.cardName(face.card),face.getContentDescription().toString());
+                long bit=1L<<face.card;assertEquals(0,seen&bit);seen|=bit;cards++;
+                Rect r=new Rect(0,0,face.getWidth(),face.getHeight());
+                t.review.body.offsetDescendantRectToMyCoords(face,r);
+                for(Rect prev:bounds)assertFalse("Review cards intersect",Rect.intersects(prev,r));
+                bounds.add(r);
+                for(String labelId:new String[]{"hand-1","hand-2","hand-0","two"}){
+                    View heading=t.review.body.findViewWithTag("review-label-"+labelId);
+                    Rect hr=new Rect(0,0,heading.getWidth(),heading.getHeight());
+                    t.review.body.offsetDescendantRectToMyCoords(heading,hr);
+                    assertFalse("Review label overlaps a card",Rect.intersects(hr,r));
+                }
+            }
+        }
+        assertEquals(32,cards);assertEquals(0xffffffffL,seen);
+    }
+    @Test public void completedReviewReadOnlyAndUnplayedPolicy() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch,false);
+        text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");
+        final TableActivity[] holder=new TableActivity[1];
+        final String[] settled={""};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();holder[0]=t;t.seed=2026120603L;t.analysis=123;t.leader=0;
+            t.auction.clear();t.auction.addAll(Arrays.asList(0,-1,-1));t.defence.clear();t.path.clear();t.declared=-1;t.discard=t.selected=0;t.load();
+            long own=t.model.optLong("own");long first=Long.lowestOneBit(own);
+            t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;
+            try{
+                TableActivity.profileReview(t.seed,t.analysis,0,t.ints(t.auction),t.discard,0,new int[0],new int[0],0,0,new int[3],true);
+                fail("Premature review exposed cards");
+            }catch(IllegalArgumentException expected){}
+            t.defence.addAll(Arrays.asList(0,0));t.load();assertTrue(t.done());assertTrue(t.model.optBoolean("unplayed"));
+            assertNull(t.review.distribution);assertFalse(t.model.has("original"));
+            try{
+                TableActivity.profileReview(t.seed,t.analysis,0,t.ints(t.auction),t.discard,0,t.ints(t.defence),new int[0],0,0,new int[3],false);
+                fail("Disallowed unplayed review exposed cards");
+            }catch(IllegalArgumentException expected){}
+            settled[0]=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
+            t.rewind();t.forward();t.replayCard(0);
+            try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
+        });
+        // Exercise the real settings checkbox and Save, not a change to the
+        // frozen per-deal flag. Existing settled deal must remain concealed.
+        toolbar("Настройки").click();
+        text("Показывать расклад без виста (со следующей раздачи)").click();
+        device.findObject(By.res("android","button1").pkg(PKG)).click();
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            assertTrue(c.getSharedPreferences("table",0).getBoolean("reveal_unplayed_0",false));
+            assertFalse(t.revealUnplayed);assertNull(t.review.distribution);
+            try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
+            t.fresh(true);assertTrue(t.revealUnplayed);
+            // Real native second deal: second player passes, third passes
+            // after human opening. Set fixture leader before dispatching.
+            t.seed=2026120604L;t.analysis=124;t.leader=0;
+            t.auction.clear();t.auction.addAll(Arrays.asList(0,-1,-1));t.defence.clear();t.path.clear();t.declared=-1;t.discard=t.selected=0;t.load();
+            long own=t.model.optLong("own"),first=Long.lowestOneBit(own);
+            t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;
+            t.defence.addAll(Arrays.asList(0,0));t.load();assertTrue(t.done());assertNotNull(t.review.distribution);
+            assertFalse(t.model.has("original"));assertFalse(t.model.has("after"));
+            settled[0]=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
+            t.rewind();t.forward();t.replayCard(0);
+            try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
+        });
+        for(boolean portrait:new boolean[]{true,false}){
+            if(holder[0].portraitLayout!=portrait)rotateTable(portrait,holder[0]);
+            for(boolean original:new boolean[]{false,true}){
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();t.review.original=original;t.review.build();
+                });
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();assertReviewGeometry(t);
+                    assertEquals(0,t.path.size());assertEquals(2,t.rounds.length());
+                    assertEquals(4,t.pool[0]);assertEquals(0,t.mountain[0]);
+                    try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
+                });
+                proof(c,"31-review-"+portrait+"-"+original);
+            }
+        }
     }
 
 }
