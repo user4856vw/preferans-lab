@@ -218,9 +218,12 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertEquals(600,t.autoStepDelay());assertEquals(1200,t.autoTrickDelay());assertEquals(0xff633641,t.felt);
         });
+        // Simulate the shared appearance preferences written in the other mode.
+        // On return the existing competitive deal must survive unchanged.
+        c.getSharedPreferences("table",0).edit().putBoolean("grouped",false).putBoolean("four",false).putInt("rankMode",2).putString("suits","2301").commit();
         toolbar("Игра").click();text("Сделать заявку");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertToolbarFits(t);
+            TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertFalse(t.grouped);assertFalse(t.four);assertEquals(2,t.rankMode);assertArrayEquals(new int[]{2,3,0,1},t.order);assertToolbarFits(t);
         });
         proof(c,"15-play-mode-restored");
     }
@@ -577,6 +580,27 @@ public class TableSmokeTest {
         for(String k:new String[]{"seed","path","pool","mountain","whists","rounds","recorded"})assertEquals(before.get(k).toString(),after.get(k).toString());
         proof(c,"09-restored-settlement");
     }
+    // Use current, fully laid-out control geometry on the UI thread;
+    // a stale UiObject2 must not mask replay logic or layout failures.
+    private void touchReplayControl(Button button,String description) throws Exception {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        final Rect bounds=new Rect();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            assertSame("wrong current replay action",button,description.equals("Назад")?activeTable().backButton:activeTable().nextButton);
+            assertEquals(description,button.getContentDescription().toString());
+            assertTrue(button.isEnabled());assertTrue(button.isShown());assertTrue(button.isAttachedToWindow());
+            assertTrue("replay action not visible",button.getGlobalVisibleRect(bounds));
+            assertEquals(button.getWidth(),bounds.width());assertEquals(button.getHeight(),bounds.height());
+            assertTrue(bounds.width()>0&&bounds.height()>0);
+        });
+        // Use screen coordinates, matching real UiDevice touch events.
+        final int[] point=new int[2];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            button.getLocationOnScreen(point);point[0]+=button.getWidth()/2;point[1]+=button.getHeight()/2;
+        });
+        assertTrue(device.click(point[0],point[1]));device.waitForIdle();
+    }
+
     @Test public void actualDealFromTalonThroughSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -629,16 +653,25 @@ public class TableSmokeTest {
         assertTrue(device.hasObject(By.textStartsWith("Контракт сыгран"))||device.hasObject(By.textStartsWith("Контракт не сыгран")));
         proof(c,"04-settlement");text("История ходов").click();closeDialog();
         final ArrayList<Integer> completed=new ArrayList<>();
+        final Button[] replayControls=new Button[2];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse("Autoplay remained active after completion",t.auto);
             completed.addAll(t.path);assertEquals(30,completed.size());
+            replayControls[0]=t.backButton;replayControls[1]=t.nextButton;
+            t.render();
+            assertSame("back recreated on equivalent render",replayControls[0],t.backButton);
+            assertSame("forward recreated on equivalent render",replayControls[1],t.nextButton);
         });
-        toolbar("Назад").click();device.waitForIdle();
+        touchReplayControl(replayControls[0],"Назад");
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(completed.subList(0,29),t.path);
             assertFalse(t.done());assertTrue(t.paused);assertTrue(t.nextButton.isEnabled());
+            assertSame("back replaced on rewind",replayControls[0],t.backButton);
+            assertSame("forward replaced on rewind",replayControls[1],t.nextButton);
+            t.render();
+            assertSame(replayControls[1],t.nextButton);
         });
-        toolbar("Вперёд").click();device.waitForIdle();
+        touchReplayControl(replayControls[1],"Вперёд");
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(completed,t.path);assertTrue(t.done());assertFalse(t.auto);
         });
@@ -729,9 +762,12 @@ public class TableSmokeTest {
         // touch the named seven (not whichever card happens to be first).
         text("Выбрать контракт").click();selectContract("7 ♦");
         text("Подтвердить снос");device.waitForIdle();
-        final int[] point=new int[2];final View[] identity=new View[1];
+        final int[] point=new int[2];final View[] identity=new View[1];final Button[] confirmIdentity=new Button[1];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.selecting());assertEquals(12,t.hand.getChildCount());
+            confirmIdentity[0]=(Button)t.actions.findViewWithTag("action-confirm_discard");
+            assertNotNull(confirmIdentity[0]);assertFalse(confirmIdentity[0].isEnabled());
+            t.render();assertSame(confirmIdentity[0],t.actions.findViewWithTag("action-confirm_discard"));
             for(int i=0;i<12;i++){
                 View v=t.hand.getChildAt(i);Rect r=new Rect();
                 assertTrue("12-card hand outside viewport",v.getGlobalVisibleRect(r));
@@ -744,6 +780,7 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals("exact card selected",1L<<23,t.selected);
             assertSame(identity[0],t.hand.findViewWithTag("card-23"));assertTrue(identity[0].isSelected());
+            assertSame(confirmIdentity[0],t.actions.findViewWithTag("action-confirm_discard"));assertFalse(confirmIdentity[0].isEnabled());
         });
         assertTrue(device.click(point[0],point[1]));device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{

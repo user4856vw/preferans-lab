@@ -85,8 +85,64 @@ public final class TableActivity extends Activity {
     GradientDrawable bg(int color,int border,float radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(border!=0)d.setStroke(dp(1),border);return d;}
     TextView label(String t,int size,int color){TextView v=new TextView(this);v.setText(t);v.setTextSize(size);v.setTextColor(color);return v;}
     Button button(String t,Runnable r){Button b=new Button(this);b.setText(t);b.setAllCaps(false);b.setTextColor(IVORY);b.setTextSize(13);b.setMinHeight(0);b.setMinimumHeight(0);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(8),dp(4),dp(8),dp(4));b.setBackground(bg(PANEL,0xff52647a,7));b.setOnClickListener(v->r.run());return b;}
-    void addButton(LinearLayout l,String t,Runnable r){Button b=button(t,r);if(l==actions){addAction(b);return;}LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(3),0,0);l.addView(b,p);}
-    void addAction(View b){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(dp(2),0,dp(2),0);actions.addView(b,lp);}
+    // Table controls are keyed by semantic action, not translated text or
+    // render epoch. Keep the same accessibility node while an action exists.
+    final Map<String,Button> actionCache=new HashMap<>();
+    final ArrayList<View> desiredActions=new ArrayList<>();
+    LinearLayout replayActions;
+    Button actionButton(String key,String text,Runnable run){
+        Button b=actionCache.get(key);
+        if(b==null){
+            b=button(text,run);b.setTag("action-"+key);b.setMaxLines(2);
+            b.setPadding(dp(3),0,dp(3),0);
+            b.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            actionCache.put(key,b);
+        }else{
+            if(!text.contentEquals(b.getText()))b.setText(text);
+            b.setOnClickListener(v->run.run());
+        }
+        // Callers explicitly set enabled state for conditional actions.
+        return b;
+    }
+    void addButton(String key,String text,Runnable run){
+        Button b=actionButton(key,text,run);b.setEnabled(true);addAction(b);
+    }
+    void addAction(View b){desiredActions.add(b);}
+    void finishActions(){
+        // Remove obsolete children before inserting new ones. Existing
+        // controls that merely shift index are never detached.
+        for(int i=actions.getChildCount()-1;i>=0;i--)
+            if(!desiredActions.contains(actions.getChildAt(i)))actions.removeViewAt(i);
+        for(int i=0;i<desiredActions.size();i++){
+            View v=desiredActions.get(i);
+            if(actions.indexOfChild(v)==i)continue;
+            if(v.getParent()==actions)actions.removeView(v);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,v==replayActions?1.4f:1f);
+            if(v!=replayActions)lp.setMargins(dp(2),0,dp(2),0);
+            actions.addView(v,i,lp);
+        }
+        actions.setVisibility(desiredActions.isEmpty()?View.GONE:View.VISIBLE);
+    }
+    void renderReplayActions(){
+        backButton=actionButton("back","◀",this::rewind);
+        backButton.setContentDescription(tr("step_back","Назад"));
+        backButton.setEnabled(!competitive&&!path.isEmpty());
+        nextButton=actionButton("forward","▶",this::forward);
+        nextButton.setContentDescription(tr("step_forward","Вперёд"));
+        nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));
+        Button resume=actionButton("resume","▷",()->{paused=false;hold=false;render();schedule();});
+        resume.setContentDescription(tr("resume","Продолжить"));
+        resume.setEnabled(!busy&&!auto&&paused&&!done());
+        if(replayActions==null){
+            replayActions=new LinearLayout(this);
+            if(!competitive){
+                replayActions.addView(backButton,new LinearLayout.LayoutParams(0,-1,1));
+                replayActions.addView(nextButton,new LinearLayout.LayoutParams(0,-1,1));
+            }
+            replayActions.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
+        }
+        if(!competitive||paused)addAction(replayActions);
+    }
     Button toolbarIcon(int kind,String description,Runnable action){
         Button b=button("",action);b.setContentDescription(description);b.setTooltipText(description);b.setPadding(0,0,0,0);
         android.graphics.drawable.Drawable icon=new ToolbarGlyph(kind,GOLD);icon.setBounds(0,0,dp(26),dp(26));
@@ -192,6 +248,14 @@ public final class TableActivity extends Activity {
         }
     }
     LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+    void readCardAppearance(android.content.SharedPreferences p){
+        String o=p.getString("suits","0123");
+        if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)
+            for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
+        grouped=p.getBoolean("grouped",true);
+        rankMode=Math.max(0,Math.min(2,p.getInt("rankMode",p.getBoolean("ascending",false)?1:0)));
+        four=p.getBoolean("four",true);
+    }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         competitive=getIntent().getBooleanExtra("competitive",true);
@@ -206,8 +270,7 @@ public final class TableActivity extends Activity {
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         android.content.SharedPreferences p=getSharedPreferences("table",0);
-        String o=p.getString("suits","0123");if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
-        grouped=p.getBoolean("grouped",true);rankMode=p.getInt("rankMode",p.getBoolean("ascending",false)?1:0);four=p.getBoolean("four",true);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);autoSpeed=Math.max(0,Math.min(2,p.getInt("auto_speed",1)));
+        readCardAppearance(p);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);autoSpeed=Math.max(0,Math.min(2,p.getInt("auto_speed",1)));
         sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));pinAnalysis=p.getBoolean("pin_analysis",false);
         LinearLayout root=vertical();root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
         if(Build.VERSION.SDK_INT>=30){
@@ -418,7 +481,7 @@ public final class TableActivity extends Activity {
     void render(){
         if(model==null)return;
         heading.setText((competitive?profileName()+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);heading.setMaxLines(2);heading.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        actions.removeAllViews();
+        desiredActions.clear();
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
         ArrayList<Integer> cards=sorted(own,model.optJSONArray("order"));
@@ -429,19 +492,19 @@ public final class TableActivity extends Activity {
             status.setText(busy?tr("thinking","Расчёт хода…"):next()==0?tr("your_bid","Ваше слово")+" · "+bidName(model.optInt("bid",-1)):player(next())+" · "+tr("auction","Торговля"));
             detail.setText(profileName()+" · "+tr("auction","Торговля")+"\n"+tr("current_bid","Старшая заявка")+": "+bidName(model.optInt("bid",-1))+"\n"+tr("first_hand","Первая рука")+": "+player(leader));
             if(next()==0&&!busy){
-                addButton(actions,tr("make_bid","Сделать заявку"),this::chooseContract);
+                addButton("make_bid",tr("make_bid","Сделать заявку"),this::chooseContract);
                 int high=model.optInt("bid",-1);
-                if(high>=0&&allowed(high))addButton(actions,bidName(high)+" "+tr("here","здесь"),()->say(high));
-                addButton(actions,tr("pass","Пас"),()->say(-1));
+                if(high>=0&&allowed(high))addButton("match_bid",bidName(high)+" "+tr("here","здесь"),()->say(high));
+                addButton("pass",tr("pass","Пас"),()->say(-1));
             }
         }else if(auctionMode()&&phase()==3){
             status.setText(tr("declare","Закажите игру"));
             detail.setText(tr("minimum_bid","Не ниже")+": "+bidName(model.optInt("bid"))+"\n"+tr("discard","Снос")+": "+names(discard));
-            addButton(actions,tr("declare_contract","Заказать контракт"),this::chooseContract);
+            addButton("declare_contract",tr("declare_contract","Заказать контракт"),this::chooseContract);
         }else if(auctionMode()&&phase()==4){
             status.setText(next()==0?tr("your_defence","Вист или пас?"):player(next())+" · "+tr("defence","Защита"));
             detail.setText(player(declarer())+" · "+tr("declarer","Разыгрывающий")+"\n"+tr("closed_whist","Вист втемную"));
-            if(next()==0&&!busy){addButton(actions,tr("whist","Вист"),()->whist(1));addButton(actions,tr("whist_pass","Пас на висте"),()->whist(0));}
+            if(next()==0&&!busy){addButton("whist",tr("whist","Вист"),()->whist(1));addButton("whist_pass",tr("whist_pass","Пас на висте"),()->whist(0));}
         }else if(competitive&&done()){
             recordCompetitive();
             if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
@@ -453,18 +516,18 @@ public final class TableActivity extends Activity {
             if(l!=null){JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain");
                 for(int i=0;i<3;i++)result.append(player(i)).append(": +").append(p.optInt(i)).append(" / +").append(m.optInt(i)).append('\n');}
             detail.setText(result.toString());
-            addButton(actions,tr("new_deal","Следующая раздача"),()->fresh(true));
-            addButton(actions,tr("history","История ходов"),this::history);
+            addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
+            addButton("history",tr("history","История ходов"),this::history);
         }else if(!competitive&&!practiceAuction&&mode<0){
             status.setText(tr("choose_prompt","Выберите контракт. Вы — разыгрывающий."));
             detail.setText(tr("fixed","Учебная раздача без торговли. Выберите игру, затем получите прикуп."));
-            addButton(actions,tr("choose_button","Выбрать контракт"),this::chooseContract);
-            addButton(actions,tr("auction","Торговля"),()->startPracticeAuction(false));
-            addButton(actions,tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));
+            addButton("choose_button",tr("choose_button","Выбрать контракт"),this::chooseContract);
+            addButton("auction",tr("auction","Торговля"),()->startPracticeAuction(false));
+            addButton("practice_pass",tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
-            Button confirm=button(tr("confirm_discard","Подтвердить снос"),()->{if(Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(Long.bitCount(selected)==2);addAction(confirm);
+            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&Long.bitCount(selected)==2);addAction(confirm);
         }else{
             if(done()){
                 int n=model.optJSONArray("tricks").optInt(0);
@@ -479,25 +542,21 @@ public final class TableActivity extends Activity {
                 }
                 auto=false;busy=false;hold=false;
                 detail.setText(tr("deal_result","Результат раздачи")+"\n"+status.getText());
-                addButton(actions,tr("new_deal","Следующая раздача"),()->fresh(true));
+                addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             }else{
                 status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("hold","Взятка завершена"):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
-                if(hold&&!auto)addButton(actions,tr("continue","Продолжить"),()->{hold=false;render();schedule();});
+                if(hold&&!auto)addButton("continue",tr("continue","Продолжить"),()->{hold=false;render();schedule();});
                 if(!competitive){
-                    autoButton=button(auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{
+                    autoButton=actionButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{
                         boolean start=!auto;epoch++;handler.removeCallbacksAndMessages(null);busy=false;hold=false;
                         auto=start;paused=!start;if(start)usedAuto=true;render();schedule();
-                    });addAction(autoButton);
+                    });autoButton.setEnabled(true);addAction(autoButton);
                 }
             }
-            LinearLayout arrows=new LinearLayout(this);if(!competitive||paused)actions.addView(arrows,new LinearLayout.LayoutParams(0,-1,1.4f));
-            backButton=button("◀",()->rewind());backButton.setContentDescription(tr("step_back","Назад"));backButton.setEnabled(!competitive&&!path.isEmpty());if(!competitive)arrows.addView(backButton,new LinearLayout.LayoutParams(0,-1,1));
-            nextButton=button("▶",this::forward);nextButton.setContentDescription(tr("step_forward","Вперёд"));nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));if(!competitive)arrows.addView(nextButton,new LinearLayout.LayoutParams(0,-1,1));
-            Button resume=button("▷",()->{paused=false;hold=false;render();schedule();});resume.setContentDescription(tr("resume","Продолжить"));resume.setEnabled(!busy&&!auto&&paused&&!done());arrows.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
-            addButton(actions,tr("history","История ходов"),this::history);
+            renderReplayActions();
+            addButton("history",tr("history","История ходов"),this::history);
         }
-        actions.setVisibility(actions.getChildCount()==0?View.GONE:View.VISIBLE);
-        for(int i=0;i<actions.getChildCount();i++){View v=actions.getChildAt(i);if(v instanceof Button){Button b=(Button)v;b.setMaxLines(2);b.setPadding(dp(3),0,dp(3),0);b.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);}}
+        finishActions();
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     private Button contractCell(String name,int color,Runnable action){
@@ -601,7 +660,8 @@ public final class TableActivity extends Activity {
                 int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
-                    if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
+                    if(count==1&&exact)text.append(tr("one_possible_world","Возможных раскладов: 1")).append(" · ").append(tr("exact_worlds","Все допустимые расклады (точный перебор)")).append("\n\n");
+                    else if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
                     JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
                     if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
                     else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
@@ -668,6 +728,7 @@ public final class TableActivity extends Activity {
         super.onResume();foreground=true;
         // The other mode may have changed shared appearance or speed settings.
         android.content.SharedPreferences prefs=getSharedPreferences("table",0);
+        readCardAppearance(prefs);
         samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
         trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
