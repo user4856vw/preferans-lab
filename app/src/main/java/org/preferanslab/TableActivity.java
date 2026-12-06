@@ -652,8 +652,8 @@ public final class TableActivity extends Activity {
             addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             addButton("history",tr("history","История ходов"),this::history);
         }else if(!competitive&&!practiceAuction&&mode<0){
-            status.setText(tr("choose_prompt","Выберите контракт. Вы — разыгрывающий."));
-            detail.setText(tr("fixed","Учебная раздача без торговли. Выберите игру, затем получите прикуп."));
+            status.setText(tr("practice_choose_prompt","Выберите режим тренировки."));
+            detail.setText(tr("practice_choose_detail","Выбрать контракт — игра без торговли, вы разыгрывающий.\nТорговля — обычный аукцион.\nПас / Распасовка — тренировка распасовки без торговли."));
             addButton("choose_button",tr("choose_button","Выбрать контракт"),this::chooseContract);
             addButton("auction",tr("auction","Торговля"),()->startPracticeAuction(false));
             addButton("practice_pass",tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));

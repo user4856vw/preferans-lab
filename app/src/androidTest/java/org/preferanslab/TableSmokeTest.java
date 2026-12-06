@@ -298,6 +298,8 @@ public class TableSmokeTest {
         proof(c,"14-training-mode");
         toolbar("Настройки").click();
         selectSetting("settings_budget",R.id.settings_budget,"Углублённый анализ",2);
+        UiScrollable budgetScroll=new UiScrollable(new UiSelector().resourceId(PKG+":id/settings_scroll"));
+        assertTrue("Analysis budget explanation not reachable",budgetScroll.scrollIntoView(new UiSelector().textContains("128 случайных")));
         assertNotNull("Analysis budget explanation missing",device.wait(Until.findObject(By.pkg(PKG).textContains("128 случайных")),10000));
         proof(c,"19-analysis-depth");
         selectSetting("settings_speed",R.id.settings_speed,"Медленно",2);
@@ -341,7 +343,17 @@ public class TableSmokeTest {
         String ledgerBefore=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Торговля").click();text("Сделать заявку");
+        text("Учебный стол").click();text("Торговля");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse(t.auctionMode());assertTrue(t.mode<0);
+            assertEquals("Выберите режим тренировки.",t.status.getText().toString());
+            String prompt=t.detail.getText().toString();
+            for(String option:new String[]{"Выбрать контракт — игра без торговли","Торговля — обычный аукцион","Пас / Распасовка — тренировка распасовки"})assertTrue(prompt.contains(option));
+            for(String action:new String[]{"Выбрать контракт","Торговля","Пас / Распасовка"})assertNotNull(findCell(t.actions,action));
+        });
+        toolbar("Подсказка").click();
+        assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textContains("Торговля — обычный аукцион")),10000));closeDialog();
+        text("Торговля").click();text("Сделать заявку");
         toolbar("Подсказка").click();
         assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемая заявка")),15000));
         closeDialog();text("Сделать заявку").click();selectContract("6 ♠");
