@@ -1,6 +1,7 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'org.preferanslab'
+    buildFeatures { buildConfig true }
     compileSdk 35
     ndkVersion '27.2.12479018'
     defaultConfig {
@@ -10,6 +11,9 @@ android {
         targetSdk 35
         versionCode 9
         versionName '0.4.2'
+        def revision = System.getenv('GITHUB_SHA') ?: 'local-unidentified'
+        if (!(revision == 'local-unidentified' || revision ==~ /[0-9a-f]{40}/)) revision = 'local-unidentified'
+        buildConfigField 'String', 'SOURCE_REVISION', '"' + revision + '"'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
         externalNativeBuild { cmake { cppFlags '-std=c++20' } }
     }

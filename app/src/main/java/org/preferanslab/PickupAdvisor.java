@@ -246,5 +246,11 @@ final class PickupAdvisor {
         text.append("Доли в выборке — не откалиброванные вероятности и не гарантия результата. Выбор по доле выполнений, при равенстве — меньший уровень; не денежная оптимизация. ");
         text.append("Для другого сноса выберите карты сами. Подтверждение и заказ остаются за вами.");
         table.detail.setText(SuitGlyph.text(text.toString()));
+        try{
+            table.logAdvice(table.selecting()?"pickup":"declaration",new JSONObject().put("recommendedDiscard",recommended)
+                .put("recommendedBid",recommendedBid).put("required",shown.required).put("allowedBidMask",shown.allowed)
+                .put("twelve",shown.twelve).put("result",result));
+            table.saveSession();
+        }catch(JSONException e){android.util.Log.e("PreferansLab","Pickup audit record failed",e);}
     }
 }

@@ -18,7 +18,7 @@ inline std::string json(const TableDeal& deal,const std::array<Mask,seats>& play
     std::ostringstream o;
     auto hands=[&](const auto& a){o<<'['<<a[0]<<','<<a[1]<<','<<a[2]<<']';};
     o<<"{\"original\":";hands(deal.hands);o<<",\"after\":";hands(played);
-    o<<",\"talon\":"<<deal.talon<<",\"discard\":"<<discard
+    o<<",\"talon\":"<<deal.talon<<",\"talonOrder\":["<<deal.own_order.at(10)<<','<<deal.own_order.at(11)<<']'<<",\"discard\":"<<discard
      <<",\"unplayed\":"<<(unplayed?"true":"false")<<'}';
     return o.str();
 }

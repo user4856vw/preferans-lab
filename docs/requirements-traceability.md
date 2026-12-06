@@ -13,7 +13,8 @@ Revision 2, 2026-12-06. Product acceptance is coverage AND correctness AND strat
 | K08 | Surrender / without-three if legal | absent | source specification, legal transitions, accounting, advice |
 | G01 | Presentation and lifecycle | round3 emulator accepted e474396; Xiaomi clipping observed; round4 failed | header correction verified 47692113659; physical phone acceptance |
 | G02 | Replay, branching, orientation, in-flight work | round3 regressions passed | retain all; actual pickup request continuity and cancellation |
-| G04 | Completed deal review: all 32 cards, both distributions, no overlap, unplayed competitive setting, read-only score | DealReview and review-only JNI | normal/large text geometry, terminal gate, frozen policy and ledger tests pending CI; phone acceptance |
+| G05 | Complete terminal regression export; no hidden distribution in live export | DealExport v1, accepted human advice log | terminal/partial/export identity and ledger assertions pending CI; independent explicit-deal fixture importer pending |
+| G04 | Completed deal review: all 32 cards, both distributions, no overlap, unplayed competitive setting, read-only score | DealReview and review-only JNI | CI 47696412373 and 47696412432 passed; phone acceptance |
 | G03 | Correct card identity/order/touch | adversarial matrix passed e474396 | retain regression; all device sizes not exhaustive |
 | R01 | Supported conventions exactly defined | restricted Sochi/Rostov/Leningrad | complete rule scope; additional named variants per convention audit |
 | R02 | Complete ledger/session/closure/reopen | restricted three-seat ledger/session | final pulya, four-seat rules, variants, migration |

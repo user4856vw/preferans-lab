@@ -386,6 +386,7 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.done());assertTrue(t.raspas());assertFalse(t.auto);assertEquals(30,t.path.size());
             assertNotNull(t.review.distribution);assertEquals(0,t.review.distribution.optLong("discard"));assertReviewGeometry(t);
+            assertPlayedExport(t);
             JSONArray tricks=t.model.optJSONArray("tricks");assertEquals(10,tricks.optInt(0)+tricks.optInt(1)+tricks.optInt(2));
             assertTrue(t.backButton.isEnabled());
             assertEquals("Live advice defects",Collections.emptyList(),defects);
@@ -876,6 +877,7 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(completed,t.path);assertTrue(t.done());assertFalse(t.auto);
             assertNotNull(t.review.distribution);assertReviewGeometry(t);
+            assertPlayedExport(t);
         });
         // Deterministic stress on the actual recorded path: every ply, three
         // complete rewind/replay cycles. No stochastic solver work or sleeps.
@@ -1585,6 +1587,7 @@ public class TableSmokeTest {
             }catch(IllegalArgumentException expected){}
             t.defence.addAll(Arrays.asList(0,0));t.load();assertTrue(t.done());assertTrue(t.model.optBoolean("unplayed"));
             assertNull(t.review.distribution);assertFalse(t.model.has("original"));
+            assertFalse(t.shareText().contains(DealExport.SCHEMA));assertFalse(t.shareText().contains("originalHands"));
             try{
                 TableActivity.profileReview(t.seed,t.analysis,0,t.ints(t.auction),t.discard,0,t.ints(t.defence),new int[0],0,0,new int[3],false);
                 fail("Disallowed unplayed review exposed cards");
@@ -1610,8 +1613,23 @@ public class TableSmokeTest {
             t.seed=2026120604L;t.analysis=124;t.leader=0;
             t.auction.clear();t.auction.addAll(Arrays.asList(0,-1,-1));t.defence.clear();t.path.clear();t.declared=-1;t.discard=t.selected=0;t.load();
             long own=t.model.optLong("own"),first=Long.lowestOneBit(own);
+            t.logSimpleAdvice("fixture-test",0,"Recorded pre-declaration test observation");
             t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;
             t.defence.addAll(Arrays.asList(0,0));t.load();assertTrue(t.done());assertNotNull(t.review.distribution);
+            try{
+                JSONObject fixture=DealExport.fixture(t);
+                assertEquals(DealExport.SCHEMA,fixture.getString("schema"));
+                assertEquals(3,fixture.getJSONArray("originalHands").length());
+                assertEquals(3,fixture.getJSONArray("playingHands").length());
+                assertEquals(2,fixture.getJSONArray("talonOrder").length());
+                assertEquals(t.discard,fixture.getLong("discard"));
+                assertEquals(0,fixture.getJSONArray("auction").getJSONObject(0).getInt("seat"));
+                assertEquals(1,fixture.getJSONArray("defence").getJSONObject(0).getInt("seat"));
+                assertEquals(2,fixture.getJSONArray("ledgerBefore").getJSONObject(0).getInt("pool"));
+                assertEquals(4,fixture.getJSONArray("ledgerAfter").getJSONObject(0).getInt("pool"));
+                assertEquals(1,fixture.getJSONArray("recommendations").length());
+                assertFalse(fixture.has("seed"));assertTrue(t.shareText().contains(fixture.toString()));
+            }catch(JSONException e){throw new AssertionError(e);}
             assertFalse(t.model.has("original"));assertFalse(t.model.has("after"));
             settled[0]=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
             t.rewind();t.forward();t.replayCard(0);
@@ -1633,6 +1651,29 @@ public class TableSmokeTest {
                 proof(c,"31-review-"+portrait+"-"+original);
             }
         }
+    }
+
+    private void assertPlayedExport(TableActivity t){
+        try{
+            JSONObject f=DealExport.fixture(t);
+            JSONArray play=f.getJSONArray("play");
+            assertEquals(30,play.length());
+            long used=0;int lead=t.leader;
+            JSONArray hands=f.getJSONArray("playingHands");
+            for(int i=0;i<30;i++){
+                JSONObject a=play.getJSONObject(i);
+                int card=a.getInt("card"),seat=a.getInt("seat");
+                assertEquals(t.path.get(i).intValue(),card);assertEquals(i/3+1,a.getInt("trick"));
+                long bit=1L<<card;assertEquals(0,used&bit);used|=bit;
+                assertTrue((hands.getLong(seat)&bit)!=0);
+                if(i==0)assertEquals(lead,seat);
+                if(i%3>0)assertEquals((play.getJSONObject(i-1).getInt("seat")+1)%3,seat);
+            }
+            assertEquals(30,Long.bitCount(used));
+            assertEquals(0xffffffffL,used|(t.raspas()?f.getLong("talon"):f.getLong("discard")));
+            assertTrue(t.shareText().contains(f.toString()));
+            assertFalse(f.has("seed"));
+        }catch(JSONException e){throw new AssertionError(e);}
     }
 
 }

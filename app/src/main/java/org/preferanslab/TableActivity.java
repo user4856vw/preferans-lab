@@ -95,6 +95,7 @@ public final class TableActivity extends Activity {
     void rememberAdvice(int card,String message){
         if(!humanDecision()||card<0||card>=32||(model.optLong("legal")&(1L<<card))==0)throw new IllegalStateException("illegal or stale recommendation");
         adviceKey=decisionKey();adviceCard=card;adviceText=message;presentAdvice();
+        logSimpleAdvice("card",card,message);
     }
     boolean forcedAdvice(){
         long legal=model.optLong("legal");
@@ -197,13 +198,39 @@ public final class TableActivity extends Activity {
     void showStats(){
         new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show();
     }
+    JSONArray adviceLog=new JSONArray();
+    boolean adviceLogTruncated=false;
+    void logAdvice(String kind,JSONObject payload){
+        if(model==null||done())return;
+        try{
+            JSONObject row=new JSONObject().put("kind",kind).put("phase",phase())
+                .put("seat",0).put("auctionPrefix",new JSONArray(auction)).put("defencePrefix",new JSONArray(defence))
+                .put("playPrefix",new JSONArray(path)).put("selected",selected).put("confirmedDiscard",discard)
+                .put("declared",declared).put("samples",samples).put("openMisere",open)
+                .put("payload",payload);
+            // Re-rendering a pinned panel is not another distinct observation.
+            String value=row.toString();
+            for(int i=adviceLog.length()-1;i>=0;i--)if(value.equals(adviceLog.optJSONObject(i).toString()))return;
+            if(adviceLog.length()>=256){adviceLogTruncated=true;return;}
+            adviceLog.put(row);
+        }catch(JSONException e){android.util.Log.e("PreferansLab","Advice audit record failed",e);}
+    }
+    void logSimpleAdvice(String kind,int recommendation,String explanation){
+        try{logAdvice(kind,new JSONObject().put("recommendation",recommendation).put("explanation",explanation));}
+        catch(JSONException e){android.util.Log.e("PreferansLab","Advice audit record failed",e);}
+    }
     String shareText(){
         if(model==null)return "";
-        // Export only public player-view information, never RNG seeds,
+        if(done()&&review.distribution!=null){
+            try{return DealExport.text(this);}
+            catch(JSONException e){android.util.Log.e("PreferansLab","Complete export failed",e);return "Ошибка полного экспорта: "+e.getMessage();}
+        }
+        // Live or concealed terminal export: only public player-view information, never RNG seeds,
         // unrevealed cards, private session JSON or hidden deal state.
         StringBuilder text=new StringBuilder("Preferans Lab · "+(competitive?profileName():tr("practice_mode","Тренировка"))+"\n"+contract()+" · "+tr("deal","Раздача")+" "+dealNumber+"\n");
         text.append(tr("you","Вы")).append(": ").append(names(model.optLong("own"))).append('\n');
         long publicTalon=model.optLong("talon");if(publicTalon!=0&&phase()!=0)text.append(tr("talon","Прикуп")).append(": ").append(names(publicTalon)).append('\n');
+        if(done())text.append("Неполный экспорт: расклад не раскрыт.\n");
         if(!auction.isEmpty()){text.append(tr("auction","Торговля")).append(": ");for(int bid:auction)text.append(bidName(bid)).append(" · ");text.append('\n');}
         for(int i=0;i<path.size();i++){if(i%3==0)text.append(i/3+1).append(". ");text.append(cardName(path.get(i))).append(' ');if(i%3==2)text.append('\n');}
         return text.toString();
@@ -237,6 +264,7 @@ public final class TableActivity extends Activity {
             if(!allowed(advice))throw new IllegalStateException("illegal bidding advice");
             String choice=phase()==4?(advice==1?tr("whist","Вист"):tr("pass","Пас")):bidName(advice);
             detail.setText(tr("bid_recommended","Рекомендуемая заявка")+": "+choice+"\n\n"+tr("bid_heuristic","Предварительная эвристика по собственной руке; не оценка вероятности и не оптимальная стратегия."));
+            logSimpleAdvice(phase()==4?"whist":"auction",advice,detail.getText().toString());
             usedHint=true;saveSession();
         }catch(Exception e){detail.setText(tr("error","Ошибка")+": "+e.getMessage());}
     }
@@ -425,6 +453,7 @@ public final class TableActivity extends Activity {
             else if(mode!=5&&model.optJSONObject("settlement")!=null&&model.optJSONObject("settlement").optJSONArray("pool").optInt(declarer())>0)streak=0;
         }
         initialMountain=mountain.clone();
+        adviceLog=new JSONArray();adviceLogTruncated=false;
         dealNumber++;practiceAuction=false;auction.clear();defence.clear();declared=-1;
         seed=rng.nextLong();analysis=rng.nextLong();mode=-1;discard=selected=0;path.clear();branches.clear();detail.setText("");load();
     }
@@ -449,7 +478,7 @@ public final class TableActivity extends Activity {
         JSONObject j=new JSONObject();
         j.put("version",1).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
-         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto)
+         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
@@ -480,6 +509,10 @@ public final class TableActivity extends Activity {
             seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
             declared=j.getInt("declared");discard=j.getLong("discard");selected=j.getLong("selected");
             open=j.getBoolean("open");revealUnplayed=j.optBoolean("revealUnplayed",false);finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
+            adviceLog=j.optJSONArray("adviceLog");if(adviceLog==null)adviceLog=new JSONArray();
+            if(adviceLog.length()>256)throw new JSONException("invalid advice log");
+            for(int i=0;i<adviceLog.length();i++)if(adviceLog.optJSONObject(i)==null)throw new JSONException("invalid advice entry");
+            adviceLogTruncated=j.optBoolean("adviceLogTruncated",false);
             if(leader<0||leader>2||dealNumber<1||selected<0||selected>0xffffffffL||Long.bitCount(selected)>2)throw new JSONException("invalid snapshot");
             readList(j.getJSONArray("auction"),auction,60,-1,25);readList(j.getJSONArray("defence"),defence,2,0,1);readList(j.getJSONArray("path"),path,30,0,31);
             readTotals(j.getJSONArray("pool"),pool);readTotals(j.getJSONArray("mountain"),mountain);
@@ -765,7 +798,9 @@ public final class TableActivity extends Activity {
                     JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
                     if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
                     else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
-                    try{rememberAdvice(c,text.toString());LabStats.increment(this,"training/closed/analyses");schedule();}
+                    try{rememberAdvice(c,text.toString());
+                        logAdvice("card-estimates",new JSONObject().put("recommendation",c).put("worlds",count).put("exact",exact).put("estimates",a));
+                        saveSession();LabStats.increment(this,"training/closed/analyses");schedule();}
                     catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
                 }
             });
