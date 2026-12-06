@@ -21,8 +21,11 @@ import org.json.*;
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private static final String PKG="org.preferanslab";
-    private void launchHome(Intent launch) throws Exception {
+    @org.junit.After public void releaseOrientation() throws Exception {device.setOrientationNatural();device.unfreezeRotation();}
+    private void launchHome(Intent launch) throws Exception {launchHome(launch,true);}
+    private void launchHome(Intent launch,boolean landscape) throws Exception {
         device.wakeUp();
+        if(landscape)device.setOrientationLeft();else device.setOrientationNatural();
         device.executeShellCommand("wm dismiss-keyguard");
         Activity home=InstrumentationRegistry.getInstrumentation().startActivitySync(launch);
         assertTrue("Unexpected launch activity: "+home,home instanceof HomeActivity);
@@ -79,7 +82,7 @@ public class TableSmokeTest {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch,false);
         text("Учебный стол");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             HomeActivity home=null;
@@ -675,10 +678,41 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(completed,t.path);assertTrue(t.done());assertFalse(t.auto);
         });
-        // Back to the opening, then choose a genuinely different legal card.
+        // Deterministic stress on the actual recorded path: every ply, three
+        // complete rewind/replay cycles. No stochastic solver work or sleeps.
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();
-            for(int i=0;i<30;i++){assertTrue(t.backButton.isEnabled());assertTrue(t.backButton.performClick());}
+            TableActivity t=activeTable();String[] states=new String[31];
+            states[30]=t.model.toString();
+            for(int i=29;i>=0;i--){
+                assertTrue(t.backButton.isEnabled());assertTrue(t.backButton.performClick());
+                assertEquals(completed.subList(0,i),t.path);states[i]=t.model.toString();
+            }
+            for(int cycle=0;cycle<3;cycle++){
+                for(int i=1;i<=30;i++){
+                    assertTrue(t.nextButton.isEnabled());assertTrue(t.nextButton.performClick());
+                    assertEquals(completed.subList(0,i),t.path);assertEquals("forward state "+i,states[i],t.model.toString());
+                }
+                for(int i=29;i>=0;i--){
+                    assertTrue(t.backButton.isEnabled());assertTrue(t.backButton.performClick());
+                    assertEquals(completed.subList(0,i),t.path);assertEquals("back state "+i,states[i],t.model.toString());
+                }
+            }
+            // Add two alternative opening branches without letting autoplay
+            // schedule extra work. Verify every recorded alternative by replay.
+            long other=t.model.optLong("legal")&~(1L<<completed.get(0));
+            assertTrue(Long.bitCount(other)>=2);
+            LinkedHashMap<Integer,String> variants=new LinkedHashMap<>();
+            variants.put(completed.get(0),states[1]);
+            for(int j=0;j<2;j++){
+                int card=Long.numberOfTrailingZeros(other);other&=other-1;
+                t.append(card);variants.put(card,t.model.toString());t.rewind();
+                assertEquals(states[0],t.model.toString());
+            }
+            assertEquals(variants.keySet(),t.branches.get("[]"));
+            for(Map.Entry<Integer,String> v:variants.entrySet()){
+                t.replayCard(v.getKey());assertEquals(v.getValue(),t.model.toString());t.rewind();
+            }
+            assertEquals(states[0],t.model.toString());
         });
         // Android has to perform an actual layout pass before a touch on
         // the restored opening. Do not waive visibility assertions.
@@ -789,4 +823,125 @@ public class TableSmokeTest {
         });
         proof(c,"18-twelve-card-discard-pinned");
     }
+    private void rotateTable(boolean portrait,TableActivity identity) throws Exception {
+        if(portrait)device.setOrientationNatural();else device.setOrientationLeft();
+        long until=android.os.SystemClock.elapsedRealtime()+15000;
+        boolean ready=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            final boolean[] matched={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertSame("rotation recreated the live table",identity,t);
+                matched[0]=t.portraitLayout==portrait&&!t.tableRoot.isLayoutRequested()&&
+                    (portrait?t.tableRoot.getHeight()>t.tableRoot.getWidth():t.tableRoot.getWidth()>t.tableRoot.getHeight());
+            });
+            if(matched[0]){ready=true;break;}Thread.sleep(50);
+        }
+        assertTrue("orientation/layout not applied",ready);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+    }
+    private void assertResponsiveTable(TableActivity t,boolean portrait){
+        assertEquals(portrait,t.portraitLayout);
+        assertTrue(t.board.getWidth()>0&&t.board.getHeight()>=t.dp(100));
+        assertEquals(portrait?View.VISIBLE:View.GONE,t.toolRow.getVisibility());
+        List<Button> tools=new ArrayList<>();collectButtons(t.tableBar,tools);collectButtons(t.toolRow,tools);
+        assertEquals(8,tools.size());
+        for(Button b:tools){
+            Rect r=new Rect();assertTrue("toolbar control hidden",b.getGlobalVisibleRect(r));
+            assertEquals(b.getWidth(),r.width());assertEquals(b.getHeight(),r.height());
+            if(b.getText().length()>0)assertTextFits(b);
+        }
+        assertTextFits(t.heading);
+        ArrayList<Rect> bounds=new ArrayList<>();ArrayList<Integer> ids=new ArrayList<>();
+        for(int i=0;i<t.hand.getChildCount();i++){
+            View v=t.hand.getChildAt(i);Rect r=new Rect();assertTrue(v.getGlobalVisibleRect(r));
+            assertEquals(v.getWidth(),r.width());assertEquals(v.getHeight(),r.height());
+            assertTrue("card too narrow",v.getWidth()>=t.dp(portrait?32:20));
+            for(Rect prev:bounds)assertFalse("cards overlap",Rect.intersects(prev,r));
+            bounds.add(r);ids.add(((TableActivity.CardButton)v).card);
+        }
+        assertEquals(t.sorted(t.model.optLong("own"),t.model.optJSONArray("order")),ids);
+        if(portrait&&ids.size()==12)assertTrue("12 card hand must wrap",bounds.get(0).top<bounds.get(11).top);
+        if(!portrait&&ids.size()>1)assertEquals(bounds.get(0).top,bounds.get(bounds.size()-1).top);
+        if(t.pinAnalysis){
+            Rect panel=new Rect();assertTrue(t.side.getGlobalVisibleRect(panel));
+            assertEquals(t.side.getWidth(),panel.width());assertEquals(t.side.getHeight(),panel.height());
+        }
+    }
+    @Test public void responsiveRotationPreservesPosition() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Выбрать контракт");
+        final TableActivity[] activity=new TableActivity[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();activity[0]=t;t.seed=2026120603L;t.analysis=123;t.leader=0;t.load();
+        });
+        text("Выбрать контракт").click();selectContract("7 ♦");text("Подтвердить снос");
+        final String[] state=new String[1];final long[] selection=new long[1];final Map<Integer,View> views=new HashMap<>();
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.selecting());assertEquals(12,t.hand.getChildCount());
+            int card=((TableActivity.CardButton)t.hand.getChildAt(0)).card;clickCurrentCard(t,card);
+            selection[0]=t.selected;state[0]=tableStateOnMain(t);t.applyPanelPreference(true);
+            for(int i=0;i<t.hand.getChildCount();i++){View v=t.hand.getChildAt(i);views.put(((TableActivity.CardButton)v).card,v);}
+        });
+        for(boolean portrait:new boolean[]{true,false,true}){
+            rotateTable(portrait,activity[0]);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(state[0],tableStateOnMain(t));assertEquals(selection[0],t.selected);
+                assertResponsiveTable(t,portrait);
+                for(Map.Entry<Integer,View> v:views.entrySet())assertSame(v.getValue(),t.hand.findViewWithTag("card-"+v.getKey()));
+            });
+            proof(c,portrait?"21-portrait-discard-pinned":"22-landscape-discard-pinned");
+        }
+        // Select the second card by actual touch in the portrait second row.
+        final int[] point=new int[2];final int[] card=new int[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();View v=t.hand.getChildAt(11);card[0]=((TableActivity.CardButton)v).card;
+            v.getLocationOnScreen(point);point[0]+=v.getWidth()/2;point[1]+=v.getHeight()/2;
+        });
+        assertTrue(device.click(point[0],point[1]));device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(selection[0]|(1L<<card[0]),t.selected);
+        });
+        text("Подтвердить снос").click();
+        long until=android.os.SystemClock.elapsedRealtime()+90000;
+        boolean advised=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            final boolean[] ok={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->ok[0]=activeTable().currentAdvice()&&!activeTable().busy);
+            if(ok[0]){advised=true;break;}Thread.sleep(100);
+        }
+        assertTrue("pinned advice not computed",advised);
+        final String[] key=new String[1],advice=new String[1];final int[] recommendation=new int[1],epoch=new int[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.humanDecision());key[0]=t.decisionKey();advice[0]=t.adviceText;recommendation[0]=t.adviceCard;epoch[0]=t.epoch;
+        });
+        rotateTable(false,activity[0]);rotateTable(true,activity[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(key[0],t.decisionKey());assertEquals(epoch[0],t.epoch);
+            assertTrue(t.currentAdvice());assertEquals(advice[0],t.adviceText);assertEquals(recommendation[0],t.adviceCard);
+            assertResponsiveTable(t,true);
+            // Create a played prefix in a paused replay context; no timer or
+            // hidden allocation changes are involved.
+            t.paused=true;t.append(recommendation[0]);state[0]=tableStateOnMain(t);assertEquals(1,t.path.size());
+        });
+        rotateTable(false,activity[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(state[0],tableStateOnMain(t));assertTrue(t.paused);
+            t.rewind();assertTrue(t.currentAdvice());assertEquals(key[0],t.decisionKey());assertEquals(recommendation[0],t.adviceCard);
+            state[0]=tableStateOnMain(t);
+        });
+        rotateTable(true,activity[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(state[0],tableStateOnMain(t));assertTrue(t.paused);
+            assertTrue(t.currentAdvice());assertTrue(t.nextButton.isEnabled());assertTrue(t.nextButton.performClick());
+            assertEquals(Arrays.asList(recommendation[0]),t.path);
+            assertFalse(t.currentAdvice());assertResponsiveTable(t,true);
+        });
+        proof(c,"23-portrait-replay");
+    }
+
 }

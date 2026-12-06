@@ -213,18 +213,84 @@ public final class TableActivity extends Activity {
     }
     // Measure against the actual parent allocation, including insets and
     // pinned analysis. Never force a minimum width that overflows the hand.
+    // Reflow the existing table in place. Configuration changes must not
+    // invoke load(), fresh(), saveSession(), schedule() or alter the epoch.
+    LinearLayout tableRoot,tableBar,toolRow,tableContent,tableLeft,tableControls;
+    final ArrayList<View> tableTools=new ArrayList<>();
+    boolean portraitLayout;
+    void applyResponsiveLayout(){
+        if(tableRoot==null||side==null)return;
+        android.content.res.Configuration cfg=getResources().getConfiguration();
+        boolean portrait=cfg.orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        portraitLayout=portrait;
+        sideWidth=Math.max(164,Math.min(236,cfg.screenWidthDp/3));
+        for(View tool:tableTools){
+            LinearLayout parent=portrait?toolRow:tableBar;
+            if(tool.getParent()!=parent){
+                ((android.view.ViewGroup)tool.getParent()).removeView(tool);
+                parent.addView(tool,new LinearLayout.LayoutParams(portrait?0:dp(44),-1,portrait?1f:0f));
+            }
+        }
+        tableBar.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(dp(portrait?62:70),-1));
+        tableBar.getChildAt(1).setLayoutParams(new LinearLayout.LayoutParams(dp(portrait?140:158),-1));
+        toolRow.setVisibility(portrait?View.VISIBLE:View.GONE);
+        tableContent.setOrientation(portrait?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+        tableLeft.setLayoutParams(new LinearLayout.LayoutParams(portrait?-1:0,portrait?0:-1,1));
+        side.setLayoutParams(new LinearLayout.LayoutParams(portrait?-1:dp(sideWidth),portrait?dp(152):-1));
+        tableControls.setOrientation(portrait?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+        tableControls.setLayoutParams(new LinearLayout.LayoutParams(-1,portrait?-2:dp(44)));
+        status.setLayoutParams(new LinearLayout.LayoutParams(portrait?-1:0,portrait?dp(36):-1,portrait?0f:1f));
+        actions.setLayoutParams(new LinearLayout.LayoutParams(portrait?-1:0,portrait?dp(48):-1,portrait?0f:1.5f));
+        hand.setLayoutParams(new LinearLayout.LayoutParams(-1,portrait?-2:dp(88)));
+        tableRoot.requestLayout();
+        board.invalidate();
+    }
+    @Override public void onConfigurationChanged(android.content.res.Configuration config){
+        super.onConfigurationChanged(config);
+        applyResponsiveLayout();
+        tableRoot.requestApplyInsets();
+        // Contract dialog geometry is presentation only. Reopen with the
+        // new width; no bid or contract is committed by dismissal.
+        if(contractDialog!=null&&contractDialog.isShowing()){
+            final String key=decisionKey();
+            contractDialog.dismiss();
+            tableRoot.post(()->{if(!isDestroyed()&&key.equals(decisionKey()))chooseContract();});
+        }
+    }
     final class HandStrip extends LinearLayout {
         HandStrip(){super(TableActivity.this);setGravity(Gravity.CENTER);}
+        int columns=1,cardWidth,cardHeight,gap;
         @Override protected void onMeasure(int ws,int hs){
             int count=getChildCount();
             int available=Math.max(0,MeasureSpec.getSize(ws)-getPaddingLeft()-getPaddingRight());
-            int gap=count==0?0:Math.min(dp(1),available/(4*count));
-            int width=count==0?0:Math.min(dp(58),Math.max(0,available/count-2*gap));
-            for(int i=0;i<count;i++){
-                LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)getChildAt(i).getLayoutParams();
-                lp.width=width;lp.height=dp(80);lp.setMargins(gap,0,gap,0);
+            // Only tall layout wraps; preserve the verified landscape strip.
+            columns=Math.max(1,count);
+            if(portraitLayout&&count>1&&available/count<dp(42))
+                columns=(count+1)/2;
+            gap=Math.min(dp(1),available/(4*columns));
+            cardWidth=Math.min(dp(58),Math.max(0,available/columns-2*gap));
+            cardHeight=dp(portraitLayout&&columns<count?72:80);
+            int rows=count==0?1:(count+columns-1)/columns;
+            int desiredHeight=rows*(cardHeight+dp(4))+dp(4);
+            for(int i=0;i<count;i++)getChildAt(i).measure(
+                MeasureSpec.makeMeasureSpec(cardWidth,MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(cardHeight,MeasureSpec.EXACTLY));
+            setMeasuredDimension(resolveSize(available+getPaddingLeft()+getPaddingRight(),ws),
+                resolveSize(desiredHeight,hs));
+        }
+        @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
+            int count=getChildCount(),rows=count==0?1:(count+columns-1)/columns;
+            int y=Math.max(0,(getHeight()-rows*(cardHeight+dp(4))+dp(4))/2);
+            for(int row=0;row<rows;row++){
+                int n=Math.min(columns,count-row*columns);
+                int x=(getWidth()-n*(cardWidth+2*gap))/2+gap;
+                for(int j=0;j<n;j++){
+                    View v=getChildAt(row*columns+j);
+                    v.layout(x,y,x+cardWidth,y+cardHeight);
+                    x+=cardWidth+2*gap;
+                }
+                y+=cardHeight+dp(4);
             }
-            super.onMeasure(ws,hs);
         }
     }
     void renderHand(ArrayList<Integer> cards,long legal,boolean selecting,boolean turn){
@@ -272,7 +338,7 @@ public final class TableActivity extends Activity {
         android.content.SharedPreferences p=getSharedPreferences("table",0);
         readCardAppearance(p);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);autoSpeed=Math.max(0,Math.min(2,p.getInt("auto_speed",1)));
         sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));pinAnalysis=p.getBoolean("pin_analysis",false);
-        LinearLayout root=vertical();root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
+        LinearLayout root=vertical();tableRoot=root;root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
         if(Build.VERSION.SDK_INT>=30){
             root.setOnApplyWindowInsetsListener((v,insets)->{
                 Insets cutout=insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
@@ -284,7 +350,8 @@ public final class TableActivity extends Activity {
             root.post(()->{if(!isDestroyed()){WindowInsetsController c=root.getWindowInsetsController();if(c!=null){c.hide(WindowInsets.Type.systemBars());c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);}root.requestApplyInsets();}});
         }
         // Full-width toolbar independent of optional pinned panel.
-        LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
+        LinearLayout bar=new LinearLayout(this);tableBar=bar;bar.setGravity(Gravity.CENTER_VERTICAL);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
+        toolRow=new LinearLayout(this);toolRow.setGravity(Gravity.CENTER_VERTICAL);root.addView(toolRow,new LinearLayout.LayoutParams(-1,dp(44)));toolRow.setVisibility(View.GONE);
         Button home=button("‹ "+tr("menu","Меню"),()->finish());home.setPadding(dp(2),0,dp(2),0);home.setMaxLines(1);home.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);bar.addView(home,new LinearLayout.LayoutParams(dp(70),-1));
         LinearLayout toggle=new LinearLayout(this);toggle.setBackground(bg(PANEL,0xff52647a,9));bar.addView(toggle,new LinearLayout.LayoutParams(dp(158),-1));
         Button play=button(tr("play_mode","Игра"),()->switchMode(true));
@@ -306,10 +373,11 @@ public final class TableActivity extends Activity {
         bar.addView(toolbarIcon(ToolbarGlyph.STATS,tr("stats","Статистика"),this::showStats),new LinearLayout.LayoutParams(dp(44),-1));
         bar.addView(toolbarIcon(ToolbarGlyph.SHARE,tr("share","Поделиться"),this::sharePosition),new LinearLayout.LayoutParams(dp(44),-1));
         Button prefs=button("⚙",this::settings);prefs.setContentDescription(tr("settings","Настройки"));bar.addView(prefs,new LinearLayout.LayoutParams(dp(44),-1));
-        LinearLayout content=new LinearLayout(this);root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout left=vertical();left.setPadding(dp(6),0,dp(6),0);content.addView(left,new LinearLayout.LayoutParams(0,-1,1));
+        for(int i=3;i<bar.getChildCount();i++)tableTools.add(bar.getChildAt(i));
+        LinearLayout content=new LinearLayout(this);tableContent=content;root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout left=vertical();tableLeft=left;left.setPadding(dp(6),0,dp(6),0);content.addView(left,new LinearLayout.LayoutParams(0,-1,1));
         board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);left.addView(controls,new LinearLayout.LayoutParams(-1,dp(44)));
+        LinearLayout controls=new LinearLayout(this);tableControls=controls;controls.setGravity(Gravity.CENTER_VERTICAL);left.addView(controls,new LinearLayout.LayoutParams(-1,dp(44)));
         status=label("",14,IVORY);status.setGravity(Gravity.CENTER);status.setMaxLines(2);status.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         controls.addView(status,new LinearLayout.LayoutParams(0,-1,1));
         actions=new LinearLayout(this);controls.addView(actions,new LinearLayout.LayoutParams(0,-1,1.5f));
@@ -330,6 +398,7 @@ public final class TableActivity extends Activity {
             public void afterTextChanged(android.text.Editable e){}
         });
         side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
+        applyResponsiveLayout();
         if(!competitive||!restoreSession())fresh(false);
     }
     void fresh(boolean rotate){
@@ -570,11 +639,11 @@ public final class TableActivity extends Activity {
     void chooseContract(){
         if(busy||(contractDialog!=null&&contractDialog.isShowing())||(auctionMode()?(next()!=0||(phase()!=0&&phase()!=3)):mode>=0))return;
         final int[] columns={0,3,2,1,4};
-        final int dialogWidth=Math.min(dp(640),Math.max(dp(240),getWindow().getDecorView().getWidth()-dp(24)));
+        final int dialogWidth=Math.min(dp(640),Math.max(dp(240),dp(getResources().getConfiguration().screenWidthDp)-dp(24)));
         final int margin=dp(2), padding=dp(12);
         // Put misere beside the first row instead of below a sixth row.
         // On exceptionally short screens the grid remains scrollable.
-        final int width=Math.min(dp(90),(dialogWidth-2*padding-12*margin-dp(32))/6);
+        final int width=Math.max(dp(24),Math.min(dp(90),(dialogWidth-2*padding-(portraitLayout?10:12)*margin-dp(32))/(portraitLayout?5:6)));
         final int height=dp(44);
         LinearLayout l=vertical();l.setPadding(padding,dp(4),padding,dp(4));
         // The title and labelled grid already explain the task.
@@ -600,8 +669,9 @@ public final class TableActivity extends Activity {
             LinearLayout.LayoutParams extra=new LinearLayout.LayoutParams(width,height);
             extra.setMargins(margin,margin,margin,margin);
             // Empty cells keep all five ordinary columns aligned.
-            row.addView(n==6?misere:new View(this),extra);
+            if(!portraitLayout)row.addView(n==6?misere:new View(this),extra);
         }
+        if(portraitLayout){LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,height);mp.setMargins(margin,margin,margin,margin);l.addView(misere,mp);}
         contractDialog=dialog;
         dialog.setOnDismissListener(d->{if(contractDialog==dialog)contractDialog=null;});
         dialog.show();
