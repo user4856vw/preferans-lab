@@ -337,7 +337,7 @@ public class TableSmokeTest {
     @Test public void trainingAuctionAndAllPass() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
-        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putInt("auto_speed",0).commit();
+        c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).putInt("auto_speed",0).commit();
         String ledgerBefore=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
@@ -712,7 +712,7 @@ public class TableSmokeTest {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
         c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
-        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Игровой стол").click();text("Сочи").click();
@@ -806,7 +806,7 @@ public class TableSmokeTest {
     @Test public void actualDealFromTalonThroughSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
-        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
         text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
@@ -1081,7 +1081,7 @@ public class TableSmokeTest {
     @Test public void responsiveRotationPreservesPosition() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
-        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол").click();text("Выбрать контракт");
@@ -1388,7 +1388,7 @@ public class TableSmokeTest {
     @Test public void calculationContinuesAcrossRotation() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
-        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол").click();text("Выбрать контракт");
@@ -1674,6 +1674,100 @@ public class TableSmokeTest {
             assertTrue(t.shareText().contains(f.toString()));
             assertFalse(f.has("seed"));
         }catch(JSONException e){throw new AssertionError(e);}
+    }
+
+    // Actual native replay validates every candidate prefix. Production
+    // automatic execution only sees the public single-bit legal mask.
+    static final class ForcedFixture {
+        long seed,dead;int leadCard,forced;
+    }
+    ForcedFixture forcedFixture(boolean competitive)throws Exception{
+        int[] empty={},auction={-1,0,-1},whist={1,0};
+        for(long seed=2026120900L;seed<2026120964L;seed++){
+            JSONObject prep=new JSONObject(TableActivity.state(seed,123,2,0,0,empty,1,false,0));
+            long own=prep.getLong("own"),first=Long.lowestOneBit(own);
+            long dead=first|Long.lowestOneBit(own&~first);
+            for(int c=0;c<32;c++){
+                if(((own&~dead)&(1L<<c))!=0)continue;
+                JSONObject m;
+                try{
+                    m=new JSONObject(competitive?TableActivity.profileState(seed,123,2,auction,dead,0,whist,new int[]{c},1,false,0,0,0,new int[3]):
+                        TableActivity.state(seed,123,2,0,dead,new int[]{c},1,false,0));
+                }catch(IllegalArgumentException notLegal){continue;}
+                long legal=m.optLong("legal");
+                if(m.optInt("next")==0&&Long.bitCount(legal)==1&&Long.bitCount(m.optLong("own"))==10){
+                    ForcedFixture f=new ForcedFixture();f.seed=seed;f.dead=dead;f.leadCard=c;f.forced=Long.numberOfTrailingZeros(legal);return f;
+                }
+            }
+        }
+        throw new AssertionError("No reachable forced-follow fixture");
+    }
+    void installForcedFixture(TableActivity t,ForcedFixture f){
+        t.epoch++;t.handler.removeCallbacksAndMessages(null);t.busy=false;t.auto=false;t.paused=true;t.hold=false;
+        t.seed=f.seed;t.analysis=123;t.leader=2;t.mode=0;t.level=6;t.open=false;
+        t.auction.clear();t.defence.clear();t.path.clear();t.branches.clear();
+        t.discard=f.dead;t.selected=0;t.declared=t.competitive?0:-1;
+        if(t.competitive){t.auction.addAll(Arrays.asList(-1,0,-1));t.defence.addAll(Arrays.asList(1,0));}
+        t.path.add(f.leadCard);t.usedHint=false;t.usedAuto=false;t.load();
+        assertTrue(t.humanDecision());assertTrue(t.forcedHumanMove());
+        assertEquals(10,Long.bitCount(t.model.optLong("own")));assertEquals(1L<<f.forced,t.model.optLong("legal"));
+    }
+    @Test public void manualForcedMoveExecution()throws Exception{
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Выбрать контракт");
+        for(boolean competitive:new boolean[]{false,true}){
+            if(competitive){toolbar("Игра").click();text("Сочи").click();text("Сделать заявку");}
+            ForcedFixture f=forcedFixture(competitive);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(competitive,t.competitive);assertTrue(t.autoForced);
+                installForcedFixture(t,f);
+                t.schedule();
+            });
+            Thread.sleep(650);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(1,t.path.size());
+                t.paused=false;t.autoForced=false;t.schedule();
+            });
+            Thread.sleep(650);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(1,t.path.size());
+                assertFalse(t.auto);assertFalse(t.usedHint);
+                t.autoForced=true;t.schedule();
+            });
+            long deadline=android.os.SystemClock.elapsedRealtime()+5000;boolean advanced=false;
+            while(android.os.SystemClock.elapsedRealtime()<deadline){
+                final boolean[] moved={false};
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();
+                    if(t.path.size()>=2){
+                        assertEquals(f.forced,t.path.get(1).intValue());
+                        assertFalse(t.auto);assertFalse(t.usedAuto);assertFalse(t.usedHint);
+                        boolean logged=false;
+                        for(int i=0;i<t.adviceLog.length();i++)if("automatic-forced".equals(t.adviceLog.optJSONObject(i).optString("kind")))logged=true;
+                        assertTrue("Automatic forced action not logged",logged);moved[0]=true;
+                        t.paused=true;t.epoch++;t.handler.removeCallbacksAndMessages(null);t.busy=false;
+                    }
+                });
+                if(moved[0]){advanced=true;break;}Thread.sleep(30);
+            }
+            assertTrue("Manual mode did not execute mandatory move",advanced);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();t.epoch++;t.handler.removeCallbacksAndMessages(null);
+                t.leader=0;t.path.clear();t.auction.clear();
+                if(competitive)t.auction.addAll(Arrays.asList(0,-1,-1));
+                t.paused=false;t.hold=false;t.load();
+                assertEquals(10,Long.bitCount(t.model.optLong("legal")));assertFalse(t.auto);
+            });
+            Thread.sleep(650);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(0,t.path.size());assertFalse(t.usedHint);
+            });
+        }
     }
 
 }

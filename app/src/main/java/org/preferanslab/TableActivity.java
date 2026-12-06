@@ -97,6 +97,16 @@ public final class TableActivity extends Activity {
         adviceKey=decisionKey();adviceCard=card;adviceText=message;presentAdvice();
         logSimpleAdvice("card",card,message);
     }
+    boolean autoForced=true;
+    boolean forcedHumanMove(){
+        return humanDecision()&&Long.bitCount(model.optLong("legal"))==1;
+    }
+    void executeForcedHumanMove(){
+        if(!forcedHumanMove()||busy||paused||!foreground||!sessionReady)return;
+        int card=Long.numberOfTrailingZeros(model.optLong("legal"));
+        logSimpleAdvice("automatic-forced",card,"Exactly one legal card; no strategic choice or solver call.");
+        append(card);
+    }
     boolean forcedAdvice(){
         long legal=model.optLong("legal");
         if(!humanDecision()||Long.bitCount(legal)!=1)return false;
@@ -114,7 +124,7 @@ public final class TableActivity extends Activity {
             return;
         }
         if(currentAdvice()){presentAdvice();return;}
-        if(forcedAdvice()){if(!auto){usedHint=true;saveSession();}return;}
+        if(forcedAdvice()){saveSession();return;}
         detail.setText(tr("thinking","Расчёт хода…"));
         if(!busy)compute(1);
     }
@@ -446,6 +456,7 @@ public final class TableActivity extends Activity {
     }
     void fresh(boolean rotate){
         sessionReady=true;
+        autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
         if(rotate&&model!=null&&done()){
@@ -760,8 +771,20 @@ public final class TableActivity extends Activity {
                 }},380);
             }return;
         }
-        if(!playing()||done()||busy||paused||hold||(!auto&&next()==0))return;
-        int e=epoch;handler.postDelayed(()->{if(e==epoch&&!busy&&!paused&&!hold&&!done()&&(auto||next()!=0))compute(2);},auto?autoStepDelay():250);
+        if(!playing()||done()||busy||paused||hold)return;
+        if(!auto&&next()==0){
+            if(!autoForced||!forcedHumanMove()||(settingsDialog!=null&&settingsDialog.isShowing()))return;
+            final int e=epoch;final String key=decisionKey();
+            // The same delay as a manual-mode opponent move; preserve the
+            // completed-trick hold above. Check the exact position again.
+            handler.postDelayed(()->{
+                if(e==epoch&&key.equals(decisionKey())&&!auto&&autoForced&&!busy&&!paused&&!hold&&
+                    (settingsDialog==null||!settingsDialog.isShowing()))executeForcedHumanMove();
+            },250);
+            return;
+        }
+        int e=epoch;final String key=decisionKey();
+        handler.postDelayed(()->{if(e==epoch&&key.equals(decisionKey())&&foreground&&!busy&&!paused&&!hold&&!done()&&(auto||next()!=0))compute(2);},auto?autoStepDelay():250);
     }
     void compute(int action){
         if(busy||done()||!playing()||(action==1&&next()!=0))return;
@@ -770,9 +793,10 @@ public final class TableActivity extends Activity {
             android.util.Log.w("PreferansLab","Auto paused by resource policy: "+resources.report());
             auto=false;paused=true;render();String warning=tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");detail.setText(warning);status.setText(tr("resource_pause_short","Авто приостановлено · нагрузка"));Toast.makeText(this,warning,Toast.LENGTH_LONG).show();saveSession();return;
         }
+        if(action==2&&auto&&forcedHumanMove()&&!paused){executeForcedHumanMove();return;}
         // A displayed recommendation is the decision autoplay must execute.
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
-        if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
+        if(action==1&&forcedAdvice()){saveSession();schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
         final DecisionTrace trace=new DecisionTrace(++decisionNumber,action);lastDecision=trace;
@@ -799,7 +823,8 @@ public final class TableActivity extends Activity {
                     if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
                     else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
                     try{rememberAdvice(c,text.toString());
-                        logAdvice("card-estimates",new JSONObject().put("recommendation",c).put("worlds",count).put("exact",exact).put("estimates",a));
+                        try{logAdvice("card-estimates",new JSONObject().put("recommendation",c).put("worlds",count).put("exact",exact).put("estimates",a));}
+                        catch(JSONException auditError){android.util.Log.e("PreferansLab","Card audit record failed",auditError);}
                         saveSession();LabStats.increment(this,"training/closed/analyses");schedule();}
                     catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
                 }
@@ -834,6 +859,9 @@ public final class TableActivity extends Activity {
         Spinner rank=new Spinner(this);rank.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("descending","От туза к семёрке"),tr("ascending","От семёрки к тузу"),tr("dealt","Как сданы")}));rank.setSelection(rankMode);l.addView(rank);
         CheckBox colors=new CheckBox(this);colors.setText(tr("four","Четыре цвета мастей"));colors.setChecked(four);l.addView(colors);
         CheckBox expose=new CheckBox(this);expose.setText(tr("open_defence","Мизер: открытые карты вистующих"));expose.setChecked(open);expose.setEnabled(auctionMode()?phase()==0&&auction.isEmpty():mode<0);l.addView(expose);
+        CheckBox forced=new CheckBox(this);
+        forced.setText("Автоматически выполнять обязательные ходы");
+        forced.setChecked(autoForced);l.addView(forced);
         CheckBox reveal=new CheckBox(this);
         reveal.setText("Показывать расклад без виста (со следующей раздачи)");
         reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
@@ -863,12 +891,13 @@ public final class TableActivity extends Activity {
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
             grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
+            autoForced=forced.isChecked();getSharedPreferences("table",0).edit().putBoolean("auto_forced",autoForced).apply();
             if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
             android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
             load();
         }).setNegativeButton(tr("cancel","Отмена"),null).create();
         settingsDialog=dialog;
-        dialog.setOnDismissListener(d->{if(settingsDialog==dialog)settingsDialog=null;});
+        dialog.setOnDismissListener(d->{if(settingsDialog==dialog)settingsDialog=null;schedule();});
         dialog.show();
     }
     @Override protected void onResume(){
@@ -876,6 +905,7 @@ public final class TableActivity extends Activity {
         // The other mode may have changed shared appearance or speed settings.
         android.content.SharedPreferences prefs=getSharedPreferences("table",0);
         readCardAppearance(prefs);
+        autoForced=prefs.getBoolean("auto_forced",true);
         samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
         trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
