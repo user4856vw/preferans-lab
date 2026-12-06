@@ -238,6 +238,7 @@ public final class TableActivity extends Activity {
         // Live or concealed terminal export: only public player-view information, never RNG seeds,
         // unrevealed cards, private session JSON or hidden deal state.
         StringBuilder text=new StringBuilder("Preferans Lab · "+(competitive?profileName():tr("practice_mode","Тренировка"))+"\n"+contract()+" · "+tr("deal","Раздача")+" "+dealNumber+"\n");
+        for(int p=0;p<3;p++)text.append(player(p)).append(" · ").append(handPositionLabel(p)).append('\n');
         text.append(tr("you","Вы")).append(": ").append(names(model.optLong("own"))).append('\n');
         long publicTalon=model.optLong("talon");if(publicTalon!=0&&phase()!=0)text.append(tr("talon","Прикуп")).append(": ").append(names(publicTalon)).append('\n');
         if(done())text.append("Неполный экспорт: расклад не раскрыт.\n");
@@ -473,6 +474,8 @@ public final class TableActivity extends Activity {
     int phase(){return model==null?0:model.optInt("phase");}
     boolean raspas(){return auctionMode()&&model!=null&&model.optBoolean("raspas");}
     int declarer(){return auctionMode()&&model!=null?model.optInt("declarer",-1):0;}
+    int handPosition(int seat){if(seat<0||seat>=3)throw new IllegalArgumentException("seat");return (seat-leader+3)%3+1;}
+    String handPositionLabel(int seat){return handPosition(seat)+"-я рука";}
     String player(int i){return i==0?tr("you","Вы"):tr("opponent","Соперник")+" "+i;}
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
@@ -615,6 +618,7 @@ public final class TableActivity extends Activity {
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
         ArrayList<Integer> cards=sorted(own,model.optJSONArray("order"));
         renderHand(cards,legal,selecting,turn);
+        board.setContentDescription(player(1)+" · "+handPositionLabel(1)+"; "+player(2)+" · "+handPositionLabel(2)+"; "+player(0)+" · "+handPositionLabel(0));
         board.invalidate();
         if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
         if(auctionMode()&&phase()==0){
@@ -673,7 +677,7 @@ public final class TableActivity extends Activity {
                 detail.setText(tr("deal_result","Результат раздачи")+"\n"+status.getText());
                 addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             }else{
-                status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("hold","Взятка завершена"):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
+                status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("trick_winner","Взятка")+": "+player(model.optInt("lastWinner",0)):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
                 if(hold&&!auto)addButton("continue",tr("continue","Продолжить"),()->{hold=false;render();schedule();});
                 if(!competitive){
                     autoButton=actionButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{
@@ -935,6 +939,33 @@ public final class TableActivity extends Activity {
     final class Board extends View {
         Paint p=new Paint(3);Board(){super(TableActivity.this);}
         void text(Canvas c,String s,float x,float y,float size,int color){p.setColor(color);p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(size);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
+        // Position labels are tied to the original first hand, not trick
+        // leader. Reserve separate lines with measured glyph bounds.
+        float labelSize(float h){return Math.min(dp(13)*getResources().getConfiguration().fontScale,h*.073f);}
+        float labelLine(float h){return labelSize(h)*1.30f;}
+        float opponentCardsTop(float h){return dp(7)+2*labelLine(h)+dp(3);}
+        float opponentCardsHeight(float h){return Math.min(dp(39),h*.20f);}
+        float trickTop(float h){return opponentCardsTop(h)+opponentCardsHeight(h)+dp(4);}
+        float trickBottom(float h){return Math.max(trickTop(h)+1,h-dp(8)-2*labelLine(h)-dp(4));}
+        final RectF[] nameBounds={new RectF(),new RectF(),new RectF()};
+        final RectF[] positionBounds={new RectF(),new RectF(),new RectF()};
+        final String[] drawnPositions=new String[3];
+        void fittedLine(Canvas c,String s,float x,float y,float maxWidth,float line,float size,int color,RectF bounds){
+            p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(size);
+            float measured=p.measureText(s);
+            if(measured>maxWidth){size*=maxWidth/measured;p.setTextSize(size);}
+            Paint.FontMetrics fm=p.getFontMetrics();
+            float baseline=y+(line-fm.descent-fm.ascent)/2;
+            float half=p.measureText(s)/2;
+            bounds.set(x-half,baseline+fm.ascent,x+half,baseline+fm.descent);
+            text(c,s,x,baseline,size,color);
+        }
+        void playerLines(Canvas c,int seat,String name,float x,float y,float maxWidth,float h,int color){
+            float line=labelLine(h),size=labelSize(h);
+            fittedLine(c,name,x,y,maxWidth,line,size,color,nameBounds[seat]);
+            String role=handPositionLabel(seat);drawnPositions[seat]=role;
+            fittedLine(c,role,x,y+line,maxWidth,line,size,GOLD,positionBounds[seat]);
+        }
         // Only use the public view model; never reconstruct a hidden talon.
         int[] talonCards(){
             if(model==null)return new int[0];
@@ -986,29 +1017,27 @@ public final class TableActivity extends Activity {
                 String role=auctionMode()&&declarer()==i&&phase()!=0?" · "+tr("declarer_short","Играет"):auctionMode()&&phase()>=2&&(model.optInt("whistMask")&(1<<i))!=0?" · "+tr("whist","Вист"):"";
                 if(auctionMode()&&phase()==0){JSONArray calls=model.optJSONArray("calls");role=" · "+bidName(calls==null?-2:calls.optInt(i,-2));}
                 String name=player(i)+role+"  ·  "+won;
-                p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(dp(13));
-                float nameSize=dp(13),nameWidth=p.measureText(name);if(nameWidth>w*.46f)nameSize*=w*.46f/nameWidth;
-                text(c,name,x,dp(22),nameSize,next()==i&&!done()?GOLD:IVORY);
-                float cw=Math.min(dp(25),w*.045f),ch=Math.min(dp(39),h*.20f),step=cw*(hands!=null&&!hands.isNull(i)?.86f:.57f),xx=x-(n==0?0:(cw+(n-1)*step)/2);
+                playerLines(c,i,name,x,dp(7),w*.46f,h,next()==i&&!done()?GOLD:IVORY);
+                float cw=Math.min(dp(25),w*.045f),ch=opponentCardsHeight(h),step=cw*(hands!=null&&!hands.isNull(i)?.86f:.57f),xx=x-(n==0?0:(cw+(n-1)*step)/2);
                 ArrayList<Integer> visible=hands!=null&&!hands.isNull(i)?sorted(hands.optLong(i),null):null;
-                for(int j=0;j<n;j++)paintCard(c,new RectF(xx+j*step,dp(28),xx+j*step+cw,dp(28)+ch),visible==null?-1:visible.get(j),true,false);
+                for(int j=0;j<n;j++)paintCard(c,new RectF(xx+j*step,opponentCardsTop(h),xx+j*step+cw,opponentCardsTop(h)+ch),visible==null?-1:visible.get(j),true,false);
             }
             JSONArray table=model.optJSONArray("table");int lead=model.optInt("leader",leader);
             if(playing()&&(hold||done())&&model.optJSONArray("last")!=null){table=model.optJSONArray("last");lead=model.optInt("lastLeader",leader);}
             // Reserve the opponent-card strip and bottom player label before
             // sizing the current trick; no overlap on short landscape screens.
-            float top=dp(28)+Math.min(dp(39),h*.20f)+dp(4);
-            float bottom=Math.max(top+1,h-dp(29));
+            float top=trickTop(h);
+            float bottom=trickBottom(h);
             float ch=Math.min(dp(69),Math.max(1,bottom-top));
             float cw=Math.min(ch/1.35f,w*.18f);ch=cw*1.35f;
             float mid=(top+bottom)/2,stagger=Math.min(dp(12),Math.max(0,(bottom-top-ch)/2));
             if(table!=null)for(int j=0;j<table.length();j++){int s=(lead+j)%3;float x=w*(s==0?.50f:s==1?.28f:.72f);float y=mid+(s==0?stagger:-stagger);paintCard(c,new RectF(x-cw/2,y-ch/2,x+cw/2,y+ch/2),table.optInt(j),true,false);}
             drawTalon(c,w,top,bottom);
             if(playing()&&(table==null||table.length()==0))text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
-            if(hold&&model.optInt("lastWinner",-1)>=0)text(c,tr("trick_winner","Взятка")+": "+player(model.optInt("lastWinner")),w*.5f,bottom+dp(3),dp(11),GOLD);
+            // Trick winner appears in status, not over the lower name lines.
             String ownRole=auctionMode()&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):"";
             if(auctionMode()&&phase()==0){JSONArray calls=model.optJSONArray("calls");ownRole=" · "+bidName(calls==null?-2:calls.optInt(0,-2));}
-            text(c,tr("you","Вы")+ownRole+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(12),dp(13),playing()&&next()==0&&!done()?GOLD:IVORY);
+            playerLines(c,0,player(0)+ownRole+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(8)-2*labelLine(h),w*.94f,h,playing()&&next()==0&&!done()?GOLD:IVORY);
         }
     }
 }

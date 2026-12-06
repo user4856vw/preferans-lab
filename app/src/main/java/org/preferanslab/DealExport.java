@@ -41,7 +41,7 @@ final class DealExport {
             .put("seatEncoding","0 human,1 opponent 1,2 opponent 2; clockwise increasing")
             .put("profileId",t.profile).put("profile",t.profileName()).put("competitive",t.competitive)
             .put("auctionMode",t.auctionMode()).put("dealNumber",t.dealNumber)
-            .put("firstHand",t.leader).put("declarer",t.raspas()?-1:t.declarer())
+            .put("firstHand",t.leader).put("secondHand",(t.leader+1)%3).put("thirdHand",(t.leader+2)%3).put("declarer",t.raspas()?-1:t.declarer())
             .put("finalBid",t.raspas()?-1:t.auctionMode()?t.model.optInt("bid",-1):t.bidRank(t.level,t.mode))
             .put("contract",t.contract()).put("trumpMode",t.mode).put("level",t.level)
             .put("raspas",t.raspas()).put("unplayed",t.model.optBoolean("unplayed"))
@@ -81,6 +81,7 @@ final class DealExport {
         JSONObject f=fixture(t);
         StringBuilder s=new StringBuilder("Preferans Lab · "+t.profileName()+" · "+t.contract()+" · Раздача "+t.dealNumber+"\n");
         s.append("Первая рука: ").append(t.player(t.leader)).append(" · Разыгрывающий: ").append(t.raspas()?"—":t.player(t.declarer())).append("\n");
+        for(int p=0;p<3;p++)s.append(t.player(p)).append(" · ").append(t.handPositionLabel(p)).append('\n');
         for(String key:new String[]{"originalHands","playingHands"}){
             s.append(key.equals("originalHands")?"Исходный расклад:\n":"После сноса / при распасовке:\n");
             JSONArray hands=f.getJSONArray(key);

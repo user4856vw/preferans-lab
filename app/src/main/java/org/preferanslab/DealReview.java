@@ -51,7 +51,7 @@ final class DealReview extends ScrollView {
         for(int p:new int[]{1,2,0}){
             String role=table.declarer()==p?" · "+table.tr("declarer_short","Играет"):"";
             String count=distribution.optBoolean("unplayed")?"":" · "+tricks.optInt(p)+" "+table.tr("tricks","взяток");
-            group(table.player(p)+role+count,hands.optLong(p), "hand-"+p);
+            group(table.player(p)+role+count+"\n"+table.handPositionLabel(p),hands.optLong(p), "hand-"+p);
         }
         group(original||dead==0?table.tr("talon","Прикуп"):table.tr("discard","Снос"),
             original||dead==0?distribution.optLong("talon"):dead,"two");

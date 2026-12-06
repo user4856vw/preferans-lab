@@ -219,8 +219,8 @@ public class TableSmokeTest {
                 assertArrayEquals(new int[]{-1,-1},cards);
             }
             int w=t.board.getWidth(),h=t.board.getHeight();assertTrue(w>0&&h>0);
-            float top=t.dp(28)+Math.min(t.dp(39),h*.20f)+t.dp(4);
-            float bottom=Math.max(top+1,h-t.dp(29));
+            float top=t.board.trickTop(h);
+            float bottom=t.board.trickBottom(h);
             android.graphics.RectF[] bounds=t.board.talonBounds(cards.length,w,top,bottom);
             android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
             t.board.draw(new android.graphics.Canvas(image));
@@ -1062,6 +1062,7 @@ public class TableSmokeTest {
         assertTrue(t.board.getWidth()>0&&t.board.getHeight()>=t.dp(100));
         assertEquals(TableHeader.stackedFor(t.getResources().getConfiguration()),t.tableHeader.stacked);
         assertToolbarFits(t);
+        assertPositionDrawing(t);
         ArrayList<Rect> bounds=new ArrayList<>();ArrayList<Integer> ids=new ArrayList<>();
         for(int i=0;i<t.hand.getChildCount();i++){
             View v=t.hand.getChildAt(i);Rect r=new Rect();assertTrue(v.getGlobalVisibleRect(r));
@@ -1546,6 +1547,7 @@ public class TableSmokeTest {
             android.widget.TextView label=t.review.body.findViewWithTag("review-label-"+id);
             DealReview.Strip strip=t.review.body.findViewWithTag("review-strip-"+id);
             assertNotNull(label);assertNotNull(strip);assertTextFits(label);
+            if(id.startsWith("hand-"))assertTrue(label.getText().toString().endsWith("\n"+t.handPositionLabel(Integer.parseInt(id.substring(5)))));
             assertTrue("Heading overlaps cards: "+id,label.getBottom()<=strip.getTop());
             for(int i=0;i<strip.getChildCount();i++){
                 DealReview.Face face=(DealReview.Face)strip.getChildAt(i);
@@ -1767,6 +1769,74 @@ public class TableSmokeTest {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                 TableActivity t=activeTable();assertEquals(0,t.path.size());assertFalse(t.usedHint);
             });
+        }
+    }
+
+    private void assertPositionDrawing(TableActivity t){
+        if(t.board.getVisibility()!=View.VISIBLE)return;
+        int w=t.board.getWidth(),h=t.board.getHeight();
+        assertTrue(w>0&&h>0);
+        android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
+        t.board.draw(new android.graphics.Canvas(image));image.recycle();
+        for(int p=0;p<3;p++){
+            String role=((p-t.leader+3)%3+1)+"-я рука";
+            assertEquals(role,t.board.drawnPositions[p]);
+            android.graphics.RectF name=t.board.nameBounds[p],pos=t.board.positionBounds[p];
+            assertTrue("Position outside board",pos.left>=0&&pos.right<=w&&pos.top>=0&&pos.bottom<=h);
+            assertTrue("Name outside board",name.left>=0&&name.right<=w&&name.top>=0&&name.bottom<=h);
+            assertTrue("Name/position collision",name.bottom<=pos.top+1);
+            if(p!=0)assertTrue("Position overlaps opponent cards",pos.bottom<=t.board.opponentCardsTop(h));
+            else assertTrue("Trick overlaps own label",t.board.trickBottom(h)<=name.top);
+        }
+        assertFalse(android.graphics.RectF.intersects(t.board.positionBounds[1],t.board.positionBounds[2]));
+        assertTrue(t.board.getContentDescription().toString().contains(t.player(0)+" · "+t.handPositionLabel(0)));
+    }
+    @Test public void sixDealPositionRotationAndRestore() throws Exception{
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putBoolean("reveal_unplayed_0",true).commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");
+        for(int deal=0;deal<6;deal++){
+            final int i=deal;
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();t.paused=true;t.handler.removeCallbacksAndMessages(null);
+                assertEquals(i+1,t.dealNumber);assertEquals(i%3,t.leader);
+                // Auction history empty until test starts the real native auction.
+                // A bot may already have spoken after fresh/restore; clear
+                // only the test setup before verifying the opening actor.
+                t.auction.clear();t.load();assertEquals(t.leader,t.next());
+                assertPositionDrawing(t);
+                t.auction.addAll(Arrays.asList(0,-1,-1));t.load();
+                assertEquals(t.leader,t.declarer());
+                if(t.declarer()==0){
+                    long own=t.model.optLong("own"),first=Long.lowestOneBit(own);
+                    t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;t.load();
+                }
+                assertEquals(4,t.phase());assertPositionDrawing(t);
+                t.defence.addAll(Arrays.asList(0,0));t.load();
+                assertTrue(t.done());assertEquals(i+1,t.rounds.length());
+                try{
+                    JSONObject f=DealExport.fixture(t);
+                    assertEquals(i%3,f.getInt("firstHand"));
+                    assertEquals((i+1)%3,f.getInt("secondHand"));
+                    assertEquals((i+2)%3,f.getInt("thirdHand"));
+                    assertEquals(i%3,f.getJSONArray("auction").getJSONObject(0).getInt("seat"));
+                }catch(JSONException ex){throw new AssertionError(ex);}
+            });
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->assertReviewGeometry(activeTable()));
+            if(i==2){
+                String before=c.getSharedPreferences(TableActivity.SESSION,0).getString("state","");
+                text("‹ Меню").click();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
+                assertEquals(before,c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    assertEquals(2,activeTable().leader);assertTrue(activeTable().done());
+                });
+            }
+            if(i<5)text("Следующая раздача").click();
         }
     }
 
