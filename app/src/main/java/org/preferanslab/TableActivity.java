@@ -762,8 +762,9 @@ public final class TableActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(tr("branches","Варианты")).setItems(labels,(d,i)->replayCard(a[i])).show();
     }
     void history(){StringBuilder s=new StringBuilder();if(auctionMode()&&!auction.isEmpty()){s.append(tr("auction","Торговля")).append(": ");for(int b:auction)s.append(bidName(b)).append(" · ");s.append("\n\n");}for(int i=0;i<path.size();i++){if(i%3==0)s.append(i/3+1).append(". ");s.append(cardName(path.get(i))).append(" ");if(i%3==2)s.append('\n');}new AlertDialog.Builder(this).setTitle(tr("history","История ходов")).setMessage(s.toString()).setPositiveButton(tr("close","Закрыть"),null).show();}
+    AlertDialog settingsDialog;
     void settings(){
-        if(busy)return;
+        if(busy||(settingsDialog!=null&&settingsDialog.isShowing()))return;
         LinearLayout l=vertical();l.setPadding(dp(14),dp(5),dp(14),dp(5));CheckBox grouping=new CheckBox(this);grouping.setText(tr("group","Группировать масти"));grouping.setChecked(grouped);l.addView(grouping);
         Spinner rank=new Spinner(this);rank.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("descending","От туза к семёрке"),tr("ascending","От семёрки к тузу"),tr("dealt","Как сданы")}));rank.setSelection(rankMode);l.addView(rank);
         CheckBox colors=new CheckBox(this);colors.setText(tr("four","Четыре цвета мастей"));colors.setChecked(four);l.addView(colors);
@@ -771,7 +772,7 @@ public final class TableActivity extends Activity {
         ArrayList<String> permutations=new ArrayList<>();ArrayList<String> ids=new ArrayList<>();for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++)for(int d=0;d<4;d++)if(a!=b&&a!=c&&a!=d&&b!=c&&b!=d&&c!=d){permutations.add(suits[a]+" "+suits[b]+" "+suits[c]+" "+suits[d]);ids.add(""+a+b+c+d);}
         Spinner suit=new Spinner(this);suit.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,permutations));suit.setSelection(ids.indexOf(""+order[0]+order[1]+order[2]+order[3]));l.addView(suit);
         l.addView(label(tr("analysis_depth","Глубина анализа"),14,0xff29384b));
-        Spinner budget=new Spinner(this);
+        Spinner budget=new Spinner(this,Spinner.MODE_DIALOG);budget.setId(R.id.settings_budget);budget.setPrompt(tr("analysis_depth","Глубина анализа"));
         budget.setContentDescription(tr("analysis_depth","Глубина анализа"));
         budget.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,AnalysisBudget.labels(true)));
         budget.setSelection(AnalysisBudget.index(samples));l.addView(budget);
@@ -786,13 +787,18 @@ public final class TableActivity extends Activity {
         l.addView(label(tr("analysis_depth_note","Для выборочного анализа ходов; в небольших позициях возможен полный перебор. Торговля и распасовка пока используют отдельные алгоритмы."),12,0xff52647a));
         l.addView(label(tr("trick_delay","Пауза после взятки"),13,0xff29384b));Spinner delay=new Spinner(this);delay.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("speed_fast","Быстро · 350 мс"),tr("speed_normal","Обычно · 850 мс"),tr("speed_slow","Медленно · 1500 мс")}));delay.setSelection(trickDelay==350?0:trickDelay==1500?2:1);l.addView(delay);
         l.addView(label(tr("auto_speed","Скорость автоматической игры"),13,0xff29384b));
-        Spinner speed=new Spinner(this);speed.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("auto_fast","Быстро"),tr("auto_normal","Обычно"),tr("auto_slow","Медленно")}));speed.setSelection(autoSpeed);l.addView(speed);
-        l.addView(label(tr("table_skin","Оформление стола"),13,0xff29384b));Spinner surface=new Spinner(this);surface.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("green","Зелёный"),tr("blue","Синий"),tr("wine","Бордовый")}));int[] palette={0xff164936,0xff22465f,0xff633641};surface.setSelection(felt==palette[1]?1:felt==palette[2]?2:0);l.addView(surface);
-        ScrollView scroll=new ScrollView(this);scroll.addView(l);
-        new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
+        Spinner speed=new Spinner(this,Spinner.MODE_DIALOG);speed.setId(R.id.settings_speed);speed.setPrompt(tr("auto_speed","Скорость автоматической игры"));speed.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("auto_fast","Быстро"),tr("auto_normal","Обычно"),tr("auto_slow","Медленно")}));speed.setSelection(autoSpeed);l.addView(speed);
+        l.addView(label(tr("table_skin","Оформление стола"),13,0xff29384b));Spinner surface=new Spinner(this,Spinner.MODE_DIALOG);surface.setId(R.id.settings_surface);surface.setPrompt(tr("table_skin","Оформление стола"));surface.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("green","Зелёный"),tr("blue","Синий"),tr("wine","Бордовый")}));int[] palette={0xff164936,0xff22465f,0xff633641};surface.setSelection(felt==palette[1]?1:felt==palette[2]?2:0);l.addView(surface);
+        ScrollView scroll=new ScrollView(this);scroll.setId(R.id.settings_scroll);scroll.addView(l);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
             grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
-            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();load();
-        }).setNegativeButton(tr("cancel","Отмена"),null).show();
+            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
+            android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
+            load();
+        }).setNegativeButton(tr("cancel","Отмена"),null).create();
+        settingsDialog=dialog;
+        dialog.setOnDismissListener(d->{if(settingsDialog==dialog)settingsDialog=null;});
+        dialog.show();
     }
     @Override protected void onResume(){
         super.onResume();foreground=true;
@@ -805,7 +811,7 @@ public final class TableActivity extends Activity {
         if(sessionReady&&model!=null)render();schedule();
     }
     @Override protected void onPause(){foreground=false;epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
-    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}worker.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}if(settingsDialog!=null){settingsDialog.dismiss();settingsDialog=null;}worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}

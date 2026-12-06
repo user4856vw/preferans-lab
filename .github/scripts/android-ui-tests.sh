@@ -14,6 +14,9 @@ cp -R app/build/outputs/androidTest-results/connected/. test-evidence/resources/
 rm -rf app/build/outputs/androidTest-results/connected
 gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.TableSmokeTest
 gameplay_rc=$?
+# Failure listener captures the actual orientation before this reset.
+adb shell settings put system user_rotation 0
+adb shell settings put system accelerometer_rotation 1
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/gameplay/ || true
 rm -rf app/build/outputs/androidTest-results/connected
 gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.EngineDiagnosticsTest

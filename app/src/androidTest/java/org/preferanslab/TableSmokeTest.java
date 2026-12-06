@@ -21,7 +21,6 @@ import org.json.*;
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private static final String PKG="org.preferanslab";
-    @org.junit.After public void releaseOrientation() throws Exception {device.setOrientationNatural();device.unfreezeRotation();}
     private void launchHome(Intent launch) throws Exception {launchHome(launch,true);}
     private void launchHome(Intent launch,boolean landscape) throws Exception {
         device.wakeUp();
@@ -168,6 +167,20 @@ public class TableSmokeTest {
         UiObject2 v=device.wait(Until.findObject(By.pkg(PKG).desc(label)),15000);
         assertNotNull("Missing toolbar action: "+label,v);return v;
     }
+    private void selectSetting(String resource,int id,String choice,int index) throws Exception {
+        UiScrollable list=new UiScrollable(new UiSelector().resourceId(PKG+":id/settings_scroll"));
+        assertTrue("Setting not reachable: "+resource,list.scrollIntoView(new UiSelector().resourceId(PKG+":id/"+resource)));
+        UiObject2 control=device.wait(Until.findObject(By.res(PKG,resource)),10000);
+        assertNotNull("Missing setting: "+resource,control);control.click();
+        UiObject2 option=text(choice);option.click();
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertNotNull(t.settingsDialog);assertTrue(t.settingsDialog.isShowing());
+            android.widget.Spinner spinner=t.settingsDialog.findViewById(id);
+            assertNotNull(spinner);assertEquals("Choice not applied: "+resource,index,spinner.getSelectedItemPosition());
+            assertEquals(choice,spinner.getSelectedItem().toString());
+        });
+    }
     @Test public void onDemandPanels() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -207,19 +220,33 @@ public class TableSmokeTest {
         });
         proof(c,"14-training-mode");
         toolbar("Настройки").click();
-        UiScrollable settingsList=new UiScrollable(new UiSelector().scrollable(true).packageName(PKG));
-        settingsList.scrollIntoView(new UiSelector().text("Сбалансированный (рекомендуется)"));
-        text("Сбалансированный (рекомендуется)").click();text("Углублённый анализ").click();
+        selectSetting("settings_budget",R.id.settings_budget,"Углублённый анализ",2);
         assertNotNull("Analysis budget explanation missing",device.wait(Until.findObject(By.pkg(PKG).textContains("128 случайных")),10000));
         proof(c,"19-analysis-depth");
-        settingsList.scrollIntoView(new UiSelector().text("Обычно"));text("Обычно").click();text("Медленно").click();
-        settingsList.scrollIntoView(new UiSelector().text("Зелёный"));text("Зелёный").click();text("Бордовый").click();
-        // Settings contains more options than fit on short landscape screens;
-        // the positive action is outside the scrolling content.
-        UiObject2 save=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
-        assertNotNull(save);save.click();device.waitForIdle();
+        selectSetting("settings_speed",R.id.settings_speed,"Медленно",2);
+        selectSetting("settings_surface",R.id.settings_surface,"Бордовый",2);
+        final int[] savePoint=new int[2];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertEquals(600,t.autoStepDelay());assertEquals(1200,t.autoTrickDelay());assertEquals(0xff633641,t.felt);
+            TableActivity t=activeTable();assertNotNull(t.settingsDialog);
+            for(int id:new int[]{R.id.settings_budget,R.id.settings_speed,R.id.settings_surface}){
+                android.widget.Spinner spinner=t.settingsDialog.findViewById(id);
+                assertNotNull(spinner);assertEquals("Staged setting reset: "+id,2,spinner.getSelectedItemPosition());
+            }
+            assertEquals("Changes must not apply before Save",32,t.samples);
+            Button save=t.settingsDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+            assertTrue("Wrong dialog action","Сохранить".equalsIgnoreCase(save.getText().toString()));
+            assertTrue(save.isEnabled());Rect visible=new Rect();
+            assertTrue(save.getGlobalVisibleRect(visible));assertEquals(save.getWidth(),visible.width());assertEquals(save.getHeight(),visible.height());
+            save.getLocationOnScreen(savePoint);savePoint[0]+=save.getWidth()/2;savePoint[1]+=save.getHeight()/2;
+        });
+        proof(c,"24-settings-before-save");
+        assertTrue(device.click(savePoint[0],savePoint[1]));
+        assertTrue("Settings dialog did not close",device.wait(Until.gone(By.res(PKG,"settings_scroll")),10000));
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertNull(t.settingsDialog);assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertEquals(600,t.autoStepDelay());assertEquals(1200,t.autoTrickDelay());assertEquals(0xff633641,t.felt);
+            android.content.SharedPreferences saved=c.getSharedPreferences("table",0);
+            assertEquals(128,saved.getInt("samples",-1));assertEquals(2,saved.getInt("auto_speed",-1));assertEquals(0xff633641,saved.getInt("felt",0));
         });
         // Simulate the shared appearance preferences written in the other mode.
         // On return the existing competitive deal must survive unchanged.

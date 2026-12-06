@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item type="id" name="contract_scroll"/>
+    <item type="id" name="settings_scroll"/>
+    <item type="id" name="settings_budget"/>
+    <item type="id" name="settings_speed"/>
+    <item type="id" name="settings_surface"/>
 </resources>
