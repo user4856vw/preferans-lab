@@ -1211,4 +1211,155 @@ public class TableSmokeTest {
         android.util.Log.i("PreferansLab","Card matrix verified: "+seeds.size()+" real deals, 128 identity/context pairs, 64 coordinate touches");
     }
 
+    private static final class RotationDecision {
+        TableActivity.DecisionTrace trace;
+        String key,model;
+        int epoch;
+        long legal,statsBefore;
+    }
+
+    private RotationDecision beginRotationDecision(TableActivity identity,long seed,int action,int samples) throws Exception {
+        RotationDecision request=new RotationDecision();
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        request.statsBefore=c.getSharedPreferences("cardplay_stats_v1",0).getLong("training/closed/analyses",0);
+        // Keep shared preferences consistent with onResume so an unrelated
+        // settings reload cannot change the analysis budget of this fixture.
+        c.getSharedPreferences("table",0).edit().putInt("samples",samples).putBoolean("pin_analysis",action==1).commit();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertSame(identity,t);assertFalse(t.busy);
+            t.applyPanelPreference(false);
+            t.seed=seed;t.analysis=seed+123;t.leader=0;t.mode=5;t.level=6;
+            t.open=false;t.samples=samples;t.paused=true;t.auto=false;t.hold=false;
+            t.discard=0;t.selected=0;t.path.clear();t.branches.clear();
+            t.load();assertTrue(t.selecting());assertEquals(12,Long.bitCount(t.model.optLong("own")));
+            long own=t.model.optLong("own");
+            long first=Long.lowestOneBit(own);
+            t.discard=first|Long.lowestOneBit(own^first);t.load();
+            assertTrue(t.humanDecision());assertEquals(10,Long.bitCount(t.model.optLong("legal")));
+            assertFalse(t.model.optBoolean("exposed"));assertFalse(t.currentAdvice());
+            request.key=t.decisionKey();request.model=t.model.toString();request.epoch=t.epoch;
+            request.legal=t.model.optLong("legal");
+            long previous=t.decisionNumber;
+            // Pinned advice invokes the normal schedule/compute path.
+            // Action 2 is the real move worker in a paused one-step context,
+            // so no second automatic move obscures the result.
+            if(action==1)t.applyPanelPreference(true);else t.compute(2);
+            assertTrue(t.busy);assertEquals(previous+1,t.decisionNumber);
+            request.trace=t.lastDecision;assertEquals(action,request.trace.action);
+        });
+        return request;
+    }
+
+    private void awaitRotationDecision(TableActivity identity,RotationDecision request) throws Exception {
+        long until=android.os.SystemClock.elapsedRealtime()+90000;
+        boolean delivered=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            final boolean[] done={false};
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertSame(identity,t);
+                assertSame("Rotation submitted another worker request",request.trace,t.lastDecision);
+                assertEquals(request.trace.number,t.decisionNumber);
+                assertEquals("Rotation invalidated decision epoch",request.epoch,t.epoch);
+                done[0]=request.trace.callbacks>0&&!t.busy;
+            });
+            if(done[0]){delivered=true;break;}Thread.sleep(25);
+        }
+        assertTrue("Original decision did not complete",delivered);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertSame(identity,t);assertSame(request.trace,t.lastDecision);
+            assertEquals(1,request.trace.callbacks);assertEquals(1,request.trace.accepted);
+            assertTrue(request.trace.nativeStartedNanos>0);
+            assertTrue(request.trace.nativeFinishedNanos>=request.trace.nativeStartedNanos);
+            int card=request.trace.recommendation;
+            assertTrue(card>=0&&card<32);assertTrue((request.legal&(1L<<card))!=0);
+            assertEquals(request.epoch,t.epoch);
+            if(request.trace.action==1){
+                assertEquals(request.key,t.decisionKey());assertEquals(request.model,t.model.toString());
+                assertTrue(t.currentAdvice());assertEquals(card,t.adviceCard);
+                assertTrue(t.detail.getText().toString().startsWith("Рекомендуемый ход"));
+                assertTrue(t.detail.getText().toString().contains(t.cardName(card)));
+                assertTrue(t.path.isEmpty());
+            }else{
+                assertEquals("Worker move applied more than once or altered",Arrays.asList(card),t.path);
+                assertFalse(t.currentAdvice());assertTrue(t.paused);
+            }
+            long stats=c.getSharedPreferences("cardplay_stats_v1",0).getLong("training/closed/analyses",0);
+            assertEquals(request.statsBefore+(request.trace.action==1?1:0),stats);
+        });
+    }
+
+    @Test public void calculationContinuesAcrossRotation() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Учебный стол").click();text("Выбрать контракт");
+        final TableActivity[] holder=new TableActivity[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->holder[0]=activeTable());
+        TableActivity identity=holder[0];
+
+        // Deterministic pending-request case. The gate is test-side only:
+        // queue the genuine calculation behind a worker task, rotate twice
+        // while it is outstanding, then release the worker in all outcomes.
+        java.util.concurrent.CountDownLatch entered=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.Future<?> gate=identity.worker.submit(()->{
+            entered.countDown();
+            try{if(!release.await(45,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("Fixture gate timeout");}
+            catch(InterruptedException e){Thread.currentThread().interrupt();throw new AssertionError(e);}
+        });
+        assertTrue("Worker fixture did not enter",entered.await(5,java.util.concurrent.TimeUnit.SECONDS));
+        RotationDecision pending;
+        try{
+            pending=beginRotationDecision(identity,2026120711L,1,8);
+            for(boolean portrait:new boolean[]{true,false}){
+                rotateTable(portrait,identity);
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();assertSame(identity,t);
+                    assertTrue("Pending request lost busy state",t.busy);
+                    assertSame(pending.trace,t.lastDecision);assertEquals(pending.epoch,t.epoch);
+                    assertEquals(pending.key,t.decisionKey());assertEquals(pending.model,t.model.toString());
+                    assertEquals(0,pending.trace.nativeStartedNanos);assertEquals(0,pending.trace.callbacks);
+                    assertResponsiveTable(t,portrait);
+                });
+            }
+        }finally{release.countDown();}
+        gate.get(5,java.util.concurrent.TimeUnit.SECONDS);
+        awaitRotationDecision(identity,pending);
+        proof(c,"26-pending-calculation-rotation");
+
+        // Distinct real native requests, no artificial sleep in the native
+        // call. Require an actual orientation configuration event between
+        // JNI entry and return for each direction/action. Fast completions
+        // still undergo exact-once checks but are not evidence of overlap.
+        for(int action:new int[]{1,2}){
+            boolean targetPortrait=action==1;
+            boolean overlap=false;
+            for(int trial=0;trial<3&&!overlap;trial++){
+                rotateTable(!targetPortrait,identity);
+                RotationDecision request=beginRotationDecision(identity,2026120800L+action*100L+trial,action,128);
+                long until=android.os.SystemClock.elapsedRealtime()+5000;
+                while(request.trace.nativeStartedNanos==0&&android.os.SystemClock.elapsedRealtime()<until)Thread.sleep(1);
+                assertTrue("Native worker never entered JNI",request.trace.nativeStartedNanos>0);
+                rotateTable(targetPortrait,identity);
+                final long[] rotatedAt={0};
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();assertSame(identity,t);
+                    assertSame(request.trace,t.lastDecision);assertEquals(request.epoch,t.epoch);
+                    rotatedAt[0]=t.lastOrientationChangeNanos;
+                });
+                awaitRotationDecision(identity,request);
+                overlap=request.trace.nativeStartedNanos<=rotatedAt[0]&&rotatedAt[0]<=request.trace.nativeFinishedNanos;
+                android.util.Log.i("PreferansLab","Rotation exposure action="+action+" trial="+trial+
+                    " nativeMs="+(request.trace.nativeFinishedNanos-request.trace.nativeStartedNanos)/1000000.0+
+                    " rotationFromStartMs="+(rotatedAt[0]-request.trace.nativeStartedNanos)/1000000.0+" overlap="+overlap);
+            }
+            assertTrue("No observed JNI/configuration overlap for action="+action+"; timing coverage not established",overlap);
+            proof(c,"27-native-overlap-action-"+action);
+        }
+    }
+
 }

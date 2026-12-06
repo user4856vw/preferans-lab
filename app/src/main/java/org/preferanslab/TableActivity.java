@@ -39,6 +39,19 @@ public final class TableActivity extends Activity {
     static final int NAVY=0xff111e30,PANEL=0xff1d2c40,GOLD=0xffd9b477,IVORY=0xfffaf4e5,MUTED=0xffaebccc;
     final SecureRandom rng=new SecureRandom();final ExecutorService worker=Executors.newSingleThreadExecutor();
     final Handler handler=new Handler(Looper.getMainLooper());
+    // Bounded per-Activity decision diagnostics. No cards, seeds, or hidden
+    // allocations are logged. Worker publishes only its native-call interval;
+    // submission, delivery and configuration counters belong to the UI thread.
+    static final class DecisionTrace {
+        final long number;
+        final int action;
+        volatile long nativeStartedNanos,nativeFinishedNanos;
+        int callbacks,accepted,recommendation=-1;
+        DecisionTrace(long number,int action){this.number=number;this.action=action;}
+    }
+    long decisionNumber,lastOrientationChangeNanos;
+    DecisionTrace lastDecision;
+
     long seed,analysis,discard=0,selected=0;int mode=-1,level=6,leader=0,samples=32,epoch=0,autoCount=0;
     boolean open=true,busy=false,auto=false,grouped=true,four=true,paused=false,hold=false,finishedRecorded=false,usedAuto=false,usedHint=false,usedReplay=false;
     int rankMode=0;int felt=0xff164936;int[] order={0,1,2,3};
@@ -246,8 +259,11 @@ public final class TableActivity extends Activity {
         board.invalidate();
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config){
+        boolean wasPortrait=portraitLayout;
+        long changedAt=SystemClock.elapsedRealtimeNanos();
         super.onConfigurationChanged(config);
         applyResponsiveLayout();
+        if(wasPortrait!=portraitLayout)lastOrientationChangeNanos=changedAt;
         tableRoot.requestApplyInsets();
         // Contract dialog geometry is presentation only. Reopen with the
         // new width; no bid or contract is committed by dismissal.
@@ -723,11 +739,22 @@ public final class TableActivity extends Activity {
         if(action==1&&forcedAdvice()){if(!auto){usedHint=true;saveSession();}schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
-        worker.submit(()->{JSONObject result=null;String err=null;try{result=new JSONObject(useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action));}catch(Exception x){err=x.toString();}
+        final DecisionTrace trace=new DecisionTrace(++decisionNumber,action);lastDecision=trace;
+        worker.submit(()->{
+            JSONObject result=null;String err=null;
+            try{
+                trace.nativeStartedNanos=SystemClock.elapsedRealtimeNanos();
+                String raw;
+                try{
+                    raw=useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action);
+                }finally{trace.nativeFinishedNanos=SystemClock.elapsedRealtimeNanos();}
+                result=new JSONObject(raw);
+            }catch(Exception x){err=x.toString();}
             final JSONObject r=result;final String error=err;
-            runOnUiThread(()->{if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;if(!key.equals(decisionKey())){render();schedule();return;}
+            runOnUiThread(()->{trace.callbacks++;if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;if(!key.equals(decisionKey())){render();schedule();return;}
+                trace.accepted++;
                 if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
-                int c=r.optInt("recommendation",-1);if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
+                int c=r.optInt("recommendation",-1);trace.recommendation=c;if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
                 else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
                     int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
                     if(count==1&&exact)text.append(tr("one_possible_world","Возможных раскладов: 1")).append(" · ").append(tr("exact_worlds","Все допустимые расклады (точный перебор)")).append("\n\n");
