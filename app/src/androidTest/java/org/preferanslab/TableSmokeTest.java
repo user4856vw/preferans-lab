@@ -21,14 +21,49 @@ import org.json.*;
 public class TableSmokeTest {
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private static final String PKG="org.preferanslab";
+    // Recover only the independently identified emulator infrastructure
+    // obstruction. Never dismiss an ANR belonging to Preferans Lab or any
+    // other application, and never retry a gameplay assertion.
+    private boolean closePixelLauncherAnr() throws Exception {
+        BySelector title=By.pkg("android").text("Pixel Launcher isn't responding");
+        if(!device.hasObject(title))return false;
+        String name="infra-pixel-launcher-anr-"+android.os.SystemClock.elapsedRealtime();
+        capture(InstrumentationRegistry.getInstrumentation().getTargetContext(),name);
+        android.util.Log.w("PreferansLab","External launcher ANR obstructed UI; evidence "+name);
+        UiObject2 close=device.findObject(By.pkg("android").text("Close app"));
+        assertNotNull("Pixel Launcher ANR has no Close app action",close);
+        assertTrue("Unexpected launcher ANR action",close.isEnabled());
+        close.click();
+        assertTrue("External launcher ANR did not close",device.wait(Until.gone(title),10000));
+        return true;
+    }
     private void launchHome(Intent launch) throws Exception {launchHome(launch,true);}
     private void launchHome(Intent launch,boolean landscape) throws Exception {
         device.wakeUp();
+        boolean recovered=closePixelLauncherAnr();
         if(landscape)device.setOrientationLeft();else device.setOrientationNatural();
         device.executeShellCommand("wm dismiss-keyguard");
         Activity home=InstrumentationRegistry.getInstrumentation().startActivitySync(launch);
         assertTrue("Unexpected launch activity: "+home,home instanceof HomeActivity);
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        // Confirm a usable foreground window, not simply a RESUMED
+        // Activity. The previous run had RESUMED/DISPLAYED HomeActivity
+        // behind a launcher ANR throughout the entire suite.
+        long until=android.os.SystemClock.elapsedRealtime()+15000;
+        boolean ready=false;
+        while(android.os.SystemClock.elapsedRealtime()<until){
+            if(device.hasObject(By.pkg("android").text("Pixel Launcher isn't responding"))){
+                assertFalse("Repeated external launcher ANR during launch",recovered);
+                recovered=closePixelLauncherAnr();
+            }
+            if(PKG.equals(device.getCurrentPackageName())&&
+                device.hasObject(By.pkg(PKG).text("Учебный стол"))&&
+                device.hasObject(By.pkg(PKG).text("Игровой стол"))){
+                ready=true;break;
+            }
+            Thread.sleep(100);
+        }
+        assertTrue("Home not accessible after launch; foreground package="+device.getCurrentPackageName(),ready);
         device.waitForIdle();
     }
     private UiObject2 text(String s){
