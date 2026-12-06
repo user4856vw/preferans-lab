@@ -1,0 +1,35 @@
+name: Kaplun bidding 013 - pass, declare or defend
+on:
+  push:
+    branches: ['research/kaplun-bidding']
+    paths: ['.github/workflows/kaplun-bidding013.yml','tests/literature/kaplun_bidding013.cpp','tests/literature/kaplun_bidding013.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated AK-B-013 harness
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          python3 -m py_compile tests/literature/kaplun_bidding013.py
+          printf '\nadd_executable(kaplun-bidding013 tests/literature/kaplun_bidding013.cpp)\ntarget_link_libraries(kaplun-bidding013 PRIVATE pref)\n' >> CMakeLists.txt
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2 --target kaplun-bidding013
+          git rev-parse HEAD | tee evidence/revision.txt
+      - name: Historical concession and paired decision comparison
+        run: |
+          set -euxo pipefail
+          unset PREFERANS_ENDGAME_DIR
+          build/kaplun-bidding013 | tee evidence/search.log
+          grep -q '^AK-B-013 VERIFIED$' evidence/search.log
+          python3 -u tests/literature/kaplun_bidding013.py evidence | tee evidence/summary.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaplun-bidding013-evidence
+          path: evidence/
