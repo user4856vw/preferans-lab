@@ -33,7 +33,7 @@ original_font_scale=$(adb shell settings get system font_scale | tr -d '\r')
 adb shell settings put system font_scale 1.3
 mkdir -p test-evidence/large-text
 rm -rf app/build/outputs/androidTest-results/connected
-gradle --no-daemon :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.TableSmokeTest#homeMenuTextFits,org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes,org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy'
+gradle --no-daemon :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.preferanslab.TableSmokeTest#homeMenuTextFits,org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes,org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy,org.preferanslab.TableSmokeTest#poolClosureAndViews'
 font_rc=$?
 cp -R app/build/outputs/androidTest-results/connected/. test-evidence/large-text/ || true
 adb shell cp /data/local/tmp/preferans-ui-proof/00-home-menu.png /data/local/tmp/preferans-ui-proof/00-home-menu-large-text.png || true

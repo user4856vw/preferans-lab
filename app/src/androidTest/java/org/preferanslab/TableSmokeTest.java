@@ -1852,4 +1852,63 @@ public class TableSmokeTest {
         }
     }
 
+    @Test public void poolClosureAndViews() throws Exception{
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putBoolean("reveal_unplayed_0",true).commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
+        text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");
+        // Exercise the real agreement dialog; do not inject ledger balances.
+        toolbar("Пуля · гора · висты").click();text("Новая пуля").click();
+        UiObject2 target=device.wait(Until.findObject(By.pkg(PKG).clazz("android.widget.EditText")),10000);
+        assertNotNull(target);target.setText("1");
+        device.findObject(By.res("android","button1").pkg(PKG)).click();
+        text("Сделать заявку");
+        for(int n=0;n<2;n++){
+            final int i=n;
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(1,t.poolTarget);assertEquals(i+1,t.dealNumber);
+                t.paused=true;t.handler.removeCallbacksAndMessages(null);t.seed=2026120701L+i;t.analysis=123+i;
+                t.auction.clear();t.defence.clear();t.path.clear();t.declared=-1;t.discard=t.selected=0;
+                // Human wins the real auction at the first legal six.
+                t.auction.addAll(i==0?Arrays.asList(0,-1,-1):Arrays.asList(-1,-1,0));t.load();
+                assertEquals(0,t.declarer());long own=t.model.optLong("own"),first=Long.lowestOneBit(own);
+                t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;t.load();
+                assertEquals(4,t.phase());t.defence.addAll(Arrays.asList(0,0));t.load();
+                assertTrue(t.done());assertEquals(i+1,t.rounds.length());assertEquals(i==1,t.poolFinished());
+                assertArrayEquals(i==0?new int[]{1,1,0}:new int[]{1,1,1},t.pool);
+                assertEquals(10,t.whists[0][1]);assertEquals(i==0?0:10,t.whists[0][2]);
+                assertEquals(i==0?0:-1,t.mountain[0]);
+                try{
+                    JSONObject f=DealExport.fixture(t);
+                    assertEquals(1,f.getInt("poolTarget"));assertEquals(i==1,f.getBoolean("poolClosed"));
+                    assertEquals(2,f.getJSONObject("settlement").getJSONArray("pool").getInt(0));
+                    assertEquals(i==0?1:0,f.getJSONObject("appliedSettlement").getJSONArray("pool").getInt(0));
+                }catch(JSONException ex){throw new AssertionError(ex);}
+            });
+            if(i==0)text("Следующая раздача").click();
+        }
+        text("Пуля закрыта");text("Расчёт пули");
+        String before=c.getSharedPreferences(TableActivity.SESSION,0).getString("state","");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertNull(findCell(t.actions,"Следующая раздача"));
+            PoolLedger.Result r=PoolLedger.calculate(t.profile,t.currentLedger());
+            assertArrayEquals(new long[]{80,-40,-40},r.total3);
+            // 20 net direct whists + 2/3 of the 10-whist hill credit.
+            t.fresh(true);assertEquals(2,t.dealNumber);
+        });
+        text("Расчёт пули").click();text("Классическая").click();proof(c,"34-classical-pool");
+        text("Таблица").click();proof(c,"35-tabular-pool");closeDialog();
+        assertEquals(before,c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+        text("‹ Меню").click();text("Игровой стол").click();text("Сочи").click();text("Пуля закрыта");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.poolFinished());assertEquals(2,t.rounds.length());
+            assertArrayEquals(new int[]{1,1,1},t.pool);assertEquals(-1,t.mountain[0]);assertEquals(10,t.whists[0][2]);
+            assertArrayEquals(new long[]{80,-40,-40},PoolLedger.calculate(t.profile,t.currentLedger()).total3);
+        });
+        assertEquals(before,c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+    }
+
 }
