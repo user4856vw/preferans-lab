@@ -19,6 +19,25 @@ public final class HomeActivity extends Activity {
         b.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(8),0,0);l.addView(b,p);b.setOnClickListener(v->action.run());
     }
+    void practiceMenu(){
+        new AlertDialog.Builder(this).setTitle(tr("practice_table","Учебный стол"))
+            .setItems(new String[]{tr("practice_closed","Закрытые карты · обычная тренировка"),
+                tr("practice_open","Открытые карты · точный расчёт"),
+                tr("practice_extra","Дополнительные упражнения (переходный режим)"),
+                tr("auto_home","Автоматические эксперименты")},(d,i)->{
+                if(i<2)startActivity(new Intent(this,TableActivity.class).putExtra("competitive",false).putExtra("full_open_training",i==1));
+                else startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",i==3));
+            }).setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
+    void laboratory(){
+        new AlertDialog.Builder(this).setTitle(tr("laboratory","Лаборатория"))
+            .setItems(new String[]{tr("device_resources","Устройство и нагрузка"),
+                tr("engine_diagnostics","Диагностика движка"),tr("research","Исследовательская консоль")},(d,i)->{
+                if(i==0)new AlertDialog.Builder(this).setTitle(tr("device_resources","Устройство и нагрузка"))
+                    .setMessage(LabApplication.resources.read().report()).setPositiveButton(tr("close","Закрыть"),null).show();
+                else startActivity(new Intent(this,i==1?EngineDiagnosticsActivity.class:MainActivity.class));
+            }).setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==1&&result==RESULT_OK)recreate();}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(0xff111e30);
@@ -32,14 +51,14 @@ public final class HomeActivity extends Activity {
         TextView title=new TextView(this);title.setText(tr("app_title","Лаборатория преферанса"));title.setTypeface(Typeface.SERIF,Typeface.BOLD);title.setGravity(Gravity.CENTER);title.setTextSize(26);title.setTextColor(0xfffaf4e5);l.addView(title);
         TextView sub=new TextView(this);sub.setText(tr("app_subtitle","Розыгрыш · Анализ · Тренировка"));sub.setTextColor(0xffb6c4d2);sub.setTextSize(15);l.addView(sub);
         add(l,tr("play_table","Игровой стол"),()->new AlertDialog.Builder(this).setTitle(tr("choose_profile","Конвенция")).setItems(new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")},(d,i)->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true).putExtra("profile",i))).show());
-        add(l,tr("practice_table","Учебный стол"),()->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",false)));
-        add(l,tr("training","Тренировка с открытыми и закрытыми картами"),()->startActivity(new Intent(this,TrainingActivity.class)));
-        add(l,tr("auto_home","Автоматические эксперименты"),()->startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",true)));
+        add(l,tr("practice_table","Учебный стол"),this::practiceMenu);
         add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
-        add(l,tr("device_resources","Устройство и нагрузка"),()->new AlertDialog.Builder(this).setTitle(tr("device_resources","Устройство и нагрузка")).setMessage(LabApplication.resources.read().report()).setPositiveButton(tr("close","Закрыть"),null).show());
-        add(l,tr("engine_diagnostics","Диагностика движка"),()->startActivity(new Intent(this,EngineDiagnosticsActivity.class)));
-        add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
-        add(l,tr("research","Исследовательская консоль"),()->startActivity(new Intent(this,MainActivity.class)));
+        add(l,tr("laboratory","Лаборатория"),this::laboratory);
+        add(l,tr("settings","Настройки"),()->new AlertDialog.Builder(this).setTitle(tr("settings","Настройки"))
+            .setItems(new String[]{tr("words","Язык и термины"),tr("about","О программе")},(d,i)->{
+                if(i==0)startActivityForResult(new Intent(this,WordsActivity.class),1);
+                else startActivity(new Intent(this,AboutActivity.class));
+            }).setNegativeButton(tr("cancel","Отмена"),null).show());
         TextView note=new TextView(this);note.setText(tr("preview_note","0.4.2 · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
     }
 }

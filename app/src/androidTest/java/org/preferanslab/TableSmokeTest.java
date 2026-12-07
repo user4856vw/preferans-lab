@@ -170,12 +170,45 @@ public class TableSmokeTest {
             for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))if(a instanceof HomeActivity)home=(HomeActivity)a;
             assertNotNull("No resumed home",home);
             List<Button> buttons=new ArrayList<>();collectButtons(home.getWindow().getDecorView(),buttons);
-            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Тренировка с открытыми и закрытыми картами","Автоматические эксперименты","Статистика","Устройство и нагрузка","Диагностика движка","Язык и термины","Исследовательская консоль"));
+            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Статистика","Лаборатория","Настройки"));
             Set<String> actual=new HashSet<>();for(Button b:buttons)actual.add(b.getText().toString());
             assertEquals("All menu actions",expected,actual);assertEquals(expected.size(),buttons.size());
             for(Button b:buttons)assertTextFits(b);
         });
         proof(c,"00-home-menu");
+        text("Лаборатория").click();text("Устройство и нагрузка");text("Диагностика движка");text("Исследовательская консоль");text("Отмена").click();
+        text("Настройки").click();text("Язык и термины");text("О программе");text("Отмена").click();
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка");text("Дополнительные упражнения (переходный режим)");text("Автоматические эксперименты");
+        text("Открытые карты · точный расчёт").click();text("Выбрать контракт");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse(t.competitive);assertTrue(t.openTraining());assertFalse(t.auctionMode());
+            try{
+                assertFalse(t.model.getJSONArray("hands").isNull(1));assertFalse(t.model.getJSONArray("hands").isNull(2));
+                t.paused=true;t.mode=2;t.load();t.discard=Long.lowestOneBit(t.model.optLong("own"));
+                t.discard|=Long.lowestOneBit(t.model.optLong("own")&~t.discard);t.load();
+                // Exercise exact evaluation at a small nonterminal human
+                // position, using the existing native replay rather than
+                // fabricating the model or altering solver outputs.
+                long seed=t.seed,analysis=t.analysis,discard=t.discard;int leader=t.leader;
+                for(int n=0;n<29&&(!t.humanDecision()||n<24);n++){
+                    int seat=t.next();long hand=t.model.getJSONArray("hands").getLong(seat),legal=hand;
+                    JSONArray table=t.model.getJSONArray("table");
+                    if(table.length()!=0){
+                        long led=255L<<(8*(table.getInt(0)/8)),trump=255L<<16;
+                        if((hand&led)!=0)legal=hand&led;
+                        else if((hand&trump)!=0)legal=hand&trump;
+                    }
+                    int card=Long.numberOfTrailingZeros(legal);assertTrue(card<32);t.path.add(card);t.load();
+                }
+                assertTrue(t.humanDecision());
+                JSONObject exact=t.read(1);assertEquals(1,exact.getInt("analysisCount"));assertTrue(exact.getBoolean("analysisExact"));
+                assertTrue((exact.getLong("legal")&(1L<<exact.getInt("recommendation")))!=0);
+                JSONObject closed=new JSONObject(TableActivity.state(seed,analysis,leader,2,discard,t.moves(),8,false,0));
+                assertTrue(closed.getJSONArray("hands").isNull(1));assertTrue(closed.getJSONArray("hands").isNull(2));
+            }catch(Exception e){throw new AssertionError(e);}
+        });
+        proof(c,"00-open-training");
+        text("‹ Меню").click();text("Учебный стол");
     }
     @Test public void actualCardSuitColours() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -183,7 +216,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();boolean saved=t.four;
             int[] four={0xff20242c,0xffb32c39,0xff1d5aa8,0xff21804f};
@@ -355,7 +388,7 @@ public class TableSmokeTest {
         String ledgerBefore=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Торговля");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Торговля");
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.auctionMode());assertTrue(t.mode<0);
             assertEquals("Выберите режим тренировки.",t.status.getText().toString());
@@ -373,7 +406,7 @@ public class TableSmokeTest {
             TableActivity t=activeTable();assertFalse(t.competitive);assertTrue(t.practiceAuction);assertEquals(Integer.valueOf(0),t.auction.get(0));
         });
         // Start a fresh forced all-pass training deal, not three actual bids.
-        text("‹ Меню").click();text("Учебный стол").click();text("Пас / Распасовка").click();
+        text("‹ Меню").click();text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Пас / Распасовка").click();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.raspas());assertTrue(t.playing());assertFalse(t.selecting());
             assertEquals(Arrays.asList(-1,-1,-1),t.auction);assertEquals(10,Long.bitCount(t.model.optLong("own")));
@@ -841,7 +874,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол");assertTrue("Both packaged tablebases must load",LabApplication.awaitEndgames(60));
-        text("Учебный стол").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
         assertTalonPresentation(false);proof(c,"00-talon-hidden");
         text("Выбрать контракт").click();assertInitialContractLayout();
         proof(c,"01-contract-grid");
@@ -860,7 +893,7 @@ public class TableSmokeTest {
         assertTalonPresentation(true);
         assertTrue(device.hasObject(By.textStartsWith("7 ♦")));proof(c,"02-diamond-contract");
         device.pressBack();
-        text("Учебный стол").click();
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();
         text("Выбрать контракт").click();
         selectContract("Мизер");
         assertTrue("Misere dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
@@ -987,7 +1020,7 @@ public class TableSmokeTest {
         // independent of JUnit method execution order.
         launchHome(launch,false);
         orientHome(true);
-        text("Учебный стол").click();text("Выбрать контракт");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
         // Find an actual deterministic deal with 7 diamonds and at least
         // one other diamond; no fabricated model and no hidden info in UI.
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
@@ -1117,7 +1150,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Выбрать контракт");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
         final TableActivity[] activity=new TableActivity[1];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();activity[0]=t;t.seed=2026120603L;t.analysis=123;t.leader=0;t.load();
@@ -1247,7 +1280,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Выбрать контракт");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
         // Use actual public native 12-card holdings; greedily retain a small,
         // deterministic corpus covering every identity. Never forge model JSON.
         final List<Long> seeds=new ArrayList<>();
@@ -1424,7 +1457,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Выбрать контракт");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
         final TableActivity[] holder=new TableActivity[1];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->holder[0]=activeTable());
         TableActivity identity=holder[0];
@@ -1511,7 +1544,7 @@ public class TableSmokeTest {
         c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Выбрать контракт");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
         final TableActivity[] holder=new TableActivity[1];
         final long[] twelve={0},proposed={0},chosen={0},accepted={0};
         final String[] model={""};
@@ -1796,7 +1829,7 @@ public class TableSmokeTest {
         c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
-        text("Учебный стол").click();text("Выбрать контракт");
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
         for(boolean competitive:new boolean[]{false,true}){
             if(competitive){toolbar("Игра").click();text("Сочи").click();text("Сделать заявку");}
             ForcedFixture f=forcedFixture(competitive);

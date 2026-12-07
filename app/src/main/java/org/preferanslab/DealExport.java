@@ -49,7 +49,7 @@ final class DealExport {
             .put("originalHands",original).put("talon",d.getLong("talon")).put("talonOrder",d.getJSONArray("talonOrder"))
             .put("discard",d.getLong("discard")).put("playingHands",after)
             .put("raspasStreak",t.streak).put("initialMountain",array(t.initialMountain))
-            .put("openMisere",t.open).put("revealUnplayed",t.revealUnplayed)
+            .put("openMisere",t.open).put("fullOpenTraining",t.openTraining()).put("revealUnplayed",t.revealUnplayed)
             .put("samplesAtExport",t.samples).put("analysisSeedSigned64",Long.toString(t.analysis))
             .put("usedHint",t.usedHint).put("usedAuto",t.usedAuto).put("usedReplay",t.usedReplay);
         JSONArray bids=new JSONArray();int turn=t.leader,passed=0;

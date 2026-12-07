@@ -41,6 +41,8 @@ public final class TableActivity extends Activity {
         }
     }
     static native String state(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,boolean open,int action);
+    // Deliberately separate JNI entry point, never dispatched from competitive play.
+    static native String openTrainingState(long seed,long analysis,int leader,int mode,long discarded,int[] path,int samples,int action);
     static native String pickupAdvice(long twelve,long required,long allowed,int leader,long analysis,int samples,java.util.concurrent.atomic.AtomicBoolean cancellation);
     final PickupAdvisor pickup=new PickupAdvisor(this);
     static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
@@ -54,7 +56,8 @@ public final class TableActivity extends Activity {
     int[] initialMountain=new int[3];
     String profileName(){return new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")}[profile];}
     String sessionName(){return profile==0?SESSION:SESSION+"_"+profile;}
-    boolean competitive=true,practiceAuction=false;
+    boolean competitive=true,practiceAuction=false,fullOpenTraining=false;
+    boolean openTraining(){return !competitive&&!practiceAuction&&fullOpenTraining;}
     boolean auctionMode(){return competitive||practiceAuction;}
     int declared=-1,dealNumber=0,sideWidth=208;
     final ArrayList<Integer> auction=new ArrayList<>(),defence=new ArrayList<>();
@@ -89,7 +92,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+path;}
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -269,9 +272,10 @@ public final class TableActivity extends Activity {
             java.io.File file=java.io.File.createTempFile("preferans-deal-"+dealNumber+"-", ".json",dir);
             try(java.io.FileOutputStream out=new java.io.FileOutputStream(file)){out.write(data);}
             android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".dealexports",file);
-            return new Intent(Intent.ACTION_SEND).setType("application/json")
-                .putExtra(Intent.EXTRA_STREAM,uri).setClipData(ClipData.newRawUri("Preferans Lab JSON",uri))
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent result=new Intent(Intent.ACTION_SEND).setType("application/json")
+                .putExtra(Intent.EXTRA_STREAM,uri);
+            result.setClipData(ClipData.newRawUri("Preferans Lab JSON",uri));
+            return result.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
         return new Intent(Intent.ACTION_SEND).setType("text/plain")
             .putExtra(Intent.EXTRA_TEXT,shareText(kind==SHARE_DIAGNOSTIC));
@@ -321,7 +325,7 @@ public final class TableActivity extends Activity {
         }catch(Exception e){detail.setText(tr("error","Ошибка")+": "+e.getMessage());}
     }
     void startPracticeAuction(boolean allPass){
-        if(competitive||practiceAuction||mode>=0||busy)return;
+        if(competitive||practiceAuction||openTraining()||mode>=0||busy)return;
         practiceAuction=true;auction.clear();defence.clear();declared=-1;selected=discard=0;
         if(allPass){auction.add(-1);auction.add(-1);auction.add(-1);}
         load();
@@ -434,6 +438,7 @@ public final class TableActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         competitive=getIntent().getBooleanExtra("competitive",true);
+        fullOpenTraining=!competitive&&getIntent().getBooleanExtra("full_open_training",false);
         profile=Math.max(0,Math.min(2,getIntent().getIntExtra("profile",0)));
         getWindow().getDecorView();
         if(Build.VERSION.SDK_INT>=30){
@@ -522,7 +527,8 @@ public final class TableActivity extends Activity {
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
-    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileStateVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain,modernBotPolicy):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
+    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileStateVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain,modernBotPolicy):
+        openTraining()?openTrainingState(seed,analysis,leader,mode,discard,moves(),samples,action):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
@@ -663,7 +669,7 @@ public final class TableActivity extends Activity {
     }
     void render(){
         if(model==null)return;
-        heading.setText((competitive?profileName()+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
+        heading.setText((competitive?profileName()+" · ":openTraining()?tr("practice_open_short","Открытые карты")+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
         desiredActions.clear();
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
@@ -704,10 +710,13 @@ public final class TableActivity extends Activity {
             addButton("history",tr("history","История ходов"),this::history);
         }else if(!competitive&&!practiceAuction&&mode<0){
             status.setText(tr("practice_choose_prompt","Выберите режим тренировки."));
-            detail.setText(tr("practice_choose_detail","Выбрать контракт — игра без торговли, вы разыгрывающий.\nТорговля — обычный аукцион.\nПас / Распасовка — тренировка распасовки без торговли."));
+            detail.setText(openTraining()?tr("practice_open_detail","Открытые карты: выберите контракт и снос. При розыгрыше точный расчёт для всех сторон; подсказка по сносу пока выборочная. Для обычной торговли вернитесь к закрытой тренировке."):
+                tr("practice_choose_detail","Выбрать контракт — игра без торговли, вы разыгрывающий.\nТорговля — обычный аукцион.\nПас / Распасовка — тренировка распасовки без торговли."));
             addButton("choose_button",tr("choose_button","Выбрать контракт"),this::chooseContract);
-            addButton("auction",tr("auction","Торговля"),()->startPracticeAuction(false));
-            addButton("practice_pass",tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));
+            if(!openTraining()){
+                addButton("auction",tr("auction","Торговля"),()->startPracticeAuction(false));
+                addButton("practice_pass",tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));
+            }
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
@@ -721,7 +730,7 @@ public final class TableActivity extends Activity {
                 if(!finishedRecorded){finishedRecorded=true;
                     String category=usedReplay?"replay":usedAuto?"auto":usedHint?"assisted":"manual";
                     if(practiceAuction)LabStats.practiceAuctionCompleted(this,raspas(),n,category);
-                    else LabStats.tableCompleted(this,mode,level,n,category);
+                    else LabStats.tableCompleted(this,mode,level,n,openTraining()?"open_"+category:category);
                     if(auto)autoCount++;
                 }
                 auto=false;busy=false;hold=false;
@@ -853,7 +862,7 @@ public final class TableActivity extends Activity {
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
         if(action==1&&forcedAdvice()){saveSession();schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
-        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),modern=modernBotPolicy;
+        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),modern=modernBotPolicy,fullOpen=openTraining();
         final DecisionTrace trace=new DecisionTrace(++decisionNumber,action);lastDecision=trace;
         worker.submit(()->{
             JSONObject result=null;String err=null;
@@ -861,7 +870,8 @@ public final class TableActivity extends Activity {
                 trace.nativeStartedNanos=SystemClock.elapsedRealtimeNanos();
                 String raw;
                 try{
-                    raw=useAuction?profileStateVersioned(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap,modern):state(ds,as,ld,md,dd,hist,n,op,action);
+                    raw=useAuction?profileStateVersioned(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap,modern):
+                         fullOpen?openTrainingState(ds,as,ld,md,dd,hist,n,action):state(ds,as,ld,md,dd,hist,n,op,action);
                 }finally{trace.nativeFinishedNanos=SystemClock.elapsedRealtimeNanos();}
                 result=new JSONObject(raw);
             }catch(Exception x){err=x.toString();}
@@ -880,7 +890,7 @@ public final class TableActivity extends Activity {
                     try{rememberAdvice(c,text.toString());
                         try{logAdvice("card-estimates",new JSONObject().put("recommendation",c).put("worlds",count).put("exact",exact).put("estimates",a));}
                         catch(JSONException auditError){android.util.Log.e("PreferansLab","Card audit record failed",auditError);}
-                        saveSession();LabStats.increment(this,"training/closed/analyses");schedule();}
+                        saveSession();LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");schedule();}
                     catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
                 }
             });

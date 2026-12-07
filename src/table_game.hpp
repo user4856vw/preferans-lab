@@ -46,4 +46,13 @@ inline InformationSet table_information(const TableReplay& r,Mask discard,bool e
     if(exposed){std::array<Mask,seats> shown{};for(int i=0;i<seats;++i)if(i!=p.declarer)shown[i]=p.hand[i];constrain_exposed_defenders(x,shown);}
     return x;
 }
+// Explicit perfect-information training only. This projection must never
+// be used in a competitive or closed-card policy.
+inline InformationSet open_training_information(const TableReplay& r,Mask discard){
+    auto x=table_information(r,discard,false);
+    const auto& p=r.p;
+    x.unseen=(p.hand[0]|p.hand[1]|p.hand[2])&~x.own;
+    for(int i=0;i<seats;++i)if(i!=x.observer)x.forbidden[i]|=~p.hand[i];
+    return x;
+}
 }
