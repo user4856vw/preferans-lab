@@ -35,7 +35,8 @@ final class DealExport {
         JSONObject d=t.review.distribution;
         JSONArray original=d.getJSONArray("original"),after=d.getJSONArray("after");
         JSONObject f=new JSONObject().put("schema",SCHEMA)
-            .put("appVersion","0.4.2").put("sourceRevision",BuildConfig.SOURCE_REVISION)
+            .put("appVersion",BuildConfig.VERSION_NAME).put("sourceRevision",BuildConfig.SOURCE_REVISION)
+            .put("opponentContractPolicy",t.auctionMode()?(t.modernBotPolicy?"pickup-risk-first-v1":"legacy-auction-floor-v1"):"not-applicable")
             .put("cardEncoding","0..31; suits S,H,D,C; ranks A,K,Q,J,10,9,8,7; masks unsigned 32-bit")
             .put("bidEncoding","-1 pass; 0..14 six to eight S,C,D,H,NT; 15 misere; 16..25 nine to ten S,C,D,H,NT")
             .put("seatEncoding","0 human,1 opponent 1,2 opponent 2; clockwise increasing")

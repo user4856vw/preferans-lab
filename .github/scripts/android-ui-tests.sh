@@ -4,6 +4,12 @@
 set -u
 mkdir -p ui-proof test-evidence/resources test-evidence/gameplay test-evidence/diagnostics
 adb shell rm -rf /data/local/tmp/preferans-ui-proof
+# Capture the APK identity reported by the running instrumentation process,
+# rather than inferring it from a Gradle build or a Git revision.
+adb logcat -c || exit 1
+adb logcat -v raw -s PreferansApkProof:I '*:S' > ui-proof/installed-apk-hashes.txt &
+proof_pid=$!
+trap 'kill "$proof_pid" 2>/dev/null || true; wait "$proof_pid" 2>/dev/null || true' EXIT
 # Android first-use immersive education intercepts actual touch events on
 # fresh emulators. Acknowledge it in the test fixture, not production.
 adb shell settings put secure immersive_mode_confirmations confirmed || exit 1
@@ -47,3 +53,22 @@ fi
 printf "Large-text layout exit: %s\n" "$font_rc" | tee -a ui-proof/test-status.txt
 printf "Engine diagnostics exit: %s\n" "$diagnostics_rc" | tee -a ui-proof/test-status.txt
 if [ "$resource_rc" -ne 0 ] || [ "$gameplay_rc" -ne 0 ] || [ "$font_rc" -ne 0 ] || [ "$diagnostics_rc" -ne 0 ] || [ "$mascot_rc" -ne 0 ]; then exit 1; fi
+# All five instrumentation invocations must have tested the same binary.
+# APK proof is generated inside the target process from ApplicationInfo.sourceDir.
+kill "$proof_pid" 2>/dev/null || true
+wait "$proof_pid" 2>/dev/null || true
+apk=app/build/outputs/apk/debug/app-debug.apk
+test -f "$apk" || exit 1
+expected=$(sha256sum "$apk" | awk '{print $1}') || exit 1
+count=$(grep -c '^installed-sha256=' ui-proof/installed-apk-hashes.txt || true)
+if [ "$count" -ne 5 ] || grep '^installed-sha256=' ui-proof/installed-apk-hashes.txt | grep -Fxv "installed-sha256=$expected"; then
+  echo "APK identity verification failed: expected five invocations of $expected; got $count" >&2
+  cat ui-proof/installed-apk-hashes.txt >&2
+  exit 1
+fi
+mkdir -p verified-apk
+cp "$apk" verified-apk/app-debug.apk || exit 1
+(cd verified-apk && sha256sum app-debug.apk > SHA256SUMS && sha256sum -c SHA256SUMS) || exit 1
+printf '%s\n' "${GITHUB_SHA:-local-unidentified}" > verified-apk/SOURCE_REVISION
+cp ui-proof/installed-apk-hashes.txt verified-apk/
+printf 'Verified installed APK SHA-256: %s (%s instrumentation invocations)\n' "$expected" "$count" | tee -a ui-proof/test-status.txt

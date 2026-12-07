@@ -304,6 +304,12 @@ public class TableSmokeTest {
         proof(c,"19-analysis-depth");
         selectSetting("settings_speed",R.id.settings_speed,"Медленно",2);
         selectSetting("settings_surface",R.id.settings_surface,"Бордовый",2);
+        assertTrue("Build identity not reachable",budgetScroll.scrollIntoView(new UiSelector().resourceId(PKG+":id/settings_build_identity")));
+        UiObject2 revision=device.wait(Until.findObject(By.res(PKG,"settings_build_identity")),10000);
+        assertNotNull("Missing build identity",revision);
+        assertEquals("Preferans Lab "+BuildConfig.VERSION_NAME+"\nRevision: "+BuildConfig.SOURCE_REVISION,revision.getText());
+        assertEquals(EngineDiagnosticsActivity.nativeRevision(),BuildConfig.SOURCE_REVISION);
+        proof(c,"24-build-identity");
         final int[] savePoint=new int[2];
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertNotNull(t.settingsDialog);
@@ -1633,6 +1639,8 @@ public class TableSmokeTest {
             try{
                 JSONObject fixture=DealExport.fixture(t);
                 assertEquals(DealExport.SCHEMA,fixture.getString("schema"));
+                assertEquals(BuildConfig.VERSION_NAME,fixture.getString("appVersion"));
+                assertEquals("pickup-risk-first-v1",fixture.getString("opponentContractPolicy"));
                 assertEquals(3,fixture.getJSONArray("originalHands").length());
                 assertEquals(3,fixture.getJSONArray("playingHands").length());
                 assertEquals(2,fixture.getJSONArray("talonOrder").length());

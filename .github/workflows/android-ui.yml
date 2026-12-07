@@ -5,11 +5,9 @@ on:
       - '.github/workflows/android-ui.yml'
       - '.github/scripts/android-ui-tests.sh'
       - 'app/**'
-      - 'src/table*'
-      - 'src/competitive*'
-      - 'src/*endgame*'
-      - 'src/engine.cpp'
-      - 'vendor/solver/**'
+      - 'src/**'
+      - 'CMakeLists.txt'
+      - 'vendor/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,3 +62,9 @@ jobs:
             test-evidence/
             ui-proof/
             endgame-validation.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: preferans-lab-debug-apk
+          path: verified-apk/
+          if-no-files-found: error

@@ -134,5 +134,5 @@ jobs:
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/endgame4.bin'
       - uses: actions/upload-artifact@v4
         with:
-          name: preferans-lab-debug-apk
+          name: preferans-lab-compile-only-apk
           path: app/build/outputs/apk/debug/app-debug.apk
