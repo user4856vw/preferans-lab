@@ -110,6 +110,13 @@ public class TableSmokeTest {
     // Android's standard AlertDialog buttons may transform text to uppercase.
     // Identify the actual positive button by its stable resource ID, and still
     // verify its semantic label and successful dismissal.
+    private void cancelDialog(){
+        BySelector selector=By.res("android","button2").pkg(PKG);
+        UiObject2 cancel=device.wait(Until.findObject(selector),15000);
+        assertNotNull("Missing negative dialog button",cancel);
+        assertTrue("Unexpected negative action: "+cancel.getText(),"Отмена".equalsIgnoreCase(cancel.getText()));
+        cancel.click();assertTrue(device.wait(Until.gone(selector),10000));device.waitForIdle();
+    }
     private void closeDialog() {
         BySelector selector=By.res("android","button1").pkg(PKG);
         UiObject2 close=device.wait(Until.findObject(selector),15000);
@@ -176,8 +183,8 @@ public class TableSmokeTest {
             for(Button b:buttons)assertTextFits(b);
         });
         proof(c,"00-home-menu");
-        text("Лаборатория").click();text("Устройство и нагрузка");text("Диагностика движка");text("Исследовательская консоль");text("Отмена").click();
-        text("Настройки").click();text("Язык и термины");text("О программе");text("Отмена").click();
+        text("Лаборатория").click();text("Устройство и нагрузка");text("Диагностика движка");text("Исследовательская консоль");cancelDialog();
+        text("Настройки").click();text("Язык и термины");text("О программе");cancelDialog();
         text("Учебный стол").click();text("Закрытые карты · обычная тренировка");text("Дополнительные упражнения (переходный режим)");text("Автоматические эксперименты");
         text("Открытые карты · точный расчёт").click();text("Выбрать контракт");
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
@@ -1706,7 +1713,7 @@ public class TableSmokeTest {
             try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
         });
         toolbar("Поделиться").click();text("Запись раздачи");text("Диагностический отчёт").click();
-        text("Текст с диагностикой");text("JSON-файл");text("Отмена").click();
+        text("Текст с диагностикой");text("JSON-файл");cancelDialog();
         for(boolean portrait:new boolean[]{true,false}){
             if(holder[0].portraitLayout!=portrait)rotateTable(portrait,holder[0]);
             for(boolean original:new boolean[]{false,true}){
@@ -2009,6 +2016,43 @@ public class TableSmokeTest {
             t.append(Long.numberOfTrailingZeros(legal));assertEquals(2,t.path.size());
             assertEquals(0,t.rounds.length());assertFalse(t.finishedRecorded);
         });
+    }
+    @Test public void competitiveAutoDogfood() throws Exception{
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        c.getSharedPreferences("words",0).edit().clear().commit();
+        c.getSharedPreferences("table",0).edit().clear().putInt("samples",8).putInt("auto_speed",0).commit();
+        c.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch,false);
+        text("Игровой стол").click();text("Сочи").click();text("Авто");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();t.paused=true;t.handler.removeCallbacksAndMessages(null);
+            // Exercise the real native pickup phase with a known legal
+            // auction, not the unpredictable outcome of a random auction.
+            t.leader=0;t.auction.clear();t.auction.addAll(Arrays.asList(0,-1,-1));t.load();
+            assertEquals(1,t.phase());assertTrue(t.selecting());assertFalse(t.usedAuto);
+        });
+        text("Авто").click();
+        UiObject2 confirm=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
+        assertNotNull(confirm);assertTrue("Авто".equalsIgnoreCase(confirm.getText()));confirm.click();
+        final long deadline=android.os.SystemClock.elapsedRealtime()+120000;
+        final boolean[] done={false};
+        while(!done[0]&&android.os.SystemClock.elapsedRealtime()<deadline){
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();done[0]=t.done();
+                assertTrue(t.usedAuto);
+            });
+            if(!done[0])Thread.sleep(150);
+        }
+        assertTrue("Automatic competitive deal did not settle",done[0]);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse(t.auto);assertEquals(1,t.rounds.length());
+            assertEquals("auto",t.rounds.optJSONObject(0).optString("category"));assertEquals(2,Long.bitCount(t.discard));assertTrue(t.declared>=0);
+            assertTrue(t.model.optBoolean("unplayed")||t.path.size()==30);
+            assertTrue(t.finishedRecorded);
+        });
+        JSONObject saved=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+        assertTrue(saved.getBoolean("autoUsed"));assertTrue(saved.getBoolean("recorded"));
     }
     @Test public void sixDealPositionRotationAndRestore() throws Exception{
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();

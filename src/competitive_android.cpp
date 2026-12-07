@@ -83,6 +83,12 @@ static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,ji
             if(!dead){
                 if(declared!=-1||!whists.empty()||!moves.empty())throw std::invalid_argument("premature declaration");
                 view(o,1,d.hands[0]|d.talon,d.talon,0,b,dec,{},calls);
+                if(action==2){
+                    Mask allowed=0;for(int j=0;j<=c::last_bid;++j)if(a.contract_allowed(j))allowed|=bit(j);
+                    auto choice=bot_contract({d.hands[0]|d.talon,0,allowed,leader,static_cast<std::uint64_t>(analysis)});
+                    if(!a.contract_allowed(choice.bid))throw std::logic_error("illegal automatic declaration");
+                    o<<",\"autoDiscard\":"<<choice.discard<<",\"autoBid\":"<<choice.bid;
+                }
                 order(d.hands[0]|d.talon);return finish();
             }
             if(std::popcount(dead)!=2||(dead&~(d.hands[0]|d.talon)))throw std::invalid_argument("invalid discard");
@@ -90,6 +96,12 @@ static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,ji
                 if(!whists.empty()||!moves.empty())throw std::invalid_argument("premature defence");
                 std::vector<int> choices;for(int i=0;i<=25;++i)if(a.contract_allowed(i))choices.push_back(i);
                 view(o,3,(d.hands[0]|d.talon)&~dead,d.talon,0,b,dec,choices,calls);
+                if(action==2){
+                    Mask allowed=0;for(int j:choices)allowed|=bit(j);
+                    auto choice=bot_contract({d.hands[0]|d.talon,dead,allowed,leader,static_cast<std::uint64_t>(analysis)});
+                    if(!a.contract_allowed(choice.bid)||choice.discard!=dead)throw std::logic_error("illegal automatic declaration");
+                    o<<",\"autoDiscard\":"<<choice.discard<<",\"autoBid\":"<<choice.bid;
+                }
                 order((d.hands[0]|d.talon)&~dead);return finish();
             }
             if(!a.contract_allowed(declared))throw std::invalid_argument("contract below auction");

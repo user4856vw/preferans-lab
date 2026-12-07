@@ -120,7 +120,7 @@ public final class TableActivity extends Activity {
         rememberAdvice(card,tr("forced_move","Обязательный ход")+": "+cardName(card)+"\n"+tr("forced_move_note","По правилам это единственная допустимая карта. Выбора нет; расчёт не требуется."));
         return true;
     }
-    boolean adviceWanted(){return pinAnalysis||hintDialog!=null&&hintDialog.isShowing();}
+    boolean adviceWanted(){return !(competitive&&auto)&&(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
     void refreshAdvice(){
         pickup.refresh();
         if(!foreground||!sessionReady||model==null||!adviceWanted()||pickup.applicable())return;
@@ -533,8 +533,8 @@ public final class TableActivity extends Activity {
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
     boolean selecting(){return auctionMode()?phase()==1:mode>=0&&!playing();}
-    void say(int b){if(!auctionMode()||busy||next()!=0||phase()!=0||!allowed(b))return;auction.add(b);load();}
-    void whist(int b){if(!auctionMode()||busy||next()!=0||phase()!=4||!allowed(b))return;defence.add(b);load();}
+    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;auction.add(b);load();}
+    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;defence.add(b);load();}
     static final String SESSION="competitive_session";
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
@@ -681,7 +681,7 @@ public final class TableActivity extends Activity {
         if(auctionMode()&&phase()==0){
             status.setText(busy?tr("thinking","Расчёт хода…"):next()==0?tr("your_bid","Ваше слово")+" · "+bidName(model.optInt("bid",-1)):player(next())+" · "+tr("auction","Торговля"));
             detail.setText(profileName()+" · "+tr("auction","Торговля")+"\n"+tr("current_bid","Старшая заявка")+": "+bidName(model.optInt("bid",-1))+"\n"+tr("first_hand","Первая рука")+": "+player(leader));
-            if(next()==0&&!busy){
+            if(next()==0&&!busy&&!auto){
                 addButton("make_bid",tr("make_bid","Сделать заявку"),this::chooseContract);
                 int high=model.optInt("bid",-1);
                 if(high>=0&&allowed(high))addButton("match_bid",bidName(high)+" "+tr("here","здесь"),()->say(high));
@@ -690,13 +690,13 @@ public final class TableActivity extends Activity {
         }else if(auctionMode()&&phase()==3){
             status.setText(tr("declare","Закажите игру"));
             detail.setText(tr("minimum_bid","Не ниже")+": "+bidName(model.optInt("bid"))+"\n"+tr("discard","Снос")+": "+names(discard));
-            addButton("declare_contract",tr("declare_contract","Заказать контракт"),this::chooseContract);
+            if(!auto)addButton("declare_contract",tr("declare_contract","Заказать контракт"),this::chooseContract);
         }else if(auctionMode()&&phase()==4){
             status.setText(next()==0?tr("your_defence","Вист или пас?"):player(next())+" · "+tr("defence","Защита"));
             detail.setText(player(declarer())+" · "+tr("declarer","Разыгрывающий")+"\n"+tr("closed_whist","Вист втемную"));
-            if(next()==0&&!busy){addButton("whist",tr("whist","Вист"),()->whist(1));addButton("whist_pass",tr("whist_pass","Пас на висте"),()->whist(0));}
+            if(next()==0&&!busy&&!auto){addButton("whist",tr("whist","Вист"),()->whist(1));addButton("whist_pass",tr("whist_pass","Пас на висте"),()->whist(0));}
         }else if(competitive&&done()){
-            recordCompetitive();
+            recordCompetitive();auto=false;busy=false;hold=false;
             if(scorePreview!=null)scorePreview.setText(tr("pool","Пуля")+"  "+pool[0]+"   ·   "+tr("mountain","Гора")+"  "+mountain[0]);
             int t=declarer()<0?model.optJSONArray("tricks").optInt(0):model.optJSONArray("tricks").optInt(declarer());
             boolean made=model.optBoolean("unplayed")||(mode==5?t==0:t>=level);
@@ -720,7 +720,7 @@ public final class TableActivity extends Activity {
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
-            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&Long.bitCount(selected)==2);addAction(confirm);
+            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
         }else{
             if(done()){
                 int n=model.optJSONArray("tricks").optInt(0);
@@ -749,6 +749,10 @@ public final class TableActivity extends Activity {
             renderReplayActions();
             addButton("history",tr("history","История ходов"),this::history);
         }
+        if(competitive&&!done()){
+            addButton("competitive_auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleCompetitiveAuto);
+            if(paused&&!auto&&!playing())addButton("competitive_resume",tr("resume","Продолжить"),()->{paused=false;render();schedule();});
+        }
         finishActions();
         updateReview();
         pickup.refresh();
@@ -763,7 +767,7 @@ public final class TableActivity extends Activity {
         return b;
     }
     void chooseContract(){
-        if(busy||(contractDialog!=null&&contractDialog.isShowing())||(auctionMode()?(next()!=0||(phase()!=0&&phase()!=3)):mode>=0))return;
+        if(busy||auto||(contractDialog!=null&&contractDialog.isShowing())||(auctionMode()?(next()!=0||(phase()!=0&&phase()!=3)):mode>=0))return;
         final int[] columns={0,3,2,1,4};
         final int dialogWidth=Math.min(dp(640),Math.max(dp(240),dp(getResources().getConfiguration().screenWidthDp)-dp(24)));
         final int margin=dp(2), padding=dp(12);
@@ -820,6 +824,59 @@ public final class TableActivity extends Activity {
             else schedule();
         }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
     }
+    void toggleCompetitiveAuto(){
+        if(!competitive||!sessionReady||model==null||done())return;
+        if(auto){setCompetitiveAuto(false);return;}
+        new AlertDialog.Builder(this).setTitle(tr("auto","Авто"))
+            .setMessage(tr("competitive_auto_note","Автоматически сыграть текущую раздачу по обычным правилам. Запись войдёт в текущую пулю и будет отмечена как авто, даже если вы продолжите вручную."))
+            .setNegativeButton(tr("cancel","Отмена"),null)
+            .setPositiveButton(tr("auto","Авто"),(d,w)->setCompetitiveAuto(true)).show();
+    }
+    void setCompetitiveAuto(boolean start){
+        if(!competitive||!sessionReady||model==null||done())return;
+        epoch++;handler.removeCallbacksAndMessages(null);pickup.invalidate();
+        busy=false;hold=false;paused=false;auto=start;
+        if(start){usedAuto=true;selected=0;}
+        render();saveSession();schedule();
+    }
+    boolean autoResourcePaused(){
+        if(!auto||!LabApplication.resources.read().pauseAuto())return false;
+        auto=false;paused=true;busy=false;render();
+        String warning=tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");
+        detail.setText(warning);status.setText(tr("resource_pause_short","Авто приостановлено · нагрузка"));
+        Toast.makeText(this,warning,Toast.LENGTH_LONG).show();saveSession();return true;
+    }
+    // Same actor-local pickup selector as the opponent policy. The UI only
+    // receives a choice for seat zero, and applies both values atomically.
+    void computeCompetitivePickup(){
+        if(!competitive||!auto||busy||done()||(phase()!=1&&phase()!=3)||next()!=0||autoResourcePaused())return;
+        final int e=epoch,ph=phase(),ld=leader,pr=profile,st=streak,n=samples;
+        final long ds=seed,as=analysis,dd=discard;
+        final int[] ab=ints(auction),df=ints(defence),hist=moves(),heap=initialMountain.clone();
+        final int dc=declared;final boolean op=open,modern=modernBotPolicy;
+        final String key=decisionKey();busy=true;render();
+        worker.submit(()->{
+            JSONObject result=null;String error=null;
+            try{result=new JSONObject(profileStateVersioned(ds,as,ld,ab,dd,dc,df,hist,n,op,2,pr,st,heap,modern));}
+            catch(Exception x){error=x.toString();}
+            final JSONObject r=result;final String failure=error;
+            runOnUiThread(()->{
+                if(isDestroyed()||!foreground||e!=epoch||!auto||!key.equals(decisionKey()))return;
+                busy=false;
+                try{
+                    if(failure!=null)throw new IllegalStateException(failure);
+                    long dead=r.getLong("autoDiscard");int bid=r.getInt("autoBid");
+                    if(Long.bitCount(dead)!=2||bid<0||bid>25||
+                       (ph==1&&(dead&~model.optLong("own"))!=0)||
+                       (ph==3&&(dead!=discard||!allowed(bid))))throw new IllegalStateException("illegal auto pickup");
+                    // Validate the completed transaction before changing UI
+                    // history, and never publish a half-committed declaration.
+                    JSONObject nextModel=new JSONObject(profileStateVersioned(ds,as,ld,ab,dead,bid,df,hist,n,op,0,pr,st,heap,modern));
+                    discard=dead;declared=bid;selected=0;model=nextModel;syncModel();render();saveSession();schedule();
+                }catch(Exception x){auto=false;paused=true;render();status.setText(x.toString());saveSession();}
+            });
+        });
+    }
     void schedule(){
         if(!foreground||!sessionReady||model==null)return;
         // Only one pending automatic action may be scheduled per position.
@@ -827,13 +884,17 @@ public final class TableActivity extends Activity {
         if(!hold)handler.removeCallbacksAndMessages(null);
         refreshAdvice();
         if(auctionMode()&&(phase()==0||phase()==4)){
-            if(!busy&&!paused&&next()!=0){
+            if(!busy&&!paused&&(next()!=0||competitive&&auto)){
                 int e=epoch,ph=phase(),n=auction.size()+defence.size();
-                handler.postDelayed(()->{if(e==epoch&&!isDestroyed()&&!busy&&!paused&&phase()==ph&&next()!=0&&n==auction.size()+defence.size()){
+                handler.postDelayed(()->{if(e==epoch&&!isDestroyed()&&foreground&&!busy&&!paused&&phase()==ph&&(next()!=0||competitive&&auto)&&n==auction.size()+defence.size()){
+                    if(autoResourcePaused())return;
                     try{int b=read(2).optInt("recommendation",-2);if(!allowed(b))throw new IllegalStateException("illegal bot action");if(ph==0)auction.add(b);else defence.add(b);load();}
-                    catch(Exception ex){paused=true;status.setText(ex.toString());}
-                }},380);
+                    catch(Exception ex){auto=false;paused=true;render();status.setText(ex.toString());}
+                }},competitive&&auto?autoStepDelay():380);
             }return;
+        }
+        if(competitive&&auto&&(phase()==1||phase()==3)&&!busy&&!paused){
+            int e=epoch;handler.postDelayed(()->{if(e==epoch&&foreground)computeCompetitivePickup();},autoStepDelay());return;
         }
         if(!playing()||done()||busy||paused||hold)return;
         if(!auto&&next()==0){
@@ -852,11 +913,7 @@ public final class TableActivity extends Activity {
     }
     void compute(int action){
         if(busy||done()||!playing()||(action==1&&next()!=0))return;
-        DeviceResources.Snapshot resources=auto?LabApplication.resources.read():null;
-        if(resources!=null&&resources.pauseAuto()){
-            android.util.Log.w("PreferansLab","Auto paused by resource policy: "+resources.report());
-            auto=false;paused=true;render();String warning=tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");detail.setText(warning);status.setText(tr("resource_pause_short","Авто приостановлено · нагрузка"));Toast.makeText(this,warning,Toast.LENGTH_LONG).show();saveSession();return;
-        }
+        if(autoResourcePaused())return;
         if(action==2&&auto&&forcedHumanMove()&&!paused){executeForcedHumanMove();return;}
         // A displayed recommendation is the decision autoplay must execute.
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
