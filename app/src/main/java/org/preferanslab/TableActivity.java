@@ -232,10 +232,15 @@ public final class TableActivity extends Activity {
         try{logAdvice(kind,new JSONObject().put("recommendation",recommendation).put("explanation",explanation));}
         catch(JSONException e){android.util.Log.e("PreferansLab","Advice audit record failed",e);}
     }
-    String shareText(){
+    boolean completeShareAllowed(){
+        return model!=null&&done()&&review.distribution!=null&&
+            !(competitive&&model.optBoolean("unplayed")&&!revealUnplayed);
+    }
+    String shareText(){return shareText(false);}
+    String shareText(boolean diagnostic){
         if(model==null)return "";
-        if(done()&&review.distribution!=null){
-            try{return DealExport.text(this);}
+        if(completeShareAllowed()){
+            try{return DealExport.text(this,diagnostic);}
             catch(JSONException e){android.util.Log.e("PreferansLab","Complete export failed",e);return "Ошибка полного экспорта: "+e.getMessage();}
         }
         // Live or concealed terminal export: only public player-view information, never RNG seeds,
@@ -249,9 +254,42 @@ public final class TableActivity extends Activity {
         for(int i=0;i<path.size();i++){if(i%3==0)text.append(i/3+1).append(". ");text.append(cardName(path.get(i))).append(' ');if(i%3==2)text.append('\n');}
         return text.toString();
     }
+    static final int SHARE_NORMAL=0,SHARE_DIAGNOSTIC=1,SHARE_JSON=2;
+    Intent shareIntent(int kind)throws Exception{
+        if(kind<SHARE_NORMAL||kind>SHARE_JSON)throw new IllegalArgumentException("share kind");
+        // Even a direct call cannot bypass the terminal disclosure gate.
+        if(kind==SHARE_JSON){
+            if(!completeShareAllowed())throw new IllegalStateException("complete export not permitted");
+            byte[] data=DealExport.fixture(this).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            java.io.File dir=new java.io.File(getCacheDir(),"deal-exports");
+            if(!dir.isDirectory()&&!dir.mkdirs())throw new java.io.IOException("export directory");
+            java.io.File[] previous=dir.listFiles();
+            if(previous!=null)for(java.io.File old:previous)
+                if(old.isFile()&&old.getName().endsWith(".json")&&System.currentTimeMillis()-old.lastModified()>86400000L)old.delete();
+            java.io.File file=java.io.File.createTempFile("preferans-deal-"+dealNumber+"-", ".json",dir);
+            try(java.io.FileOutputStream out=new java.io.FileOutputStream(file)){out.write(data);}
+            android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".dealexports",file);
+            return new Intent(Intent.ACTION_SEND).setType("application/json")
+                .putExtra(Intent.EXTRA_STREAM,uri).setClipData(ClipData.newRawUri("Preferans Lab JSON",uri))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        }
+        return new Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT,shareText(kind==SHARE_DIAGNOSTIC));
+    }
+    void sendShare(int kind){
+        try{startActivity(Intent.createChooser(shareIntent(kind),tr("share","Поделиться")));}
+        catch(Exception ex){android.util.Log.e("PreferansLab","Share failed",ex);Toast.makeText(this,tr("share_failed","Не удалось подготовить запись раздачи"),Toast.LENGTH_LONG).show();}
+    }
     void sharePosition(){
         if(model==null)return;
-        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,shareText()),tr("share","Поделиться")));
+        if(!completeShareAllowed()){sendShare(SHARE_NORMAL);return;}
+        new AlertDialog.Builder(this).setTitle(tr("share_deal","Поделиться раздачей"))
+            .setItems(new String[]{tr("share_normal","Запись раздачи"),tr("share_diagnostic","Диагностический отчёт")},(d,which)->{
+                if(which==0)sendShare(SHARE_NORMAL);
+                else new AlertDialog.Builder(this).setTitle(tr("share_diagnostic","Диагностический отчёт"))
+                    .setItems(new String[]{tr("share_diagnostic_text","Текст с диагностикой"),tr("share_json","JSON-файл")},(x,format)->sendShare(format==0?SHARE_DIAGNOSTIC:SHARE_JSON))
+                    .setNegativeButton(tr("cancel","Отмена"),null).show();
+            }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
     void applyPanelPreference(boolean value){
         pinAnalysis=value;side.setVisibility(value?View.VISIBLE:View.GONE);side.requestLayout();

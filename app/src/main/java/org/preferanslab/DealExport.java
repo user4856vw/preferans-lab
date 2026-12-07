@@ -78,7 +78,7 @@ final class DealExport {
             .put("recommendationScope","Recorded accepted human hints only; empty/partial history is not proof of no advice. Bot actions recorded in auction/defence/play. No post-hoc recomputation.");
         return f;
     }
-    static String text(TableActivity t)throws JSONException{
+    static String text(TableActivity t,boolean diagnostic)throws JSONException{
         JSONObject f=fixture(t);
         StringBuilder s=new StringBuilder("Preferans Lab · "+t.profileName()+" · "+t.contract()+" · Раздача "+t.dealNumber+"\n");
         s.append("Первая рука: ").append(t.player(t.leader)).append(" · Разыгрывающий: ").append(t.raspas()?"—":t.player(t.declarer())).append("\n");
@@ -111,8 +111,10 @@ final class DealExport {
         }
         s.append("Взятки (0/1/2): ").append(f.getJSONArray("tricks")).append('\n');
         s.append("Запись: ").append(f.get("settlement")).append('\n');
-        s.append("Зафиксированные подсказки: ").append(t.adviceLog.length()).append('\n');
-        s.append("\n--- ").append(SCHEMA).append(" ---\n").append(f.toString());
+        if(diagnostic){
+            s.append("Зафиксированные подсказки: ").append(t.adviceLog.length()).append('\n');
+            s.append("\n--- ").append(SCHEMA).append(" ---\n").append(f.toString());
+        }
         return s.toString();
     }
 }

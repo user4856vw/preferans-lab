@@ -120,9 +120,14 @@ public class TableSmokeTest {
         assertTrue("Dialog did not close",device.wait(Until.gone(selector),10000));
         device.waitForIdle();
     }
-    private TableActivity activeTable(){
+    private TableActivity resumedTableOrNull(){
         Collection<Activity> activities=ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED);
         for(Activity a:activities)if(a instanceof TableActivity)return (TableActivity)a;
+        return null;
+    }
+    private TableActivity activeTable(){
+        TableActivity t=resumedTableOrNull();
+        if(t!=null)return t;
         throw new AssertionError("No resumed table");
     }
     private Button findCell(View v,String name){
@@ -274,6 +279,7 @@ public class TableSmokeTest {
             assertFalse("Hidden talon exported",t.shareText().contains("Прикуп"));
             assertFalse("Private seed exported",t.shareText().contains(Long.toString(t.seed)));
             assertFalse("Private analysis seed exported",t.shareText().contains(Long.toString(t.analysis)));
+            assertRestrictedSharing(t);
         });
         proof(c,"10-table-without-sidebar");
         toolbar("Подсказка").click();text("Закрепить панель анализа");proof(c,"11-on-demand-hint");closeDialog();
@@ -1616,6 +1622,7 @@ public class TableSmokeTest {
             t.defence.addAll(Arrays.asList(0,0));t.load();assertTrue(t.done());assertTrue(t.model.optBoolean("unplayed"));
             assertNull(t.review.distribution);assertFalse(t.model.has("original"));
             assertFalse(t.shareText().contains(DealExport.SCHEMA));assertFalse(t.shareText().contains("originalHands"));
+            assertRestrictedSharing(t);
             try{
                 TableActivity.profileReview(t.seed,t.analysis,0,t.ints(t.auction),t.discard,0,t.ints(t.defence),new int[0],0,0,new int[3],false);
                 fail("Disallowed unplayed review exposed cards");
@@ -1658,13 +1665,15 @@ public class TableSmokeTest {
                 assertEquals(2,fixture.getJSONArray("ledgerBefore").getJSONObject(0).getInt("pool"));
                 assertEquals(4,fixture.getJSONArray("ledgerAfter").getJSONObject(0).getInt("pool"));
                 assertEquals(1,fixture.getJSONArray("recommendations").length());
-                assertFalse(fixture.has("seed"));assertTrue(t.shareText().contains(fixture.toString()));
+                assertFalse(fixture.has("seed"));assertCompleteSharing(t,fixture);
             }catch(JSONException e){throw new AssertionError(e);}
             assertFalse(t.model.has("original"));assertFalse(t.model.has("after"));
             settled[0]=c.getSharedPreferences(TableActivity.SESSION,0).getString("state",null);
             t.rewind();t.forward();t.replayCard(0);
             try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
         });
+        toolbar("Поделиться").click();text("Запись раздачи");text("Диагностический отчёт").click();
+        text("Текст с диагностикой");text("JSON-файл");text("Отмена").click();
         for(boolean portrait:new boolean[]{true,false}){
             if(holder[0].portraitLayout!=portrait)rotateTable(portrait,holder[0]);
             for(boolean original:new boolean[]{false,true}){
@@ -1683,6 +1692,44 @@ public class TableSmokeTest {
         }
     }
 
+    private void assertRestrictedSharing(TableActivity t){
+        assertFalse(t.completeShareAllowed());
+        try{
+            String normal=t.shareText();
+            assertEquals(normal,t.shareText(true));
+            assertEquals(normal,t.shareIntent(TableActivity.SHARE_NORMAL).getStringExtra(Intent.EXTRA_TEXT));
+            assertEquals(normal,t.shareIntent(TableActivity.SHARE_DIAGNOSTIC).getStringExtra(Intent.EXTRA_TEXT));
+            assertFalse(normal.contains(DealExport.SCHEMA));assertFalse(normal.contains("originalHands"));
+            try{t.shareIntent(TableActivity.SHARE_JSON);fail("Restricted JSON export permitted");}
+            catch(IllegalStateException expected){}
+        }catch(Exception e){throw new AssertionError(e);}
+    }
+    private void assertCompleteSharing(TableActivity t,JSONObject fixture){
+        try{
+            assertTrue(t.completeShareAllowed());
+            String normal=t.shareText(),diagnostic=t.shareText(true);
+            assertTrue(normal.contains("Исходный расклад:"));assertTrue(normal.contains("Взятки (0/1/2):"));
+            assertFalse(normal.contains(DealExport.SCHEMA));assertFalse(normal.contains("Зафиксированные подсказки"));
+            assertFalse(normal.contains(BuildConfig.SOURCE_REVISION));
+            assertTrue(diagnostic.startsWith(normal));assertTrue(diagnostic.contains(fixture.toString()));
+            Intent plain=t.shareIntent(TableActivity.SHARE_NORMAL),report=t.shareIntent(TableActivity.SHARE_DIAGNOSTIC);
+            assertEquals("text/plain",plain.getType());assertEquals(normal,plain.getStringExtra(Intent.EXTRA_TEXT));
+            assertEquals(diagnostic,report.getStringExtra(Intent.EXTRA_TEXT));
+            Intent json=t.shareIntent(TableActivity.SHARE_JSON);
+            assertEquals("application/json",json.getType());
+            assertEquals(Intent.ACTION_SEND,json.getAction());
+            android.net.Uri uri=json.getParcelableExtra(Intent.EXTRA_STREAM);
+            assertNotNull(uri);assertEquals("content",uri.getScheme());
+            assertEquals(t.getPackageName()+".dealexports",uri.getAuthority());
+            assertEquals(uri,json.getClipData().getItemAt(0).getUri());
+            assertTrue((json.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION)!=0);
+            assertEquals(0,json.getFlags()&Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            try(java.io.InputStream in=t.getContentResolver().openInputStream(uri);
+                java.util.Scanner reader=new java.util.Scanner(in,"UTF-8").useDelimiter("\\A")){
+                assertEquals(fixture.toString(),reader.next());
+            }
+        }catch(Exception e){throw new AssertionError(e);}
+    }
     private void assertPlayedExport(TableActivity t){
         try{
             JSONObject f=DealExport.fixture(t);
@@ -1701,7 +1748,7 @@ public class TableSmokeTest {
             }
             assertEquals(30,Long.bitCount(used));
             assertEquals(0xffffffffL,used|(t.raspas()?f.getLong("talon"):f.getLong("discard")));
-            assertTrue(t.shareText().contains(f.toString()));
+            assertCompleteSharing(t,f);
             assertFalse(f.has("seed"));
         }catch(JSONException e){throw new AssertionError(e);}
     }
@@ -1913,8 +1960,8 @@ public class TableSmokeTest {
         final boolean[] restored={false};
         while(!restored[0]&&android.os.SystemClock.elapsedRealtime()<deadline){
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-                TableActivity t=activeTable();
-                restored[0]=t.model!=null&&t.playing()&&t.path.size()==1&&t.next()==0;
+                TableActivity t=resumedTableOrNull();
+                restored[0]=t!=null&&t.model!=null&&t.playing()&&t.path.size()==1&&t.next()==0;
             });
             if(!restored[0])Thread.sleep(100);
         }
