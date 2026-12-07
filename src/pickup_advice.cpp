@@ -243,4 +243,16 @@ Result Search::advance(unsigned n,const std::function<bool()>& cancelled){
     }
     return out;
 }
+ContractChoice choose_contract(Request request,unsigned worlds){
+    Search search(request);auto result=search.advance(worlds);ContractChoice best;
+    for(const auto& row:result.rows)for(int b=0;b<=c::last_bid;++b)if((request.allowed&bit(b))&&row.mode==c::mode(b)){
+        int success=0,total=0;
+        for(int k=0;k<=10;++k){total+=k*row.histogram[k];if(b==c::misere_bid?k==0:k>=c::level(b))success+=row.histogram[k];}
+        int merit=b==c::misere_bid?-total:total;
+        auto key=std::tuple{success,-c::level(b),merit,-b,~row.discard};
+        auto old=std::tuple{best.successes,best.bid<0?0:-c::level(best.bid),best.merit,-best.bid,~best.discard};
+        if(best.bid<0||key>old)best={b,row.discard,success,merit};
+    }
+    check(best.bid>=0,"no legal sampled contract");return best;
+}
 }

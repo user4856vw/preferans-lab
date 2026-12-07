@@ -125,9 +125,12 @@ inline void play_raspas(Raspas& r,int c){
         r.p.leader=r.played<9&&!rostov(r.convention)?r.first:r.last_winner;
     }
 }
-inline int raspas_bot(const Raspas& r){
-    Mask m=legal_raspas(r);int led=led_suit(r),winner=-1;
-    for(int c:r.p.table)if(c/8==led&&(winner<0||c<winner))winner=c;
+// Policy input contains only the acting hand and public trick information.
+struct RaspasView {Mask own;int led;std::vector<int> table;};
+inline RaspasView raspas_view(const Raspas& r){return {r.p.hand[r.p.next()],led_suit(r),r.p.table};}
+inline int raspas_bot(const RaspasView& v){
+    int led=v.led,winner=-1;Mask follow=led<0?0:v.own&(Mask{255}<<(8*led));Mask m=follow?follow:v.own;
+    for(int c:v.table)if(c/8==led&&(winner<0||c<winner))winner=c;
     int best=-1,score=-1000;
     for(;m;m&=m-1){int c=std::countr_zero(m);bool loses=led>=0&&(c/8!=led||(winner>=0&&c>winner));int q=loses?100+(7-c%8):c%8;
         if(q>score){score=q;best=c;}}

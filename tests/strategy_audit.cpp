@@ -51,6 +51,10 @@ void fixture(const char* id,std::array<Mask,3> hands,Mask talon,Mask discard,std
       <<",dd_regret_moves,"<<regret<<",max_loss,"<<maxloss<<",legacy_discard_matches,"<<(botdiscard==discard)<<",fixed_discard_DD";
     for(int m=0;m<5;++m)std::cout<<','<<dd(d,dec,c::rank(6,m),discard);
     auto selected=sampled_choice(d.hands[dec]|talon,allowed(a),1,123);
+    auto production=pickup::choose_contract({d.hands[dec]|talon,0,allowed(a),1,123},8);
+    check(production.bid==selected.bid&&production.discard==selected.discard,"production selector differs from audit reference");
+    check(a.contract_allowed(production.bid)&&std::popcount(production.discard)==2&&!(production.discard&~(d.hands[dec]|talon)),"production pickup legality");
+    check(production.bid!=a.high&&dd(d,dec,production.bid,production.discard)>=c::level(production.bid),"LIVE-BID production fixture still under contract");
     std::cout<<",sampled_bid,"<<selected.bid<<",sampled_discard,"<<selected.discard<<",sampled_successes,"<<selected.successes<<",sampled_choice_actual_DD,"<<dd(d,dec,selected.bid,selected.discard)<<'\n';
 }
 struct Census{int pass=0,misere=0,ordinary=0,preweak=0,postweak=0,shorttrump=0,better=0,shortbetter=0;};

@@ -1,4 +1,7 @@
 #include "competitive.hpp"
+#include "pickup_advice.hpp"
+#include <mutex>
+#include <optional>
 #include "deal_review.hpp"
 #include "training.hpp"
 #include <jni.h>
@@ -6,6 +9,16 @@
 using namespace pref;
 namespace {
 namespace c=competitive;
+// Cache by actor-local request alone; never by private deal seed or opponents.
+// A fixed provisional eight-world look preserves deterministic replay across UI settings.
+pickup::ContractChoice bot_contract(pickup::Request request){
+    static std::mutex lock;
+    static std::optional<pickup::Request> previous;
+    static pickup::ContractChoice choice;
+    std::lock_guard<std::mutex> guard(lock);
+    if(!previous||*previous!=request){auto result=pickup::choose_contract(request,8);choice=result;previous=request;}
+    return choice;
+}
 std::vector<int> ints(JNIEnv* env,jintArray arr,unsigned limit){
     if(!arr||unsigned(env->GetArrayLength(arr))>limit)throw std::invalid_argument("invalid history");
     std::vector<jint> v(env->GetArrayLength(arr));if(!v.empty())env->GetIntArrayRegion(arr,0,v.size(),v.data());return {v.begin(),v.end()};
@@ -32,7 +45,7 @@ void playing(std::ostream& o,const Position& p,const std::array<int,3>& tricks,c
      <<",\"done\":"<<(done?"true":"false")<<",\"exposed\":"<<(exposed?"true":"false")<<",\"table\":";array(o,p.table);o<<",\"last\":";array(o,last);
 }
 }
-static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,bool reviewOnly,bool allowUnplayed){
+static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,bool reviewOnly,bool allowUnplayed,bool modernPolicy){
     try{
         if(samples<1||samples>512||action<0||action>2||discarded<0||static_cast<std::uint64_t>(discarded)>~Mask{0}||declared< -1||declared>25)throw std::invalid_argument("invalid request");
         if(profile<0||profile>2||streak<0||streak>2)throw std::invalid_argument("invalid convention");
@@ -58,7 +71,7 @@ static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,ji
             bool done=r.played==30;
             if(reviewOnly){if(!done)throw std::invalid_argument("review requires a completed passout");return env->NewStringUTF(review::json(d,d.hands,0,false).c_str());}
             unsigned trick=r.played/3;Mask shown=c::rostov(convention)?0:trick==0?bit(r.talon[0]):d.talon;
-            int card=action&&!done&&(action==2||r.p.next()==0)?c::raspas_bot(r):-2;
+            int card=action&&!done&&(action==2||r.p.next()==0)?c::raspas_bot(c::raspas_view(r)):-2;
             view(o,2,r.p.hand[0],shown,r.p.next(),-1,-1,{},calls,card);
             o<<",\"raspas\":true,\"talonCard\":"<<(!c::rostov(convention)&&trick<2?r.talon[trick]:-1)<<",\"whistMask\":0";
             playing(o,r.p,r.tricks,r.last,r.last_leader,r.last_winner,r.p.next()==0?c::legal_raspas(r):0,done,false,-1);
@@ -83,7 +96,12 @@ static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,ji
             b=declared;
         }else{
             if(dead||declared!=-1)throw std::invalid_argument("opponent discard is private");
-            dead=c::discard_bot(d.hands[dec]|d.talon,b,static_cast<std::uint64_t>(analysis));
+            if(modernPolicy){
+                Mask allowed=0;for(int j=0;j<=c::last_bid;++j)if(a.contract_allowed(j))allowed|=bit(j);
+                auto choice=bot_contract({d.hands[dec]|d.talon,0,allowed,(leader-dec+3)%3,static_cast<std::uint64_t>(analysis)});
+                b=choice.bid;dead=choice.discard;
+                if(!a.contract_allowed(b))throw std::logic_error("bot chose illegal contract");
+            }else dead=c::discard_bot(d.hands[dec]|d.talon,b,static_cast<std::uint64_t>(analysis));
         }
         auto initial=c::contract(d,dec,b,dead);unsigned whistMask=0;
         if(b==c::misere_bid){if(!whists.empty())throw std::invalid_argument("misere has no whist auction");}
@@ -124,8 +142,15 @@ static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,ji
 }
 
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain){
-    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,samples,open,action,profile,streak,mountain,false,false);
+    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,samples,open,action,profile,streak,mountain,false,false,true);
 }
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileReview(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint profile,jint streak,jintArray mountain,jboolean allowUnplayed){
-    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,1,false,0,profile,streak,mountain,true,allowUnplayed);
+    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,1,false,0,profile,streak,mountain,true,allowUnplayed,true);
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileStateVersioned(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,jboolean modernPolicy){
+    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,samples,open,action,profile,streak,mountain,false,false,modernPolicy);
+}
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileReviewVersioned(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint profile,jint streak,jintArray mountain,jboolean allowUnplayed,jboolean modernPolicy){
+    return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,1,false,0,profile,streak,mountain,true,allowUnplayed,modernPolicy);
 }

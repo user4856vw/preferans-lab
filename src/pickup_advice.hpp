@@ -12,7 +12,11 @@ struct Request {
     Mask twelve=0,required=0,allowed=0;
     int leader=0;
     std::uint64_t analysis_seed=0;
+    bool operator==(const Request&) const=default;
 };
+struct ContractChoice {int bid=-1;Mask discard=0;int successes=-1,merit=0;};
+// Provisional risk-first selector, not calibrated financial utility.
+ContractChoice choose_contract(Request,unsigned worlds);
 struct Row {
     int mode=0;
     Mask discard=0;

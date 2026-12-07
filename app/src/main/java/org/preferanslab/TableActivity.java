@@ -17,6 +17,8 @@ public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
     static native String trainingReview(long seed,int leader,int mode,long discarded,int[] path);
     static native String profileReview(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int profile,int streak,int[] mountain,boolean allowUnplayed);
+    static native String profileReviewVersioned(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int profile,int streak,int[] mountain,boolean allowUnplayed,boolean modernPolicy);
+    boolean modernBotPolicy=true;
     DealReview review;
     boolean revealUnplayed=false;
     String reviewKey="";
@@ -27,7 +29,7 @@ public final class TableActivity extends Activity {
         String key=decisionKey()+":"+competitive+":"+revealUnplayed+":"+model.optBoolean("unplayed");
         try{
             if(!key.equals(reviewKey)||review.distribution==null){
-                review.clear();String raw=auctionMode()?profileReview(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed):
+                review.clear();String raw=auctionMode()?profileReviewVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed,modernBotPolicy):
                     trainingReview(seed,leader,mode,discard,moves());
                 review.bind(new JSONObject(raw));reviewKey=key;
             }else review.build();
@@ -42,6 +44,7 @@ public final class TableActivity extends Activity {
     static native String pickupAdvice(long twelve,long required,long allowed,int leader,long analysis,int samples,java.util.concurrent.atomic.AtomicBoolean cancellation);
     final PickupAdvisor pickup=new PickupAdvisor(this);
     static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
+    static native String profileStateVersioned(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain,boolean modernPolicy);
     static String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action){
         return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
     }
@@ -457,6 +460,7 @@ public final class TableActivity extends Activity {
     }
     void fresh(boolean rotate){
         sessionReady=true;
+        modernBotPolicy=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
@@ -480,7 +484,7 @@ public final class TableActivity extends Activity {
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
-    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileState(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
+    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileStateVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain,modernBotPolicy):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
@@ -490,7 +494,7 @@ public final class TableActivity extends Activity {
     static final String SESSION="competitive_session";
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
-        j.put("version",1).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
+        j.put("version",1).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
          .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
@@ -518,6 +522,7 @@ public final class TableActivity extends Activity {
         String raw=getSharedPreferences(sessionName(),0).getString("state",null);if(raw==null)return false;
         try{
             JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
+            modernBotPolicy=j.optBoolean("modernBotPolicy",false);
             streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
             if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
             seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
@@ -802,7 +807,7 @@ public final class TableActivity extends Activity {
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
         if(action==1&&forcedAdvice()){saveSession();schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
-        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode();
+        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),modern=modernBotPolicy;
         final DecisionTrace trace=new DecisionTrace(++decisionNumber,action);lastDecision=trace;
         worker.submit(()->{
             JSONObject result=null;String err=null;
@@ -810,7 +815,7 @@ public final class TableActivity extends Activity {
                 trace.nativeStartedNanos=SystemClock.elapsedRealtimeNanos();
                 String raw;
                 try{
-                    raw=useAuction?profileState(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap):state(ds,as,ld,md,dd,hist,n,op,action);
+                    raw=useAuction?profileStateVersioned(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap,modern):state(ds,as,ld,md,dd,hist,n,op,action);
                 }finally{trace.nativeFinishedNanos=SystemClock.elapsedRealtimeNanos();}
                 result=new JSONObject(raw);
             }catch(Exception x){err=x.toString();}
