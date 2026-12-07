@@ -1815,8 +1815,18 @@ public class TableSmokeTest {
         assertTrue("Missing visible gold role glyphs: "+role+" "+bounds,digit&&word);
     }
     private void assertDisplayedPositions(Context c,String evidenceName){
+        // Idle input queues do not guarantee that SurfaceFlinger has latched
+        // the latest frame. Wait for a committed draw, then require actual
+        // screenshot ink; never substitute the software Board bitmap.
         final android.graphics.RectF[] roles=new android.graphics.RectF[3];
         final String[] expected=new String[3];
+        final java.util.concurrent.CountDownLatch frame=new java.util.concurrent.CountDownLatch(1);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue("Board not displayed",t.board.isShown());
+            t.board.getViewTreeObserver().registerFrameCommitCallback(frame::countDown);
+            t.board.invalidate();
+        });
+        assertTrue("No committed board frame",frame.await(10,java.util.concurrent.TimeUnit.SECONDS));
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue("Board not displayed",t.board.isShown());
@@ -1829,11 +1839,14 @@ public class TableSmokeTest {
                 roles[i].offset(location[0],location[1]);
             }
         });
-        android.graphics.Bitmap screen=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+        // Use the very screenshot that is archived as evidence, not a second
+        // capture that could show a different compositor frame.
+        proof(c,evidenceName);
+        android.graphics.Bitmap screen=android.graphics.BitmapFactory.decodeFile(
+            new File(new File(c.getFilesDir(),"ui-proof"),evidenceName+".png").getAbsolutePath());
         assertNotNull("No composited display screenshot",screen);
         try{for(int i=0;i<3;i++)assertGoldInk(screen,roles[i],expected[i]);}
         finally{screen.recycle();}
-        proof(c,evidenceName);
     }
     private void assertPositionDrawing(TableActivity t){
         if(t.board.getVisibility()!=View.VISIBLE)return;
