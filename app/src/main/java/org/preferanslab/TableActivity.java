@@ -89,7 +89,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+path;}
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -463,7 +463,7 @@ public final class TableActivity extends Activity {
         modernBotPolicy=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
-        epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;
+        epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;else if(competitive&&dealNumber==0)leader=rng.nextInt(3);
         if(rotate&&model!=null&&done()){
             if(raspas())streak=Math.min(2,streak+1);
             else if(mode!=5&&model.optJSONObject("settlement")!=null&&model.optJSONObject("settlement").optJSONArray("pool").optInt(declarer())>0)streak=0;

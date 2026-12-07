@@ -538,7 +538,7 @@ public class TableSmokeTest {
         }
     }
     private String tableStateOnMain(TableActivity t){
-        return t.seed+":"+t.analysis+":"+t.auction+":"+t.defence+":"+t.path+":"+t.discard+":"+t.selected+":"+t.declared+":"+Arrays.toString(t.pool)+":"+Arrays.toString(t.mountain)+":"+Arrays.deepToString(t.whists);
+        return t.seed+":"+t.analysis+":"+t.leader+":"+t.auction+":"+t.defence+":"+t.path+":"+t.discard+":"+t.selected+":"+t.declared+":"+Arrays.toString(t.pool)+":"+Arrays.toString(t.mountain)+":"+Arrays.deepToString(t.whists);
     }
     private void assertInitialContractLayout(){
         dismissFullscreenEducation();
@@ -735,7 +735,15 @@ public class TableSmokeTest {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Игровой стол").click();text("Сочи").click();
         text("Сделать заявку").click();assertInitialContractLayout();proof(c,"05-competitive-auction");
-        selectContract("6 ♠");
+        // First hand is now random; choose an actually legal ordinary call
+        // from the live auction, not a hard-coded opening rung.
+        final String[] opening={null};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(0,t.next());assertEquals(0,t.phase());
+            for(int b=0;b<=25;b++)if(b!=15&&t.allowed(b)){opening[0]=t.bidName(b);break;}
+            assertNotNull("No legal ordinary call after the initial bot calls",opening[0]);
+        });
+        selectContract(opening[0]);
         android.util.Log.i("PreferansLab","After opening bid: "+tableState());
         // Drive the currently displayed legal controls on the main thread.
         // A live opponent can replace a view between UiAutomator's lookup
@@ -1869,6 +1877,12 @@ public class TableSmokeTest {
         assertFalse(android.graphics.RectF.intersects(t.board.positionBounds[1],t.board.positionBounds[2]));
         assertTrue(t.board.getContentDescription().toString().contains(t.player(0)+" · "+t.handPositionLabel(0)));
     }
+    private void assertSnapshotFields(JSONObject expected,JSONObject actual) throws JSONException{
+        assertEquals(expected.length(),actual.length());
+        for(Iterator<String> keys=expected.keys();keys.hasNext();){
+            String key=keys.next();assertEquals("Restored field "+key,expected.get(key).toString(),actual.get(key).toString());
+        }
+    }
     @Test public void sixDealPositionRotationAndRestore() throws Exception{
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -1877,11 +1891,25 @@ public class TableSmokeTest {
         Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());assertNotNull(launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Игровой стол").click();text("Сочи").click();text("Сделать заявку");
+        // Do not set or force the actual starting position. All three are
+        // permitted; verify subsequent rotation relative to the stored start.
+        final int[] startSeat={-1};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();startSeat[0]=t.leader;
+            assertTrue(t.leader>=0&&t.leader<3);assertEquals(1,t.dealNumber);
+        });
+        assertEquals(startSeat[0],new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0)
+            .getString("state","")).getInt("leader"));
+        // Leader 2 is an opponent declarer whose first whist decision is
+        // human: an in-progress restore cannot race a scheduled bot action.
+        final int legacyIndex=(2-startSeat[0]+3)%3;
+        final int modernIndex=legacyIndex+3;
         for(int deal=0;deal<6;deal++){
-            final int i=deal;
+            final int i=deal,expectedLeader=(startSeat[0]+i)%3;
+            final boolean legacy=i==legacyIndex;
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                 TableActivity t=activeTable();t.paused=true;t.handler.removeCallbacksAndMessages(null);
-                assertEquals(i+1,t.dealNumber);assertEquals(i%3,t.leader);
+                assertEquals(i+1,t.dealNumber);assertEquals(expectedLeader,t.leader);
                 // Auction history empty until test starts the real native auction.
                 // A bot may already have spoken after fresh/restore; clear
                 // only the test setup before verifying the opening actor.
@@ -1900,7 +1928,7 @@ public class TableSmokeTest {
                 TableActivity t=activeTable();
                 // Generate a genuine legacy-policy opponent-declarer session,
                 // then remove the version flag from the stored snapshot below.
-                if(i==1)t.modernBotPolicy=false;
+                if(legacy)t.modernBotPolicy=false;
                 t.auction.addAll(Arrays.asList(0,-1,-1));t.load();
                 assertEquals(t.leader,t.declarer());
                 if(t.declarer()==0){
@@ -1908,24 +1936,54 @@ public class TableSmokeTest {
                     t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;t.load();
                 }
                 assertEquals(4,t.phase());assertPositionDrawing(t);
+            });
+            if(legacy||i==modernIndex){
+                // Save a real undecided whist phase before closing the
+                // activity. Both versions must restore the same declaration
+                // and public state; legacy snapshots omit the policy flag.
+                final String[] beforeModel={null};
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();assertEquals(0,t.next());assertEquals(4,t.phase());
+                    assertFalse(t.done());assertEquals(legacy?false:true,t.modernBotPolicy);
+                    assertNull(t.review.distribution);beforeModel[0]=t.model.toString();
+                });
+                String before=c.getSharedPreferences(TableActivity.SESSION,0).getString("state","");
+                text("‹ Меню").click();text("Игровой стол");
+                if(legacy){
+                    JSONObject old=new JSONObject(before);
+                    old.remove("modernBotPolicy");
+                    assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
+                }
+                text("Игровой стол").click();text("Сочи").click();text("Вист");
+                assertSnapshotFields(new JSONObject(before),new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    TableActivity t=activeTable();assertEquals(expectedLeader,t.leader);assertEquals(4,t.phase());
+                    assertEquals(!legacy,t.modernBotPolicy);assertEquals(beforeModel[0],t.model.toString());
+                    assertNull(t.review.distribution);
+                    t.paused=true;t.handler.removeCallbacksAndMessages(null);
+                });
+                assertDisplayedPositions(c,"position-rotation-"+i+"-restored-whist");
+            }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();assertEquals(4,t.phase());
                 t.defence.addAll(Arrays.asList(0,0));t.load();
                 assertTrue(t.done());assertEquals(i+1,t.rounds.length());
                 try{
                     JSONObject f=DealExport.fixture(t);
-                    assertEquals(i%3,f.getInt("firstHand"));
-                    assertEquals((i+1)%3,f.getInt("secondHand"));
-                    assertEquals((i+2)%3,f.getInt("thirdHand"));
-                    assertEquals(i%3,f.getJSONArray("auction").getJSONObject(0).getInt("seat"));
-                    assertEquals(i==1?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
-                    if(i==1)assertEquals(0,f.getInt("finalBid"));
+                    assertEquals(expectedLeader,f.getInt("firstHand"));
+                    assertEquals((expectedLeader+1)%3,f.getInt("secondHand"));
+                    assertEquals((expectedLeader+2)%3,f.getInt("thirdHand"));
+                    assertEquals(expectedLeader,f.getJSONArray("auction").getJSONObject(0).getInt("seat"));
+                    assertEquals(legacy?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
+                    if(legacy)assertEquals(0,f.getInt("finalBid"));
                 }catch(JSONException ex){throw new AssertionError(ex);}
             });
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->assertReviewGeometry(activeTable()));
-            if(i==1||i==2){
+            if(legacy||i==modernIndex){
                 String before=c.getSharedPreferences(TableActivity.SESSION,0).getString("state","");
                 text("‹ Меню").click();text("Игровой стол");
-                if(i==1){
+                if(legacy){
                     // Simulate a pre-policy-version v1 snapshot on disk after
                     // the original activity has stopped saving.
                     JSONObject old=new JSONObject(before);
@@ -1935,24 +1993,31 @@ public class TableSmokeTest {
                 }
                 text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
                 JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
-                JSONObject expected=new JSONObject(before);
-                // Compare full content, not JSONObject insertion order.
-                assertEquals(expected.length(),after.length());
-                for(Iterator<String> keys=expected.keys();keys.hasNext();){
-                    String key=keys.next();assertEquals("Restored field "+key,expected.get(key).toString(),after.get(key).toString());
-                }
+                assertSnapshotFields(new JSONObject(before),after);
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-                    TableActivity t=activeTable();assertEquals(i,t.leader);assertTrue(t.done());
-                    assertEquals(i!=1,t.modernBotPolicy);
+                    TableActivity t=activeTable();assertEquals(expectedLeader,t.leader);assertTrue(t.done());
+                    assertEquals(!legacy,t.modernBotPolicy);
                     try{
                         JSONObject f=DealExport.fixture(t);
-                        assertEquals(i==1?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
-                        if(i==1)assertEquals(0,f.getInt("finalBid"));
+                        assertEquals(legacy?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
+                        if(legacy)assertEquals(0,f.getInt("finalBid"));
                     }catch(JSONException ex){throw new AssertionError(ex);}
                 });
             }
             if(i<5)text("Следующая раздача").click();
         }
+        // Exercise the new-pool code path as well; do not require a different
+        // random seat (one third of legitimate fresh draws repeat it).
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();t.resetPool();
+            assertEquals(1,t.dealNumber);assertEquals(0,t.rounds.length());
+            assertTrue(t.leader>=0&&t.leader<3);assertTrue(t.modernBotPolicy);
+            assertArrayEquals(new int[3],t.pool);assertArrayEquals(new int[3],t.mountain);
+            try{
+                JSONObject saved=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+                assertEquals(t.leader,saved.getInt("leader"));
+            }catch(JSONException ex){throw new AssertionError(ex);}
+        });
     }
 
 }
