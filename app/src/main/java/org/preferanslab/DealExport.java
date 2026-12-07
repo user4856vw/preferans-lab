@@ -19,6 +19,7 @@ final class DealExport {
     static JSONArray array(int[] values)throws JSONException{return new JSONArray(values);}
     static JSONArray ledger(TableActivity t,boolean before)throws JSONException{
         JSONObject delta=t.model.optJSONObject("settlement");
+        if(t.finishedRecorded&&t.rounds.length()>0)delta=PoolRecord.effective(t.rounds.getJSONObject(t.rounds.length()-1));
         JSONArray rows=new JSONArray();
         for(int i=0;i<3;i++){
             int pool=t.pool[i],mountain=t.mountain[i];JSONArray w=new JSONArray();
@@ -71,7 +72,13 @@ final class DealExport {
         JSONObject delta=t.model.optJSONObject("settlement");
         f.put("settlement",delta==null?JSONObject.NULL:delta);
         if(t.competitive&&t.finishedRecorded&&delta!=null){
-            f.put("ledgerBefore",ledger(t,true)).put("ledgerAfter",ledger(t,false));
+            JSONObject round=t.rounds.getJSONObject(t.rounds.length()-1);
+            f.put("ledgerBefore",ledger(t,true)).put("ledgerAfter",ledger(t,false))
+                .put("poolRuleVersion",PoolLedger.VERSION).put("poolTarget",t.poolTarget).put("poolClosed",t.poolFinished())
+                .put("appliedSettlement",PoolRecord.effective(round))
+                .put("poolHelp",round.opt("poolHelp")==null?JSONObject.NULL:round.opt("poolHelp"))
+                .put("surplusMountainCredit",round.opt("surplusMountainCredit")==null?JSONObject.NULL:round.opt("surplusMountainCredit"))
+                .put("poolResult",PoolRecord.finalResult(t.profile,t.currentLedger()));
         }
         f.put("recommendations",t.adviceLog).put("recommendationsTruncated",t.adviceLogTruncated)
             .put("recommendationScope","Recorded accepted human hints only; empty/partial history is not proof of no advice. Bot actions recorded in auction/defence/play. No post-hoc recomputation.");

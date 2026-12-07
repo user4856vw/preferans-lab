@@ -58,6 +58,10 @@ public final class TableActivity extends Activity {
     final int[] pool=new int[3],mountain=new int[3];
     final int[][] whists=new int[3][3];
     JSONArray rounds=new JSONArray();
+    int poolTarget=PoolLedger.DEFAULT_TARGET;
+    boolean poolClosedEarly=false;
+    PoolLedger.Entry currentLedger(){return new PoolLedger.Entry(pool,mountain,whists);}
+    boolean poolFinished(){return poolClosedEarly||PoolLedger.closed(profile,poolTarget,pool);}
     boolean sessionReady=false,foreground=false;
     TextView scorePreview;
     static final int[] BID_SUITS={0,3,2,1,4};
@@ -456,6 +460,7 @@ public final class TableActivity extends Activity {
         if(!competitive||!restoreSession())fresh(false);
     }
     void fresh(boolean rotate){
+        if(competitive&&rotate&&poolFinished())return;
         sessionReady=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
@@ -490,7 +495,7 @@ public final class TableActivity extends Activity {
     static final String SESSION="competitive_session";
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
-        j.put("version",1).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
+        j.put("version",2).put("poolRuleVersion",PoolLedger.VERSION).put("poolTarget",poolTarget).put("poolClosedEarly",poolClosedEarly).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
          .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
@@ -517,7 +522,8 @@ public final class TableActivity extends Activity {
     boolean restoreSession(){
         String raw=getSharedPreferences(sessionName(),0).getString("state",null);if(raw==null)return false;
         try{
-            JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
+            JSONObject j=new JSONObject(raw);int version=j.getInt("version");if((version!=1&&version!=2)||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
+            if(version==2&&j.getInt("poolRuleVersion")!=PoolLedger.VERSION)throw new JSONException("unknown pool rule version");
             streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
             if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
             seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
@@ -529,9 +535,15 @@ public final class TableActivity extends Activity {
             adviceLogTruncated=j.optBoolean("adviceLogTruncated",false);
             if(leader<0||leader>2||dealNumber<1||selected<0||selected>0xffffffffL||Long.bitCount(selected)>2)throw new JSONException("invalid snapshot");
             readList(j.getJSONArray("auction"),auction,60,-1,25);readList(j.getJSONArray("defence"),defence,2,0,1);readList(j.getJSONArray("path"),path,30,0,31);
-            readTotals(j.getJSONArray("pool"),pool);readTotals(j.getJSONArray("mountain"),mountain);
+            readTotals(j.getJSONArray("pool"),pool);
+            int[] restoredMountain=PoolRecord.values(j.getJSONArray("mountain"));System.arraycopy(restoredMountain,0,mountain,0,3);
+            poolTarget=version==1?PoolLedger.migrationTarget(profile,pool):j.getInt("poolTarget");
+            PoolLedger.validate(profile,poolTarget);poolClosedEarly=version==2&&j.getBoolean("poolClosedEarly");
+            if(profile!=2)for(int v:pool)if(v>poolTarget)throw new JSONException("pool exceeds target");
+            if(!poolFinished())for(int v:mountain)if(v<0)throw new JSONException("negative open mountain");
             JSONArray w=j.getJSONArray("whists");if(w.length()!=3)throw new JSONException("invalid whists");for(int i=0;i<3;i++)readTotals(w.getJSONArray(i),whists[i]);
-            rounds=j.getJSONArray("rounds");
+            rounds=j.getJSONArray("rounds");PoolRecord.verify(rounds,currentLedger());
+            if(poolFinished()&&!finishedRecorded)throw new JSONException("closed pool with unfinished deal");
             model=read(0);syncModel();
             if(finishedRecorded&&!done())throw new JSONException("ledger marked settled before completion");
             if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
@@ -549,12 +561,18 @@ public final class TableActivity extends Activity {
     }
     void resetPool(){
         Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
-        rounds=new JSONArray();dealNumber=0;leader=0;streak=0;model=null;fresh(false);
+        rounds=new JSONArray();dealNumber=0;leader=0;streak=0;poolClosedEarly=false;model=null;fresh(false);
     }
     void confirmNewPool(){
-        new AlertDialog.Builder(this).setTitle(tr("new_pool","Новая пуля"))
-          .setMessage(tr("reset_pool_note","Удалить текущую запись и незавершённую раздачу?"))
-          .setNegativeButton(tr("cancel","Отмена"),null).setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->resetPool()).show();
+        LinearLayout form=vertical();form.setPadding(dp(20),dp(8),dp(20),dp(8));
+        TextView note=new TextView(this);note.setText("Размер новой пули на игрока. Текущая запись будет заменена.");form.addView(note);
+        EditText target=new EditText(this);target.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);target.setText(""+poolTarget);form.addView(target);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("new_pool","Новая пуля"))
+          .setView(form).setNegativeButton(tr("cancel","Отмена"),null).setPositiveButton(tr("new_pool","Новая пуля"),null).create();
+        dialog.setOnShowListener(x->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            try{int n=Integer.parseInt(target.getText().toString());PoolLedger.validate(profile,n);poolTarget=n;dialog.dismiss();resetPool();}
+            catch(RuntimeException e){target.setError("Введите число от 1 до 1000000");}
+        }));dialog.show();
     }
     void scoreRow(LinearLayout parent,String[] values,boolean header){
         LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
@@ -566,22 +584,20 @@ public final class TableActivity extends Activity {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(1);parent.addView(row,p);
     }
     void showLedger(){
-        LinearLayout l=vertical();l.setBackgroundColor(NAVY);l.setPadding(dp(12),dp(8),dp(12),dp(8));
-        scoreRow(l,new String[]{tr("player","Игрок"),tr("pool","Пуля"),tr("mountain","Гора"),tr("whists_net","Висты ±")},true);
-        for(int i=0;i<3;i++){int net=0;for(int j=0;j<3;j++)net+=whists[i][j]-whists[j][i];scoreRow(l,new String[]{player(i),""+pool[i],""+mountain[i],(net>0?"+":"")+net},false);}
-        TextView wt=label(tr("directed_whists","Висты: кто на кого"),15,GOLD);wt.setPadding(0,dp(12),0,dp(4));l.addView(wt);
-        scoreRow(l,new String[]{"",player(0),player(1),player(2)},true);
-        for(int i=0;i<3;i++)scoreRow(l,new String[]{player(i),i==0?"—":""+whists[i][0],i==1?"—":""+whists[i][1],i==2?"—":""+whists[i][2]},false);
-        TextView ht=label(tr("pool_history","Запись по раздачам")+" ("+rounds.length()+")",15,GOLD);ht.setPadding(0,dp(12),0,dp(4));l.addView(ht);
-        scoreRow(l,new String[]{tr("deal","Раздача"),tr("pool","Пуля"),tr("mountain","Гора")},true);
-        for(int i=rounds.length()-1;i>=0;i--){
-            JSONObject r=rounds.optJSONObject(i);if(r==null)continue;JSONObject a=r.optJSONObject("settlement");
-            if(a!=null)scoreRow(l,new String[]{r.optInt("number")+" · "+r.optString("contract"),triple(a.optJSONArray("pool")),triple(a.optJSONArray("mountain"))},false);
-        }
-        TextView note=label(tr("ledger_note","Накопительная запись; закрытие и окончательный расчёт пули ещё не реализованы."),12,MUTED);note.setPadding(0,dp(8),0,dp(4));l.addView(note);
-        ScrollView scroll=new ScrollView(this);scroll.addView(l);
-        new AlertDialog.Builder(this).setTitle(profileName()+" · "+tr("pool_table","Пуля · гора · висты")).setView(scroll)
-          .setNeutralButton(tr("new_pool","Новая пуля"),(d,w)->confirmNewPool()).setPositiveButton(tr("close","Закрыть"),null).show();
+        PoolSheet sheet=new PoolSheet(this);
+        AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(profileName()+" · "+tr("pool_table","Пуля · гора · висты")).setView(sheet.root)
+          .setNeutralButton(tr("new_pool","Новая пуля"),(d,w)->confirmNewPool()).setPositiveButton(tr("close","Закрыть"),null);
+        if(done()&&finishedRecorded&&!poolFinished())b.setNegativeButton("Завершить пулю",(d,w)->confirmEarlyFinish());
+        AlertDialog dialog=b.create();dialog.show();
+        if(dialog.getWindow()!=null)dialog.getWindow().setLayout(-1,-1);
+    }
+    void confirmEarlyFinish(){
+        if(!competitive||!done()||!finishedRecorded||poolFinished())return;
+        new AlertDialog.Builder(this).setTitle("Завершить пулю досрочно?")
+            .setMessage("Окончательный расчёт по текущей записи. Продолжить эту пулю будет нельзя.")
+            .setNegativeButton("Отмена",null).setPositiveButton("Завершить",(d,w)->{
+                poolClosedEarly=true;render();saveSession();showLedger();
+            }).show();
     }
     String triple(JSONArray a){return a==null?"—":a.optInt(0)+" / "+a.optInt(1)+" / "+a.optInt(2);}
     void recordCompetitive(){
@@ -593,8 +609,10 @@ public final class TableActivity extends Activity {
                 .put("id",Long.toHexString(seed)+":"+Long.toHexString(analysis)).put("profile",profile).put("bid",model.optInt("bid",-1))
                 .put("declarer",declarer()).put("tricks",model.getJSONArray("tricks")).put("unplayed",model.optBoolean("unplayed"))
                 .put("whistMask",model.optInt("whistMask")).put("category",usedAuto?"auto":usedHint?"assisted":"manual");
-            for(int i=0;i<3;i++){pool[i]+=p.getInt(i);mountain[i]+=m.getInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.getJSONArray(i).getInt(j);}
-            rounds.put(row);finishedRecorded=true;
+            PoolLedger.Applied applied=PoolLedger.apply(profile,poolTarget,leader,currentLedger(),PoolRecord.read(l));
+            row.put("appliedSettlement",PoolRecord.json(applied.delta)).put("poolHelp",PoolRecord.matrix(applied.help))
+                .put("surplusMountainCredit",PoolRecord.array(applied.surplus)).put("poolRuleVersion",PoolLedger.VERSION).put("poolTarget",poolTarget);
+            rounds.put(row);PoolRecord.copy(applied.after,pool,mountain,whists);finishedRecorded=true;
             saveSession();
             LabStats.recordRound(this,row);
         }catch(JSONException ex){throw new IllegalStateException(ex);}
@@ -644,12 +662,24 @@ public final class TableActivity extends Activity {
             int t=declarer()<0?model.optJSONArray("tricks").optInt(0):model.optJSONArray("tricks").optInt(declarer());
             boolean made=model.optBoolean("unplayed")||(mode==5?t==0:t>=level);
             status.setText(raspas()?tr("raspas_done","Распасовка завершена")+" · "+t+" "+tr("tricks","взяток"):player(declarer())+" · "+(made?tr("made","Контракт сыгран"):tr("failed","Контракт не сыгран")));
-            JSONObject l=model.optJSONObject("settlement");
+            JSONObject lastRound=rounds.optJSONObject(rounds.length()-1);
+            JSONObject l=lastRound==null?model.optJSONObject("settlement"):lastRound.optJSONObject("appliedSettlement");
+            if(l==null)l=model.optJSONObject("settlement");
             StringBuilder result=new StringBuilder(tr("deal_result","Результат раздачи")+"\n");
             if(l!=null){JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain");
-                for(int i=0;i<3;i++)result.append(player(i)).append(": +").append(p.optInt(i)).append(" / +").append(m.optInt(i)).append('\n');}
+                for(int i=0;i<3;i++){int pp=p.optInt(i),mm=m.optInt(i);result.append(player(i)).append(": ").append(pp>=0?"+":"").append(pp).append(" / ").append(mm>=0?"+":"").append(mm).append('\n');}}
+            if(lastRound!=null&&lastRound.has("poolHelp")){
+                JSONArray help=lastRound.optJSONArray("poolHelp");
+                for(int a=0;a<3;a++)for(int b=0;b<3;b++){int n=help.optJSONArray(a).optInt(b);if(n>0)result.append(player(a)).append(" → ").append(player(b)).append(": помощь ").append(n).append('\n');}
+            }
+            if(poolFinished()){
+                status.setText("Пуля закрыта");
+                PoolLedger.Result totals=PoolLedger.calculate(profile,currentLedger());
+                result.append("Итог:\n");for(int i=0;i<3;i++)result.append(player(i)).append(": ").append(PoolLedger.exact(totals.total3[i])).append('\n');
+                addButton("pool_result","Расчёт пули",this::showLedger);
+                addButton("new_pool",tr("new_pool","Новая пуля"),this::confirmNewPool);
+            }else addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             detail.setText(result.toString());
-            addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             addButton("history",tr("history","История ходов"),this::history);
         }else if(!competitive&&!practiceAuction&&mode<0){
             status.setText(tr("practice_choose_prompt","Выберите режим тренировки."));

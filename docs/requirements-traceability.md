@@ -20,7 +20,7 @@ Revision 2, 2026-12-06. Product acceptance is coverage AND correctness AND strat
 | G04 | Completed deal review: all 32 cards, both distributions, no overlap, unplayed competitive setting, read-only score | DealReview and review-only JNI | CI 47696412373 and 47696412432 passed; phone acceptance |
 | G03 | Correct card identity/order/touch | adversarial matrix passed e474396 | retain regression; all device sizes not exhaustive |
 | R01 | Supported conventions exactly defined | restricted Sochi/Rostov/Leningrad | complete rule scope; additional named variants per convention audit |
-| R02 | Complete ledger/session/closure/reopen | restricted three-seat ledger/session | final pulya, four-seat rules, variants, migration |
+| R02 | Complete ledger/session/closure/reopen | PoolLedger v1, raw/applied entries, exact thirds, profile-specific closure, two views, version-2 migration | P0 tests pending CI; verify legacy migration on device, exceptional whist/rules/four-seat variants separate |
 | F01 | No hidden-info dependence by construction | actor-local pickup interface; research boundary, existing native views | comprehensive production audit of EVERY bot and sampler; no arbitrary full-state policy input |
 | U01 | Explain objective, limitations, alternatives and uncertainty | preliminary text; sampling/exact in play | pickup initial empirical counts and disclosure implemented; other phases, B6 targeted estimates, counterexamples remain |
 | U02 | User authority | explicit selection and confirm | recommendations must never confirm discard, bid or play without explicit authorization |
