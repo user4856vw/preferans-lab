@@ -1792,12 +1792,55 @@ public class TableSmokeTest {
         }
     }
 
+    // A draw callback and a geometry record alone cannot prove visible ink.
+    // Check both the independently rendered Board bitmap and the actual
+    // composited display, in the reserved role-label rectangles.
+    private void assertGoldInk(android.graphics.Bitmap bitmap,android.graphics.RectF bounds,String role){
+        int left=(int)Math.floor(bounds.left),right=(int)Math.ceil(bounds.right);
+        int top=(int)Math.floor(bounds.top),bottom=(int)Math.ceil(bounds.bottom);
+        assertTrue("Role rectangle outside rendered image: "+role+" "+bounds,
+            left>=0&&top>=0&&right<=bitmap.getWidth()&&bottom<=bitmap.getHeight()&&right>left&&bottom>top);
+        boolean digit=false,word=false;
+        int split=left+(right-left)/4;
+        for(int y=top;y<bottom;y++)for(int x=left;x<right;x++){
+            int color=bitmap.getPixel(x,y);
+            // Allow rasterization/color-management differences, but exclude
+            // the felt, panel, white card faces and muted text.
+            if(Math.abs(android.graphics.Color.red(color)-217)<=16&&
+               Math.abs(android.graphics.Color.green(color)-180)<=16&&
+               Math.abs(android.graphics.Color.blue(color)-119)<=16){
+                if(x<split)digit=true;else word=true;
+            }
+        }
+        assertTrue("Missing visible gold role glyphs: "+role+" "+bounds,digit&&word);
+    }
+    private void assertDisplayedPositions(Context c,String evidenceName){
+        final android.graphics.RectF[] roles=new android.graphics.RectF[3];
+        final String[] expected=new String[3];
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue("Board not displayed",t.board.isShown());
+            int[] location=new int[2];t.board.getLocationOnScreen(location);
+            Rect visible=new Rect();assertTrue("Board is not visible",t.board.getGlobalVisibleRect(visible));
+            for(int i=0;i<3;i++){
+                expected[i]=((i-t.leader+3)%3+1)+"-я рука";
+                assertEquals(expected[i],t.board.drawnPositions[i]);
+                roles[i]=new android.graphics.RectF(t.board.positionBounds[i]);
+                roles[i].offset(location[0],location[1]);
+            }
+        });
+        android.graphics.Bitmap screen=InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+        assertNotNull("No composited display screenshot",screen);
+        try{for(int i=0;i<3;i++)assertGoldInk(screen,roles[i],expected[i]);}
+        finally{screen.recycle();}
+        proof(c,evidenceName);
+    }
     private void assertPositionDrawing(TableActivity t){
         if(t.board.getVisibility()!=View.VISIBLE)return;
         int w=t.board.getWidth(),h=t.board.getHeight();
         assertTrue(w>0&&h>0);
         android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
-        t.board.draw(new android.graphics.Canvas(image));image.recycle();
+        t.board.draw(new android.graphics.Canvas(image));
         for(int p=0;p<3;p++){
             String role=((p-t.leader+3)%3+1)+"-я рука";
             assertEquals(role,t.board.drawnPositions[p]);
@@ -1805,9 +1848,11 @@ public class TableSmokeTest {
             assertTrue("Position outside board",pos.left>=0&&pos.right<=w&&pos.top>=0&&pos.bottom<=h);
             assertTrue("Name outside board",name.left>=0&&name.right<=w&&name.top>=0&&name.bottom<=h);
             assertTrue("Name/position collision",name.bottom<=pos.top+1);
+            assertGoldInk(image,pos,role);
             if(p!=0)assertTrue("Position overlaps opponent cards",pos.bottom<=t.board.opponentCardsTop(h));
             else assertTrue("Trick overlaps own label",t.board.trickBottom(h)<=name.top);
         }
+        image.recycle();
         assertFalse(android.graphics.RectF.intersects(t.board.positionBounds[1],t.board.positionBounds[2]));
         assertTrue(t.board.getContentDescription().toString().contains(t.player(0)+" · "+t.handPositionLabel(0)));
     }
@@ -1829,6 +1874,20 @@ public class TableSmokeTest {
                 // only the test setup before verifying the opening actor.
                 t.auction.clear();t.load();assertEquals(t.leader,t.next());
                 assertPositionDrawing(t);
+            });
+            assertDisplayedPositions(c,"position-rotation-"+i+"-auction");
+            if(i==0){
+                final TableActivity[] current=new TableActivity[1];
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->current[0]=activeTable());
+                rotateTable(true,current[0]);
+                assertDisplayedPositions(c,"position-rotation-portrait-auction");
+                rotateTable(false,current[0]);
+            }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();
+                // Generate a genuine legacy-policy opponent-declarer session,
+                // then remove the version flag from the stored snapshot below.
+                if(i==1)t.modernBotPolicy=false;
                 t.auction.addAll(Arrays.asList(0,-1,-1));t.load();
                 assertEquals(t.leader,t.declarer());
                 if(t.declarer()==0){
@@ -1844,16 +1903,39 @@ public class TableSmokeTest {
                     assertEquals((i+1)%3,f.getInt("secondHand"));
                     assertEquals((i+2)%3,f.getInt("thirdHand"));
                     assertEquals(i%3,f.getJSONArray("auction").getJSONObject(0).getInt("seat"));
+                    assertEquals(i==1?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
+                    if(i==1)assertEquals(0,f.getInt("finalBid"));
                 }catch(JSONException ex){throw new AssertionError(ex);}
             });
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->assertReviewGeometry(activeTable()));
-            if(i==2){
+            if(i==1||i==2){
                 String before=c.getSharedPreferences(TableActivity.SESSION,0).getString("state","");
-                text("‹ Меню").click();text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
-                assertEquals(before,c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+                text("‹ Меню").click();text("Игровой стол");
+                if(i==1){
+                    // Simulate a pre-policy-version v1 snapshot on disk after
+                    // the original activity has stopped saving.
+                    JSONObject old=new JSONObject(before);
+                    assertFalse(old.getBoolean("modernBotPolicy"));
+                    old.remove("modernBotPolicy");
+                    assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
+                }
+                text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
+                JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+                JSONObject expected=new JSONObject(before);
+                // Compare full content, not JSONObject insertion order.
+                assertEquals(expected.length(),after.length());
+                for(Iterator<String> keys=expected.keys();keys.hasNext();){
+                    String key=keys.next();assertEquals("Restored field "+key,expected.get(key).toString(),after.get(key).toString());
+                }
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-                    assertEquals(2,activeTable().leader);assertTrue(activeTable().done());
+                    TableActivity t=activeTable();assertEquals(i,t.leader);assertTrue(t.done());
+                    assertEquals(i!=1,t.modernBotPolicy);
+                    try{
+                        JSONObject f=DealExport.fixture(t);
+                        assertEquals(i==1?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
+                        if(i==1)assertEquals(0,f.getInt("finalBid"));
+                    }catch(JSONException ex){throw new AssertionError(ex);}
                 });
             }
             if(i<5)text("Следующая раздача").click();
