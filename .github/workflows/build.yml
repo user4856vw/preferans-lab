@@ -70,6 +70,17 @@ jobs:
         with:
           name: strategy-audit-evidence
           path: strategy-audit.csv
+      - name: Bounded initial and continuation bidding counterfactuals
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/bidding-counterfactual 4 4 2026120716 | tee bidding-counterfactual.csv
+          grep '^SUMMARY,' bidding-counterfactual.csv >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bidding-counterfactual-evidence
+          path: bidding-counterfactual.csv
       - name: Confirm identical headless outputs with and without packed tables
         shell: bash
         run: |
