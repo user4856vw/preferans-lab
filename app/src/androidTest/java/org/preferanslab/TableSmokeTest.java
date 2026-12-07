@@ -1814,7 +1814,7 @@ public class TableSmokeTest {
         }
         assertTrue("Missing visible gold role glyphs: "+role+" "+bounds,digit&&word);
     }
-    private void assertDisplayedPositions(Context c,String evidenceName){
+    private void assertDisplayedPositions(Context c,String evidenceName) throws InterruptedException{
         // Idle input queues do not guarantee that SurfaceFlinger has latched
         // the latest frame. Wait for a committed draw, then require actual
         // screenshot ink; never substitute the software Board bitmap.
