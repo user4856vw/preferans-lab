@@ -518,11 +518,19 @@ public final class TableActivity extends Activity {
         if(a.length()!=out.length)throw new JSONException("invalid totals");
         for(int i=0;i<out.length;i++){out[i]=a.getInt(i);if(out[i]<0)throw new JSONException("negative total");}
     }
+    // Absence is the historical v1 format; a present but malformed flag
+    // must not silently change the contract policy on replay.
+    static boolean snapshotPolicy(JSONObject j)throws JSONException{
+        if(!j.has("modernBotPolicy"))return false;
+        Object flag=j.get("modernBotPolicy");
+        if(!(flag instanceof Boolean))throw new JSONException("invalid opponent policy flag");
+        return (Boolean)flag;
+    }
     boolean restoreSession(){
         String raw=getSharedPreferences(sessionName(),0).getString("state",null);if(raw==null)return false;
         try{
             JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
-            modernBotPolicy=j.optBoolean("modernBotPolicy",false);
+            modernBotPolicy=snapshotPolicy(j);
             streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
             if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
             seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");

@@ -1883,6 +1883,53 @@ public class TableSmokeTest {
             String key=keys.next();assertEquals("Restored field "+key,expected.get(key).toString(),actual.get(key).toString());
         }
     }
+    private void verifyMidplayPolicyRestore(Context c,boolean modern)throws Exception{
+        final String[] beforeModel={null};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();t.resetPool();t.paused=true;t.handler.removeCallbacksAndMessages(null);
+            // Explicit migration fixture, separate from the live random-seat
+            // and rotation checks. Seat 2 declares and leads; human follows.
+            t.leader=2;t.modernBotPolicy=modern;
+            t.auction.addAll(Arrays.asList(0,-1,-1));t.load();
+            assertEquals(2,t.declarer());assertEquals(4,t.phase());assertEquals(0,t.next());
+            t.defence.addAll(Arrays.asList(1,1));t.load();
+            assertTrue(t.playing());assertEquals(2,t.next());
+            try{
+                int card=t.read(2).getInt("recommendation");
+                assertTrue(card>=0&&card<32);t.append(card);
+            }catch(Exception ex){throw new AssertionError(ex);}
+            assertEquals(1,t.path.size());assertEquals(0,t.next());assertFalse(t.done());
+            assertNull(t.review.distribution);beforeModel[0]=t.model.toString();
+        });
+        JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+        text("‹ Меню").click();text("Игровой стол");
+        if(!modern){
+            JSONObject old=new JSONObject(before.toString());old.remove("modernBotPolicy");
+            assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
+        }
+        text("Игровой стол").click();text("Сочи").click();
+        // Wait for the live restored board, not a synthetic model alone.
+        final long deadline=android.os.SystemClock.elapsedRealtime()+15000;
+        final boolean[] restored={false};
+        while(!restored[0]&&android.os.SystemClock.elapsedRealtime()<deadline){
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=activeTable();
+                restored[0]=t.model!=null&&t.playing()&&t.path.size()==1&&t.next()==0;
+            });
+            if(!restored[0])Thread.sleep(100);
+        }
+        assertTrue("Midplay session did not restore",restored[0]);
+        assertSnapshotFields(before,new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(modern,t.modernBotPolicy);
+            assertEquals(beforeModel[0],t.model.toString());assertNull(t.review.distribution);
+            assertFalse(t.done());assertTrue(t.humanDecision());
+            t.paused=true;t.handler.removeCallbacksAndMessages(null);
+            long legal=t.model.optLong("legal");assertTrue(legal!=0);
+            t.append(Long.numberOfTrailingZeros(legal));assertEquals(2,t.path.size());
+            assertEquals(0,t.rounds.length());assertFalse(t.finishedRecorded);
+        });
+    }
     @Test public void sixDealPositionRotationAndRestore() throws Exception{
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -2006,6 +2053,18 @@ public class TableSmokeTest {
             }
             if(i<5)text("Следующая раздача").click();
         }
+        // Strict policy parsing: missing means legacy, malformed does not.
+        assertFalse(TableActivity.snapshotPolicy(new JSONObject()));
+        assertTrue(TableActivity.snapshotPolicy(new JSONObject().put("modernBotPolicy",true)));
+        assertFalse(TableActivity.snapshotPolicy(new JSONObject().put("modernBotPolicy",false)));
+        for(Object invalid:new Object[]{"true",1,JSONObject.NULL}){
+            try{TableActivity.snapshotPolicy(new JSONObject().put("modernBotPolicy",invalid));fail("Malformed policy accepted");}
+            catch(JSONException expected){}
+        }
+        // Prevent exactly-one-card auto play from racing the restore assertions.
+        c.getSharedPreferences("table",0).edit().putBoolean("auto_forced",false).commit();
+        verifyMidplayPolicyRestore(c,false);
+        verifyMidplayPolicyRestore(c,true);
         // Exercise the new-pool code path as well; do not require a different
         // random seat (one third of legitimate fresh draws repeat it).
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
