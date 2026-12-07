@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/bidding-counterfactual 4 4 2026120716 | tee bidding-counterfactual.csv
+          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/bidding-counterfactual 4 32 2026120716 | tee bidding-counterfactual.csv
           grep '^SUMMARY,' bidding-counterfactual.csv >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
