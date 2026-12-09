@@ -1,0 +1,109 @@
+name: Kaplun beauty 013 trump destruction
+on:
+  push:
+    branches: [research/kaplun-beauty-008]
+    paths: [.github/workflows/kaplun-beauty-014.yml]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target pref -j2
+      - name: Evaluate all discards and principal variation
+        run: |
+          cat > /tmp/beauty.cpp <<'CPP'
+          #include "engine.hpp"
+          #include <iostream>
+          #include <sstream>
+          #include <string>
+          #include <bit>
+          #include <array>
+          #include <map>
+          #include <chrono>
+          #include <set>
+          #include <tuple>
+          #include <stdexcept>
+          using namespace pref;
+          int card(std::string s){return 8*std::string("SHDC").find(s[0])+std::string("AKQJT987").find(s[1]);}
+          std::string name(int c){return std::string{ "SHDC"[c/8],"AKQJT987"[c%8]};}
+          Mask hand(const char* s){Mask m=0;std::istringstream in(s);for(std::string c;in>>c;)m|=bit(card(c));return m;}
+          // Independent search recurrence, no production search or pruning.
+          using Key=std::tuple<std::array<Mask,3>,int,int,int,bool,std::vector<int>>;
+          Key key(Position p){return {p.hand,p.leader,p.declarer,p.trump,p.misere,p.table};}
+          std::map<Key,int> memo;
+          std::set<Key> seen;
+          unsigned long long nodes=0,hits=0,duplicates=0;
+          auto start=std::chrono::steady_clock::now();
+          int reference(Position p){
+            ++nodes;
+            if(nodes%4096==0 && (nodes>20000000 || std::chrono::steady_clock::now()-start>std::chrono::seconds(60)))throw std::runtime_error("reference budget exceeded");
+            auto k=key(p);auto it=memo.find(k);if(it!=memo.end()){++hits;return it->second;}
+            Mask m=legal(p);if(!m)return 0;
+            bool max=p.next()==p.declarer;int best=max?-1:11;
+            for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+reference(q);best=max?std::max(best,v):std::min(best,v);}
+            memo.emplace(std::move(k),best);return best;
+          }
+          int plain(Position p){
+            Mask m=legal(p);if(!m)return 0;
+            bool max=p.next()==p.declarer;int best=max?-1:11;
+            for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+plain(q);best=max?std::max(best,v):std::min(best,v);}
+            return best;
+          }
+          void audit(Position p,int gained,std::string label,bool ref){
+            int v=optimized_uncached(p);
+            if(v!=optimized(p))throw std::runtime_error("cache mismatch");
+            if(ref&&seen.insert(key(p)).second&&reference(p)!=v)throw std::runtime_error("reference mismatch");
+            std::cout<<label<<" actor "<<p.next()<<" total "<<gained+v<<" options";
+            for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);std::cout<<" "<<name(c)<<":"<<gained+g+optimized_uncached(q);}
+            std::cout<<std::endl;
+          }
+          void replay(Position p,int gained,int depth,std::string label){
+            if(depth==9){
+              if(p.next()!=2)throw std::runtime_error("expected South lead");
+              audit(p,gained,label,true);
+              for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);
+                if(c/8!=2)continue;
+                for(Mask n=legal(q);n;n&=n-1){int d=std::countr_zero(n);auto [z,h]=play(q,d);
+                  for(Mask o=legal(z);o;o&=o-1){int e=std::countr_zero(o);auto [w,k]=play(z,e);
+                    if(w.next()==0)audit(w,gained+g+h+k,label+" "+name(c)+" "+name(d)+" "+name(e),true);
+                  }
+                }
+              }
+              return;
+            }
+            int forced=-1;
+            if(depth%3==0)forced=card(depth==0?"SA":depth==3?"SK":"SJ");
+            for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);if(forced>=0&&c!=forced)continue;auto [q,g]=play(p,c);replay(q,gained+g,depth+1,label+" "+name(c));}
+          }
+          int main(){
+            Position p;p.trump=3;p.declarer=0;p.leader=0;
+            p.hand={hand("CA CT C9 C8 SA SK SJ HK H9 H7"),hand("CK CJ C7 DA DQ D8 SQ ST S7 HQ"),hand("CQ DK DT D7 S9 S8 HA HJ HT H8")};
+            Mask dead=hand("DJ D9");
+            if((p.hand[0]|p.hand[1]|p.hand[2]|dead)!=Mask(0xffffffffu))throw std::runtime_error("deck");
+            validate(p);for(auto m:p.hand)if(std::popcount(m)!=10)throw std::runtime_error("inventory");
+            audit(p,0,"root",false);
+            replay(p,0,0,"spade prefix");
+            for(const char* lead:{"HK","H9","H7"}){
+              auto [q,g]=play(p,card(lead));
+              for(Mask m=legal(q);m;m&=m-1){int d=std::countr_zero(m);auto [z,h]=play(q,d);
+                for(Mask n=legal(z);n;n&=n-1){int e=std::countr_zero(n);auto [w,k]=play(z,e);audit(w,g+h+k,std::string("heart prefix ")+lead+" "+name(d)+" "+name(e),false);}
+              }
+            }
+            unsigned checked=0;
+            for(auto const& [k,v]:memo){auto const& [hands,leader,declarer,trump,misere,table]=k;
+              if(table.empty()&&std::popcount(hands[0])==3){Position q;q.hand=hands;q.leader=leader;q.declarer=declarer;q.trump=trump;q.misere=misere;q.table=table;if(plain(q)!=v)throw std::runtime_error("plain mismatch");if(++checked==128)break;}}
+            if(!checked)throw std::runtime_error("no reference checks");
+            std::cout<<"stats nodes "<<nodes<<" hits "<<hits<<" memo "<<memo.size()<<" unique "<<seen.size()<<" plain "<<checked<<" elapsed_ms "<<std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<<std::endl;
+          }
+          CPP
+          c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
+          set -o pipefail
+          timeout 90s /tmp/beauty | tee beauty-014.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beauty-014-results
+          path: beauty-014.txt
