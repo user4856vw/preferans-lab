@@ -1,0 +1,76 @@
+name: Kaplun beauty 010 endplay
+on:
+  push:
+    branches: [research/kaplun-beauty-008]
+    paths: [.github/workflows/kaplun-beauty-010.yml]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target pref -j2
+      - name: Evaluate all discards and principal variation
+        run: |
+          cat > /tmp/beauty.cpp <<'CPP'
+          #include "engine.hpp"
+          #include <iostream>
+          #include <sstream>
+          #include <string>
+          #include <bit>
+          #include <array>
+          #include <stdexcept>
+          using namespace pref;
+          int card(std::string s){return 8*std::string("SHDC").find(s[0])+std::string("AKQJT987").find(s[1]);}
+          std::string name(int c){return std::string{ "SHDC"[c/8],"AKQJT987"[c%8]};}
+          Mask hand(const char* s){Mask m=0;std::istringstream in(s);for(std::string c;in>>c;)m|=bit(card(c));return m;}
+          int main(){
+            {
+              int variant=0;
+              Position p;p.trump=3;p.declarer=1;p.leader=0;
+              p.hand={hand("C8 C7 DK DQ DT SK ST S8 HK H9"),hand("CA CJ CT C9 DA D9 D7 SA SQ S7"),hand("CK CQ DJ D8 SJ S9 HA HQ HT H7")};
+              Mask dead=hand("HJ H8");
+              if((p.hand[0]|p.hand[1]|p.hand[2]|dead)!=Mask(0xffffffffu))throw std::runtime_error("deck");
+              validate(p);
+              for(int lead:{card("C7"),card("C8")}){
+                auto [q,g]=play(p,lead);
+                for(Mask m=legal(q);m;m&=m-1){
+                  int c=std::countr_zero(m);auto [z,h]=play(q,c);
+                  std::cout<<"opening "<<name(lead)<<" East "<<name(c)<<" value "<<g+h+optimized_uncached(z)<<std::endl;
+                }
+                auto [z,h]=play(q,card("CA"));
+                for(Mask m=legal(z);m;m&=m-1){
+                  int c=std::countr_zero(m);auto [a,i]=play(z,c);
+                  std::cout<<"South "<<name(c)<<" after "<<name(lead)<<" CA"<<std::endl;
+                  for(Mask n=legal(a);n;n&=n-1){
+                    int d=std::countr_zero(n);auto [b,j]=play(a,d);
+                    std::cout<<"East continuation "<<name(d)<<" value "<<g+h+i+j+optimized_uncached(b)<<std::endl;
+                  }
+                }
+              }
+              if(std::popcount(p.hand[0])!=10||std::popcount(p.hand[1])!=10||std::popcount(p.hand[2])!=10)throw std::runtime_error("inventory");
+              int v=optimized_uncached(p),w=optimized(p);
+              if(v!=w)throw std::runtime_error("solver mismatch");
+              std::cout<<"variant "<<variant<<" root "<<v<<std::endl;
+              for(int i=0;i<3;i++){std::cout<<"seat "<<i;for(Mask m=p.hand[i];m;m&=m-1)std::cout<<" "<<name(std::countr_zero(m));std::cout<<std::endl;}
+              int total=0;
+              while(legal(p)){
+                int v=optimized_uncached(p),actor=p.next(),chosen=-1;
+                std::cout<<"actor "<<actor<<" value "<<v<<" options";
+                for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);int w=g+optimized_uncached(q);std::cout<<" "<<name(c)<<":"<<w;if(w==v&&chosen<0)chosen=c;}
+                if(chosen<0)throw std::runtime_error("no optimal move");
+                auto [q,g]=play(p,chosen);total+=g;p=q;std::cout<<" chosen "<<name(chosen)<<std::endl;
+              }
+              std::cout<<"principal variation tricks "<<total<<std::endl;
+            }
+          }
+          CPP
+          c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
+          /tmp/beauty | tee beauty-010.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beauty-010-results
+          path: beauty-010.txt
