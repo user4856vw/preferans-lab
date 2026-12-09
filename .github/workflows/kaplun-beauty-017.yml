@@ -35,8 +35,15 @@ jobs:
           Key key(Position p){return {p.hand,p.leader,p.declarer,p.trump,p.misere,p.table};}
           std::map<Key,int> memo;
           std::set<Key> seen;
-          unsigned long long nodes=0,hits=0,duplicates=0;
+          unsigned long long nodes=0,hits=0,duplicates=0,audits=0,replay_nodes=0,uncached_calls=0,cached_calls=0,plain_nodes=0;
+          std::set<Key> audited;
+          std::array<unsigned long long,11> witness_totals{};
+          unsigned trace_lines=0;
+          constexpr unsigned trace_limit=128;
           auto start=std::chrono::steady_clock::now();
+          void budget(){if(std::chrono::steady_clock::now()-start>std::chrono::seconds(80))throw std::runtime_error("experiment deadline exceeded");}
+          int uncached(Position p){++uncached_calls;budget();return optimized_uncached(p);}
+          int cached(Position p){++cached_calls;budget();return optimized(p);}
           int reference(Position p){
             ++nodes;
             if(nodes%4096==0 && (nodes>20000000 || std::chrono::steady_clock::now()-start>std::chrono::seconds(60)))throw std::runtime_error("reference budget exceeded");
@@ -47,22 +54,26 @@ jobs:
             memo.emplace(std::move(k),best);return best;
           }
           int plain(Position p){
+            ++plain_nodes;if(plain_nodes%4096==0)budget();
             Mask m=legal(p);if(!m)return 0;
             bool max=p.next()==p.declarer;int best=max?-1:11;
             for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+plain(q);best=max?std::max(best,v):std::min(best,v);}
             return best;
           }
           void audit(Position p,int gained,std::string label,bool ref){
-            int v=optimized_uncached(p);
-            if(v!=optimized(p))throw std::runtime_error("cache mismatch");
-            if(ref&&seen.insert(key(p)).second&&reference(p)!=v)throw std::runtime_error("reference mismatch");
-            std::cout<<label<<" actor "<<p.next()<<" total "<<gained+v<<" options";
-            for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);std::cout<<" "<<name(c)<<":"<<gained+g+optimized_uncached(q);}
-            std::cout<<std::endl;
+            ++audits;if(!audited.insert(key(p)).second)++duplicates;
+            int v=uncached(p);
+            if(v!=cached(p))throw std::runtime_error("cache mismatch: "+label);
+            if(ref&&seen.insert(key(p)).second&&reference(p)!=v)throw std::runtime_error("reference mismatch: "+label);
+            bool emit=trace_lines<trace_limit;
+            if(emit){++trace_lines;std::cout<<label<<" actor "<<p.next()<<" total "<<gained+v<<" options";}
+            for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);int value=gained+g+uncached(q);if(emit)std::cout<<" "<<name(c)<<":"<<value;}
+            if(emit)std::cout<<"\n";
           }
           unsigned leaves=0;
           void replay(Position p,int gained,int depth,std::string label){
-            if(depth==21){++leaves;audit(p,gained,label,true);return;}
+            ++replay_nodes;if(replay_nodes%4096==0)budget();
+            if(depth==21){++leaves;audit(p,gained,label,true);++witness_totals.at(gained+cached(p));return;}
             if(depth>=6 && seen.size()<2000)audit(p,gained,label,depth>=12);
             const char* forced=nullptr;
             switch(depth){case 0:forced="SA";break;case 3:forced="SQ";break;case 6:forced="HA";break;case 9:forced="H9";break;case 18:forced="DA";break;}
@@ -96,14 +107,24 @@ jobs:
             for(auto const& [k,v]:memo){auto const& [hands,leader,declarer,trump,misere,table]=k;
               if(table.empty()&&std::popcount(hands[0])==3){Position q;q.hand=hands;q.leader=leader;q.declarer=declarer;q.trump=trump;q.misere=misere;q.table=table;if(plain(q)!=v)throw std::runtime_error("plain mismatch");if(++checked==128)break;}}
             if(!checked)throw std::runtime_error("no reference checks");
+            std::cout<<"accounting replay_nodes "<<replay_nodes<<" audit_calls "<<audits<<" unique_audited "<<audited.size()<<" duplicate_audits "<<duplicates<<" uncached_calls "<<uncached_calls<<" cached_calls "<<cached_calls<<" plain_nodes "<<plain_nodes<<" trace_lines "<<trace_lines<<" suppressed "<<audits-trace_lines<<"\n";
+            std::cout<<"witness_totals";for(unsigned i=0;i<witness_totals.size();++i)std::cout<<" "<<i<<":"<<witness_totals[i];std::cout<<"\n";
             std::cout<<"stats nodes "<<nodes<<" hits "<<hits<<" memo "<<memo.size()<<" unique "<<seen.size()<<" plain "<<checked<<" elapsed_ms "<<std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<<std::endl;
           }
           CPP
           c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
           set -o pipefail
-          timeout 90s /tmp/beauty | tee beauty-017.txt
+          set +e
+          timeout 90s /tmp/beauty > beauty-017.txt 2>&1
+          rc=$?
+          set -e
+          tail -n 8 beauty-017.txt
+          wc -lc beauty-017.txt
+          test "$rc" -eq 0
+          test "$(wc -c < beauty-017.txt)" -le 65536
         shell: bash
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: beauty-017-results
           path: beauty-017.txt
