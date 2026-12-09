@@ -1,0 +1,101 @@
+name: Kaplun beauty 009 continuation
+on:
+  push:
+    branches: [research/kaplun-beauty-008]
+    paths: [.github/workflows/kaplun-beauty-009-continuation.yml]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target pref -j2
+      - name: Evaluate all discards and principal variation
+        run: |
+          cat > /tmp/beauty.cpp <<'CPP'
+          #include "engine.hpp"
+          #include <iostream>
+          #include <sstream>
+          #include <string>
+          #include <bit>
+          #include <array>
+          #include <stdexcept>
+          using namespace pref;
+          int card(std::string s){return 8*std::string("SHDC").find(s[0])+std::string("AKQJT987").find(s[1]);}
+          std::string name(int c){return std::string{ "SHDC"[c/8],"AKQJT987"[c%8]};}
+          Mask hand(const char* s){Mask m=0;std::istringstream in(s);for(std::string c;in>>c;)m|=bit(card(c));return m;}
+          int main(){
+            for(int variant=0;variant<2;variant++){
+              Position p;p.trump=0;p.declarer=0;p.leader=0;
+              // West, East, South in play order.
+              p.hand={hand(variant?"CK CQ DA DQ D8 SA SK SQ SJ HA":"CK CQ DA DQ D7 SA SK SQ SJ HA"),0,hand("CJ CT C9 C7 D9 S7 HQ HJ HT H9")};
+              // West has two clubs K,Q.
+              // East is reconstructed from the remaining deck and checked below.
+              Mask dead=hand("H8 H7");
+              p.hand[1]=~(p.hand[0]|p.hand[2]|dead);
+              validate(p);
+              if(std::popcount(p.hand[0])!=10||std::popcount(p.hand[1])!=10||std::popcount(p.hand[2])!=10)throw std::runtime_error("inventory");
+              int v=optimized_uncached(p),w=optimized(p);
+              if(v!=w)throw std::runtime_error("solver mismatch");
+              std::cout<<"variant "<<variant<<" root "<<v<<std::endl;
+              for(int i=0;i<3;i++){std::cout<<"seat "<<i;for(Mask m=p.hand[i];m;m&=m-1)std::cout<<" "<<name(std::countr_zero(m));std::cout<<std::endl;}
+              int total=0;
+              // Source specifies South as a spectator but not its discards.
+              // Enumerate all legal South choices along the prescribed prefix.
+              auto walk=[&](auto&& self,Position q,int depth,int gained)->void{
+                if(depth==13){
+                  std::cout<<"critical variant "<<variant<<" gained "<<gained<<" South ";
+                  for(Mask m=q.hand[2];m;m&=m-1)std::cout<<name(std::countr_zero(m))<<" ";
+                  std::cout<<" value "<<gained+optimized_uncached(q)<<std::endl;
+                  for(Mask m=legal(q);m;m&=m-1){
+                    int c=std::countr_zero(m);auto [z,g]=play(q,c);
+                    std::cout<<"discard "<<name(c)<<" total "<<gained+g+optimized_uncached(z)<<std::endl;
+                  }
+                  // Complete the fifth trick, then replay source suit sequence.
+                  for(int discard:{card("DT"),card(variant?"D7":"D8")}){
+                    auto [a,g]=play(q,discard);
+                    auto line=[&](auto&& recurse,Position z,int stage,int score)->void{
+                      if(stage==10){
+                        std::cout<<"source continuation variant "<<variant<<" discard "<<name(discard)<<" total "<<score+optimized_uncached(z)<<std::endl;return;
+                      }
+                      // South fifth-trick discard; West club, East ace,
+                      // South response; East club return, South response,
+                      // West club; West diamond, East response, South response.
+                      const char* fixed[]={nullptr,nullptr,"CA",nullptr,"C8",nullptr,nullptr,discard==card("DT")?"DQ":(variant?"D8":"D7"),discard==card("DT")?"DK":nullptr,nullptr};
+                      Mask moves=legal(z);
+                      if(fixed[stage])moves&=bit(card(fixed[stage]));
+                      if(stage==1||stage==6)moves&=Mask(255u<<24);
+                      if(!moves){std::cout<<"source continuation unavailable stage "<<stage<<std::endl;return;}
+                      for(;moves;moves&=moves-1){auto [w,h]=play(z,std::countr_zero(moves));recurse(recurse,w,stage+1,score+h);}
+                    };
+                    line(line,a,0,gained+g);
+                  }
+                  return;
+                }
+                const char* fixed[]={"HA","HK",nullptr,"SA","ST","S7","SK","S9",nullptr,"SQ","S8",nullptr,"SJ"};
+                Mask moves=legal(q);
+                if(fixed[depth])moves&=bit(card(fixed[depth]));
+                if(!moves)throw std::runtime_error("illegal source prefix");
+                for(;moves;moves&=moves-1){auto [z,g]=play(q,std::countr_zero(moves));self(self,z,depth+1,gained+g);}
+              };
+              walk(walk,p,0,0);
+              while(legal(p)){
+                int v=optimized_uncached(p),actor=p.next(),chosen=-1;
+                std::cout<<"actor "<<actor<<" value "<<v<<" options";
+                for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);int w=g+optimized_uncached(q);std::cout<<" "<<name(c)<<":"<<w;if(w==v&&chosen<0)chosen=c;}
+                if(chosen<0)throw std::runtime_error("no optimal move");
+                auto [q,g]=play(p,chosen);total+=g;p=q;std::cout<<" chosen "<<name(chosen)<<std::endl;
+              }
+              std::cout<<"principal variation tricks "<<total<<std::endl;
+            }
+          }
+          CPP
+          c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
+          /tmp/beauty | tee beauty-009-continuation.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beauty-009-continuation-results
+          path: beauty-009-continuation.txt
