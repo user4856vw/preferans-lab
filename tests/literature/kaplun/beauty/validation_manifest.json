@@ -1,0 +1,804 @@
+{
+  "schema_version": 1,
+  "source": "Kaplun, Beauty; historical evidence inventory, not a fully accepted regression suite",
+  "cases": [
+    {
+      "id": "AK-BEAUTY-001",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-002",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-003",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-004",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-005",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-006",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-007",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending"
+    },
+    {
+      "id": "AK-BEAUTY-008",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "SK",
+          "SQ",
+          "CA",
+          "CK",
+          "CQ",
+          "CJ",
+          "DA",
+          "D7",
+          "HA",
+          "H7"
+        ],
+        [
+          "SJ",
+          "S9",
+          "S8",
+          "S7",
+          "C9",
+          "C8",
+          "C7",
+          "D9",
+          "D8",
+          "H8"
+        ],
+        [
+          "SA",
+          "ST",
+          "CT",
+          "DK",
+          "DQ",
+          "DJ",
+          "DT",
+          "HJ",
+          "HT",
+          "H9"
+        ]
+      ],
+      "dead": [
+        "HK",
+        "HQ"
+      ],
+      "declarer": 1,
+      "leader": 0,
+      "trump": "NT",
+      "misere": true,
+      "source_workflow": ".github/workflows/kaplun-beauty-008.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-009",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "source_recovery_pending",
+      "caveats": [
+        "Historical workflow explicitly enumerates D7/D8 variants; do not select a canonical variant without source and final run evidence."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-010",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "C8",
+          "C7",
+          "DK",
+          "DQ",
+          "DT",
+          "SK",
+          "ST",
+          "S8",
+          "HK",
+          "H9"
+        ],
+        [
+          "CA",
+          "CJ",
+          "CT",
+          "C9",
+          "DA",
+          "D9",
+          "D7",
+          "SA",
+          "SQ",
+          "S7"
+        ],
+        [
+          "CK",
+          "CQ",
+          "DJ",
+          "D8",
+          "SJ",
+          "S9",
+          "HA",
+          "HQ",
+          "HT",
+          "H7"
+        ]
+      ],
+      "dead": [
+        "HJ",
+        "H8"
+      ],
+      "declarer": 1,
+      "leader": 0,
+      "trump": "C",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-010.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-011",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CJ",
+          "C8",
+          "C7",
+          "DA",
+          "DT",
+          "SQ",
+          "ST",
+          "S9",
+          "S7",
+          "HT"
+        ],
+        [
+          "CA",
+          "CQ",
+          "CT",
+          "DK",
+          "DJ",
+          "D9",
+          "HK",
+          "HJ",
+          "H8",
+          "H7"
+        ],
+        [
+          "CK",
+          "C9",
+          "DQ",
+          "SA",
+          "SK",
+          "SJ",
+          "S8",
+          "HA",
+          "HQ",
+          "H9"
+        ]
+      ],
+      "dead": [
+        "D8",
+        "D7"
+      ],
+      "declarer": 2,
+      "leader": 0,
+      "trump": "S",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-011.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-012",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CK",
+          "D9",
+          "D8",
+          "D7",
+          "SK",
+          "SQ",
+          "SJ",
+          "S8",
+          "HK",
+          "HQ"
+        ],
+        [
+          "CJ",
+          "CT",
+          "C9",
+          "C8",
+          "DA",
+          "DK",
+          "DQ",
+          "SA",
+          "ST",
+          "S7"
+        ],
+        [
+          "CA",
+          "CQ",
+          "C7",
+          "DJ",
+          "DT",
+          "S9",
+          "HA",
+          "HJ",
+          "HT",
+          "H9"
+        ]
+      ],
+      "dead": [
+        "H8",
+        "H7"
+      ],
+      "declarer": 1,
+      "leader": 0,
+      "trump": "C",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-012.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-013",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CK",
+          "C7",
+          "DQ",
+          "DJ",
+          "D8",
+          "SA",
+          "SQ",
+          "SJ",
+          "S9",
+          "H9"
+        ],
+        [
+          "CA",
+          "CQ",
+          "SK",
+          "S8",
+          "S7",
+          "HA",
+          "HK",
+          "HQ",
+          "HT",
+          "H8"
+        ],
+        [
+          "CJ",
+          "CT",
+          "C9",
+          "C8",
+          "DA",
+          "DK",
+          "D9",
+          "ST",
+          "HJ",
+          "H7"
+        ]
+      ],
+      "dead": [
+        "DT",
+        "D7"
+      ],
+      "declarer": 1,
+      "leader": 0,
+      "trump": "H",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-013.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-014",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CA",
+          "CT",
+          "C9",
+          "C8",
+          "SA",
+          "SK",
+          "SJ",
+          "HK",
+          "H9",
+          "H7"
+        ],
+        [
+          "CK",
+          "CJ",
+          "C7",
+          "DA",
+          "DQ",
+          "D8",
+          "SQ",
+          "ST",
+          "S7",
+          "HQ"
+        ],
+        [
+          "CQ",
+          "DK",
+          "DT",
+          "D7",
+          "S9",
+          "S8",
+          "HA",
+          "HJ",
+          "HT",
+          "H8"
+        ]
+      ],
+      "dead": [
+        "DJ",
+        "D9"
+      ],
+      "declarer": 0,
+      "leader": 0,
+      "trump": "C",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-014.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-015",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CA",
+          "C8",
+          "DJ",
+          "DT",
+          "D9",
+          "D7",
+          "SA",
+          "S9",
+          "S7",
+          "HJ"
+        ],
+        [
+          "CT",
+          "DK",
+          "DQ",
+          "D8",
+          "SQ",
+          "SJ",
+          "HA",
+          "HK",
+          "H9",
+          "H7"
+        ],
+        [
+          "CK",
+          "CQ",
+          "CJ",
+          "C9",
+          "C7",
+          "DA",
+          "SK",
+          "ST",
+          "S8",
+          "HQ"
+        ]
+      ],
+      "dead": [
+        "HT",
+        "H8"
+      ],
+      "declarer": 2,
+      "leader": 0,
+      "trump": "C",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-015.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-016",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CQ",
+          "CJ",
+          "DK",
+          "D9",
+          "SA",
+          "SK",
+          "SQ",
+          "SJ",
+          "HK",
+          "H9"
+        ],
+        [
+          "CT",
+          "C9",
+          "DA",
+          "DQ",
+          "D8",
+          "ST",
+          "S9",
+          "HA",
+          "HQ",
+          "H8"
+        ],
+        [
+          "C8",
+          "C7",
+          "DJ",
+          "DT",
+          "D7",
+          "S8",
+          "S7",
+          "HJ",
+          "HT",
+          "H7"
+        ]
+      ],
+      "dead": [
+        "CA",
+        "CK"
+      ],
+      "declarer": 2,
+      "leader": 0,
+      "trump": "NT",
+      "misere": true,
+      "source_workflow": ".github/workflows/kaplun-beauty-016.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-017",
+      "source_page": null,
+      "source_scan_verified": false,
+      "contract_level": null,
+      "root_assertions": [],
+      "tactical_assertions": [],
+      "publication_status": "pending",
+      "migration_status": "historical_fixture_candidate",
+      "hands": [
+        [
+          "CA",
+          "CQ",
+          "C9",
+          "DK",
+          "DJ",
+          "D9",
+          "D8",
+          "SA",
+          "SQ",
+          "HJ"
+        ],
+        [
+          "CK",
+          "C8",
+          "DA",
+          "DQ",
+          "SK",
+          "SJ",
+          "ST",
+          "S9",
+          "HA",
+          "H9"
+        ],
+        [
+          "CJ",
+          "CT",
+          "DT",
+          "D7",
+          "S8",
+          "S7",
+          "HK",
+          "HQ",
+          "HT",
+          "H8"
+        ]
+      ],
+      "dead": [
+        "C7",
+        "H7"
+      ],
+      "declarer": 1,
+      "leader": 0,
+      "trump": "S",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-017.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Seat order is historical engine index, not verified compass labels.",
+        "Original source and final historical run assertions require reconciliation.",
+        "Historical instrumentation used duplicate audits and expensive searches; bounded diagnostics are not proof of mathematical equivalence."
+      ]
+    },
+    {
+      "id": "AK-BEAUTY-018",
+      "source_page": 188,
+      "source_scan_verified": true,
+      "contract_level": 6,
+      "root_assertions": [
+        {
+          "leader": 0,
+          "value": 6
+        },
+        {
+          "leader": 1,
+          "value": 6
+        },
+        {
+          "leader": 2,
+          "value": 7
+        }
+      ],
+      "tactical_assertions": [
+        {
+          "scope": "all 36 West-heart first trick branches",
+          "ruff_values": {
+            "CK": 5,
+            "CJ": 6,
+            "C8": 6,
+            "C7": 6
+          },
+          "next_D7_value": 3
+        },
+        {
+          "scope": "enumerated fixed-card prefixes, not strategy proof",
+          "DA_D7": [
+            4
+          ],
+          "SA_SK": [
+            5,
+            6
+          ],
+          "C7": [
+            5,
+            6
+          ],
+          "C8": [
+            5,
+            6
+          ]
+        }
+      ],
+      "publication_status": "pending",
+      "migration_status": "artifact_verified_fixture",
+      "hands": [
+        [
+          "SJ",
+          "ST",
+          "S8",
+          "HA",
+          "H9",
+          "H7",
+          "DT",
+          "CA",
+          "CQ",
+          "CT"
+        ],
+        [
+          "S9",
+          "HK",
+          "HQ",
+          "HT",
+          "DK",
+          "DQ",
+          "DJ",
+          "D9",
+          "D8",
+          "C9"
+        ],
+        [
+          "SA",
+          "SK",
+          "SQ",
+          "S7",
+          "DA",
+          "D7",
+          "CK",
+          "CJ",
+          "C8",
+          "C7"
+        ]
+      ],
+      "dead": [
+        "HJ",
+        "H8"
+      ],
+      "declarer": 2,
+      "leader": 0,
+      "trump": "C",
+      "misere": false,
+      "source_workflow": ".github/workflows/kaplun-beauty-018.yml",
+      "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+      "caveats": [
+        "Reference search verified bounded subgames, not full-hand independent minimax.",
+        "Fixed-card prefix totals do not establish universal defence-proof strategy."
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "root_options": [
+        {
+          "SJ": 7,
+          "ST": 7,
+          "S8": 7,
+          "HA": 6,
+          "H9": 6,
+          "H7": 6,
+          "DT": 7,
+          "CA": 8,
+          "CQ": 8,
+          "CT": 8
+        },
+        {
+          "S9": 7,
+          "HK": 6,
+          "HQ": 6,
+          "HT": 6,
+          "DK": 7,
+          "DQ": 7,
+          "DJ": 7,
+          "D9": 7,
+          "D8": 7,
+          "C9": 7
+        },
+        {
+          "SA": 7,
+          "SK": 7,
+          "SQ": 7,
+          "S7": 5,
+          "DA": 7,
+          "D7": 5,
+          "CK": 7,
+          "CJ": 7,
+          "C8": 7,
+          "C7": 7
+        }
+      ],
+      "artifact": {
+        "run_id": 48424200759,
+        "id": 16344885143,
+        "elapsed_ms": 82,
+        "reference_nodes": 51337,
+        "plain_checks": 128,
+        "audits": 71,
+        "bytes": 5551
+      }
+    }
+  ]
+}
