@@ -1,6 +1,8 @@
 name: Preferans Lab CI
 on:
   push:
+    paths-ignore:
+      - '.github/workflows/kaplun-beauty-*.yml'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -27,6 +29,10 @@ on:
         default: false
 permissions:
   contents: read
+# Never cancel manual/release evidence; supersede only ordinary research pushes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ (github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/research/')) && github.run_id || 'latest' }}
+  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/research/') }}
 jobs:
   endgame-assets:
     runs-on: ubuntu-24.04
