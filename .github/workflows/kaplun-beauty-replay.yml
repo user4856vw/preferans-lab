@@ -1,0 +1,66 @@
+name: Kaplun beauty 008 exact replay
+on:
+  push:
+    branches: [research/kaplun-beauty-008]
+    paths: [.github/workflows/kaplun-beauty-replay.yml]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target pref -j2
+      - name: Evaluate all discards and principal variation
+        run: |
+          cat > /tmp/beauty.cpp <<'CPP'
+          #include "engine.hpp"
+          #include <iostream>
+          #include <sstream>
+          #include <string>
+          #include <bit>
+          #include <array>
+          #include <stdexcept>
+          using namespace pref;
+          int card(std::string s){return 8*std::string("SHDC").find(s[0])+std::string("AKQJT987").find(s[1]);}
+          std::string name(int c){return std::string{ "SHDC"[c/8],"AKQJT987"[c%8]};}
+          Mask hand(const char* s){Mask m=0;std::istringstream in(s);for(std::string c;in>>c;)m|=bit(card(c));return m;}
+          int main(){
+            Position p;p.misere=true;p.trump=no_trump;p.declarer=1;p.leader=0;
+            // Clockwise South, West, East; South leads.
+            p.hand={hand("SK SQ CA CK CQ CJ DA D7 HA H7"),hand("SJ S9 S8 S7 C9 C8 C7 D9 D8 H8"),hand("SA ST CT DK DQ DJ DT HJ HT H9")};
+            Mask talon=hand("HK HQ");
+            if((p.hand[0]|p.hand[1]|p.hand[2]|talon)!=~Mask{0})throw std::runtime_error("inventory");
+            validate(p);
+            for(const char* s:{"CA","C9","CT","CK","C8","SA","CQ","C7","ST","CJ"}){
+              int c=card(s);if(!(legal(p)&bit(c)))throw std::runtime_error("illegal source prefix");
+              auto [q,g]=play(p,c);if(g)throw std::runtime_error("unexpected declarer trick");p=q;
+            }
+            std::cout<<"Exact Kaplun prefix value "<<optimized_uncached(p)<<std::endl;
+            for(Mask m=legal(p);m;m&=m-1){
+              int c=std::countr_zero(m);auto [q,g]=play(p,c);
+              std::cout<<"fourth club discard "<<name(c)<<" value "<<g+optimized_uncached(q)<<std::endl;
+              for(Mask n=legal(q);n;n&=n-1){int d=std::countr_zero(n);auto [z,h]=play(q,d);std::cout<<"  East response "<<name(d)<<" value "<<g+h+optimized_uncached(z)<<std::endl;}
+              int total=g;auto z=q;
+              while(legal(z)){int v=optimized_uncached(z);bool found=false;for(Mask n=legal(z);n;n&=n-1){int d=std::countr_zero(n);auto [w,h]=play(z,d);if(h+optimized_uncached(w)==v){std::cout<<"  PV actor "<<z.next()<<" "<<name(d)<<" gain "<<h<<std::endl;total+=h;z=w;found=true;break;}}if(!found)throw std::runtime_error("no optimal move");}
+              std::cout<<"  total "<<total<<std::endl;
+            }
+            int total=0;
+            while(legal(p)){
+              int v=optimized_uncached(p),actor=p.next(),chosen=-1;
+              std::cout<<"actor "<<actor<<" value "<<v<<" options";
+              for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);int w=g+optimized_uncached(q);std::cout<<" "<<name(c)<<":"<<w;if(w==v&&chosen<0)chosen=c;}
+              if(chosen<0)throw std::runtime_error("no optimal move");
+              auto [q,g]=play(p,chosen);total+=g;p=q;std::cout<<" chosen "<<name(chosen)<<std::endl;
+            }
+            std::cout<<"principal variation tricks "<<total<<std::endl;
+          }
+          CPP
+          c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
+          /tmp/beauty | tee beauty-008.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beauty-008-results
+          path: beauty-008.txt
