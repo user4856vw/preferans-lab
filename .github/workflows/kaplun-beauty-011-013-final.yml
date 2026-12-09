@@ -1,0 +1,120 @@
+name: Kaplun beauty 011 and 013 final endplays
+on:
+  push:
+    branches: [research/kaplun-beauty-008]
+    paths: [.github/workflows/kaplun-beauty-011-013-final.yml]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target pref -j2
+      - name: Evaluate all discards and principal variation
+        run: |
+          cat > /tmp/beauty.cpp <<'CPP'
+          #include "engine.hpp"
+          #include <iostream>
+          #include <sstream>
+          #include <string>
+          #include <bit>
+          #include <array>
+          #include <map>
+          #include <chrono>
+          #include <set>
+          #include <tuple>
+          #include <stdexcept>
+          using namespace pref;
+          int card(std::string s){return 8*std::string("SHDC").find(s[0])+std::string("AKQJT987").find(s[1]);}
+          std::string name(int c){return std::string{ "SHDC"[c/8],"AKQJT987"[c%8]};}
+          Mask hand(const char* s){Mask m=0;std::istringstream in(s);for(std::string c;in>>c;)m|=bit(card(c));return m;}
+          // Independent search recurrence, no production search or pruning.
+          using Key=std::tuple<std::array<Mask,3>,int,int,int,bool,std::vector<int>>;
+          Key key(Position p){return {p.hand,p.leader,p.declarer,p.trump,p.misere,p.table};}
+          std::map<Key,int> memo;
+          std::set<Key> seen;
+          unsigned long long nodes=0,hits=0,duplicates=0;
+          auto start=std::chrono::steady_clock::now();
+          int reference(Position p){
+            ++nodes;
+            if(nodes%4096==0 && (nodes>20000000 || std::chrono::steady_clock::now()-start>std::chrono::seconds(60)))throw std::runtime_error("reference budget exceeded");
+            auto k=key(p);auto it=memo.find(k);if(it!=memo.end()){++hits;return it->second;}
+            Mask m=legal(p);if(!m)return 0;
+            bool max=p.next()==p.declarer;int best=max?-1:11;
+            for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+reference(q);best=max?std::max(best,v):std::min(best,v);}
+            memo.emplace(std::move(k),best);return best;
+          }
+          int plain(Position p){
+            Mask m=legal(p);if(!m)return 0;
+            bool max=p.next()==p.declarer;int best=max?-1:11;
+            for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+plain(q);best=max?std::max(best,v):std::min(best,v);}
+            return best;
+          }
+          void audit(Position p,int gained,std::string path,int depth){
+            int v=reference(p);if(v!=optimized_uncached(p))throw std::runtime_error("mismatch");
+            std::cout<<"position "<<path<<" actor "<<p.next()<<" total "<<gained+v<<" options";
+            for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);std::cout<<" "<<name(c)<<":"<<gained+g+reference(q);}
+            std::cout<<std::endl;
+            if(!depth)return;
+            for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);audit(q,gained+g,path+" "+name(c),depth-1);}
+          }
+          int main(){
+            for(int variant=0;variant<2;++variant){
+              Position p;p.trump=0;p.declarer=2;p.leader=2;
+              p.hand={hand("CJ C8 C7 DT SQ HT"),hand(variant?"CA DJ HK HJ H8 H7":"CA CT HK HJ H8 H7"),hand("CK C9 SJ HA HQ H9")};
+              validate(p);
+              std::cout<<"case 011 variant "<<variant<<std::endl;
+              audit(p,3,"root",0);
+              auto [q,g]=play(p,card("HA"));
+              for(Mask m=legal(q);m;m&=m-1){int c=std::countr_zero(m);auto [z,h]=play(q,c);
+                for(Mask n=legal(z);n;n&=n-1){int d=std::countr_zero(n);auto [w,k]=play(z,d);
+                  if(w.next()!=2||!(legal(w)&bit(card("H9"))))continue;
+                  auto [u,l]=play(w,card("H9"));
+                  for(Mask o=legal(u);o;o&=o-1){int e=std::countr_zero(o);auto [t,j]=play(u,e);
+                    for(Mask f=legal(t);f;f&=f-1){int x=std::countr_zero(f);auto [y,i]=play(t,x);
+                      if(y.next()!=0||!(legal(y)&bit(card("DT"))))continue;
+                      auto [v,b]=play(y,card("DT"));
+                      audit(v,3+g+h+k+l+j+i+b,"011 HA "+name(c)+" "+name(d)+" H9 "+name(e)+" "+name(x)+" DT",1);
+                    }
+                  }
+                }
+              }
+            }
+            Position p;p.trump=1;p.declarer=1;p.leader=0;
+            p.hand={hand("CK C7 DQ DJ D8 SA SQ SJ S9 H9"),hand("CA CQ SK S8 S7 HA HK HQ HT H8"),hand("CJ CT C9 C8 DA DK D9 ST HJ H7")};
+            validate(p);
+            // Enumerate only optimal paths with the source's retained cards.
+            std::map<Key,std::pair<Position,int>> frontier,next;
+            frontier.emplace(key(p),std::make_pair(p,0));
+            Mask keep=hand("CA CQ S7");
+            for(int depth=0;depth<21;++depth){
+              next.clear();
+              for(auto const& [kk,item]:frontier){auto [q,g]=item;int v=optimized_uncached(q);
+                for(Mask m=legal(q);m;m&=m-1){int c=std::countr_zero(m);
+                  if(q.next()==1&&(keep&bit(c)))continue;
+                  if(depth==0&&c!=card("H9"))continue;
+                  if(depth==3&&c!=card("SK"))continue;
+                  auto [z,h]=play(q,c);if(h+optimized_uncached(z)!=v)continue;
+                  next.emplace(key(z),std::make_pair(z,g+h));
+                  if(next.size()>20000)throw std::runtime_error("target frontier budget");
+                }
+              }
+              frontier.swap(next);std::cout<<"013 ply "<<depth+1<<" states "<<frontier.size()<<std::endl;
+              if(std::chrono::steady_clock::now()-start>std::chrono::seconds(40))throw std::runtime_error("time budget");
+            }
+            unsigned count=0;
+            for(auto const& [kk,item]:frontier){auto [q,g]=item;if(q.hand[1]!=keep)continue; ++count; if(count<=32)audit(q,g,"013 final",1);}
+            std::cout<<"013 final count "<<count<<std::endl;
+            std::cout<<"stats nodes "<<nodes<<" hits "<<hits<<" memo "<<memo.size()<<" elapsed_ms "<<std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<<std::endl;
+          }
+          CPP
+          c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
+          set -o pipefail
+          timeout 90s /tmp/beauty | tee beauty-011-013-final.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beauty-011-013-final-results
+          path: beauty-011-013-final.txt
