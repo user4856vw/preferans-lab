@@ -1,0 +1,121 @@
+name: Kaplun beauty 012 trump management
+on:
+  push:
+    branches: [research/kaplun-beauty-008]
+    paths: [.github/workflows/kaplun-beauty-012.yml]
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target pref -j2
+      - name: Evaluate all discards and principal variation
+        run: |
+          cat > /tmp/beauty.cpp <<'CPP'
+          #include "engine.hpp"
+          #include <iostream>
+          #include <sstream>
+          #include <string>
+          #include <bit>
+          #include <array>
+          #include <map>
+          #include <chrono>
+          #include <set>
+          #include <tuple>
+          #include <stdexcept>
+          using namespace pref;
+          int card(std::string s){return 8*std::string("SHDC").find(s[0])+std::string("AKQJT987").find(s[1]);}
+          std::string name(int c){return std::string{ "SHDC"[c/8],"AKQJT987"[c%8]};}
+          Mask hand(const char* s){Mask m=0;std::istringstream in(s);for(std::string c;in>>c;)m|=bit(card(c));return m;}
+          // Independent search recurrence, no production search or pruning.
+          using Key=std::tuple<std::array<Mask,3>,int,int,int,bool,std::vector<int>>;
+          Key key(Position p){return {p.hand,p.leader,p.declarer,p.trump,p.misere,p.table};}
+          std::map<Key,int> memo;
+          std::set<Key> seen;
+          unsigned long long nodes=0,hits=0,duplicates=0;
+          auto start=std::chrono::steady_clock::now();
+          int reference(Position p){
+            ++nodes;
+            if(nodes%4096==0 && (nodes>20000000 || std::chrono::steady_clock::now()-start>std::chrono::seconds(60)))throw std::runtime_error("reference budget exceeded");
+            auto k=key(p);auto it=memo.find(k);if(it!=memo.end()){++hits;return it->second;}
+            Mask m=legal(p);if(!m)return 0;
+            bool max=p.next()==p.declarer;int best=max?-1:11;
+            for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+reference(q);best=max?std::max(best,v):std::min(best,v);}
+            memo.emplace(std::move(k),best);return best;
+          }
+          int plain(Position p){
+            Mask m=legal(p);if(!m)return 0;
+            bool max=p.next()==p.declarer;int best=max?-1:11;
+            for(;m;m&=m-1){auto [q,g]=play(p,std::countr_zero(m));int v=g+plain(q);best=max?std::max(best,v):std::min(best,v);}
+            return best;
+          }
+          int main(){
+            {
+              int variant=0;
+              Position p;p.trump=3;p.declarer=1;p.leader=0;
+              p.hand={hand("CK D9 D8 D7 SK SQ SJ S8 HK HQ"),hand("CJ CT C9 C8 DA DK DQ SA ST S7"),hand("CA CQ C7 DJ DT S9 HA HJ HT H9")};
+              Mask dead=hand("H8 H7");
+              if((p.hand[0]|p.hand[1]|p.hand[2]|dead)!=Mask(0xffffffffu))throw std::runtime_error("deck");
+              validate(p);
+              for(auto m:p.hand)if(std::popcount(m)!=10)throw std::runtime_error("inventory");
+              for(int lead=0;lead<3;++lead){auto q=p;q.leader=lead;int v=optimized_uncached(q);if(v!=optimized(q))throw std::runtime_error("root mismatch");std::cout<<"initial leader "<<lead<<" value "<<v<<std::endl;}
+              const char* seq[]={"HK","C8","HJ","SA","S9","S8","ST","C7","SJ","HT","HQ","C9","DA","DT","D9","DK","DJ","D8","DQ","CQ","D7","HA","CK","CT","SK","S7","CA","H9","SQ","CJ"};
+              auto q=p;int gained=0;
+              for(int i=0;i<30;++i){
+                int c=card(seq[i]);if(!(legal(q)&bit(c)))throw std::runtime_error("illegal source move "+std::to_string(i));
+                int before=gained+optimized_uncached(q);
+                std::cout<<"source step "<<i+1<<" actor "<<q.next()<<" before "<<before<<" options";
+                for(Mask m=legal(q);m;m&=m-1){int d=std::countr_zero(m);auto [z,g]=play(q,d);int v=gained+g+optimized_uncached(z);if(i>=12&&seen.insert(key(z)).second&&reference(z)!=v-gained-g)throw std::runtime_error("reference mismatch");std::cout<<" "<<name(d)<<":"<<v;}
+                auto [z,g]=play(q,c);gained+=g;q=z;
+                std::cout<<" chosen "<<seq[i]<<" after "<<gained+optimized_uncached(q)<<" gained "<<gained<<std::endl;
+              }
+              if(gained!=6)throw std::runtime_error("source result");
+              // Enumerate the unsuccessful heart/spade approach through five tricks.
+              const char* bad[]={"HK",nullptr,nullptr,"SA",nullptr,nullptr,"ST","C7",nullptr,nullptr,nullptr,nullptr,"S7","CQ",nullptr};
+              auto walk=[&](auto&& self,Position z,int depth,int score,std::string path)->void{
+                if(depth==15){int v=optimized_uncached(z);if(seen.insert(key(z)).second){if(reference(z)!=v)throw std::runtime_error("bad branch mismatch");}else ++duplicates;std::cout<<"bad prefix "<<path<<" total "<<score+v<<std::endl;return;}
+                Mask m=legal(z);if(bad[depth])m&=bit(card(bad[depth]));
+                if(depth==1||depth==11)m&=z.hand[z.next()]&hand("CJ CT C9 C8");
+                if(depth==9)m&=hand("HA HJ HT H9");
+                for(;m;m&=m-1){int c=std::countr_zero(m);auto [w,g]=play(z,c);self(self,w,depth+1,score+g,path+" "+name(c));}
+              };
+              walk(walk,p,0,0,"");
+              if(seen.empty())throw std::runtime_error("no positions");
+              unsigned checked=0;
+              for(auto const& [k,v]:memo){
+                auto const& [hands,leader,declarer,trump,misere,table]=k;
+                if(table.empty()&&std::popcount(hands[0])==3&&std::popcount(hands[1])==3&&std::popcount(hands[2])==3){
+                  Position q;q.hand=hands;q.leader=leader;q.declarer=declarer;q.trump=trump;q.misere=misere;q.table=table;
+                  if(plain(q)!=v)throw std::runtime_error("plain mismatch");
+                  if(++checked==128)break;
+                }
+              }
+              if(!checked)throw std::runtime_error("no small checks");
+              std::cout<<"stats nodes "<<nodes<<" hits "<<hits<<" memo "<<memo.size()<<" unique "<<seen.size()<<" duplicates "<<duplicates<<" plain "<<checked<<" elapsed_ms "<<std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()<<std::endl;
+              int v=optimized_uncached(p),w=optimized(p);
+              if(v!=w)throw std::runtime_error("solver mismatch");
+              std::cout<<"variant "<<variant<<" root "<<v<<std::endl;
+              for(int i=0;i<3;i++){std::cout<<"seat "<<i;for(Mask m=p.hand[i];m;m&=m-1)std::cout<<" "<<name(std::countr_zero(m));std::cout<<std::endl;}
+              int total=0;
+              while(legal(p)){
+                int v=optimized_uncached(p),actor=p.next(),chosen=-1;
+                std::cout<<"actor "<<actor<<" value "<<v<<" options";
+                for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);int w=g+optimized_uncached(q);std::cout<<" "<<name(c)<<":"<<w;if(w==v&&chosen<0)chosen=c;}
+                if(chosen<0)throw std::runtime_error("no optimal move");
+                auto [q,g]=play(p,chosen);total+=g;p=q;std::cout<<" chosen "<<name(chosen)<<std::endl;
+              }
+              std::cout<<"principal variation tricks "<<total<<std::endl;
+            }
+          }
+          CPP
+          c++ -std=c++20 -O2 -Isrc /tmp/beauty.cpp build/libpref.a build/libupstream.a -pthread -o /tmp/beauty
+          set -o pipefail
+          timeout 90s /tmp/beauty | tee beauty-012.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beauty-012-results
+          path: beauty-012.txt
