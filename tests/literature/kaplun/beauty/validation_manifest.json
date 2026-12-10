@@ -136,15 +136,118 @@
     },
     {
       "id": "AK-BEAUTY-009",
-      "source_page": null,
-      "source_scan_verified": false,
-      "contract_level": null,
+      "source_page": 176,
+      "source_scan_verified": true,
+      "contract_level": 7,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending",
+      "migration_status": "source_recovered_pending_regression",
       "caveats": [
-        "Historical workflow explicitly enumerates D7/D8 variants; do not select a canonical variant without source and final run evidence."
+        "Both variants intentional, confirmed by pages 176–177. Author expectations are not yet independently verified in this migration. Historical workflow matches both inventories."
+      ],
+      "source_pages": [
+        176,
+        177
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "declarer": 0,
+      "leader": 0,
+      "trump": "S",
+      "misere": false,
+      "dead": [
+        "H8",
+        "H7"
+      ],
+      "variants": [
+        {
+          "id": "A",
+          "hands": [
+            [
+              "CK",
+              "CQ",
+              "DA",
+              "DQ",
+              "D7",
+              "SA",
+              "SK",
+              "SQ",
+              "SJ",
+              "HA"
+            ],
+            [
+              "CA",
+              "C8",
+              "DK",
+              "DJ",
+              "DT",
+              "D8",
+              "ST",
+              "S9",
+              "S8",
+              "HK"
+            ],
+            [
+              "CJ",
+              "CT",
+              "C9",
+              "C7",
+              "D9",
+              "S7",
+              "HQ",
+              "HJ",
+              "HT",
+              "H9"
+            ]
+          ],
+          "author_expected_tricks": 7
+        },
+        {
+          "id": "B",
+          "hands": [
+            [
+              "CK",
+              "CQ",
+              "DA",
+              "DQ",
+              "D8",
+              "SA",
+              "SK",
+              "SQ",
+              "SJ",
+              "HA"
+            ],
+            [
+              "CA",
+              "C8",
+              "DK",
+              "DJ",
+              "DT",
+              "D7",
+              "ST",
+              "S9",
+              "S8",
+              "HK"
+            ],
+            [
+              "CJ",
+              "CT",
+              "C9",
+              "C7",
+              "D9",
+              "S7",
+              "HQ",
+              "HJ",
+              "HT",
+              "H9"
+            ]
+          ],
+          "author_expected_tricks": 8
+        }
       ]
     },
     {
