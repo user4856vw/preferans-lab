@@ -4,53 +4,346 @@
   "cases": [
     {
       "id": "AK-BEAUTY-001",
-      "source_page": null,
+      "source_page": 165,
       "source_scan_verified": false,
-      "contract_level": null,
+      "contract_level": 7,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending"
+      "migration_status": "source_transcribed_pending_review",
+      "source_pages": [
+        165
+      ],
+      "trump": "H",
+      "declarer": 2,
+      "leader": 0,
+      "misere": false,
+      "hands": [
+        [
+          "CK",
+          "DQ",
+          "D9",
+          "D8",
+          "SA",
+          "SJ",
+          "S9",
+          "S7",
+          "HT",
+          "H9"
+        ],
+        [
+          "CA",
+          "CQ",
+          "CT",
+          "C9",
+          "C7",
+          "DJ",
+          "D7",
+          "SQ",
+          "H8",
+          "H7"
+        ],
+        [
+          "DA",
+          "DK",
+          "DT",
+          "SK",
+          "ST",
+          "S8",
+          "HA",
+          "HK",
+          "HQ",
+          "HJ"
+        ]
+      ],
+      "dead": [
+        "CJ",
+        "C8"
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "author_expected_tricks": 7,
+      "caveats": [
+        "Transcribed from resubmitted photographs; inventory checked, compass order and source reading require review. Author expectation is not solver evidence."
+      ]
     },
     {
       "id": "AK-BEAUTY-002",
-      "source_page": null,
+      "source_page": 166,
       "source_scan_verified": false,
-      "contract_level": null,
+      "contract_level": 6,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending"
+      "migration_status": "source_transcribed_pending_review",
+      "source_pages": [
+        166
+      ],
+      "trump": "H",
+      "declarer": 1,
+      "leader": 0,
+      "misere": false,
+      "hands": [
+        [
+          "CK",
+          "C9",
+          "C8",
+          "C7",
+          "DA",
+          "DK",
+          "SK",
+          "S8",
+          "HJ",
+          "HT"
+        ],
+        [
+          "CA",
+          "CQ",
+          "CJ",
+          "CT",
+          "SQ",
+          "S9",
+          "S7",
+          "HK",
+          "H9",
+          "H7"
+        ],
+        [
+          "DQ",
+          "DJ",
+          "D8",
+          "D7",
+          "SA",
+          "SJ",
+          "ST",
+          "HA",
+          "HQ",
+          "H8"
+        ]
+      ],
+      "dead": [
+        "DT",
+        "D9"
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "author_expected_tricks": 0,
+      "caveats": [
+        "Transcribed from resubmitted photographs; inventory checked, compass order and source reading require review. Author expectation is not solver evidence."
+      ]
     },
     {
       "id": "AK-BEAUTY-003",
-      "source_page": null,
+      "source_page": 167,
       "source_scan_verified": false,
-      "contract_level": null,
+      "contract_level": 6,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending"
+      "migration_status": "source_transcribed_pending_review",
+      "source_pages": [
+        167
+      ],
+      "trump": "D",
+      "declarer": 2,
+      "leader": 0,
+      "misere": false,
+      "hands": [
+        [
+          "CT",
+          "C9",
+          "C8",
+          "DQ",
+          "DJ",
+          "SA",
+          "SK",
+          "SQ",
+          "S7",
+          "H9"
+        ],
+        [
+          "CK",
+          "C7",
+          "DT",
+          "D7",
+          "S9",
+          "HA",
+          "HJ",
+          "HT",
+          "H8",
+          "H7"
+        ],
+        [
+          "CA",
+          "CQ",
+          "CJ",
+          "DA",
+          "DK",
+          "D9",
+          "D8",
+          "S8",
+          "HK",
+          "HQ"
+        ]
+      ],
+      "dead": [
+        "SJ",
+        "ST"
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "author_expected_tricks": 5,
+      "caveats": [
+        "Transcribed from resubmitted photographs; inventory checked, compass order and source reading require review. Author expectation is not solver evidence.",
+        "Conditional public pickup disclosure; discard SJ ST."
+      ]
     },
     {
       "id": "AK-BEAUTY-004",
-      "source_page": null,
+      "source_page": 168,
       "source_scan_verified": false,
-      "contract_level": null,
+      "contract_level": 7,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending"
+      "migration_status": "source_transcribed_pending_review",
+      "source_pages": [
+        168,
+        169
+      ],
+      "trump": "C",
+      "declarer": 0,
+      "leader": 0,
+      "misere": false,
+      "hands": [
+        [
+          "CK",
+          "CQ",
+          "C9",
+          "C8",
+          "C7",
+          "DA",
+          "DQ",
+          "D7",
+          "HA",
+          "HQ"
+        ],
+        [
+          "DK",
+          "D8",
+          "SA",
+          "SK",
+          "SJ",
+          "ST",
+          "S9",
+          "H9",
+          "HT",
+          "HJ"
+        ],
+        [
+          "CA",
+          "CJ",
+          "CT",
+          "DJ",
+          "DT",
+          "D9",
+          "SQ",
+          "HK",
+          "H8",
+          "H7"
+        ]
+      ],
+      "dead": [
+        "S8",
+        "S7"
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "author_expected_tricks": 7,
+      "caveats": [
+        "Transcribed from resubmitted photographs; inventory checked, compass order and source reading require review. Author expectation is not solver evidence."
+      ]
     },
     {
       "id": "AK-BEAUTY-005",
-      "source_page": null,
+      "source_page": 170,
       "source_scan_verified": false,
-      "contract_level": null,
+      "contract_level": 6,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending"
+      "migration_status": "source_transcribed_pending_review",
+      "source_pages": [
+        170,
+        171
+      ],
+      "trump": "C",
+      "declarer": 1,
+      "leader": 0,
+      "misere": false,
+      "hands": [
+        [
+          "CQ",
+          "CT",
+          "DQ",
+          "DT",
+          "D8",
+          "SK",
+          "S9",
+          "S8",
+          "HK",
+          "HT"
+        ],
+        [
+          "CA",
+          "CJ",
+          "C8",
+          "C7",
+          "DA",
+          "DJ",
+          "D9",
+          "SA",
+          "SQ",
+          "S7"
+        ],
+        [
+          "CK",
+          "C9",
+          "DK",
+          "D7",
+          "SJ",
+          "ST",
+          "HA",
+          "HQ",
+          "H8",
+          "H7"
+        ]
+      ],
+      "dead": [
+        "HJ",
+        "H9"
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "author_expected_tricks": 6,
+      "caveats": [
+        "Transcribed from resubmitted photographs; inventory checked, compass order and source reading require review. Author expectation is not solver evidence."
+      ]
     },
     {
       "id": "AK-BEAUTY-006",
@@ -64,13 +357,72 @@
     },
     {
       "id": "AK-BEAUTY-007",
-      "source_page": null,
+      "source_page": 173,
       "source_scan_verified": false,
-      "contract_level": null,
+      "contract_level": 7,
       "root_assertions": [],
       "tactical_assertions": [],
       "publication_status": "pending",
-      "migration_status": "source_recovery_pending"
+      "migration_status": "source_transcribed_pending_review",
+      "source_pages": [
+        173,
+        174
+      ],
+      "trump": "H",
+      "declarer": 1,
+      "leader": 0,
+      "misere": false,
+      "hands": [
+        [
+          "CJ",
+          "C9",
+          "C7",
+          "DQ",
+          "DT",
+          "D7",
+          "SK",
+          "HA",
+          "HQ",
+          "H8"
+        ],
+        [
+          "CA",
+          "CK",
+          "CT",
+          "DA",
+          "DK",
+          "D9",
+          "HK",
+          "HJ",
+          "HT",
+          "H7"
+        ],
+        [
+          "CQ",
+          "C8",
+          "DJ",
+          "D8",
+          "SA",
+          "SQ",
+          "SJ",
+          "S9",
+          "S7",
+          "H9"
+        ]
+      ],
+      "dead": [
+        "ST",
+        "S8"
+      ],
+      "seat_labels": [
+        "West",
+        "East",
+        "South"
+      ],
+      "author_expected_tricks": 7,
+      "caveats": [
+        "Transcribed from resubmitted photographs; inventory checked, compass order and source reading require review. Author expectation is not solver evidence."
+      ]
     },
     {
       "id": "AK-BEAUTY-008",
