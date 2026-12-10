@@ -21,6 +21,46 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Validate permanent signing inputs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing or empty signing input: $name"
+              exit 1
+            fi
+          done
+          key="$RUNNER_TEMP/preferans-release.p12"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"; then
+            echo "::error::Invalid keystore Base64"
+            exit 1
+          fi
+          if [[ ! -s "$key" ]]; then
+            echo "::error::Decoded keystore is empty"
+            exit 1
+          fi
+          if ! keytool -list -storetype PKCS12 -keystore "$key" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::PKCS12, store password or alias validation failed"
+            exit 1
+          fi
+          if ! keytool -certreq -storetype PKCS12 -keystore "$key" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Private key access validation failed"
+            exit 1
+          fi
+          fingerprint=$(keytool -exportcert -storetype PKCS12 -keystore "$key" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" | sha256sum | cut -d ' ' -f1 | tr '[:lower:]' '[:upper:]')
+          if [[ "$fingerprint" != AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0 ]]; then
+            echo "::error::Signing certificate fingerprint mismatch"
+            exit 1
+          fi
+          echo "Signing inputs and expected certificate verified"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -46,17 +86,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Prepare permanent signing key
-        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          test -n "$ANDROID_KEYSTORE_BASE64"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preferans-release.p12"
-          test -s "$RUNNER_TEMP/preferans-release.p12"
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           PREFERANS_PERMANENT_SIGNING: ${{ github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1' && '1' || '0' }}
