@@ -903,7 +903,14 @@ public final class TableActivity extends Activity {
                 int e=epoch,ph=phase(),n=auction.size()+defence.size();
                 handler.postDelayed(()->{if(e==epoch&&!isDestroyed()&&foreground&&!busy&&!paused&&phase()==ph&&(next()!=0||competitive&&auto)&&n==auction.size()+defence.size()){
                     if(autoResourcePaused())return;
-                    try{int b=read(2).optInt("recommendation",-2);if(!allowed(b))throw new IllegalStateException("illegal bot action");if(ph==0)auction.add(b);else defence.add(b);load();}
+                    try{int b=read(2).optInt("recommendation",-2);if(!allowed(b))throw new IllegalStateException("illegal bot action");
+                        if(auto&&next()==0&&autoAdviceMode!=0){
+                            String choice=ph==4?(b==1?tr("whist","Вист"):tr("pass","Пас")):bidName(b);
+                            String message=tr("bid_recommended","Рекомендуемая заявка")+": "+choice+(autoAdviceMode==2?"\nЭвристика по собственной руке; не оптимальная стратегия.":"");
+                            detail.setText(message);logSimpleAdvice(ph==4?"auto-whist":"auto-auction",b,message);
+                            final String key=decisionKey();final int visibility=autoAdviceMode;
+                            handler.postDelayed(()->{if(e==epoch&&auto&&foreground&&!paused&&!busy&&visibility==autoAdviceMode&&key.equals(decisionKey())&&allowed(b)){if(ph==0)auction.add(b);else defence.add(b);load();}},autoStepDelay());
+                        }else{if(ph==0)auction.add(b);else defence.add(b);load();}}
                     catch(Exception ex){auto=false;paused=true;render();status.setText(ex.toString());}
                 }},competitive&&auto?autoStepDelay():380);
             }return;
@@ -929,9 +936,10 @@ public final class TableActivity extends Activity {
     void compute(int action){
         if(busy||done()||!playing()||(action==1&&next()!=0))return;
         if(autoResourcePaused())return;
-        if(action==2&&auto&&forcedHumanMove()&&!paused){executeForcedHumanMove();return;}
+        if(action==2&&auto&&forcedHumanMove()&&!paused){if(autoAdviceMode!=0&&!currentAdvice()){forcedAdvice();schedule();return;}executeForcedHumanMove();return;}
         // A displayed recommendation is the decision autoplay must execute.
         if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
+        if(action==2&&auto&&humanDecision()&&autoAdviceMode!=0){compute(1);return;}
         if(action==1&&forcedAdvice()){saveSession();schedule();return;}
         busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
         final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),modern=modernBotPolicy,fullOpen=openTraining();
