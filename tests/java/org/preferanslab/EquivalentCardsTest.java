@@ -56,6 +56,19 @@ public final class EquivalentCardsTest {
         }
         check(high>4700&&high<5300);
         check(EquivalentCards.chooseSelected(0,mixed,mixed,0,0,42)==-1);
+        for(int n=3;n<=8;n++){
+            long group=(1L<<n)-1;
+            int[] counts=new int[n];
+            for(long seed=0;seed<24000;seed++){
+                int x=EquivalentCards.choose(group,group,0,0,seed);
+                check(x>=0&&x<n);
+                counts[x]++;
+                for(int tap=0;tap<n;tap++)
+                    check(EquivalentCards.chooseSelected(tap,group,group,0,0,seed)==x);
+            }
+            for(int countN:counts)check(Math.abs(countN-24000.0/n)<0.06*24000/n);
+            System.out.println("class size="+n+" counts="+java.util.Arrays.toString(counts));
+        }
         System.out.println("EquivalentCards regression PASS; selected class K/Q count="+high+"/10000");
     }
 }
