@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 114d1479772f81b2a94274604b91fba497c13463
+          ref: adf1691c47d6f1b861010c1356508c4aedce2394
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -24,7 +24,7 @@ jobs:
           set -euxo pipefail
           mkdir -p evidence-independent
           git rev-parse HEAD HEAD^{tree} | tee evidence-independent/revision.txt
-          test "$(git rev-parse HEAD)" = "114d1479772f81b2a94274604b91fba497c13463"
+          test "$(git rev-parse HEAD)" = "adf1691c47d6f1b861010c1356508c4aedce2394"
           git status --porcelain
           java -version
           g++ --version
@@ -48,8 +48,8 @@ jobs:
           cmp "$w/generated/org/preferanslab/BuildConfig.java" tests/host-verification/generated/org/preferanslab/BuildConfig.java
           bash tests/host-verification/run-host.sh | tee evidence-independent/host.log
           cp="$w/classes:$w/host-deps/*:$w/downloads/*"
-          javac -encoding UTF-8 -cp "$cp" -d "$w/classes" tests/host-verification/SelectedClassVerification.java
-          java -Djava.library.path="$w" -Drobolectric.offline=true -Drobolectric.dependency.dir="$w/host-sdk" -cp "$cp" org.junit.runner.JUnitCore org.preferanslab.SelectedClassVerification | tee evidence-independent/selected-class.log
+          javac -encoding UTF-8 -cp "$cp" -d "$w/classes" tests/host-verification/SelectedClassVerification.java tests/host-verification/TrainingInstructionsVerification.java
+          java -Djava.library.path="$w" -Drobolectric.offline=true -Drobolectric.dependency.dir="$w/host-sdk" -cp "$cp" org.junit.runner.JUnitCore org.preferanslab.SelectedClassVerification org.preferanslab.TrainingInstructionsVerification | tee evidence-independent/selected-class.log
           java -cp "$w/classes:$w/downloads/junit-4.13.2.jar:$w/downloads/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest org.preferanslab.WorkerLimitsTest
           unzip -p "$w/downloads/aapt2.jar" aapt2 > "$w/aapt2"
           chmod +x "$w/aapt2"
