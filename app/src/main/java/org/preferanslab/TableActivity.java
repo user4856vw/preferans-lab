@@ -609,11 +609,34 @@ public final class TableActivity extends Activity {
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
         j.put("version",1).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
-         .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
+         .put("number",dealNumber).put("paused",paused||auto).put("declared",declared).put("discard",discard).put("selected",selected)
          .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
+    }
+    // Archive storage is deliberately disjoint from competitive recovery.
+    static final String COMPLETED_ARCHIVE="completed_deal_archive_v1";
+    JSONObject completedArchiveEntry() throws JSONException {
+        if(!sessionReady||!done()||!finishedRecorded)
+            throw new IllegalStateException("Only completed deals can be archived");
+        return new JSONObject().put("archiveVersion",1).put("completed",true)
+            .put("competitiveOrigin",competitive).put("withAuction",auctionMode())
+            .put("fullOpen",openTraining()).put("mode",mode).put("level",level)
+            .put("sourceRevision",BuildConfig.SOURCE_REVISION)
+            .put("snapshot",snapshot());
+    }
+    void saveCompletedDeal(){
+        try{
+            JSONObject entry=completedArchiveEntry();
+            String key=java.util.UUID.randomUUID().toString();
+            if(!getSharedPreferences(COMPLETED_ARCHIVE,0).edit().putString(key,entry.toString()).commit())
+                throw new IllegalStateException("archive commit failed");
+            Toast.makeText(this,tr("archive_saved","Раздача сохранена"),Toast.LENGTH_SHORT).show();
+        }catch(Exception e){
+            android.util.Log.e("PreferansLab","Completed deal archive failed",e);
+            Toast.makeText(this,tr("archive_failed","Не удалось сохранить завершённую раздачу"),Toast.LENGTH_LONG).show();
+        }
     }
     void saveSession(){
         if(!competitive||!sessionReady||model==null)return;
@@ -663,7 +686,7 @@ public final class TableActivity extends Activity {
             if(finishedRecorded&&!done())throw new JSONException("ledger marked settled before completion");
             if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
             if((selected&~model.optLong("own"))!=0||(!selecting()&&selected!=0))throw new JSONException("invalid selection");
-            sessionReady=true;auto=false;paused=false;hold=false;render();saveSession();return true;
+            sessionReady=true;auto=false;paused=j.optBoolean("paused",false);hold=false;render();saveSession();return true;
         }catch(Exception e){
             // Preserve the saved evidence, never replace an unreadable pool silently.
             sessionReady=false;android.util.Log.e("PreferansLab","Restore failed",e);
@@ -778,6 +801,7 @@ public final class TableActivity extends Activity {
             if(l!=null){JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain");
                 for(int i=0;i<3;i++)result.append(player(i)).append(": +").append(p.optInt(i)).append(" / +").append(m.optInt(i)).append('\n');}
             detail.setText(result.toString());
+            addButton("save_completed",tr("save_completed","Сохранить раздачу"),this::saveCompletedDeal);
             addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             addButton("history",tr("history","История ходов"),this::history);
         }else if(!competitive&&!practiceAuction&&mode<0){
@@ -804,7 +828,8 @@ public final class TableActivity extends Activity {
                 }
                 auto=false;busy=false;hold=false;
                 detail.setText(tr("deal_result","Результат раздачи")+"\n"+status.getText());
-                addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
+                addButton("save_completed",tr("save_completed","Сохранить раздачу"),this::saveCompletedDeal);
+            addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             }else{
                 detail.setText(paused&&usedReplay?tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"");
                 status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("trick_winner","Взятка")+": "+player(model.optInt("lastWinner",0)):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
