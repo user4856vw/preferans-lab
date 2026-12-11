@@ -1,0 +1,65 @@
+{
+  "release": "0.4.4",
+  "items": [
+    {
+      "id": "P0-G-AUTO-HINT",
+      "acceptance": "All phases share displayed/executed decision; stop and visibility independence; public information",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G-AUTO-CONFIG",
+      "acceptance": "Persistent off/action/full default full",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G-EQUIV-PLAY",
+      "acceptance": "Default off, seeded uniform legal same-suit equivalence; public masks; forced option preserved",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G-TRAIN-01",
+      "acceptance": "Independent open/closed and auction/direct/raspas including Pass",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G-TRAIN-02",
+      "acceptance": "Contextual instructions",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G1",
+      "acceptance": "Version 0.4.4 code 11 after baseline check; unchanged app ID and permanent signing configuration; source regression evidence",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G2",
+      "acceptance": "Authorized signed build",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G3",
+      "acceptance": "Exact APK certificate and emulator in-place upgrade/data preservation",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "G4",
+      "acceptance": "Physical acceptance",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "rules": {
+    "completion": "All items verified with evidence",
+    "recovery": "Resume first outstanding item; no inspection-only iteration; repeated blocker requires changed approach",
+    "concurrency": "Expected-head nonforce updates; no concurrent writers",
+    "cost": "No paid CI without explicit authorization"
+  }
+}
