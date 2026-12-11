@@ -5,6 +5,9 @@ set -u
 export PREFERANS_CENTRAL_ENDPOINT="$(cat ui-proof/central-endpoint.txt)" || exit 1
 sha256sum -c ui-proof/prebuilt-apk.sha256 || exit 1
 mkdir -p ui-proof test-evidence/resources test-evidence/gameplay test-evidence/diagnostics
+if [[ "${PREFERANS_PERMANENT_SIGNING:-0}" == 1 ]]; then
+  bash .github/scripts/verify-in-place-upgrade.sh || exit 1
+fi
 adb shell rm -rf /data/local/tmp/preferans-ui-proof
 # Capture the APK identity reported by the running instrumentation process,
 # rather than inferring it from a Gradle build or a Git revision.

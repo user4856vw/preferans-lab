@@ -17,6 +17,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   emulator:
     runs-on: ubuntu-24.04
@@ -87,6 +88,19 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/integration/consolidated-rc1' && github.event_name == 'push' && secrets.ANDROID_KEY_ALIAS || '' }}
         shell: bash
         run: bash .github/scripts/android-build-preflight.sh
+      - name: Retrieve verified 0.4.3 upgrade baseline
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ui-proof/upgrade-baseline
+          gh api repos/${{ github.repository }}/actions/artifacts/16493277044/zip > "$RUNNER_TEMP/baseline.zip"
+          echo "dc3f2c40b1b4cdeb424954091fe3e8b110531815e2f9fddebd6542a03b0b57db  $RUNNER_TEMP/baseline.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/baseline.zip" -d ui-proof/upgrade-baseline
+          (cd ui-proof/upgrade-baseline && sha256sum -c SHA256SUMS)
+          bash .github/scripts/verify-apk-certificate.sh ui-proof/upgrade-baseline/app-debug.apk ui-proof/upgrade-baseline-certificate.txt
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           PREFERANS_PERMANENT_SIGNING: ${{ github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1' && '1' || '0' }}
