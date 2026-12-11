@@ -96,7 +96,7 @@ public final class TableActivity extends Activity {
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
-        detail.setText(SuitGlyph.text(adviceText+(paused&&usedReplay?"\n\n"+tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"")));
+        detail.setText(SuitGlyph.text((auto&&autoAdviceMode==1?tr("recommended","Рекомендуемый ход")+": "+cardName(adviceCard):adviceText)+(paused&&usedReplay?"\n\n"+tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"")));
     }
     void rememberAdvice(int card,String message){
         if(!humanDecision()||card<0||card>=32||(model.optLong("legal")&(1L<<card))==0)throw new IllegalStateException("illegal or stale recommendation");
@@ -132,7 +132,8 @@ public final class TableActivity extends Activity {
         rememberAdvice(card,tr("forced_move","Обязательный ход")+": "+cardName(card)+"\n"+tr("forced_move_note","По правилам это единственная допустимая карта. Выбора нет; расчёт не требуется."));
         return true;
     }
-    boolean adviceWanted(){return !(competitive&&auto)&&(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
+    int autoAdviceMode=2;
+    boolean adviceWanted(){return auto?autoAdviceMode!=0:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
     void refreshAdvice(){
         pickup.refresh();
         if(!foreground||!sessionReady||model==null||!adviceWanted()||pickup.applicable())return;
@@ -518,6 +519,7 @@ public final class TableActivity extends Activity {
         modernBotPolicy=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         autoEquivalent=getSharedPreferences("table",0).getBoolean("auto_equivalent",false);
+        autoAdviceMode=Math.max(0,Math.min(2,getSharedPreferences("table",0).getInt("auto_advice_mode",2)));
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;else if(competitive&&dealNumber==0)leader=rng.nextInt(3);
         if(rotate&&model!=null&&done()){
@@ -998,6 +1000,8 @@ public final class TableActivity extends Activity {
         forced.setText("Автоматически выполнять обязательные ходы");
         forced.setChecked(autoForced);l.addView(forced);
         CheckBox equivalent=new CheckBox(this);equivalent.setText("Автоматически выбирать случайную карту из равноценных");equivalent.setChecked(autoEquivalent);l.addView(equivalent);
+        l.addView(label("Подсказчик в режиме «Авто»",13,0xff29384b));
+        Spinner autoAdvice=new Spinner(this);autoAdvice.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Не показывать","Показывать рекомендуемое действие","Показывать рекомендацию с обоснованием"}));autoAdvice.setSelection(autoAdviceMode);l.addView(autoAdvice);
         CheckBox reveal=new CheckBox(this);
         reveal.setText("Показывать расклад без виста (со следующей раздачи)");
         reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
@@ -1029,6 +1033,7 @@ public final class TableActivity extends Activity {
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
             grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
+            autoAdviceMode=autoAdvice.getSelectedItemPosition();getSharedPreferences("table",0).edit().putInt("auto_advice_mode",autoAdviceMode).apply();
             autoForced=forced.isChecked();autoEquivalent=equivalent.isChecked();getSharedPreferences("table",0).edit().putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent).apply();
             if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
             android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
@@ -1045,6 +1050,7 @@ public final class TableActivity extends Activity {
         readCardAppearance(prefs);
         autoForced=prefs.getBoolean("auto_forced",true);
         autoEquivalent=prefs.getBoolean("auto_equivalent",false);
+        autoAdviceMode=Math.max(0,Math.min(2,prefs.getInt("auto_advice_mode",2)));
         samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
         trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
