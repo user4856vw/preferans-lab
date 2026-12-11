@@ -263,7 +263,7 @@ public class TableSmokeTest {
                 assertEquals("Hidden public talon",0L,visible);
                 assertArrayEquals(new int[]{-1,-1},cards);
             }
-            int w=t.board.getWidth(),h=t.board.getHeight();assertTrue(w>0&&h>0);
+            int w=t.board.getWidth(),h=t.board.getHeight();assertTrue("Board dimensions invalid: deal="+t.dealNumber+", leader="+t.leader+", phase="+t.phase()+", width="+w+", height="+h,w>0&&h>0);
             float top=t.board.trickTop(h);
             float bottom=t.board.trickBottom(h);
             android.graphics.RectF[] bounds=t.board.talonBounds(cards.length,w,top,bottom);
@@ -2085,9 +2085,9 @@ public class TableSmokeTest {
                 // A bot may already have spoken after fresh/restore; clear
                 // only the test setup before verifying the opening actor.
                 t.auction.clear();t.load();assertEquals(t.leader,t.next());
-                assertPositionDrawing(t);
             });
             assertDisplayedPositions(c,"position-rotation-"+i+"-auction");
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->assertPositionDrawing(activeTable()));
             if(i==0){
                 final TableActivity[] current=new TableActivity[1];
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->current[0]=activeTable());
@@ -2106,8 +2106,10 @@ public class TableSmokeTest {
                     long own=t.model.optLong("own"),first=Long.lowestOneBit(own);
                     t.discard=first|Long.lowestOneBit(own&~first);t.declared=0;t.load();
                 }
-                assertEquals(4,t.phase());assertPositionDrawing(t);
+                assertEquals(4,t.phase());
             });
+            assertDisplayedPositions(c,"position-rotation-"+i+"-whist");
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->assertPositionDrawing(activeTable()));
             if(legacy||i==modernIndex){
                 // Save a real undecided whist phase before closing the
                 // activity. Both versions must restore the same declaration
