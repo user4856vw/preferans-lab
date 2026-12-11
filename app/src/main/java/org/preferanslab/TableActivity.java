@@ -1315,6 +1315,10 @@ public final class TableActivity extends Activity {
             tr("auto_advice_off","Не показывать"),tr("auto_advice_action","Показывать рекомендуемое действие"),
             tr("auto_advice_full","Показывать рекомендацию с обоснованием")}));
         autoAdvice.setSelection(autoAdviceMode);l.addView(autoAdvice);
+        CheckBox showAutoWarning=new CheckBox(this);
+        showAutoWarning.setText(tr("show_auto_warning","Показывать предупреждение перед режимом «Авто»"));
+        showAutoWarning.setChecked(!getSharedPreferences("table",0).getBoolean(AUTO_ACK,false));
+        l.addView(showAutoWarning);
         CheckBox reveal=new CheckBox(this);
         reveal.setText("Показывать расклад без виста (со следующей раздачи)");
         reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
@@ -1348,7 +1352,8 @@ public final class TableActivity extends Activity {
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
             autoAdviceMode=autoAdvice.getSelectedItemPosition();autoForced=forced.isChecked();autoEquivalent=equivalent.isChecked();
             getSharedPreferences("table",0).edit().putInt(AUTO_ADVICE_MODE,autoAdviceMode)
-                .putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent).apply();
+                .putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent)
+                .putBoolean(AUTO_ACK,!showAutoWarning.isChecked()).apply();
             if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
             android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
             load();
