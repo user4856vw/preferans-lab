@@ -59,7 +59,7 @@ public final class TableActivity extends Activity {
     String profileName(){return new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")}[profile];}
     String sessionName(){return profile==0?SESSION:SESSION+"_"+profile;}
     static final String OPEN_TRAINING="full_open_training";
-    boolean competitive=true,practiceAuction=false,fullOpenTraining=false;
+    boolean competitive=true,practiceAuction=false,fullOpenTraining=false,practiceRaspasStart=false;
     boolean openTraining(){return !competitive&&fullOpenTraining;}
     boolean auctionMode(){return competitive||practiceAuction;}
     int declared=-1,dealNumber=0,sideWidth=208;
@@ -366,7 +366,7 @@ public final class TableActivity extends Activity {
     }
     void startPracticeAuction(boolean allPass){
         if(competitive||practiceAuction||mode>=0||busy||auto)return;
-        practiceAuction=true;auction.clear();defence.clear();declared=-1;selected=discard=0;
+        practiceAuction=true;practiceRaspasStart=allPass;auction.clear();defence.clear();declared=-1;selected=discard=0;
         if(allPass){auction.add(-1);auction.add(-1);auction.add(-1);}
         load();
     }
@@ -374,7 +374,7 @@ public final class TableActivity extends Activity {
         String cards=openTraining()
             ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
             :tr("training_closed_help","Закрытые карты. Чужие карты открываются по правилам контракта.");
-        String route=auctionMode()?tr("training_route_auction","Начало: с торговлей."):raspas()?tr("training_route_raspas","Начало: распасовка."):tr("training_route_direct","Начало: заданный контракт.");
+        String route=practiceRaspasStart?tr("training_route_raspas","Начало: распасовка."):auctionMode()?tr("training_route_auction","Начало: с торговлей."):mode>=0?tr("training_route_direct","Начало: заданный контракт."):tr("training_route_setup","Начало: выберите режим.");
         String action;
         if(done())action=tr("training_review_help","Посмотрите итог и расклад. Для новой тренировки начните следующую раздачу.");
         else if(selecting())action=next()==0?tr("training_discard_help","Возьмите прикуп, выберите две карты и подтвердите снос. Подсказка учитывает выбранные карты."):tr("training_wait_discard_help","Дождитесь сноса разыгрывающего.");
@@ -580,7 +580,7 @@ public final class TableActivity extends Activity {
         }
         initialMountain=mountain.clone();
         adviceLog=new JSONArray();adviceLogTruncated=false;
-        dealNumber++;practiceAuction=false;auction.clear();defence.clear();declared=-1;
+        dealNumber++;practiceAuction=false;practiceRaspasStart=false;auction.clear();defence.clear();declared=-1;
         seed=rng.nextLong();analysis=rng.nextLong();mode=-1;discard=selected=0;path.clear();branches.clear();detail.setText("");load();
     }
     int[] ints(ArrayList<Integer> a){return a.stream().mapToInt(Integer::intValue).toArray();}
