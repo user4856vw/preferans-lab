@@ -70,11 +70,7 @@ if [ "$count" -ne 5 ] || grep '^installed-sha256=' ui-proof/installed-apk-hashes
   exit 1
 fi
 if [[ "${PREFERANS_PERMANENT_SIGNING:-0}" == 1 ]]; then
-  signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
-  test -x "$signer" || exit 1
-  "$signer" verify --print-certs "$apk" > ui-proof/signing-certificate.txt || exit 1
-  fingerprint=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' ui-proof/signing-certificate.txt | tr -d ':' | tr '[:lower:]' '[:upper:]')
-  [[ "$fingerprint" == AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0 ]] || exit 1
+  bash .github/scripts/verify-apk-certificate.sh "$apk" ui-proof/signing-certificate.txt || exit 1
 fi
 mkdir -p verified-apk
 cp "$apk" verified-apk/app-debug.apk || exit 1

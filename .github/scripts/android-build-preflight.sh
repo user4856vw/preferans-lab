@@ -35,3 +35,6 @@ fi
 export PREFERANS_CENTRAL_ENDPOINT="$(cat ui-proof/central-endpoint.txt)"
 gradle --offline --no-daemon "${tasks[@]}"
 sha256sum app/build/outputs/apk/debug/app-debug.apk > ui-proof/prebuilt-apk.sha256
+if [[ "${PREFERANS_PERMANENT_SIGNING:-0}" == 1 ]]; then
+  bash .github/scripts/verify-apk-certificate.sh app/build/outputs/apk/debug/app-debug.apk ui-proof/prebuilt-signing-certificate.txt
+fi

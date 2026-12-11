@@ -5,6 +5,7 @@ on:
       - '.github/workflows/android-ui.yml'
       - '.github/scripts/android-ui-tests.sh'
       - '.github/scripts/android-build-preflight.sh'
+      - '.github/scripts/verify-apk-certificate.sh'
       - '.github/scripts/VerifySigningKey.java'
       - 'settings.gradle'
       - 'build.gradle'
