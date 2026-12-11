@@ -1,0 +1,5 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+<modelVersion>4.0.0</modelVersion><groupId>local</groupId><artifactId>preferans-host-tests</artifactId><version>1</version>
+<repositories><repository><id>central</id><url>https://repo.maven.apache.org/maven2</url></repository><repository><id>google</id><url>https://dl.google.com/dl/android/maven2</url></repository></repositories>
+<dependencies><dependency><groupId>org.robolectric</groupId><artifactId>robolectric</artifactId><version>4.16.1</version></dependency></dependencies>
+</project>

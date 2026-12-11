@@ -1,0 +1,47 @@
+--- a/compile-java.sh
++++ b/compile-java.sh
+@@ -1,7 +1,10 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-scratch=/workspace/scratch/preferans-044
+-cd /workspace/preferans-lab
++harness_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
++scratch=$(realpath -m -- "${HOST_VERIFICATION_WORK_DIR:?Set HOST_VERIFICATION_WORK_DIR to a writable build directory}")
++deps=$(realpath -m -- "${HOST_VERIFICATION_DEPS_DIR:-$scratch}")
++java_cmd=${HOST_VERIFICATION_JAVA:-java}
++cd -- "$harness_dir/../.."
+ mkdir -p "$scratch"/generated/org/preferanslab "$scratch"/classes "$scratch"/logs
+ python3 - "$scratch" <<'PY'
+ from pathlib import Path
+@@ -16,6 +19,8 @@
+ version = re.search("versionName '([^']+)'", Path('app/build.gradle').read_text()).group(1)
+ (out / 'BuildConfig.java').write_text(f'package org.preferanslab;\npublic final class BuildConfig {{ public static final String VERSION_NAME = "{version}", SOURCE_REVISION = "local-unidentified"; }}\n')
+ PY
+-find app/src/main/java app/src/test/java app/src/androidTest/java tests/java "$scratch"/generated -name '*.java' -print > "$scratch"/java-sources
+-printf -v classpath '%s:' "$scratch"/downloads/*.jar
+-java com.sun.tools.javac.Main -source 8 -target 8 -Xlint:-options -encoding UTF-8 -cp "${classpath%:}" -d "$scratch/classes" @"$scratch/java-sources"
++find app/src/main/java app/src/test/java app/src/androidTest/java tests/java "$scratch"/generated -name '*.java' -print0 > "$scratch/java-sources.nul"
++mapfile -d '' -t source_files < "$scratch/java-sources.nul"
++printf '%s\n' "${source_files[@]}" > "$scratch/java-sources"
++printf -v classpath '%s:' "$deps"/downloads/*.jar
++"$java_cmd" com.sun.tools.javac.Main -source 8 -target 8 -Xlint:-options -encoding UTF-8 -cp "${classpath%:}" -d "$scratch/classes" "${source_files[@]}"
+--- a/run-host.sh
++++ b/run-host.sh
+@@ -1,6 +1,13 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-scratch=/workspace/scratch/preferans-044
+-printf -v classpath '%s:' "$scratch"/host-deps/*.jar "$scratch"/downloads/android.jar "$scratch"/downloads/junit-4.13.2.jar "$scratch"/downloads/hamcrest-core-1.3.jar
+-java com.sun.tools.javac.Main -encoding UTF-8 -cp "${classpath}:$scratch/classes" -d "$scratch/classes" "$scratch/host-tests/LocalTableVerification.java"
+-java -Djava.library.path="$scratch" -Drobolectric.offline=true -Drobolectric.dependency.dir="$scratch/host-sdk" -cp "$scratch/classes:$scratch/host-deps/*:$scratch/downloads/android.jar:$scratch/downloads/junit-4.13.2.jar:$scratch/downloads/hamcrest-core-1.3.jar:$scratch/downloads/core-1.13.1.jar:$scratch/downloads/kotlin-stdlib.jar" org.junit.runner.JUnitCore org.preferanslab.LocalTableVerification
++harness_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
++scratch=$(realpath -m -- "${HOST_VERIFICATION_WORK_DIR:?Set HOST_VERIFICATION_WORK_DIR to the Java and JNI build directory}")
++deps=$(realpath -m -- "${HOST_VERIFICATION_DEPS_DIR:-$scratch}")
++java_cmd=${HOST_VERIFICATION_JAVA:-java}
++cd -- "$harness_dir/../.."
++
++printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar "$deps"/downloads/junit-4.13.2.jar "$deps"/downloads/hamcrest-core-1.3.jar
++"$java_cmd" com.sun.tools.javac.Main -encoding UTF-8 -cp "${classpath%:}:$scratch/classes" -d "$scratch/classes" "$harness_dir/LocalTableVerification.java"
++"$java_cmd" -Djava.library.path="$scratch" -Drobolectric.offline=true -Drobolectric.dependency.dir="$deps/host-sdk" \
++    -cp "$scratch/classes:$deps/host-deps/*:$deps/downloads/android.jar:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar:$deps/downloads/core-1.13.1.jar:$deps/downloads/kotlin-stdlib.jar" \
++    org.junit.runner.JUnitCore org.preferanslab.LocalTableVerification

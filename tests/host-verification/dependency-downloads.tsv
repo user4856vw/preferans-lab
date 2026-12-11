@@ -1,0 +1,13 @@
+downloads/aapt2.jar	https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/8.7.3-12006047/aapt2-8.7.3-12006047-linux.jar
+downloads/android.jar	https://repo.maven.apache.org/maven2/org/robolectric/android-all/15-robolectric-12650502/android-all-15-robolectric-12650502.jar
+downloads/androidx-annotation.jar	https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.6.0/annotation-jvm-1.6.0.jar
+downloads/core-1.13.1.aar	https://dl.google.com/dl/android/maven2/androidx/core/core/1.13.1/core-1.13.1.aar
+downloads/hamcrest-core-1.3.jar	https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
+downloads/json-20250517.jar	https://repo.maven.apache.org/maven2/org/json/json/20250517/json-20250517.jar
+downloads/junit-1.2.1.aar	https://dl.google.com/dl/android/maven2/androidx/test/ext/junit/1.2.1/junit-1.2.1.aar
+downloads/junit-4.13.2.jar	https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar
+downloads/kotlin-stdlib.jar	https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.24/kotlin-stdlib-1.9.24.jar
+downloads/monitor-1.7.2.aar	https://dl.google.com/dl/android/maven2/androidx/test/monitor/1.7.2/monitor-1.7.2.aar
+downloads/runner-1.6.2.aar	https://dl.google.com/dl/android/maven2/androidx/test/runner/1.6.2/runner-1.6.2.aar
+downloads/uiautomator-2.3.0.aar	https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/2.3.0/uiautomator-2.3.0.aar
+host-sdk/android-all-instrumented-15-robolectric-13954326-i7.jar	https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-13954326-i7/android-all-instrumented-15-robolectric-13954326-i7.jar
