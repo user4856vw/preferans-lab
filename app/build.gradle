@@ -5,7 +5,7 @@ android {
     compileSdk 35
     ndkVersion '27.2.12479018'
     if (System.getenv('PREFERANS_PERMANENT_SIGNING') == '1') {
-        def required = ['PREFERANS_KEYSTORE', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_PASSWORD', 'ANDROID_KEY_ALIAS']
+        def required = ['PREFERANS_KEYSTORE', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS']
         required.each { if (!System.getenv(it)) throw new GradleException("Missing signing input: " + it) }
         signingConfigs {
             permanent {
@@ -13,7 +13,7 @@ android {
                 storeType 'PKCS12'
                 storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
             }
         }
         buildTypes { debug { signingConfig signingConfigs.permanent } }
