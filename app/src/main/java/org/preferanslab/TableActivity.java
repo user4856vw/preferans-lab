@@ -1012,13 +1012,27 @@ public final class TableActivity extends Activity {
         }else schedule();
     }
 
+    static final String AUTO_ACK="competitive_auto_ack_v1";
     void toggleAuto(){
         if(!sessionReady||turn()==null)return;
         if(auto||!competitive){setAuto(!auto);return;}
-        new AlertDialog.Builder(this).setTitle(tr("auto","Авто"))
-            .setMessage(tr("competitive_auto_note","Автоматически сыграть текущую раздачу по обычным правилам. Запись войдёт в текущую пулю и будет отмечена как авто, даже если вы продолжите вручную."))
+        SharedPreferences prefs=getSharedPreferences("table",0);
+        if(prefs.getBoolean(AUTO_ACK,false)){setAuto(true);return;}
+        LinearLayout content=vertical();
+        content.setPadding(dp(20),dp(12),dp(20),dp(8));
+        TextView message=new TextView(this);
+        message.setText(tr("competitive_auto_note","Автоматически сыграть текущую раздачу по обычным правилам. Запись войдёт в текущую пулю и будет отмечена как авто, даже если вы продолжите вручную."));
+        content.addView(message);
+        CheckBox ack=new CheckBox(this);
+        ack.setText(tr("competitive_auto_ack","Прочитано, понятно. Больше не показывать."));
+        content.addView(ack);
+        ScrollView scroll=new ScrollView(this);scroll.addView(content);
+        new AlertDialog.Builder(this).setTitle(tr("auto","Авто")).setView(scroll)
             .setNegativeButton(tr("cancel","Отмена"),null)
-            .setPositiveButton(tr("auto","Авто"),(d,w)->setAuto(true)).show();
+            .setPositiveButton(tr("auto","Авто"),(d,w)->{
+                setAuto(true);
+                if(auto&&ack.isChecked())prefs.edit().putBoolean(AUTO_ACK,true).apply();
+            }).show();
     }
 
     void setAuto(boolean start){
