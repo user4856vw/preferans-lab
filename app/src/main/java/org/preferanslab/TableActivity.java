@@ -103,7 +103,19 @@ public final class TableActivity extends Activity {
         adviceKey=decisionKey();adviceCard=card;adviceText=message;presentAdvice();
         logSimpleAdvice("card",card,message);
     }
-    boolean autoForced=true;
+    boolean autoForced=true, autoEquivalent=false;
+    int equivalentManualCard(){
+        if(auto||!autoEquivalent||!humanDecision())return -1;
+        long completed=0,current=0;int boundary=path.size()/3*3;
+        for(int i=0;i<path.size();i++){if(i<boundary)completed|=1L<<path.get(i);else current|=1L<<path.get(i);}
+        return EquivalentCards.choose(model.optLong("legal"),model.optLong("own"),completed,current,new Random(analysis^decisionKey().hashCode()));
+    }
+    void executeManualAutomaticMove(){
+        if(auto||busy||paused||!foreground||!sessionReady||hold)return;
+        if(autoForced&&forcedHumanMove()){executeForcedHumanMove();return;}
+        int c=equivalentManualCard();if(c<0)return;
+        logSimpleAdvice("automatic-equivalent",c,"Same-suit public rank equivalence; eligible="+Long.toUnsignedString(model.optLong("legal"))+"; seeded uniform selection");append(c);
+    }
     boolean forcedHumanMove(){
         return humanDecision()&&Long.bitCount(model.optLong("legal"))==1;
     }
@@ -505,6 +517,7 @@ public final class TableActivity extends Activity {
         sessionReady=true;
         modernBotPolicy=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
+        autoEquivalent=getSharedPreferences("table",0).getBoolean("auto_equivalent",false);
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
         epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;else if(competitive&&dealNumber==0)leader=rng.nextInt(3);
         if(rotate&&model!=null&&done()){
@@ -898,13 +911,13 @@ public final class TableActivity extends Activity {
         }
         if(!playing()||done()||busy||paused||hold)return;
         if(!auto&&next()==0){
-            if(!autoForced||!forcedHumanMove()||(settingsDialog!=null&&settingsDialog.isShowing()))return;
+            if((!(autoForced&&forcedHumanMove())&&equivalentManualCard()<0)||(settingsDialog!=null&&settingsDialog.isShowing()))return;
             final int e=epoch;final String key=decisionKey();
             // The same delay as a manual-mode opponent move; preserve the
             // completed-trick hold above. Check the exact position again.
             handler.postDelayed(()->{
-                if(e==epoch&&key.equals(decisionKey())&&!auto&&autoForced&&!busy&&!paused&&!hold&&
-                    (settingsDialog==null||!settingsDialog.isShowing()))executeForcedHumanMove();
+                if(e==epoch&&key.equals(decisionKey())&&!auto&&!busy&&!paused&&!hold&&
+                    (settingsDialog==null||!settingsDialog.isShowing()))executeManualAutomaticMove();
             },250);
             return;
         }
@@ -984,6 +997,7 @@ public final class TableActivity extends Activity {
         CheckBox forced=new CheckBox(this);
         forced.setText("Автоматически выполнять обязательные ходы");
         forced.setChecked(autoForced);l.addView(forced);
+        CheckBox equivalent=new CheckBox(this);equivalent.setText("Автоматически выбирать случайную карту из равноценных");equivalent.setChecked(autoEquivalent);l.addView(equivalent);
         CheckBox reveal=new CheckBox(this);
         reveal.setText("Показывать расклад без виста (со следующей раздачи)");
         reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
@@ -1015,7 +1029,7 @@ public final class TableActivity extends Activity {
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
             grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
-            autoForced=forced.isChecked();getSharedPreferences("table",0).edit().putBoolean("auto_forced",autoForced).apply();
+            autoForced=forced.isChecked();autoEquivalent=equivalent.isChecked();getSharedPreferences("table",0).edit().putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent).apply();
             if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
             android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
             load();
@@ -1030,6 +1044,7 @@ public final class TableActivity extends Activity {
         android.content.SharedPreferences prefs=getSharedPreferences("table",0);
         readCardAppearance(prefs);
         autoForced=prefs.getBoolean("auto_forced",true);
+        autoEquivalent=prefs.getBoolean("auto_equivalent",false);
         samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
         trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
         if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
