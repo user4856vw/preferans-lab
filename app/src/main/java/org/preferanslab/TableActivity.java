@@ -374,22 +374,23 @@ public final class TableActivity extends Activity {
         String cards=openTraining()
             ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
             :tr("training_closed_help","Закрытые карты. Чужие карты открываются по правилам контракта.");
+        String route=auctionMode()?tr("training_route_auction","Начало: с торговлей."):raspas()?tr("training_route_raspas","Начало: распасовка."):tr("training_route_direct","Начало: заданный контракт.");
         String action;
         if(done())action=tr("training_review_help","Посмотрите итог и расклад. Для новой тренировки начните следующую раздачу.");
-        else if(selecting())action=tr("training_discard_help","Возьмите прикуп, выберите две карты и подтвердите снос. Подсказка учитывает выбранные карты.");
+        else if(selecting())action=next()==0?tr("training_discard_help","Возьмите прикуп, выберите две карты и подтвердите снос. Подсказка учитывает выбранные карты."):tr("training_wait_discard_help","Дождитесь сноса разыгрывающего.");
         else if(auctionMode()&&phase()==0)action=next()==0
             ?tr("training_bid_help","Сделайте допустимую заявку или скажите «Пас». Если все пасуют, начнётся распасовка.")
             :tr("training_wait_bid_help","Дождитесь своего слова. В торговле можно сделать заявку или сказать «Пас».");
-        else if(auctionMode()&&phase()==3)action=tr("training_declare_help","Закажите контракт не ниже выигранной заявки. Подтверждённый снос уже учтён.");
+        else if(auctionMode()&&phase()==3)action=next()==0?tr("training_declare_help","Закажите контракт не ниже выигранной заявки. Подтверждённый снос уже учтён."):tr("training_wait_declare_help","Дождитесь заказа контракта разыгрывающим.");
         else if(auctionMode()&&phase()==4)action=next()==0
             ?tr("training_whist_help","Выберите «Вист» или «Пас на висте».")
             :tr("training_wait_whist_help","Дождитесь решения вистующих.");
-        else if(raspas())action=tr("training_raspas_help","Распасовка. Старайтесь брать меньше взяток. Если прикуп задаёт масть, ходите в неё при наличии.");
+        else if(raspas())action=tr("training_raspas_help","Распасовка. Старайтесь брать меньше взяток. Если прикуп задаёт масть, ходите в неё при наличии. Подсказка использует эвристику распасовки, а не точное решение открытого расклада.");
         else if(playing())action=(mode==5?tr("training_misere_help","На мизере разыгрывающий старается не брать взяток."):
             tr("training_play_help","Разыгрывающий старается выполнить контракт, защита — помешать."))+" "+
             (openTraining()?tr("training_exact_help","Подсказка хода использует открытый расклад."):tr("training_sampled_help","Подсказка хода учитывает доступные игроку карты и историю."));
         else action=tr("training_setup_help","Выберите, как начать эту учебную раздачу.");
-        return cards+"\n"+action;
+        return route+"\n"+cards+"\n"+action;
     }
     // Measure against the actual parent allocation, including insets and
     // pinned analysis. Never force a minimum width that overflows the hand.
