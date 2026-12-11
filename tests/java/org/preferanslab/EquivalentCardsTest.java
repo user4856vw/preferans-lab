@@ -40,6 +40,22 @@ public final class EquivalentCardsTest {
         }
         check(positionCount>4700&&positionCount<5300);
         check(EquivalentCards.choose(pair,pair,0,0,a.nextLong())==-1);
-        System.out.println("EquivalentCards regression PASS");
+        long mixed=mask(1,2,7);
+        check(EquivalentCards.selectedClass(1,mixed,mixed,0,0)==mask(1,2));
+        check(EquivalentCards.selectedClass(2,mixed,mixed,0,0)==mask(1,2));
+        check(EquivalentCards.selectedClass(7,mixed,mixed,0,0)==mask(7));
+        check(EquivalentCards.choose(mixed,mixed,0,0,42)==-1);
+        check(EquivalentCards.selectedClass(1,mask(1,2,9,10),mask(1,2,9,10),0,0)==mask(1,2));
+        int high=0;
+        for(long seed=0;seed<10000;seed++){
+            int x=EquivalentCards.chooseSelected(1,mixed,mixed,0,0,seed);
+            check(x==1||x==2);
+            check(x==EquivalentCards.chooseSelected(2,mixed,mixed,0,0,seed));
+            check(EquivalentCards.chooseSelected(7,mixed,mixed,0,0,seed)==7);
+            if(x==1)high++;
+        }
+        check(high>4700&&high<5300);
+        check(EquivalentCards.chooseSelected(0,mixed,mixed,0,0,42)==-1);
+        System.out.println("EquivalentCards regression PASS; selected class K/Q count="+high+"/10000");
     }
 }

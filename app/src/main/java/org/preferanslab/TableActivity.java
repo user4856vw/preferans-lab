@@ -108,7 +108,8 @@ public final class TableActivity extends Activity {
         logSimpleAdvice("card",card,message);
     }
     boolean autoForced=true, autoEquivalent=false;
-    int equivalentManualCard(){
+    int equivalentManualCard(){return equivalentManualCard(-1);}
+    int equivalentManualCard(int tapped){
         if(auto||!autoEquivalent||!humanDecision())return -1;
         long completed=0,current=0;int boundary=path.size()/3*3;
         for(int i=0;i<path.size();i++){if(i<boundary)completed|=1L<<path.get(i);else current|=1L<<path.get(i);}
@@ -117,7 +118,8 @@ public final class TableActivity extends Activity {
         if(declarer()==0)completed|=discard;
         if(raspas())completed|=model.optLong("talon");
         long own=model.optLong("own");
-        return EquivalentCards.choose(model.optLong("legal"),own,completed,current,analysis);
+        return tapped<0 ? EquivalentCards.choose(model.optLong("legal"),own,completed,current,analysis)
+            : EquivalentCards.chooseSelected(tapped,model.optLong("legal"),own,completed,current,analysis);
     }
     boolean forcedHumanMove(){
         return humanDecision()&&Long.bitCount(model.optLong("legal"))==1;
@@ -878,7 +880,9 @@ public final class TableActivity extends Activity {
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
             // A new human move after rewinding explicitly resumes normal play.
             if(paused){paused=false;cancelDecisions();}
-            append(c);
+            int chosen=equivalentManualCard(c);
+            if(chosen>=0&&chosen!=c)logSimpleAdvice("automatic-equivalent",chosen,"Seeded selection within tapped card equivalence class; tapped="+c);
+            append(chosen>=0?chosen:c);
         }
     }
     private enum Turn { BID, DISCARD, DECLARE, WHIST, CARD }
