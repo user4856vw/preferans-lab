@@ -1,0 +1,3 @@
+# Preserve the original bytes and whitespace of historical evidence.
+evidence/** -text -whitespace
+script-portability.diff -text -whitespace

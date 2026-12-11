@@ -1,0 +1,105 @@
+Test project /workspace/scratch/preferans-044/native
+      Start  2: worker_reproducibility
+      Start 18: literature_ak009
+      Start 24: literature_corpus
+ 1/50 Test #24: literature_corpus ..........................   Passed    4.99 sec
+      Start 12: literature_ak015
+ 2/50 Test #18: literature_ak009 ...........................   Passed    5.17 sec
+      Start 41: differential
+ 3/50 Test #12: literature_ak015 ...........................   Passed    2.27 sec
+      Start  8: bidding_counterfactual_invariants
+ 4/50 Test  #2: worker_reproducibility .....................   Passed    7.85 sec
+      Start 25: literature_etudes
+ 5/50 Test #41: differential ...............................   Passed    2.83 sec
+      Start  4: endgame_probe_smoke
+ 6/50 Test  #4: endgame_probe_smoke ........................   Passed    0.09 sec
+      Start 27: literature_vienna
+ 7/50 Test #25: literature_etudes ..........................   Passed    0.33 sec
+      Start  3: prepared_sampler_and_experimental_reuse
+ 8/50 Test  #3: prepared_sampler_and_experimental_reuse ....   Passed    0.12 sec
+      Start 36: misere_selection_smoke
+ 9/50 Test #27: literature_vienna ..........................   Passed    0.31 sec
+      Start  9: pickup_advice_actor_local_and_cumulative
+10/50 Test  #9: pickup_advice_actor_local_and_cumulative ...   Passed    0.09 sec
+      Start  6: policy_study_smoke
+11/50 Test  #6: policy_study_smoke .........................   Passed    0.06 sec
+      Start 28: cache_equivalence
+12/50 Test #36: misere_selection_smoke .....................   Passed    0.27 sec
+      Start 11: position_info_smoke
+13/50 Test #11: position_info_smoke ........................   Passed    0.02 sec
+      Start 23: literature_ak004
+14/50 Test #28: cache_equivalence ..........................   Passed    0.04 sec
+      Start 13: literature_ak014
+15/50 Test #13: literature_ak014 ...........................   Passed    0.06 sec
+      Start 35: misere_tactical_and_selection
+16/50 Test #35: misere_tactical_and_selection ..............   Passed    0.02 sec
+      Start 21: literature_ak006
+17/50 Test #23: literature_ak004 ...........................   Passed    0.11 sec
+      Start 31: misere_open_smoke
+18/50 Test #21: literature_ak006 ...........................   Passed    0.06 sec
+      Start 20: literature_ak007
+19/50 Test #20: literature_ak007 ...........................   Passed    0.03 sec
+      Start 38: misere_study_smoke
+20/50 Test #38: misere_study_smoke .........................   Passed    0.02 sec
+      Start 26: literature_gambit
+21/50 Test  #8: bidding_counterfactual_invariants ..........   Passed    1.54 sec
+      Start  5: exact_world_and_scoring
+22/50 Test #31: misere_open_smoke ..........................   Passed    0.13 sec
+      Start 15: literature_ak012
+23/50 Test #26: literature_gambit ..........................   Passed    0.05 sec
+      Start 22: literature_ak005
+24/50 Test #15: literature_ak012 ...........................   Passed    0.01 sec
+      Start 42: headless_smoke
+25/50 Test  #5: exact_world_and_scoring ....................   Passed    0.07 sec
+      Start 16: literature_ak011
+26/50 Test #22: literature_ak005 ...........................   Passed    0.03 sec
+      Start 29: table_game_rules
+27/50 Test #42: headless_smoke .............................   Passed    0.03 sec
+      Start 14: literature_ak013
+28/50 Test #29: table_game_rules ...........................   Passed    0.03 sec
+      Start 19: literature_ak008
+29/50 Test #16: literature_ak011 ...........................   Passed    0.07 sec
+      Start 10: position_dd_smoke
+30/50 Test #10: position_dd_smoke ..........................   Passed    0.01 sec
+      Start  1: worker_failure_and_order
+31/50 Test #19: literature_ak008 ...........................   Passed    0.05 sec
+      Start 33: training_information_boundary
+32/50 Test #14: literature_ak013 ...........................   Passed    0.07 sec
+      Start 34: strong_opponent_smoke
+33/50 Test #33: training_information_boundary ..............   Passed    0.02 sec
+      Start 17: literature_ak010
+34/50 Test  #1: worker_failure_and_order ...................   Passed    0.02 sec
+      Start 50: cli_legacy
+35/50 Test #34: strong_opponent_smoke ......................   Passed    0.03 sec
+      Start 30: misere_exposure_boundary
+36/50 Test #17: literature_ak010 ...........................   Passed    0.02 sec
+      Start  7: competitive_rules
+37/50 Test #30: misere_exposure_boundary ...................   Passed    0.00 sec
+38/50 Test  #7: competitive_rules ..........................   Passed    0.00 sec
+      Start 49: cli_duplicate_option
+      Start 37: misere_selection_invalid
+39/50 Test #49: cli_duplicate_option .......................   Passed    0.00 sec
+      Start 45: cli_invalid_cards
+40/50 Test #37: misere_selection_invalid ...................   Passed    0.01 sec
+41/50 Test #50: cli_legacy .................................   Passed    0.03 sec
+      Start 39: misere_study_help
+      Start 48: cli_missing_value
+42/50 Test #45: cli_invalid_cards ..........................   Passed    0.00 sec
+      Start 47: cli_unknown_option
+43/50 Test #39: misere_study_help ..........................   Passed    0.00 sec
+      Start 46: cli_invalid_misere
+44/50 Test #48: cli_missing_value ..........................   Passed    0.00 sec
+45/50 Test #47: cli_unknown_option .........................   Passed    0.00 sec
+46/50 Test #46: cli_invalid_misere .........................   Passed    0.00 sec
+      Start 40: misere_study_invalid
+      Start 44: cli_benchmark_help
+      Start 32: misere_open_invalid
+47/50 Test #40: misere_study_invalid .......................   Passed    0.00 sec
+      Start 43: cli_help
+48/50 Test #44: cli_benchmark_help .........................   Passed    0.00 sec
+49/50 Test #32: misere_open_invalid ........................   Passed    0.00 sec
+50/50 Test #43: cli_help ...................................   Passed    0.00 sec
+
+100% tests passed out of 50
+
+Total Test time (real) =   9.02 sec

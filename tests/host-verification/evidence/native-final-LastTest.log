@@ -1,0 +1,1318 @@
+Start testing: Dec 11 19:14 CET
+----------------------------------------------------------
+24/50 Testing: literature_corpus
+24/50 Test: literature_corpus
+Command: "/workspace/scratch/preferans-044/native/literature-corpus" "/workspace/preferans-lab/tests/literature/preferans-de.psv" "/workspace/preferans-lab/tests/literature/preferans-de-reference.psv"
+Directory: /workspace/scratch/preferans-044/native
+"literature_corpus" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+001 moves=7 C7:0 C8:0 D9:1 HJ:2 HK:1 S8:1 ST:1
+002 moves=10 C7:0 CK:2 DA:2 DJ:2 DQ:2 DT:2 HA:0 HJ:0 S7:0 SJ:0
+003 moves=10 C7:6 C8:6 C9:6 CK:7 CQ:7 D7:6 DA:6 DQ:5 HA:6 HQ:6
+004 moves=10 C9:0 CT:0 D8:0 DA:0 DQ:0 H8:0 HA:0 HQ:0 S9:0 ST:0
+005 moves=10 C7:0 CJ:1 D9:0 DQ:0 H9:1 HJ:1 HQ:1 HT:1 SJ:0 ST:0
+006 moves=10 CA:1 CK:1 D9:0 DA:0 DK:0 HK:0 HQ:0 SA:1 SK:1 SQ:1
+007 moves=10 CQ:2 CT:2 D9:3 DJ:3 DK:3 DQ:3 DT:3 HA:3 SK:2 SQ:2
+008 moves=10 C9:4 CA:4 D9:0 DJ:0 DK:0 DQ:0 DT:0 H7:3 SJ:5 SK:4
+009 moves=10 CA:4 DJ:4 DK:4 HA:4 HJ:4 HQ:4 S7:4 SK:4 SQ:4 ST:4
+010 moves=10 C7:6 CQ:6 CT:6 DK:6 HA:6 HT:6 S7:6 S8:6 SA:6 ST:6
+011 moves=10 CJ:7 CT:7 DJ:7 DT:7 H7:6 H8:6 H9:6 HT:6 SA:7 SJ:7
+013S moves=10 C7:2 C8:2 C9:2 CT:2 D7:2 D8:2 D9:2 DT:2 SA:3 SQ:3
+013H moves=10 C7:7 C8:7 C9:7 CT:7 D7:4 D8:4 D9:4 DT:4 SA:4 SQ:4
+013D moves=10 C7:5 C8:5 C9:5 CT:5 D7:5 D8:5 D9:5 DT:5 SA:5 SQ:5
+013C moves=10 C7:8 C8:8 C9:8 CT:8 D7:7 D8:7 D9:7 DT:7 SA:7 SQ:7
+013N moves=10 C7:8 C8:8 C9:8 CT:8 D7:4 D8:4 D9:4 DT:4 SA:4 SQ:4
+014w moves=10 CA:1 CQ:2 CT:3 DA:1 DQ:2 DT:3 HA:1 HQ:2 HT:3 SJ:0
+015 moves=10 C7:6 C8:6 C9:6 CA:7 DJ:6 DK:6 HA:7 HK:7 HT:6 SA:7
+016 moves=10 C8:2 CQ:2 CT:2 D7:1 DQ:1 DT:1 HQ:2 S8:0 S9:0 SQ:1
+017 moves=10 C7:6 C8:6 CK:7 DT:6 H8:6 HA:6 HJ:6 HQ:6 S7:6 S8:6
+018 moves=10 C7:7 CA:6 CT:7 D7:7 DJ:7 DQ:7 H8:6 HT:6 SA:7 SJ:7
+019 moves=10 C8:5 D8:5 DA:5 DT:6 H7:5 H9:5 S8:6 S9:6 SA:6 SQ:6
+020 moves=3 DA:5 DK:5 DQ:5
+021w moves=10 C7:8 C8:8 C9:8 CA:8 CJ:8 CK:8 CQ:8 CT:8 D7:1 DA:9
+022 moves=3 D8:1 DK:3 DQ:3
+022_before moves=2 D7:3 DT:1
+023 moves=10 CA:2 CQ:2 CT:2 DK:0 DT:0 HK:3 SJ:3 SK:3 SQ:3 ST:3
+025 moves=10 CJ:7 CT:7 D7:6 DK:5 DQ:5 H8:6 HJ:6 S7:5 S9:5 SA:5
+026 moves=10 CT:7 D9:8 DK:8 H9:8 HA:6 HT:8 S7:6 S8:6 SA:6 SJ:6
+027 moves=10 C9:7 CQ:7 DJ:7 DQ:7 H8:6 H9:6 HA:7 HT:6 S7:7 SQ:7
+028 moves=10 CA:9 CK:9 CQ:9 DA:9 HJ:8 HK:7 SA:9 SJ:9 SK:9 SQ:9
+029 moves=10 C7:7 CK:7 D7:5 D8:5 D9:5 HA:6 HQ:6 HT:6 S9:6 ST:6
+030 moves=10 C8:8 D7:8 D8:8 H9:8 HJ:8 HK:8 HT:8 S9:7 SA:8 ST:7
+031 moves=10 CA:9 DA:9 DK:9 DQ:9 H9:9 HJ:9 HK:9 HT:9 S8:8 S9:8
+032 moves=10 C7:4 C8:4 C9:4 DT:7 H8:7 H9:7 HA:6 S9:4 SA:4 SQ:4
+035 moves=3 SJ:6 SQ:6 ST:6
+036 moves=10 CA:6 DA:6 DJ:5 H7:5 HA:5 HJ:5 HT:5 S7:5 SA:5 SQ:5
+037 moves=10 CK:6 CQ:6 D7:7 D9:7 DK:7 DT:7 H7:6 HA:6 HT:6 ST:7
+038 moves=10 C7:1 C9:1 CA:0 DK:0 H8:0 HK:0 S8:1 S9:1 SA:0 ST:1
+039 moves=10 CK:0 CT:0 D7:0 DA:2 H7:0 HT:0 S8:2 SA:2 SK:2 ST:2
+040 discard=SA,SK tricks=4
+040 discard=SA,SQ tricks=4
+040 discard=SA,S7 tricks=5
+040 discard=SA,HK tricks=5
+040 discard=SA,H8 tricks=5
+040 discard=SA,H7 tricks=5
+040 discard=SA,DA tricks=4
+040 discard=SA,DQ tricks=5
+040 discard=SA,CA tricks=4
+040 discard=SA,C9 tricks=5
+040 discard=SA,C7 tricks=5
+040 discard=SK,SQ tricks=4
+040 discard=SK,S7 tricks=5
+040 discard=SK,HK tricks=5
+040 discard=SK,H8 tricks=5
+040 discard=SK,H7 tricks=5
+040 discard=SK,DA tricks=4
+040 discard=SK,DQ tricks=5
+040 discard=SK,CA tricks=4
+040 discard=SK,C9 tricks=5
+040 discard=SK,C7 tricks=5
+040 discard=SQ,S7 tricks=5
+040 discard=SQ,HK tricks=5
+040 discard=SQ,H8 tricks=5
+040 discard=SQ,H7 tricks=5
+040 discard=SQ,DA tricks=4
+040 discard=SQ,DQ tricks=5
+040 discard=SQ,CA tricks=4
+040 discard=SQ,C9 tricks=5
+040 discard=SQ,C7 tricks=5
+040 discard=S7,HK tricks=6
+040 discard=S7,H8 tricks=6
+040 discard=S7,H7 tricks=6
+040 discard=S7,DA tricks=4
+040 discard=S7,DQ tricks=5
+040 discard=S7,CA tricks=5
+040 discard=S7,C9 tricks=6
+040 discard=S7,C7 tricks=6
+040 discard=HK,H8 tricks=6
+040 discard=HK,H7 tricks=6
+040 discard=HK,DA tricks=5
+040 discard=HK,DQ tricks=6
+040 discard=HK,CA tricks=5
+040 discard=HK,C9 tricks=6
+040 discard=HK,C7 tricks=6
+040 discard=H8,H7 tricks=6
+040 discard=H8,DA tricks=5
+040 discard=H8,DQ tricks=6
+040 discard=H8,CA tricks=6
+040 discard=H8,C9 tricks=7
+040 discard=H8,C7 tricks=7
+040 discard=H7,DA tricks=5
+040 discard=H7,DQ tricks=6
+040 discard=H7,CA tricks=6
+040 discard=H7,C9 tricks=7
+040 discard=H7,C7 tricks=7
+040 discard=DA,DQ tricks=5
+040 discard=DA,CA tricks=4
+040 discard=DA,C9 tricks=5
+040 discard=DA,C7 tricks=5
+040 discard=DQ,CA tricks=5
+040 discard=DQ,C9 tricks=6
+040 discard=DQ,C7 tricks=6
+040 discard=CA,C9 tricks=6
+040 discard=CA,C7 tricks=6
+040 discard=C9,C7 tricks=7
+040 discard_hist 4:11 5:31 6:19 7:5
+041 discard=SJ,S7 tricks=6
+041 discard=SJ,HA tricks=5
+041 discard=SJ,HQ tricks=6
+041 discard=SJ,HT tricks=6
+041 discard=SJ,H8 tricks=6
+041 discard=SJ,DA tricks=5
+041 discard=SJ,DK tricks=5
+041 discard=SJ,DQ tricks=5
+041 discard=SJ,DJ tricks=5
+041 discard=SJ,D7 tricks=5
+041 discard=SJ,C9 tricks=6
+041 discard=S7,HA tricks=5
+041 discard=S7,HQ tricks=6
+041 discard=S7,HT tricks=6
+041 discard=S7,H8 tricks=6
+041 discard=S7,DA tricks=5
+041 discard=S7,DK tricks=5
+041 discard=S7,DQ tricks=5
+041 discard=S7,DJ tricks=5
+041 discard=S7,D7 tricks=5
+041 discard=S7,C9 tricks=6
+041 discard=HA,HQ tricks=5
+041 discard=HA,HT tricks=5
+041 discard=HA,H8 tricks=5
+041 discard=HA,DA tricks=4
+041 discard=HA,DK tricks=4
+041 discard=HA,DQ tricks=4
+041 discard=HA,DJ tricks=4
+041 discard=HA,D7 tricks=4
+041 discard=HA,C9 tricks=5
+041 discard=HQ,HT tricks=6
+041 discard=HQ,H8 tricks=6
+041 discard=HQ,DA tricks=5
+041 discard=HQ,DK tricks=5
+041 discard=HQ,DQ tricks=5
+041 discard=HQ,DJ tricks=5
+041 discard=HQ,D7 tricks=5
+041 discard=HQ,C9 tricks=6
+041 discard=HT,H8 tricks=6
+041 discard=HT,DA tricks=5
+041 discard=HT,DK tricks=5
+041 discard=HT,DQ tricks=5
+041 discard=HT,DJ tricks=5
+041 discard=HT,D7 tricks=5
+041 discard=HT,C9 tricks=6
+041 discard=H8,DA tricks=5
+041 discard=H8,DK tricks=5
+041 discard=H8,DQ tricks=5
+041 discard=H8,DJ tricks=5
+041 discard=H8,D7 tricks=5
+041 discard=H8,C9 tricks=6
+041 discard=DA,DK tricks=4
+041 discard=DA,DQ tricks=4
+041 discard=DA,DJ tricks=4
+041 discard=DA,D7 tricks=4
+041 discard=DA,C9 tricks=5
+041 discard=DK,DQ tricks=4
+041 discard=DK,DJ tricks=4
+041 discard=DK,D7 tricks=4
+041 discard=DK,C9 tricks=5
+041 discard=DQ,DJ tricks=4
+041 discard=DQ,D7 tricks=4
+041 discard=DQ,C9 tricks=5
+041 discard=DJ,D7 tricks=4
+041 discard=DJ,C9 tricks=5
+041 discard=D7,C9 tricks=5
+041 discard_hist 4:15 5:36 6:15
+042 moves=10 CK:5 CQ:5 CT:4 DJ:5 HA:5 HQ:5 S8:5 SJ:5 SK:5 SQ:5
+043 moves=10 C9:6 CT:6 D7:6 DA:6 DT:6 H8:7 HJ:7 HK:7 HT:7 S9:6
+045 moves=10 C8:2 CQ:2 CT:2 D7:1 DQ:1 DT:1 HQ:2 S8:0 S9:0 SQ:1
+046 moves=10 C7:6 C9:6 D8:6 DK:6 DT:6 H8:6 S8:6 SA:6 SJ:6 ST:6
+047 moves=10 C8:5 CA:5 CJ:5 CQ:5 D7:6 DA:5 DT:6 HJ:5 HK:5 SA:6
+048 moves=10 C9:7 CK:7 D7:7 D8:7 DQ:8 HA:7 HT:7 S8:6 S9:6 SA:7
+048_alt moves=10 DA:7 DK:7 DT:6 H8:6 HJ:7 HK:7 HQ:7 SK:6 SQ:6 ST:5
+049 moves=10 C9:7 CJ:7 DA:6 DT:6 H7:6 H8:6 HJ:6 HK:6 S8:5 SJ:5
+050 moves=10 C8:6 CQ:6 D7:6 D8:6 DQ:7 HJ:6 HT:6 S7:6 SA:6 SQ:7
+051 moves=10 CJ:5 CK:5 D7:6 DA:5 DT:6 HA:6 S8:5 SA:5 SJ:5 SQ:5
+052 moves=10 C7:7 CA:8 CK:8 CQ:8 CT:7 DA:7 DQ:7 S8:8 S9:8 SA:7
+054 moves=10 C9:5 CJ:5 CK:5 CT:5 HK:5 HQ:5 HT:4 S9:4 SA:4 SQ:4
+055 moves=10 C7:5 C8:5 CA:5 CT:5 D8:5 H9:6 HJ:6 S7:6 S8:6 SA:6
+056 moves=10 C8:6 CK:6 D8:6 DJ:6 DK:6 H8:6 H9:6 S7:5 SQ:6 ST:6
+057 moves=10 C9:4 CK:5 CQ:5 CT:4 DA:5 DJ:5 DQ:5 SK:5 SQ:5 ST:4
+058 moves=10 C8:5 CA:6 D8:5 DA:5 DQ:5 H7:5 H8:5 HA:5 HJ:5 HT:5
+059 moves=10 D7:5 DA:5 DQ:5 HA:6 HT:5 S7:5 S9:5 SA:5 SJ:5 ST:5
+060 moves=10 C8:7 CT:7 D7:7 D9:7 DQ:7 HK:7 HQ:7 S7:7 SA:7 ST:7
+061 moves=10 C7:7 C8:7 CJ:7 CT:7 D8:7 D9:7 S8:7 S9:7 SJ:7 SQ:7
+062 moves=10 CA:6 DA:7 DK:7 H8:7 H9:7 HA:6 S7:6 SA:6 SQ:6 ST:6
+063 moves=10 C8:6 C9:6 CA:6 DA:5 DQ:5 HK:6 S7:5 S9:5 SA:5 SQ:5
+064 moves=10 C8:7 C9:7 DT:6 HA:7 HT:7 S7:7 S8:7 SJ:7 SK:7 ST:7
+065 moves=10 C7:5 CK:5 D7:5 DA:6 DJ:5 DT:5 H8:4 HA:5 HJ:5 HT:5
+066 moves=10 CA:6 DJ:5 DK:5 H7:6 HA:5 HT:6 SA:5 SJ:5 SQ:5 ST:5
+067 discard=SA,S8 tricks=3
+067 discard=SA,S7 tricks=3
+067 discard=SA,HK tricks=3
+067 discard=SA,H9 tricks=3
+067 discard=SA,H8 tricks=3
+067 discard=SA,H7 tricks=3
+067 discard=SA,D9 tricks=2
+067 discard=SA,D8 tricks=2
+067 discard=SA,CA tricks=2
+067 discard=SA,C9 tricks=2
+067 discard=SA,C8 tricks=2
+067 discard=S8,S7 tricks=4
+067 discard=S8,HK tricks=3
+067 discard=S8,H9 tricks=4
+067 discard=S8,H8 tricks=4
+067 discard=S8,H7 tricks=4
+067 discard=S8,D9 tricks=3
+067 discard=S8,D8 tricks=3
+067 discard=S8,CA tricks=3
+067 discard=S8,C9 tricks=2
+067 discard=S8,C8 tricks=2
+067 discard=S7,HK tricks=3
+067 discard=S7,H9 tricks=4
+067 discard=S7,H8 tricks=4
+067 discard=S7,H7 tricks=4
+067 discard=S7,D9 tricks=3
+067 discard=S7,D8 tricks=3
+067 discard=S7,CA tricks=3
+067 discard=S7,C9 tricks=2
+067 discard=S7,C8 tricks=2
+067 discard=HK,H9 tricks=4
+067 discard=HK,H8 tricks=4
+067 discard=HK,H7 tricks=4
+067 discard=HK,D9 tricks=3
+067 discard=HK,D8 tricks=3
+067 discard=HK,CA tricks=3
+067 discard=HK,C9 tricks=3
+067 discard=HK,C8 tricks=3
+067 discard=H9,H8 tricks=4
+067 discard=H9,H7 tricks=4
+067 discard=H9,D9 tricks=3
+067 discard=H9,D8 tricks=3
+067 discard=H9,CA tricks=3
+067 discard=H9,C9 tricks=4
+067 discard=H9,C8 tricks=4
+067 discard=H8,H7 tricks=4
+067 discard=H8,D9 tricks=3
+067 discard=H8,D8 tricks=3
+067 discard=H8,CA tricks=3
+067 discard=H8,C9 tricks=4
+067 discard=H8,C8 tricks=4
+067 discard=H7,D9 tricks=3
+067 discard=H7,D8 tricks=3
+067 discard=H7,CA tricks=3
+067 discard=H7,C9 tricks=4
+067 discard=H7,C8 tricks=4
+067 discard=D9,D8 tricks=3
+067 discard=D9,CA tricks=3
+067 discard=D9,C9 tricks=2
+067 discard=D9,C8 tricks=2
+067 discard=D8,CA tricks=3
+067 discard=D8,C9 tricks=2
+067 discard=D8,C8 tricks=2
+067 discard=CA,C9 tricks=3
+067 discard=CA,C8 tricks=3
+067 discard=C9,C8 tricks=4
+067 discard_hist 2:13 3:33 4:20
+068 moves=10 CQ:5 D7:6 D8:6 D9:6 DJ:6 HJ:6 S8:7 S9:7 SA:6 SJ:7
+069 moves=10 C9:6 CJ:6 CK:6 CQ:6 DA:6 HA:6 HQ:6 S8:5 SK:6 SQ:6
+070 moves=10 C8:6 CA:6 D7:6 DQ:6 DT:6 H8:5 H9:5 HJ:5 SA:6 ST:6
+071 moves=10 C9:7 CK:7 D7:5 DJ:5 H7:6 HJ:6 HK:6 HT:6 S8:6 SK:6
+072 discard=ST,S9 tricks=2
+072 discard=ST,S8 tricks=2
+072 discard=ST,S7 tricks=2
+072 discard=ST,H9 tricks=2
+072 discard=ST,H8 tricks=2
+072 discard=ST,D9 tricks=2
+072 discard=ST,D8 tricks=2
+072 discard=ST,D7 tricks=2
+072 discard=ST,CA tricks=2
+072 discard=ST,CK tricks=2
+072 discard=ST,C8 tricks=3
+072 discard=S9,S8 tricks=2
+072 discard=S9,S7 tricks=2
+072 discard=S9,H9 tricks=2
+072 discard=S9,H8 tricks=2
+072 discard=S9,D9 tricks=2
+072 discard=S9,D8 tricks=2
+072 discard=S9,D7 tricks=2
+072 discard=S9,CA tricks=2
+072 discard=S9,CK tricks=2
+072 discard=S9,C8 tricks=3
+072 discard=S8,S7 tricks=2
+072 discard=S8,H9 tricks=2
+072 discard=S8,H8 tricks=2
+072 discard=S8,D9 tricks=2
+072 discard=S8,D8 tricks=2
+072 discard=S8,D7 tricks=2
+072 discard=S8,CA tricks=2
+072 discard=S8,CK tricks=2
+072 discard=S8,C8 tricks=3
+072 discard=S7,H9 tricks=2
+072 discard=S7,H8 tricks=2
+072 discard=S7,D9 tricks=2
+072 discard=S7,D8 tricks=2
+072 discard=S7,D7 tricks=2
+072 discard=S7,CA tricks=2
+072 discard=S7,CK tricks=2
+072 discard=S7,C8 tricks=3
+072 discard=H9,H8 tricks=3
+072 discard=H9,D9 tricks=2
+072 discard=H9,D8 tricks=2
+072 discard=H9,D7 tricks=2
+072 discard=H9,CA tricks=2
+072 discard=H9,CK tricks=2
+072 discard=H9,C8 tricks=4
+072 discard=H8,D9 tricks=2
+072 discard=H8,D8 tricks=2
+072 discard=H8,D7 tricks=2
+072 discard=H8,CA tricks=2
+072 discard=H8,CK tricks=2
+072 discard=H8,C8 tricks=4
+072 discard=D9,D8 tricks=2
+072 discard=D9,D7 tricks=2
+072 discard=D9,CA tricks=2
+072 discard=D9,CK tricks=2
+072 discard=D9,C8 tricks=4
+072 discard=D8,D7 tricks=2
+072 discard=D8,CA tricks=2
+072 discard=D8,CK tricks=2
+072 discard=D8,C8 tricks=4
+072 discard=D7,CA tricks=2
+072 discard=D7,CK tricks=2
+072 discard=D7,C8 tricks=4
+072 discard=CA,CK tricks=2
+072 discard=CA,C8 tricks=3
+072 discard=CK,C8 tricks=3
+072 discard_hist 2:54 3:7 4:5
+005_South moves=10 CA:1 CK:1 CQ:1 D8:0 DJ:0 DK:0 HA:1 HK:1 SK:0 SQ:0
+PASS roots=69 discard_problems=4 discard_allocations=264
+<end of output>
+Test time =   4.99 sec
+----------------------------------------------------------
+Test Passed.
+"literature_corpus" end time: Dec 11 19:14 CET
+"literature_corpus" time elapsed: 00:00:04
+----------------------------------------------------------
+
+18/50 Testing: literature_ak009
+18/50 Test: literature_ak009
+Command: "/workspace/scratch/preferans-044/native/literature-ak009"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak009" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK009 objective=0 HK 7/1/2 7/2/1 HT 7/2/1 7/3/0 states=723688
+AK009 objective=1 HK 7/1/2 7/2/1 8/1/1 HT 7/2/1 7/3/0 8/2/0 states=723688
+AK009 objective=2 HK 7/1/2 7/2/1 HT 7/2/1 7/3/0 states=723688
+AK009 historical replay, coalition tie, separate payoff frontiers, individual scoring and support passed
+<end of output>
+Test time =   5.17 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak009" end time: Dec 11 19:14 CET
+"literature_ak009" time elapsed: 00:00:05
+----------------------------------------------------------
+
+12/50 Testing: literature_ak015
+12/50 Test: literature_ak015
+Command: "/workspace/scratch/preferans-044/native/literature-ak015"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak015" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+settlement convention=0 tricks=5/2/3 third_both_whists=8 third_pass_whists=2 third_both_mountain=0 third_pass_mountain=0
+settlement convention=0 tricks=5/3/2 third_both_whists=6 third_pass_whists=2 third_both_mountain=0 third_pass_mountain=0
+settlement convention=0 tricks=5/4/1 third_both_whists=4 third_pass_whists=2 third_both_mountain=2 third_pass_mountain=0
+settlement convention=1 tricks=5/2/3 third_both_whists=16 third_pass_whists=15 third_both_mountain=0 third_pass_mountain=0
+settlement convention=1 tricks=5/3/2 third_both_whists=14 third_pass_whists=15 third_both_mountain=0 third_pass_mountain=0
+settlement convention=1 tricks=5/4/1 third_both_whists=12 third_pass_whists=15 third_both_mountain=1 third_pass_mountain=0
+settlement convention=2 tricks=5/2/3 third_both_whists=16 third_pass_whists=14 third_both_mountain=0 third_pass_mountain=0
+settlement convention=2 tricks=5/3/2 third_both_whists=12 third_pass_whists=14 third_both_mountain=0 third_pass_mountain=0
+settlement convention=2 tricks=5/4/1 third_both_whists=8 third_pass_whists=14 third_both_mountain=2 third_pass_mountain=0
+AK015 auction, all thirty plays, unique HA defence, separate payoff frontiers and closed/open supports passed
+<end of output>
+Test time =   2.27 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak015" end time: Dec 11 19:14 CET
+"literature_ak015" time elapsed: 00:00:02
+----------------------------------------------------------
+
+2/50 Testing: worker_reproducibility
+2/50 Test: worker_reproducibility
+Command: "/workspace/scratch/preferans-044/pip/cmake/data/bin/cmake" "-DLAB=/workspace/scratch/preferans-044/native/preferans-lab" "-DMISERE=/workspace/scratch/preferans-044/native/preferans-misere" "-DOUT=/workspace/scratch/preferans-044/native" "-P" "/workspace/preferans-lab/tests/worker_reproducibility.cmake"
+Directory: /workspace/scratch/preferans-044/native
+"worker_reproducibility" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+-- All worker-count JSON and CSV comparisons identical
+<end of output>
+Test time =   7.85 sec
+----------------------------------------------------------
+Test Passed.
+"worker_reproducibility" end time: Dec 11 19:14 CET
+"worker_reproducibility" time elapsed: 00:00:07
+----------------------------------------------------------
+
+41/50 Testing: differential
+41/50 Test: differential
+Command: "/workspace/scratch/preferans-044/native/pref-tests"
+Directory: /workspace/scratch/preferans-044/native
+"differential" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+3600 differential comparisons passed; uniform sampling and exclusions passed
+<end of output>
+Test time =   2.83 sec
+----------------------------------------------------------
+Test Passed.
+"differential" end time: Dec 11 19:14 CET
+"differential" time elapsed: 00:00:02
+----------------------------------------------------------
+
+4/50 Testing: endgame_probe_smoke
+4/50 Test: endgame_probe_smoke
+Command: "/workspace/scratch/preferans-044/native/endgame-study" "2"
+Directory: /workspace/scratch/preferans-044/native
+"endgame_probe_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+depth=2 entries=8190 bytes=147436 generation_s=0.0406594
+cards=2 mode=0 checks=72 baseline_ms=0.027241 tablebase_ms=0.017886 hits=24 misses=0
+cards=2 mode=1 checks=72 baseline_ms=0.022824 tablebase_ms=0.014832 hits=24 misses=0
+cards=2 mode=2 checks=72 baseline_ms=0.025367 tablebase_ms=0.031808 hits=24 misses=0
+cards=2 mode=3 checks=72 baseline_ms=0.023125 tablebase_ms=0.013871 hits=24 misses=0
+cards=2 mode=4 checks=72 baseline_ms=0.027281 tablebase_ms=0.016284 hits=24 misses=0
+cards=2 mode=5 checks=72 baseline_ms=0.027551 tablebase_ms=0.016295 hits=24 misses=0
+cards=3 mode=0 checks=72 baseline_ms=0.04711 tablebase_ms=0.026059 hits=126 misses=0
+cards=3 mode=1 checks=72 baseline_ms=0.046008 tablebase_ms=0.02665 hits=133 misses=0
+cards=3 mode=2 checks=72 baseline_ms=0.055132 tablebase_ms=0.022854 hits=107 misses=0
+cards=3 mode=3 checks=72 baseline_ms=0.045027 tablebase_ms=0.024818 hits=125 misses=0
+cards=3 mode=4 checks=72 baseline_ms=0.04694 tablebase_ms=0.024617 hits=129 misses=0
+cards=3 mode=5 checks=72 baseline_ms=0.055062 tablebase_ms=0.028432 hits=157 misses=0
+cards=4 mode=0 checks=72 baseline_ms=0.090185 tablebase_ms=0.048022 hits=297 misses=0
+cards=4 mode=1 checks=72 baseline_ms=0.121341 tablebase_ms=0.068753 hits=288 misses=0
+cards=4 mode=2 checks=72 baseline_ms=0.695117 tablebase_ms=0.063776 hits=259 misses=0
+cards=4 mode=3 checks=72 baseline_ms=0.125467 tablebase_ms=0.064366 hits=272 misses=0
+cards=4 mode=4 checks=72 baseline_ms=0.14027 tablebase_ms=0.068712 hits=373 misses=0
+cards=4 mode=5 checks=72 baseline_ms=0.16132 tablebase_ms=0.07385 hits=426 misses=0
+cards=5 mode=0 checks=72 baseline_ms=0.719834 tablebase_ms=0.139358 hits=604 misses=0
+cards=5 mode=1 checks=72 baseline_ms=0.189983 tablebase_ms=0.223253 hits=414 misses=0
+cards=5 mode=2 checks=72 baseline_ms=0.314289 tablebase_ms=0.234971 hits=752 misses=0
+cards=5 mode=3 checks=72 baseline_ms=0.311545 tablebase_ms=0.176764 hits=757 misses=0
+cards=5 mode=4 checks=72 baseline_ms=0.295031 tablebase_ms=0.150124 hits=711 misses=0
+cards=5 mode=5 checks=72 baseline_ms=0.662599 tablebase_ms=0.324023 hits=1788 misses=0
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"endgame_probe_smoke" end time: Dec 11 19:14 CET
+"endgame_probe_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/50 Testing: literature_etudes
+25/50 Test: literature_etudes
+Command: "/workspace/scratch/preferans-044/native/literature-etudes"
+Directory: /workspace/scratch/preferans-044/native
+"literature_etudes" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+etude=1 independent_exhaustive=yes ST=1 S8=1 HK=1 HJ=2 D9=1 C8=0 C7=0
+etude=2 independent_exhaustive=no SJ=0 S7=0 HA=0 HJ=0 DA=2 DQ=2 DJ=2 DT=2 CK=2 C7=0
+etude=3 independent_exhaustive=no HA=6 HQ=6 DA=6 DQ=5 D7=6 CK=7 CQ=7 C9=6 C8=6 C7=6
+etude=4 independent_exhaustive=no ST=0 S9=0 HA=0 HQ=0 H8=0 DA=0 DQ=0 D8=0 CT=0 C9=0
+<end of output>
+Test time =   0.33 sec
+----------------------------------------------------------
+Test Passed.
+"literature_etudes" end time: Dec 11 19:14 CET
+"literature_etudes" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/50 Testing: prepared_sampler_and_experimental_reuse
+3/50 Test: prepared_sampler_and_experimental_reuse
+Command: "/workspace/scratch/preferans-044/native/optimization-tests"
+Directory: /workspace/scratch/preferans-044/native
+"prepared_sampler_and_experimental_reuse" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Sampler identical draws: 15840; vendor reuse comparisons: 4320
+sampler cards=3 map_ms=0.599634 prepared_ms=0.051767
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"prepared_sampler_and_experimental_reuse" end time: Dec 11 19:14 CET
+"prepared_sampler_and_experimental_reuse" time elapsed: 00:00:00
+----------------------------------------------------------
+
+27/50 Testing: literature_vienna
+27/50 Test: literature_vienna
+Command: "/workspace/scratch/preferans-044/native/literature-vienna"
+Directory: /workspace/scratch/preferans-044/native
+"literature_vienna" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Vienna: all 7 leads and 21-move winning line verified
+<end of output>
+Test time =   0.31 sec
+----------------------------------------------------------
+Test Passed.
+"literature_vienna" end time: Dec 11 19:14 CET
+"literature_vienna" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/50 Testing: pickup_advice_actor_local_and_cumulative
+9/50 Test: pickup_advice_actor_local_and_cumulative
+Command: "/workspace/scratch/preferans-044/native/pickup-advice-tests"
+Directory: /workspace/scratch/preferans-044/native
+"pickup_advice_actor_local_and_cumulative" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+pickup advice public input, candidate coverage, fixed choice, DD differential and cumulative cancellation PASS
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"pickup_advice_actor_local_and_cumulative" end time: Dec 11 19:14 CET
+"pickup_advice_actor_local_and_cumulative" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/50 Testing: policy_study_smoke
+6/50 Test: policy_study_smoke
+Command: "/workspace/scratch/preferans-044/native/policy-study" "1" "16" "open" "vote" "2" "2" "20261201" "1"
+Directory: /workspace/scratch/preferans-044/native
+"policy_study_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+deal,pool,exposure,opponent,budget,opp_budget,seed,leader,declarer,prebid,hand0,hand1,hand2,talon,discard,gap,seat,policy,tricks,decisions,enumerated,fallback,ess_sum,ms
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,vote,1,8,7,0,0,14.7397
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,zero,1,8,7,0,0,0.02641
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,sochi,1,8,7,0,0,0.018438
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,leningrad,1,8,7,0,0,0.016375
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,exact,1,8,7,0,0,0.01403
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,bid,1,8,0,0,9,0.216083
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,play,1,8,0,0,9,0.038326
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,vote,3,9,0,0,0,1.23091
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,zero,3,9,0,0,0,0.052666
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,sochi,3,9,0,0,0,0.026352
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,leningrad,3,9,0,0,0,0.023895
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,exact,3,9,1,0,0,0.025458
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,bid,3,9,0,3,7,0.059419
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,1,play,3,9,0,3,7,0.05246
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,vote,3,9,0,0,0,0.356761
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,zero,3,9,0,0,0,0.037666
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,sochi,3,9,0,0,0,0.029395
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,leningrad,3,9,0,0,0,0.02649
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,exact,3,9,1,0,0,0.025488
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,bid,3,9,0,4,7,0.058328
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,2,play,3,9,0,4,7,0.054332
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"policy_study_smoke" end time: Dec 11 19:14 CET
+"policy_study_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+36/50 Testing: misere_selection_smoke
+36/50 Test: misere_selection_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-d" "1" "-n" "1" "-o" "1" "-c" "10" "-s" "20261228" "--selection-pool" "16"
+Directory: /workspace/scratch/preferans-044/native
+"misere_selection_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"deals":1,"cards":10,"samples":1,"opponent_samples":1,"opponent_policy":"vote","defence":"closed","seed":20261228,"selection_pool":16,"dd_zero_deals":1,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}},"defender":{"vote":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n":1,"mean":0.5,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n":1,"mean":0.5,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n":1,"mean":0.5,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}}},"dd_zero_possible":{"declarer":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}},"defender":{"vote":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n":1,"mean":0.5,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n":1,"mean":0.5,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n":1,"mean":0.5,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}}},"dd_zero_impossible":{"declarer":{"vote":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"mean":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"zero":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}}},"defender":{"vote":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"mean":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"zero":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}}}}}}
+<end of output>
+Test time =   0.27 sec
+----------------------------------------------------------
+Test Passed.
+"misere_selection_smoke" end time: Dec 11 19:14 CET
+"misere_selection_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/50 Testing: position_info_smoke
+11/50 Test: position_info_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-position" "info" "M" "0" "0" "0" "SA,S7" "SK,S8,SQ,S9" "2,2,2" "-" "-" "-" "-" "0" "32" "42"
+Directory: /workspace/scratch/preferans-044/native
+"position_info_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"mode":"info","feasible_worlds":6,"evaluated_worlds":6,"exact":true,"elapsed_ms":16.369439,"recommendations":{"vote":"SA","mean":"SA","zero":"SA"},"moves":[{"card":"SA","mean":1,"zero":0,"votes":6,"histogram":[0,6,0,0,0,0,0,0,0,0,0]},{"card":"S7","mean":1,"zero":0,"votes":6,"histogram":[0,6,0,0,0,0,0,0,0,0,0]}]}
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"position_info_smoke" end time: Dec 11 19:14 CET
+"position_info_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+28/50 Testing: cache_equivalence
+28/50 Test: cache_equivalence
+Command: "/workspace/scratch/preferans-044/native/cache-tests"
+Directory: /workspace/scratch/preferans-044/native
+"cache_equivalence" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+1800 canonical equivalence cases passed
+cards=3 mode=0 repeated=0 worlds=8 uncached_ms=0.011087 cached_ms=0.008372 uncached_solves=24 cached_solves=21 cache_hits=3
+cards=3 mode=0 repeated=1 worlds=8 uncached_ms=0.005137 cached_ms=0.003295 uncached_solves=24 cached_solves=3 cache_hits=21
+cards=3 mode=4 repeated=0 worlds=8 uncached_ms=0.009063 cached_ms=0.00702 uncached_solves=24 cached_solves=18 cache_hits=6
+cards=3 mode=4 repeated=1 worlds=8 uncached_ms=0.004037 cached_ms=0.002984 uncached_solves=24 cached_solves=2 cache_hits=22
+cards=3 mode=5 repeated=0 worlds=8 uncached_ms=0.047051 cached_ms=0.011177 uncached_solves=24 cached_solves=18 cache_hits=6
+cards=3 mode=5 repeated=1 worlds=8 uncached_ms=0.005949 cached_ms=0.003114 uncached_solves=24 cached_solves=3 cache_hits=21
+cards=6 mode=0 repeated=0 worlds=8 uncached_ms=0.748236 cached_ms=0.203894 uncached_solves=48 cached_solves=48 cache_hits=0
+cards=6 mode=0 repeated=1 worlds=8 uncached_ms=0.09369 cached_ms=0.012719 uncached_solves=48 cached_solves=6 cache_hits=42
+cards=6 mode=4 repeated=0 worlds=8 uncached_ms=0.127169 cached_ms=0.078366 uncached_solves=48 cached_solves=48 cache_hits=0
+cards=6 mode=4 repeated=1 worlds=8 uncached_ms=0.058537 cached_ms=0.0066 uncached_solves=48 cached_solves=6 cache_hits=42
+cards=6 mode=5 repeated=0 worlds=8 uncached_ms=0.779172 cached_ms=0.46279 uncached_solves=48 cached_solves=48 cache_hits=0
+cards=6 mode=5 repeated=1 worlds=8 uncached_ms=0.22116 cached_ms=0.012809 uncached_solves=48 cached_solves=6 cache_hits=42
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"cache_equivalence" end time: Dec 11 19:14 CET
+"cache_equivalence" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/50 Testing: literature_ak014
+13/50 Test: literature_ak014
+Command: "/workspace/scratch/preferans-044/native/literature-ak014"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak014" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK014 auction, ten historical opening leads, all thirty prefix values, six alternative heart-discard pairs and information boundaries passed
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak014" end time: Dec 11 19:14 CET
+"literature_ak014" time elapsed: 00:00:00
+----------------------------------------------------------
+
+35/50 Testing: misere_tactical_and_selection
+35/50 Test: misere_tactical_and_selection
+Command: "/workspace/scratch/preferans-044/native/misere-fixtures"
+Directory: /workspace/scratch/preferans-044/native
+"misere_tactical_and_selection" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Misere tactical fixtures and visible-hand selection passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"misere_tactical_and_selection" end time: Dec 11 19:14 CET
+"misere_tactical_and_selection" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/50 Testing: literature_ak004
+23/50 Test: literature_ak004
+Command: "/workspace/scratch/preferans-044/native/literature-ak004"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak004" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK-004 replay, every lead, second-trick mistake, counterexample passed
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak004" end time: Dec 11 19:14 CET
+"literature_ak004" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/50 Testing: literature_ak006
+21/50 Test: literature_ak006
+Command: "/workspace/scratch/preferans-044/native/literature-ak006"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak006" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+open-exact weight=66 ESS=66
+S9 mean=4.803030303 votes=0.9545454545 down=0.7727272727
+S7 mean=4.803030303 votes=0.9545454545 down=0.7727272727
+H9 mean=4.939393939 votes=0.8181818182 down=0.6515151515
+H8 mean=4.939393939 votes=0.8181818182 down=0.6515151515
+DK mean=4.833333333 votes=0.9242424242 down=0.7727272727
+DQ mean=4.833333333 votes=0.9242424242 down=0.7727272727
+DT mean=4.803030303 votes=0.9545454545 down=0.7727272727
+D9 mean=4.803030303 votes=0.9545454545 down=0.7727272727
+CJ mean=4.818181818 votes=0.9393939394 down=0.7727272727
+CT mean=4.818181818 votes=0.9393939394 down=0.7727272727
+AK006 root, historical prefix, six-trick winning line, open enumeration passed
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak006" end time: Dec 11 19:14 CET
+"literature_ak006" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/50 Testing: literature_ak007
+20/50 Test: literature_ak007
+Command: "/workspace/scratch/preferans-044/native/literature-ak007"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak007" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK007 production void inference: 70 -> 15 worlds; 55 impossible eliminated; table/training/reference/exact support passed
+AK007 replay and 60 exact candidate values passed; 15 worlds, DD successes SK/SJ/DA/DJ=15/1/12/3
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak007" end time: Dec 11 19:14 CET
+"literature_ak007" time elapsed: 00:00:00
+----------------------------------------------------------
+
+38/50 Testing: misere_study_smoke
+38/50 Test: misere_study_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-d" "9" "-n" "4" "-o" "4" "-c" "3"
+Directory: /workspace/scratch/preferans-044/native
+"misere_study_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"deals":9,"cards":3,"samples":4,"opponent_samples":4,"opponent_policy":"vote","defence":"closed","seed":202611301,"selection_pool":0,"dd_zero_deals":4,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":9,"mean":0.888888888889,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.555555555556,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":-0.111111111111,"se":0.111111111111},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"mean":{"tricks":{"n":9,"mean":0.777777777778,"se":0.364302140239},"zero_rate":{"n":9,"mean":0.555555555556,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"zero":{"tricks":{"n":9,"mean":0.777777777778,"se":0.364302140239},"zero_rate":{"n":9,"mean":0.555555555556,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}}},"defender":{"vote":{"tricks":{"n":9,"mean":1,"se":0.416666666667},"zero_rate":{"n":9,"mean":0.5,"se":0.166666666667},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"mean":{"tricks":{"n":9,"mean":1,"se":0.416666666667},"zero_rate":{"n":9,"mean":0.5,"se":0.166666666667},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"zero":{"tricks":{"n":9,"mean":1,"se":0.416666666667},"zero_rate":{"n":9,"mean":0.5,"se":0.166666666667},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}}}},"dd_zero_possible":{"declarer":{"vote":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"mean":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"zero":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}}},"defender":{"vote":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"mean":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"zero":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}}}},"dd_zero_impossible":{"declarer":{"vote":{"tricks":{"n":5,"mean":1.6,"se":0.6},"zero_rate":{"n":5,"mean":0.2,"se":0.2},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":-0.2,"se":0.2},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"mean":{"tricks":{"n":5,"mean":1.4,"se":0.509901951359},"zero_rate":{"n":5,"mean":0.2,"se":0.2},"vs_vote_tricks":{"n":5,"mean":0.2,"se":0.2},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"zero":{"tricks":{"n":5,"mean":1.4,"se":0.509901951359},"zero_rate":{"n":5,"mean":0.2,"se":0.2},"vs_vote_tricks":{"n":5,"mean":0.2,"se":0.2},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}}},"defender":{"vote":{"tricks":{"n":5,"mean":1.8,"se":0.514781507049},"zero_rate":{"n":5,"mean":0.1,"se":0.1},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"mean":{"tricks":{"n":5,"mean":1.8,"se":0.514781507049},"zero_rate":{"n":5,"mean":0.1,"se":0.1},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"zero":{"tricks":{"n":5,"mean":1.8,"se":0.514781507049},"zero_rate":{"n":5,"mean":0.1,"se":0.1},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}}}}}}
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"misere_study_smoke" end time: Dec 11 19:14 CET
+"misere_study_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/50 Testing: bidding_counterfactual_invariants
+8/50 Test: bidding_counterfactual_invariants
+Command: "/workspace/scratch/preferans-044/native/bidding-counterfactual" "--self-test"
+Directory: /workspace/scratch/preferans-044/native
+"bidding_counterfactual_invariants" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   1.54 sec
+----------------------------------------------------------
+Test Passed.
+"bidding_counterfactual_invariants" end time: Dec 11 19:14 CET
+"bidding_counterfactual_invariants" time elapsed: 00:00:01
+----------------------------------------------------------
+
+31/50 Testing: misere_open_smoke
+31/50 Test: misere_open_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-d" "1" "-n" "2" "-o" "2" "-c" "10" "--selection-pool" "16" "--defence" "open"
+Directory: /workspace/scratch/preferans-044/native
+"misere_open_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"deals":1,"cards":10,"samples":2,"opponent_samples":2,"opponent_policy":"vote","defence":"open","seed":202611301,"selection_pool":16,"dd_zero_deals":1,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}},"defender":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}}},"dd_zero_possible":{"declarer":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}},"defender":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}}},"dd_zero_impossible":{"declarer":{"vote":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"mean":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"zero":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}}},"defender":{"vote":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"mean":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}},"zero":{"tricks":{"n":0,"mean":null,"se":null},"zero_rate":{"n":0,"mean":null,"se":null},"vs_vote_tricks":{"n":0,"mean":null,"se":null},"vs_vote_zero":{"n":0,"mean":null,"se":null},"vs_mean_tricks":{"n":0,"mean":null,"se":null},"vs_mean_zero":{"n":0,"mean":null,"se":null}}}}}}
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"misere_open_smoke" end time: Dec 11 19:14 CET
+"misere_open_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+26/50 Testing: literature_gambit
+26/50 Test: literature_gambit
+Command: "/workspace/scratch/preferans-044/native/literature-gambit"
+Directory: /workspace/scratch/preferans-044/native
+"literature_gambit" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Gambit: unique DT ruff, DJ unblock and full six-trick line verified
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"literature_gambit" end time: Dec 11 19:14 CET
+"literature_gambit" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/50 Testing: literature_ak012
+15/50 Test: literature_ak012
+Command: "/workspace/scratch/preferans-044/native/literature-ak012"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak012" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK012 actual values, historical prefix, indistinguishable counterexample and 36036-world support passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak012" end time: Dec 11 19:14 CET
+"literature_ak012" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/50 Testing: exact_world_and_scoring
+5/50 Test: exact_world_and_scoring
+Command: "/workspace/scratch/preferans-044/native/policy-tests"
+Directory: /workspace/scratch/preferans-044/native
+"exact_world_and_scoring" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+exact support, score and inference fixtures passed
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"exact_world_and_scoring" end time: Dec 11 19:14 CET
+"exact_world_and_scoring" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/50 Testing: literature_ak005
+22/50 Test: literature_ak005
+Command: "/workspace/scratch/preferans-044/native/literature-ak005"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak005" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+open-exact weight=36 ESS=36 KQ=1
+S8 mean=4.833333333 votes=0.9166666667 defeated=1
+S7 mean=4.833333333 votes=0.9166666667 defeated=1
+DK mean=5.277777778 votes=0.5 defeated=0.9722222222
+DT mean=5.527777778 votes=0.3055555556 defeated=0.9722222222
+D9 mean=5.527777778 votes=0.3055555556 defeated=0.9722222222
+CA mean=4.916666667 votes=0.8333333333 defeated=1
+C8 mean=5.083333333 votes=0.6666666667 defeated=1
+AK005 replay, all leads, open exact, individual whist and settlement projection passed
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak005" end time: Dec 11 19:14 CET
+"literature_ak005" time elapsed: 00:00:00
+----------------------------------------------------------
+
+42/50 Testing: headless_smoke
+42/50 Test: headless_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "--deals" "2" "--samples" "4" "--cards" "2" "--seed" "2026" "--trump" "nt"
+Directory: /workspace/scratch/preferans-044/native
+"headless_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"deals":2,"paired_seat_runs":6,"samples_per_move":4,"cards_per_hand":2,"seed":2026,"trump":4,"misere":false,"mean_signed_trick_delta":0.00000,"cluster_standard_error":0.00000,"wins":0,"ties":6,"losses":0}
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"headless_smoke" end time: Dec 11 19:14 CET
+"headless_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+29/50 Testing: table_game_rules
+29/50 Test: table_game_rules
+Command: "/workspace/scratch/preferans-044/native/table-game-tests"
+Directory: /workspace/scratch/preferans-044/native
+"table_game_rules" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Table contract, discard, replay and information tests passed
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"table_game_rules" end time: Dec 11 19:14 CET
+"table_game_rules" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/50 Testing: literature_ak011
+16/50 Test: literature_ak011
+Command: "/workspace/scratch/preferans-044/native/literature-ak011"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak011" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK011 opening/seat-swap/prefix values passed: 4 -> 5 after SA -> 6 after C7 -> 7 after ST; support 42678636 closed, 66 open
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak011" end time: Dec 11 19:14 CET
+"literature_ak011" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/50 Testing: position_dd_smoke
+10/50 Test: position_dd_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-position" "dd" "M" "0" "0" "SA,S7" "SK,S8" "SQ,S9" "-" "3"
+Directory: /workspace/scratch/preferans-044/native
+"position_dd_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"mode":"dd","reference_ms":0.003455,"root_cache_cold_ms":0.002574,"warm_ms":0.0003773333333,"repeats":3,"independent_verified":true,"moves":[{"card":"SA","tricks":1,"optimal":true},{"card":"S7","tricks":1,"optimal":true}]}
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"position_dd_smoke" end time: Dec 11 19:14 CET
+"position_dd_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/50 Testing: literature_ak008
+19/50 Test: literature_ak008
+Command: "/workspace/scratch/preferans-044/native/literature-ak008"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak008" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK008 replay, seven tactical leads, three overtrump branches, 36 exact open worlds and 411840 closed worlds passed
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak008" end time: Dec 11 19:14 CET
+"literature_ak008" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/50 Testing: literature_ak013
+14/50 Test: literature_ak013
+Command: "/workspace/scratch/preferans-044/native/literature-ak013"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak013" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+settlement convention=0 partner_lost_whists=2 partner_added_mountain=2 first_direct_entries_unchanged=1
+settlement convention=1 partner_lost_whists=2 partner_added_mountain=1 first_direct_entries_unchanged=1
+settlement convention=2 partner_lost_whists=4 partner_added_mountain=2 first_direct_entries_unchanged=1
+AK013 actual values, historical replay, separate defender payoffs, ledger and closed supports passed
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak013" end time: Dec 11 19:14 CET
+"literature_ak013" time elapsed: 00:00:00
+----------------------------------------------------------
+
+33/50 Testing: training_information_boundary
+33/50 Test: training_information_boundary
+Command: "/workspace/scratch/preferans-044/native/training-tests"
+Directory: /workspace/scratch/preferans-044/native
+"training_information_boundary" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Training replay and concealed-information tests passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"training_information_boundary" end time: Dec 11 19:14 CET
+"training_information_boundary" time elapsed: 00:00:00
+----------------------------------------------------------
+
+1/50 Testing: worker_failure_and_order
+1/50 Test: worker_failure_and_order
+Command: "/workspace/scratch/preferans-044/native/worker-tests"
+Directory: /workspace/scratch/preferans-044/native
+"worker_failure_and_order" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+worker 2: intentional failure
+worker ordering, failure and auto resolution passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"worker_failure_and_order" end time: Dec 11 19:14 CET
+"worker_failure_and_order" time elapsed: 00:00:00
+----------------------------------------------------------
+
+34/50 Testing: strong_opponent_smoke
+34/50 Test: strong_opponent_smoke
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-d" "9" "-n" "4" "-o" "4" "-c" "3" "--opponent-policy" "zero"
+Directory: /workspace/scratch/preferans-044/native
+"strong_opponent_smoke" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"deals":9,"cards":3,"samples":4,"opponent_samples":4,"opponent_policy":"zero","defence":"closed","seed":202611301,"selection_pool":0,"dd_zero_deals":4,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":9,"mean":1.11111111111,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.444444444444,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":-0.111111111111,"se":0.111111111111},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"mean":{"tricks":{"n":9,"mean":1,"se":0.37267799625},"zero_rate":{"n":9,"mean":0.444444444444,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"zero":{"tricks":{"n":9,"mean":1,"se":0.37267799625},"zero_rate":{"n":9,"mean":0.444444444444,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}}},"defender":{"vote":{"tricks":{"n":9,"mean":1.11111111111,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.5,"se":0.166666666667},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"mean":{"tricks":{"n":9,"mean":1.11111111111,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.5,"se":0.166666666667},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"zero":{"tricks":{"n":9,"mean":1.11111111111,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.5,"se":0.166666666667},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}}}},"dd_zero_possible":{"declarer":{"vote":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"mean":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"zero":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}}},"defender":{"vote":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"mean":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}},"zero":{"tricks":{"n":4,"mean":0,"se":0},"zero_rate":{"n":4,"mean":1,"se":0},"vs_vote_tricks":{"n":4,"mean":0,"se":0},"vs_vote_zero":{"n":4,"mean":0,"se":0},"vs_mean_tricks":{"n":4,"mean":0,"se":0},"vs_mean_zero":{"n":4,"mean":0,"se":0}}}},"dd_zero_impossible":{"declarer":{"vote":{"tricks":{"n":5,"mean":2,"se":0.4472135955},"zero_rate":{"n":5,"mean":0,"se":0},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":-0.2,"se":0.2},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"mean":{"tricks":{"n":5,"mean":1.8,"se":0.374165738677},"zero_rate":{"n":5,"mean":0,"se":0},"vs_vote_tricks":{"n":5,"mean":0.2,"se":0.2},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"zero":{"tricks":{"n":5,"mean":1.8,"se":0.374165738677},"zero_rate":{"n":5,"mean":0,"se":0},"vs_vote_tricks":{"n":5,"mean":0.2,"se":0.2},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}}},"defender":{"vote":{"tricks":{"n":5,"mean":2,"se":0.4472135955},"zero_rate":{"n":5,"mean":0.1,"se":0.1},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"mean":{"tricks":{"n":5,"mean":2,"se":0.4472135955},"zero_rate":{"n":5,"mean":0.1,"se":0.1},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}},"zero":{"tricks":{"n":5,"mean":2,"se":0.4472135955},"zero_rate":{"n":5,"mean":0.1,"se":0.1},"vs_vote_tricks":{"n":5,"mean":0,"se":0},"vs_vote_zero":{"n":5,"mean":0,"se":0},"vs_mean_tricks":{"n":5,"mean":0,"se":0},"vs_mean_zero":{"n":5,"mean":0,"se":0}}}}}}
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"strong_opponent_smoke" end time: Dec 11 19:14 CET
+"strong_opponent_smoke" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/50 Testing: literature_ak010
+17/50 Test: literature_ak010
+Command: "/workspace/scratch/preferans-044/native/literature-ak010"
+Directory: /workspace/scratch/preferans-044/native
+"literature_ak010" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+AK010 six discards, 48 conditional diamond branches, 2170 closed worlds, 315 actual-shape worlds passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"literature_ak010" end time: Dec 11 19:14 CET
+"literature_ak010" time elapsed: 00:00:00
+----------------------------------------------------------
+
+30/50 Testing: misere_exposure_boundary
+30/50 Test: misere_exposure_boundary
+Command: "/workspace/scratch/preferans-044/native/misere-exposure-tests"
+Directory: /workspace/scratch/preferans-044/native
+"misere_exposure_boundary" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Exposure timing, exact public hands and concealed discard tests passed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"misere_exposure_boundary" end time: Dec 11 19:14 CET
+"misere_exposure_boundary" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/50 Testing: competitive_rules
+7/50 Test: competitive_rules
+Command: "/workspace/scratch/preferans-044/native/competitive-tests"
+Directory: /workspace/scratch/preferans-044/native
+"competitive_rules" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+competitive auction, discard, settlement and raspas fixtures passed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"competitive_rules" end time: Dec 11 19:14 CET
+"competitive_rules" time elapsed: 00:00:00
+----------------------------------------------------------
+
+49/50 Testing: cli_duplicate_option
+49/50 Test: cli_duplicate_option
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "-d" "1" "--deals" "2"
+Directory: /workspace/scratch/preferans-044/native
+"cli_duplicate_option" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: duplicate option: --deals
+Use --help for usage.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"cli_duplicate_option" end time: Dec 11 19:14 CET
+"cli_duplicate_option" time elapsed: 00:00:00
+----------------------------------------------------------
+
+37/50 Testing: misere_selection_invalid
+37/50 Test: misere_selection_invalid
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-c" "8" "--selection-pool" "16"
+Directory: /workspace/scratch/preferans-044/native
+"misere_selection_invalid" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: selection pool requires 10 cards and 1–10000 candidates
+Use -h for help.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"misere_selection_invalid" end time: Dec 11 19:14 CET
+"misere_selection_invalid" time elapsed: 00:00:00
+----------------------------------------------------------
+
+50/50 Testing: cli_legacy
+50/50 Test: cli_legacy
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "2" "4" "2" "2026" "4" "0"
+Directory: /workspace/scratch/preferans-044/native
+"cli_legacy" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+{"deals":2,"paired_seat_runs":6,"samples_per_move":4,"cards_per_hand":2,"seed":2026,"trump":4,"misere":false,"mean_signed_trick_delta":0.00000,"cluster_standard_error":0.00000,"wins":0,"ties":6,"losses":0}
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"cli_legacy" end time: Dec 11 19:14 CET
+"cli_legacy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+45/50 Testing: cli_invalid_cards
+45/50 Test: cli_invalid_cards
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "--cards" "11"
+Directory: /workspace/scratch/preferans-044/native
+"cli_invalid_cards" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: --cards must be between 1 and 10
+Use --help for usage.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"cli_invalid_cards" end time: Dec 11 19:14 CET
+"cli_invalid_cards" time elapsed: 00:00:00
+----------------------------------------------------------
+
+39/50 Testing: misere_study_help
+39/50 Test: misere_study_help
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-h"
+Directory: /workspace/scratch/preferans-044/native
+"misere_study_help" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Preferans Lab — dedicated misere study
+Usage: preferans-misere [OPTIONS]
+  -d, --deals N      Independent synthetic deals (default 10)
+  -n, --samples N    Tested player's samples per decision (default 8)
+  -o, --opponents N  Fixed opponent sample count (default 8)
+  -c, --cards N      Cards per player, 1–10 (default 6)
+  -s, --seed N       Reproducible unsigned 64-bit seed (default 202611301)
+      --csv PATH     Optional per-deal outcomes CSV
+      --selection-pool N  Select best rank-gap holding from N prebid candidates
+                         (1–10000; requires 10 cards; default absent = random).
+  -w, --workers N|auto  Linux worker processes (default 1)
+  -h, --help         Show help
+      --opponent-policy vote|mean|zero (default vote)
+      --defence closed|open (default closed; open requires selection pool)
+Policies: voting, expected tricks, probability of zero tricks with mean-trick
+ tie-break and mean-trick fallback after failure. Three tested seats per deal.
+Positive paired deltas always favor tested policy; zero_rate is declarer success.
+Defender results are averaged within each deal before estimating uncertainty.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[--opponents]
+"misere_study_help" end time: Dec 11 19:14 CET
+"misere_study_help" time elapsed: 00:00:00
+----------------------------------------------------------
+
+48/50 Testing: cli_missing_value
+48/50 Test: cli_missing_value
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "--deals"
+Directory: /workspace/scratch/preferans-044/native
+"cli_missing_value" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: missing value for --deals
+Use --help for usage.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"cli_missing_value" end time: Dec 11 19:14 CET
+"cli_missing_value" time elapsed: 00:00:00
+----------------------------------------------------------
+
+47/50 Testing: cli_unknown_option
+47/50 Test: cli_unknown_option
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "--unknown"
+Directory: /workspace/scratch/preferans-044/native
+"cli_unknown_option" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: unknown option: --unknown
+Use --help for usage.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"cli_unknown_option" end time: Dec 11 19:14 CET
+"cli_unknown_option" time elapsed: 00:00:00
+----------------------------------------------------------
+
+46/50 Testing: cli_invalid_misere
+46/50 Test: cli_invalid_misere
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "--trump" "spades" "--misere"
+Directory: /workspace/scratch/preferans-044/native
+"cli_invalid_misere" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: --misere requires --trump nt
+Use --help for usage.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"cli_invalid_misere" end time: Dec 11 19:14 CET
+"cli_invalid_misere" time elapsed: 00:00:00
+----------------------------------------------------------
+
+40/50 Testing: misere_study_invalid
+40/50 Test: misere_study_invalid
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-n" "0"
+Directory: /workspace/scratch/preferans-044/native
+"misere_study_invalid" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: invalid configuration
+Use -h for help.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"misere_study_invalid" end time: Dec 11 19:14 CET
+"misere_study_invalid" time elapsed: 00:00:00
+----------------------------------------------------------
+
+44/50 Testing: cli_benchmark_help
+44/50 Test: cli_benchmark_help
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "benchmark" "--help"
+Directory: /workspace/scratch/preferans-044/native
+"cli_benchmark_help" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Preferans Lab — headless research benchmark
+
+Usage:
+  preferans-lab [--help|-h]
+  preferans-lab benchmark [OPTIONS]
+
+Options for benchmark:
+  -d, --deals N       Independent synthetic deals (default: 10; N >= 1).
+  -n, --samples N     Hypothetical deals per decision (default: 8; N >= 1).
+  -c, --cards N       Cards per player (default: 3; range: 1–10).
+  -s, --seed N        Unsigned 64-bit random seed (default: 2026).
+  -t, --trump SUIT    spades, hearts, diamonds, clubs, nt (default: nt).
+                      Numeric aliases: 0=S, 1=H, 2=D, 3=C, 4=NT.
+  -m, --misere        Enable misère; requires no-trump (default: off).
+  -w, --workers N|auto  Linux worker processes (default: 1).
+  -h, --help          Show this help and exit.
+
+Each independent deal is replayed with each of the three seats as the
+experimental player. The benchmark compares expected trick value against
+optimal-move voting, using matched random seeds. JSON is written to stdout;
+errors go to stderr. This is a synthetic card-play experiment, not full scoring.
+Full 10-card hands may be substantially slower than endgames.
+
+Example:
+  preferans-lab benchmark -d 100 -n 32 -c 4 -s 2026 -t nt
+  preferans-lab benchmark --deals 100 --samples 32 --cards 4 --misere
+
+Legacy positional syntax is also accepted: benchmark DEALS SAMPLES CARDS SEED TRUMP MISERE(0|1).
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[--misere]
+"cli_benchmark_help" end time: Dec 11 19:14 CET
+"cli_benchmark_help" time elapsed: 00:00:00
+----------------------------------------------------------
+
+32/50 Testing: misere_open_invalid
+32/50 Test: misere_open_invalid
+Command: "/workspace/scratch/preferans-044/native/preferans-misere" "-c" "6" "--defence" "open"
+Directory: /workspace/scratch/preferans-044/native
+"misere_open_invalid" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Error: open defence requires selected full post-discard hands
+Use -h for help.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"misere_open_invalid" end time: Dec 11 19:14 CET
+"misere_open_invalid" time elapsed: 00:00:00
+----------------------------------------------------------
+
+43/50 Testing: cli_help
+43/50 Test: cli_help
+Command: "/workspace/scratch/preferans-044/native/preferans-lab" "-h"
+Directory: /workspace/scratch/preferans-044/native
+"cli_help" start time: Dec 11 19:14 CET
+Output:
+----------------------------------------------------------
+Preferans Lab — headless research benchmark
+
+Usage:
+  preferans-lab [--help|-h]
+  preferans-lab benchmark [OPTIONS]
+
+Options for benchmark:
+  -d, --deals N       Independent synthetic deals (default: 10; N >= 1).
+  -n, --samples N     Hypothetical deals per decision (default: 8; N >= 1).
+  -c, --cards N       Cards per player (default: 3; range: 1–10).
+  -s, --seed N        Unsigned 64-bit random seed (default: 2026).
+  -t, --trump SUIT    spades, hearts, diamonds, clubs, nt (default: nt).
+                      Numeric aliases: 0=S, 1=H, 2=D, 3=C, 4=NT.
+  -m, --misere        Enable misère; requires no-trump (default: off).
+  -w, --workers N|auto  Linux worker processes (default: 1).
+  -h, --help          Show this help and exit.
+
+Each independent deal is replayed with each of the three seats as the
+experimental player. The benchmark compares expected trick value against
+optimal-move voting, using matched random seeds. JSON is written to stdout;
+errors go to stderr. This is a synthetic card-play experiment, not full scoring.
+Full 10-card hands may be substantially slower than endgames.
+
+Example:
+  preferans-lab benchmark -d 100 -n 32 -c 4 -s 2026 -t nt
+  preferans-lab benchmark --deals 100 --samples 32 --cards 4 --misere
+
+Legacy positional syntax is also accepted: benchmark DEALS SAMPLES CARDS SEED TRUMP MISERE(0|1).
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Pass Reason:
+Required regular expression found. Regex=[--samples]
+"cli_help" end time: Dec 11 19:14 CET
+"cli_help" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 11 19:14 CET

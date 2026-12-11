@@ -1,0 +1,61 @@
+{
+  "test_status": "PASS",
+  "source_sha": "f489670001dc61378c99d94b234d81c0dc0b3f0b",
+  "commit": "f489670001dc61378c99d94b234d81c0dc0b3f0b",
+  "command": "ctest --test-dir \"$scratch/native\" --output-on-failure -j 3",
+  "execution_record": "/workspace/scratch/preferans-044/logs/ctest-final.log",
+  "checks": [
+    {
+      "command": "ctest --test-dir \"$scratch/native\" --output-on-failure -j 3",
+      "exit_code": 0,
+      "result": "50 tests",
+      "log": "ctest-final.log"
+    },
+    {
+      "command": "bash \"$scratch/compile-java.sh\"",
+      "exit_code": 0,
+      "result": "Android, JVM and instrumentation Java sources compiled",
+      "log": "java-compile.log"
+    },
+    {
+      "command": "org.junit.runner.JUnitCore org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest org.preferanslab.WorkerLimitsTest",
+      "exit_code": 0,
+      "result": "8 tests",
+      "log": "java-tests.log"
+    },
+    {
+      "command": "java -cp \"$scratch/classes\" org.preferanslab.EquivalentCardsTest",
+      "exit_code": 0,
+      "result": "1 regression",
+      "log": "equivalence.log"
+    },
+    {
+      "command": "bash \"$scratch/run-host.sh\"",
+      "exit_code": 0,
+      "result": "8 host Android/JNI tests",
+      "log": "host-final.log"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -p test_release_guard.py",
+      "exit_code": 0,
+      "result": "7 tests",
+      "log": "release-tests.log"
+    }
+  ],
+  "setup_failures": [
+    {
+      "stage": "Java compiler setup",
+      "exit_codes": [
+        2,
+        1
+      ],
+      "reason": "Compiler --release archive and Android classpath"
+    },
+    {
+      "stage": "Initial Robolectric setup",
+      "exit_code": 1,
+      "errors": 6,
+      "reason": "Missing instrumented API 35 dependency"
+    }
+  ]
+}

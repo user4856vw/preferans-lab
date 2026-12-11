@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+harness_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+scratch=$(realpath -m -- "${HOST_VERIFICATION_WORK_DIR:?Set HOST_VERIFICATION_WORK_DIR to the Java and JNI build directory}")
+deps=$(realpath -m -- "${HOST_VERIFICATION_DEPS_DIR:-$scratch}")
+java_cmd=${HOST_VERIFICATION_JAVA:-java}
+cd -- "$harness_dir/../.."
+
+printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar "$deps"/downloads/junit-4.13.2.jar "$deps"/downloads/hamcrest-core-1.3.jar
+"$java_cmd" com.sun.tools.javac.Main -encoding UTF-8 -cp "${classpath%:}:$scratch/classes" -d "$scratch/classes" "$harness_dir/LocalTableVerification.java"
+"$java_cmd" -Djava.library.path="$scratch" -Drobolectric.offline=true -Drobolectric.dependency.dir="$deps/host-sdk" \
+    -cp "$scratch/classes:$deps/host-deps/*:$deps/downloads/android.jar:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar:$deps/downloads/core-1.13.1.jar:$deps/downloads/kotlin-stdlib.jar" \
+    org.junit.runner.JUnitCore org.preferanslab.LocalTableVerification

@@ -1,0 +1,121 @@
+[  1%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[  2%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[  3%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[  4%] Linking CXX static library libupstream.a
+[  4%] Built target upstream
+[  6%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[  7%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[  8%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[  9%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 10%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 12%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[ 13%] Linking CXX static library libpref.a
+[ 13%] Built target pref
+[ 14%] Building CXX object CMakeFiles/preferans-misere.dir/src/misere_study.cpp.o
+[ 16%] Building CXX object CMakeFiles/preferans-lab.dir/src/main.cpp.o
+[ 16%] Building CXX object CMakeFiles/worker-tests.dir/tests/workers.cpp.o
+[ 18%] Linking CXX executable preferans-lab
+[ 19%] Linking CXX executable worker-tests
+[ 19%] Built target worker-tests
+[ 20%] Building CXX object CMakeFiles/optimization-tests.dir/tests/optimization.cpp.o
+[ 20%] Built target preferans-lab
+[ 21%] Building CXX object CMakeFiles/endgame-study.dir/src/endgame_study.cpp.o
+[ 22%] Linking CXX executable optimization-tests
+[ 22%] Built target optimization-tests
+[ 24%] Building CXX object CMakeFiles/policy-study.dir/src/policy_study.cpp.o
+[ 25%] Linking CXX executable preferans-misere
+[ 25%] Built target preferans-misere
+[ 26%] Building CXX object CMakeFiles/policy-tests.dir/tests/policies.cpp.o
+[ 27%] Linking CXX executable endgame-study
+[ 27%] Built target endgame-study
+[ 28%] Building CXX object CMakeFiles/preferans-position.dir/src/position_study.cpp.o
+[ 30%] Linking CXX executable policy-tests
+[ 30%] Built target policy-tests
+[ 31%] Building CXX object CMakeFiles/competitive-tests.dir/tests/competitive.cpp.o
+[ 32%] Linking CXX executable preferans-position
+[ 33%] Linking CXX executable policy-study
+[ 33%] Built target preferans-position
+[ 34%] Building CXX object CMakeFiles/strategy-audit.dir/tests/strategy_audit.cpp.o
+[ 34%] Built target policy-study
+[ 36%] Building CXX object CMakeFiles/bidding-counterfactual.dir/tests/bidding_counterfactual.cpp.o
+[ 37%] Linking CXX executable competitive-tests
+[ 37%] Built target competitive-tests
+[ 38%] Building CXX object CMakeFiles/pickup-advice-tests.dir/tests/pickup_advice.cpp.o
+[ 39%] Linking CXX executable pickup-advice-tests
+[ 39%] Built target pickup-advice-tests
+[ 40%] Building CXX object CMakeFiles/literature-ak015.dir/tests/literature/kaplun015.cpp.o
+[ 42%] Linking CXX executable strategy-audit
+[ 42%] Built target strategy-audit
+[ 43%] Building CXX object CMakeFiles/literature-ak014.dir/tests/literature/kaplun014.cpp.o
+[ 44%] Linking CXX executable bidding-counterfactual
+[ 45%] Linking CXX executable literature-ak015
+[ 45%] Built target bidding-counterfactual
+[ 46%] Building CXX object CMakeFiles/literature-ak013.dir/tests/literature/kaplun013.cpp.o
+[ 46%] Built target literature-ak015
+[ 48%] Building CXX object CMakeFiles/literature-ak012.dir/tests/literature/kaplun012.cpp.o
+[ 49%] Linking CXX executable literature-ak014
+[ 49%] Built target literature-ak014
+[ 50%] Building CXX object CMakeFiles/literature-ak011.dir/tests/literature/kaplun011.cpp.o
+[ 51%] Linking CXX executable literature-ak012
+[ 53%] Linking CXX executable literature-ak011
+[ 53%] Built target literature-ak012
+[ 54%] Building CXX object CMakeFiles/literature-ak010.dir/tests/literature/kaplun010.cpp.o
+[ 54%] Built target literature-ak011
+[ 55%] Building CXX object CMakeFiles/literature-ak009.dir/tests/literature/kaplun009.cpp.o
+[ 56%] Linking CXX executable literature-ak013
+[ 56%] Built target literature-ak013
+[ 57%] Building CXX object CMakeFiles/literature-ak008.dir/tests/literature/kaplun008.cpp.o
+[ 59%] Linking CXX executable literature-ak010
+[ 59%] Built target literature-ak010
+[ 60%] Building CXX object CMakeFiles/literature-ak007.dir/tests/literature/kaplun007.cpp.o
+[ 61%] Linking CXX executable literature-ak009
+[ 61%] Built target literature-ak009
+[ 62%] Building CXX object CMakeFiles/literature-ak006.dir/tests/literature/kaplun006.cpp.o
+[ 63%] Linking CXX executable literature-ak008
+[ 63%] Built target literature-ak008
+[ 65%] Building CXX object CMakeFiles/literature-ak005.dir/tests/literature/kaplun005.cpp.o
+[ 66%] Linking CXX executable literature-ak006
+[ 66%] Built target literature-ak006
+[ 67%] Building CXX object CMakeFiles/literature-ak004.dir/tests/literature/kaplun004.cpp.o
+[ 68%] Linking CXX executable literature-ak007
+[ 68%] Built target literature-ak007
+[ 69%] Building CXX object CMakeFiles/literature-corpus.dir/tests/literature/corpus.cpp.o
+[ 71%] Linking CXX executable literature-ak005
+[ 71%] Built target literature-ak005
+[ 72%] Building CXX object CMakeFiles/literature-etudes.dir/tests/literature/etudes.cpp.o
+[ 73%] Linking CXX executable literature-ak004
+[ 73%] Built target literature-ak004
+[ 74%] Building CXX object CMakeFiles/literature-gambit.dir/tests/literature/gambit.cpp.o
+[ 75%] Linking CXX executable literature-etudes
+[ 75%] Built target literature-etudes
+[ 77%] Building CXX object CMakeFiles/literature-vienna.dir/tests/literature/vienna.cpp.o
+[ 78%] Linking CXX executable literature-gambit
+[ 78%] Built target literature-gambit
+[ 79%] Building CXX object CMakeFiles/packed-study.dir/src/packed_study.cpp.o
+[ 80%] Linking CXX executable literature-corpus
+[ 80%] Built target literature-corpus
+[ 81%] Building CXX object CMakeFiles/adaptive-study.dir/src/adaptive_study.cpp.o
+[ 83%] Linking CXX executable literature-vienna
+[ 83%] Built target literature-vienna
+[ 84%] Building CXX object CMakeFiles/cache-tests.dir/tests/cache.cpp.o
+[ 85%] Linking CXX executable adaptive-study
+[ 85%] Built target adaptive-study
+[ 86%] Building CXX object CMakeFiles/table-game-tests.dir/tests/table_game.cpp.o
+[ 87%] Linking CXX executable packed-study
+[ 87%] Built target packed-study
+[ 89%] Building CXX object CMakeFiles/misere-exposure-tests.dir/tests/misere_exposure.cpp.o
+[ 90%] Linking CXX executable cache-tests
+[ 90%] Built target cache-tests
+[ 91%] Building CXX object CMakeFiles/training-tests.dir/tests/training.cpp.o
+[ 92%] Linking CXX executable misere-exposure-tests
+[ 93%] Linking CXX executable training-tests
+[ 93%] Built target misere-exposure-tests
+[ 95%] Building CXX object CMakeFiles/misere-fixtures.dir/tests/misere_fixtures.cpp.o
+[ 96%] Linking CXX executable table-game-tests
+[ 96%] Built target training-tests
+[ 97%] Building CXX object CMakeFiles/pref-tests.dir/tests/tests.cpp.o
+[ 97%] Built target table-game-tests
+[ 98%] Linking CXX executable pref-tests
+[ 98%] Built target pref-tests
+[100%] Linking CXX executable misere-fixtures
+[100%] Built target misere-fixtures
