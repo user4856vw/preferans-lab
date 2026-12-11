@@ -2,6 +2,7 @@
 # Keep independent exit statuses and reports. The emulator action launches
 # this script in one shell, rather than one subshell per YAML script line.
 set -u
+export PREFERANS_CENTRAL_ENDPOINT="$(cat ui-proof/central-endpoint.txt)" || exit 1
 sha256sum -c ui-proof/prebuilt-apk.sha256 || exit 1
 mkdir -p ui-proof test-evidence/resources test-evidence/gameplay test-evidence/diagnostics
 adb shell rm -rf /data/local/tmp/preferans-ui-proof

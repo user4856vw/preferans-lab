@@ -119,6 +119,8 @@ jobs:
             verified-assets/endgames/*.bin
             benchmark.json
   android:
+    # The signed UI workflow owns Android compilation and unit tests on this branch.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/integration/consolidated-rc1'
     needs: [endgame-assets, headless]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
