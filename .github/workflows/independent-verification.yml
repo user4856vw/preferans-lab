@@ -1,0 +1,59 @@
+name: Independent 0.4.4c verification
+on:
+  push:
+    branches: [review/0.4.4c-independent-ci]
+    paths: ['.github/workflows/independent-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 376cb8a499c7b4cfe8e57b5033797df25bd55b37
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Provenance and standalone regressions
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence-independent
+          git rev-parse HEAD HEAD^{tree} | tee evidence-independent/revision.txt
+          test "$(git rev-parse HEAD)" = "376cb8a499c7b4cfe8e57b5033797df25bd55b37"
+          git status --porcelain
+          java -version
+          g++ --version
+          (cd tests/host-verification && sha256sum -c originals.sha256)
+          bash tools/test-equivalent-cards.sh | tee evidence-independent/equivalence.log
+          python3 -m unittest discover -s tests -p test_release_guard.py
+      - name: Native and host verification
+        run: |
+          set -euxo pipefail
+          export HOST_VERIFICATION_WORK_DIR="$RUNNER_TEMP/host-verification"
+          export HOST_VERIFICATION_JAVA="$JAVA_HOME/bin/java"
+          w="$HOST_VERIFICATION_WORK_DIR"
+          mkdir -p "$w"
+          cmake -S . -B "$w/native" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$w/native" --parallel 3
+          ctest --test-dir "$w/native" --output-on-failure -j 3 | tee evidence-independent/ctest.log
+          bash tests/host-verification/prepare-dependencies.sh
+          g++ -std=c++20 -O3 -fPIC -shared -pthread -DCONSOLE -DFINAL_RELEASE -I src -I vendor/solver -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux" src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp "$w/native/libpref.a" "$w/native/libupstream.a" -o "$w/libpreferans_jni.so"
+          bash tests/host-verification/compile-java.sh
+          cmp "$w/generated/org/preferanslab/R.java" tests/host-verification/generated/org/preferanslab/R.java
+          cmp "$w/generated/org/preferanslab/BuildConfig.java" tests/host-verification/generated/org/preferanslab/BuildConfig.java
+          bash tests/host-verification/run-host.sh | tee evidence-independent/host.log
+          java -cp "$w/classes:$w/downloads/junit-4.13.2.jar:$w/downloads/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest org.preferanslab.WorkerLimitsTest
+          unzip -p "$w/downloads/aapt2.jar" aapt2 > "$w/aapt2"
+          chmod +x "$w/aapt2"
+          "$w/aapt2" compile --dir app/src/main/res -o "$w/resources.zip"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-verification-evidence
+          path: evidence-independent/
+          retention-days: 7
