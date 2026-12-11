@@ -1,0 +1,33 @@
+package org.preferanslab;
+
+import java.util.Random;
+
+/** Standalone regression test; no Android runtime required. */
+public final class EquivalentCardsTest {
+    static long mask(int... cards) {
+        long m=0; for(int c:cards)m|=1L<<c; return m;
+    }
+    static void check(boolean ok) { if(!ok)throw new AssertionError(); }
+    public static void main(String[] args) {
+        long pair=mask(1,3);
+        check(EquivalentCards.eligible(mask(0,1,2),mask(0,1,2),0,0));
+        check(!EquivalentCards.eligible(pair,pair,0,0));
+        check(EquivalentCards.eligible(pair,pair,mask(2),0));
+        check(!EquivalentCards.eligible(pair,pair,0,mask(2)));
+        check(!EquivalentCards.eligible(mask(7,8),mask(7,8),0,0));
+        check(!EquivalentCards.eligible(mask(1),mask(1),0,0));
+        check(!EquivalentCards.eligible(pair,mask(1),mask(2),0));
+        check(EquivalentCards.eligible(mask(29,31),mask(29,31),mask(30),0));
+        Random a=new Random(42),b=new Random(42);
+        int count=0;
+        for(int i=0;i<10000;i++){
+            int c=EquivalentCards.choose(pair,pair,mask(2),0,a);
+            check(c==1||c==3);
+            check(c==EquivalentCards.choose(pair,pair,mask(2),0,b));
+            if(c==1)count++;
+        }
+        check(count>4700&&count<5300);
+        check(EquivalentCards.choose(pair,pair,0,0,a)==-1);
+        System.out.println("EquivalentCards regression PASS");
+    }
+}
