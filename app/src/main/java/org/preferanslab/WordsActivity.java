@@ -55,7 +55,7 @@ public final class WordsActivity extends Activity {
         defaults.put("opponent","Соперник");
         defaults.put("opponent_turn","Ход соперника");
         defaults.put("play_table","Игровой стол");
-        defaults.put("preview_note","0.4.2 · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке.");
+        defaults.put("preview_note",HomeActivity.PREVIEW_NOTE);
         defaults.put("recommended","Рекомендуемый ход");
         defaults.put("research","Исследовательская консоль");
         defaults.put("samples","раскладов");

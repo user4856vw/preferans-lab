@@ -20,7 +20,7 @@ final class TableHeader extends LinearLayout {
     static final int NAV_TEXT_SP=14,HEADING_TEXT_SP=14,MIN_TARGET_DP=44;
     static final int NARROW_LANDSCAPE_DP=510;
     final LinearLayout tableBar,toolRow,combined;
-    final Button home,play,train;
+    final Button home,play,train,hint;
     final TextView heading;
     boolean stacked;
 
@@ -51,7 +51,8 @@ final class TableHeader extends LinearLayout {
         heading.setGravity(Gravity.CENTER);heading.setSingleLine(false);
         heading.setMaxLines(Integer.MAX_VALUE);heading.setEllipsize(null);
         heading.setPadding(dp(4),dp(2),dp(4),dp(2));heading.setMinHeight(dp(24));
-        addTool(iconButton(ToolbarGlyph.WIZARD,tr("hint_title","Подсказка"),hint));
+        this.hint=iconButton(ToolbarGlyph.WIZARD,tr("hint_title","Подсказка"),hint);
+        addTool(this.hint);
         addTool(iconButton(ToolbarGlyph.SCORE,tr("pool_table","Пуля · гора · висты"),score));
         addTool(iconButton(ToolbarGlyph.STATS,tr("stats","Статистика"),stats));
         addTool(iconButton(ToolbarGlyph.SHARE,tr("share","Поделиться"),share));

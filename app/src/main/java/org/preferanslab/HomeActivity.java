@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.*;
 public final class HomeActivity extends Activity {
+    static final String PREVIEW_NOTE=BuildConfig.VERSION_NAME+" · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке.";
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     String tr(String k,String d){return getSharedPreferences("words",0).getString(k,d);}
     void add(LinearLayout l,String text,Runnable action){
@@ -25,7 +26,7 @@ public final class HomeActivity extends Activity {
                 tr("practice_open","Открытые карты · точный расчёт"),
                 tr("practice_extra","Дополнительные упражнения (переходный режим)"),
                 tr("auto_home","Автоматические эксперименты")},(d,i)->{
-                if(i<2)startActivity(new Intent(this,TableActivity.class).putExtra("competitive",false).putExtra("full_open_training",i==1));
+                if(i<2)startActivity(new Intent(this,TableActivity.class).putExtra("competitive",false).putExtra(TableActivity.OPEN_TRAINING,i==1));
                 else startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",i==3));
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
@@ -59,6 +60,6 @@ public final class HomeActivity extends Activity {
                 if(i==0)startActivityForResult(new Intent(this,WordsActivity.class),1);
                 else startActivity(new Intent(this,AboutActivity.class));
             }).setNegativeButton(tr("cancel","Отмена"),null).show());
-        TextView note=new TextView(this);note.setText(tr("preview_note","0.4.2 · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке."));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
+        TextView note=new TextView(this);note.setText(tr("preview_note",PREVIEW_NOTE));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
     }
 }

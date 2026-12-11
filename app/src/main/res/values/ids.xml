@@ -6,4 +6,6 @@
     <item type="id" name="settings_speed"/>
     <item type="id" name="settings_surface"/>
     <item type="id" name="settings_build_identity"/>
+    <item type="id" name="settings_auto_advice"/>
+    <item type="id" name="settings_equivalent"/>
 </resources>

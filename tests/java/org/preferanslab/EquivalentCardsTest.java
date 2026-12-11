@@ -14,6 +14,10 @@ public final class EquivalentCardsTest {
         check(!EquivalentCards.eligible(pair,pair,0,0));
         check(EquivalentCards.eligible(pair,pair,mask(2),0));
         check(!EquivalentCards.eligible(pair,pair,0,mask(2)));
+        check(EquivalentCards.eligible(pair,pair|mask(2),0,mask(0)));
+        check(!EquivalentCards.eligible(pair,pair,mask(2),mask(2)));
+        check(!EquivalentCards.eligible(pair,pair,mask(32),0));
+        check(!EquivalentCards.eligible(mask(1,2,4),mask(1,2,4),0,0));
         check(!EquivalentCards.eligible(mask(7,8),mask(7,8),0,0));
         check(!EquivalentCards.eligible(mask(1),mask(1),0,0));
         check(!EquivalentCards.eligible(pair,mask(1),mask(2),0));
@@ -21,13 +25,21 @@ public final class EquivalentCardsTest {
         Random a=new Random(42),b=new Random(42);
         int count=0;
         for(int i=0;i<10000;i++){
-            int c=EquivalentCards.choose(pair,pair,mask(2),0,a);
+            int c=EquivalentCards.choose(pair,pair,mask(2),0,a.nextLong());
             check(c==1||c==3);
-            check(c==EquivalentCards.choose(pair,pair,mask(2),0,b));
+            check(c==EquivalentCards.choose(pair,pair,mask(2),0,b.nextLong()));
             if(c==1)count++;
         }
         check(count>4700&&count<5300);
-        check(EquivalentCards.choose(pair,pair,0,0,a)==-1);
+        int positionCount=0;
+        for(long seed=0;seed<10000;seed++){
+            int card=EquivalentCards.choose(pair,pair,mask(2),mask(0),seed);
+            check(card==1||card==3);
+            check(card==EquivalentCards.choose(pair,pair,mask(2),mask(0),seed));
+            if(card==1)positionCount++;
+        }
+        check(positionCount>4700&&positionCount<5300);
+        check(EquivalentCards.choose(pair,pair,0,0,a.nextLong())==-1);
         System.out.println("EquivalentCards regression PASS");
     }
 }

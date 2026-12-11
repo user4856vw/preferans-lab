@@ -243,8 +243,8 @@ Result Search::advance(unsigned n,const std::function<bool()>& cancelled){
     }
     return out;
 }
-ContractChoice choose_contract(Request request,unsigned worlds){
-    Search search(request);auto result=search.advance(worlds);ContractChoice best;
+ContractChoice recommend_contract(const Request& request,const Result& result){
+    ContractChoice best;
     for(const auto& row:result.rows)for(int b=0;b<=c::last_bid;++b)if((request.allowed&bit(b))&&row.mode==c::mode(b)){
         int success=0,total=0;
         for(int k=0;k<=10;++k){total+=k*row.histogram[k];if(b==c::misere_bid?k==0:k>=c::level(b))success+=row.histogram[k];}
@@ -254,5 +254,9 @@ ContractChoice choose_contract(Request request,unsigned worlds){
         if(best.bid<0||key>old)best={b,row.discard,success,merit};
     }
     check(best.bid>=0,"no legal sampled contract");return best;
+}
+ContractChoice choose_contract(Request request,unsigned worlds){
+    Search search(request);
+    return recommend_contract(request,search.advance(worlds));
 }
 }

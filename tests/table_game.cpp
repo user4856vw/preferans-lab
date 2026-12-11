@@ -1,5 +1,6 @@
 #include "table_game.hpp"
 #include "training.hpp"
+#include "competitive.hpp"
 #include <iostream>
 using namespace pref;
 void check(bool b){if(!b)throw std::runtime_error("table regression");}
@@ -28,5 +29,21 @@ int main(){
         }
         auto end=table_replay(table_contract(d,mode,d.talon),d.talon,path);check(path.size()==30&&end.tricks[0]+end.tricks[1]+end.tricks[2]==10&&end.last.size()==3);
     }
+    // A seat-zero defender must see only their own holding in closed play.
+    // Open training with the same auction can use the actual opponent deal.
+    auto deal=table_deal(42,0);
+    auto live=competitive::contract(deal,1,0,deal.talon);
+    auto alternate=live;
+    std::swap(alternate.hand[1],alternate.hand[2]);
+    auto first=table_replay(live,deal.talon,{});
+    auto other=table_replay(alternate,deal.talon,{});
+    auto closed=table_information(first,deal.talon,false);
+    auto closedAlternate=table_information(other,deal.talon,false);
+    check(closed.observer==0&&closed.declarer==1&&closed.unseen==closedAlternate.unseen&&
+        closed.own==closedAlternate.own&&closed.forbidden==closedAlternate.forbidden&&closed.remaining==closedAlternate.remaining);
+    auto exact=PreparedSampler(open_training_information(first,deal.talon));
+    auto exactAlternate=PreparedSampler(open_training_information(other,deal.talon));
+    check(exact.world_count()==1&&exact.at(0).hand==live.hand);
+    check(exactAlternate.world_count()==1&&exactAlternate.at(0).hand==alternate.hand);
     std::cout<<"Table contract, discard, replay and information tests passed\n";
 }

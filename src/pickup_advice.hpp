@@ -28,6 +28,7 @@ struct Result {
     std::vector<Row> rows;
     bool operator==(const Result&) const=default;
 };
+ContractChoice recommend_contract(const Request&,const Result&);
 // Monotonic, cumulative, uniform common-world samples. 8 is the initial
 // provisional look; subsequent fixed looks reuse the same solved cells.
 // Cancellation is checked between DD calls, not inside the solver.

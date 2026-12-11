@@ -1,6 +1,6 @@
 package org.preferanslab;
 
-import java.util.Random;
+import java.util.SplittableRandom;
 
 /** Public-information-only equivalence of legal cards in manual play. */
 final class EquivalentCards {
@@ -16,9 +16,10 @@ final class EquivalentCards {
         long interval = ((1L << (last - first + 1)) - 1) << first;
         return (interval & current) == 0 && (interval & ~(own | completed)) == 0;
     }
-    static int choose(long legal, long own, long completed, long current, Random random) {
+    static int choose(long legal, long own, long completed, long current, long analysisSeed) {
         if (!eligible(legal, own, completed, current)) return -1;
-        int index = random.nextInt(Long.bitCount(legal));
+        long positionSeed = analysisSeed ^ (own << 32) ^ Long.rotateLeft(completed, 13) ^ current;
+        int index = new SplittableRandom(positionSeed).nextInt(Long.bitCount(legal));
         while (index-- > 0) legal &= legal - 1;
         return Long.numberOfTrailingZeros(legal);
     }

@@ -12,6 +12,7 @@ import org.json.*;
 import java.util.*;
 import java.security.SecureRandom;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class TableActivity extends Activity {
     static {System.loadLibrary("preferans_jni");}
@@ -47,6 +48,7 @@ public final class TableActivity extends Activity {
     final PickupAdvisor pickup=new PickupAdvisor(this);
     static native String profileState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain);
     static native String profileStateVersioned(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain,boolean modernPolicy);
+    static native String openTrainingAuctionState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,int action,int profile,int streak,int[] mountain);
     static String competitiveState(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action){
         return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
     }
@@ -56,8 +58,9 @@ public final class TableActivity extends Activity {
     int[] initialMountain=new int[3];
     String profileName(){return new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")}[profile];}
     String sessionName(){return profile==0?SESSION:SESSION+"_"+profile;}
+    static final String OPEN_TRAINING="full_open_training";
     boolean competitive=true,practiceAuction=false,fullOpenTraining=false;
-    boolean openTraining(){return !competitive&&!practiceAuction&&fullOpenTraining;}
+    boolean openTraining(){return !competitive&&fullOpenTraining;}
     boolean auctionMode(){return competitive||practiceAuction;}
     int declared=-1,dealNumber=0,sideWidth=208;
     final ArrayList<Integer> auction=new ArrayList<>(),defence=new ArrayList<>();
@@ -92,15 +95,16 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
+    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
-        detail.setText(SuitGlyph.text((auto&&autoAdviceMode==1?tr("recommended","Рекомендуемый ход")+": "+cardName(adviceCard):adviceText)+(paused&&usedReplay?"\n\n"+tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"")));
+        detail.setText(SuitGlyph.text(adviceText+(paused&&usedReplay?"\n\n"+tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"")));
     }
     void rememberAdvice(int card,String message){
         if(!humanDecision()||card<0||card>=32||(model.optLong("legal")&(1L<<card))==0)throw new IllegalStateException("illegal or stale recommendation");
-        adviceKey=decisionKey();adviceCard=card;adviceText=message;presentAdvice();
+        adviceKey=decisionKey();adviceCard=card;adviceText=message;
+        if(!auto)presentAdvice();
         logSimpleAdvice("card",card,message);
     }
     boolean autoForced=true, autoEquivalent=false;
@@ -108,13 +112,12 @@ public final class TableActivity extends Activity {
         if(auto||!autoEquivalent||!humanDecision())return -1;
         long completed=0,current=0;int boundary=path.size()/3*3;
         for(int i=0;i<path.size();i++){if(i<boundary)completed|=1L<<path.get(i);else current|=1L<<path.get(i);}
-        return EquivalentCards.choose(model.optLong("legal"),model.optLong("own"),completed,current,new Random(analysis^decisionKey().hashCode()));
-    }
-    void executeManualAutomaticMove(){
-        if(auto||busy||paused||!foreground||!sessionReady||hold)return;
-        if(autoForced&&forcedHumanMove()){executeForcedHumanMove();return;}
-        int c=equivalentManualCard();if(c<0)return;
-        logSimpleAdvice("automatic-equivalent",c,"Same-suit public rank equivalence; eligible="+Long.toUnsignedString(model.optLong("legal"))+"; seeded uniform selection");append(c);
+        // The declarer knows their discard. Only the exposed talon cards
+        // are known out of play in raspas.
+        if(declarer()==0)completed|=discard;
+        if(raspas())completed|=model.optLong("talon");
+        long own=model.optLong("own");
+        return EquivalentCards.choose(model.optLong("legal"),own,completed,current,analysis);
     }
     boolean forcedHumanMove(){
         return humanDecision()&&Long.bitCount(model.optLong("legal"))==1;
@@ -125,21 +128,32 @@ public final class TableActivity extends Activity {
         logSimpleAdvice("automatic-forced",card,"Exactly one legal card; no strategic choice or solver call.");
         append(card);
     }
+    String forcedMessage(int card){
+        return tr("forced_move","Обязательный ход")+": "+cardName(card);
+    }
+    String forcedExplanation(){
+        return tr("forced_move_note","По правилам это единственная допустимая карта. Выбора нет; расчёт не требуется.");
+    }
     boolean forcedAdvice(){
         long legal=model.optLong("legal");
         if(!humanDecision()||Long.bitCount(legal)!=1)return false;
         int card=Long.numberOfTrailingZeros(legal);
-        rememberAdvice(card,tr("forced_move","Обязательный ход")+": "+cardName(card)+"\n"+tr("forced_move_note","По правилам это единственная допустимая карта. Выбора нет; расчёт не требуется."));
+        rememberAdvice(card,forcedMessage(card)+"\n"+forcedExplanation());
         return true;
     }
-    int autoAdviceMode=2;
-    boolean adviceWanted(){return auto?autoAdviceMode!=0:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
+    static final int ADVICE_OFF=0,ADVICE_ACTION=1,ADVICE_FULL=2;
+    static final String AUTO_ADVICE_MODE="auto_advice_mode";
+    int autoAdviceMode=ADVICE_FULL;
+    void readAutoAdvicePreference(SharedPreferences prefs){
+        autoAdviceMode=Math.max(ADVICE_OFF,Math.min(ADVICE_FULL,prefs.getInt(AUTO_ADVICE_MODE,ADVICE_FULL)));
+    }
+    boolean adviceWanted(){return auto?autoAdviceMode!=ADVICE_OFF:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
     void refreshAdvice(){
         pickup.refresh();
-        if(!foreground||!sessionReady||model==null||!adviceWanted()||pickup.applicable())return;
+        if(!foreground||!sessionReady||model==null||auto||!adviceWanted()||pickup.applicable())return;
         if(!humanDecision()){
             if(playing()&&!done())detail.setText(hold?tr("hold","Взятка завершена"):tr("hint_wait_turn","Ожидаем вашего хода. Подсказка обновится автоматически."));
-            if(!busy&&!auto&&!done()&&auctionMode()&&(phase()==0||phase()==4)&&next()==0)showAuctionAdvice();
+            if(!busy&&!done()&&auctionMode()&&(phase()==0||phase()==4)&&next()==0)showAuctionAdvice();
             return;
         }
         if(currentAdvice()){presentAdvice();return;}
@@ -147,7 +161,7 @@ public final class TableActivity extends Activity {
         detail.setText(tr("thinking","Расчёт хода…"));
         if(!busy)compute(1);
     }
-    JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail;Board board;Button hintButton,autoButton,backButton,nextButton;
+    JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail,trainingHelp,hintTrainingHelp;Board board;Button unpinAnalysis,backButton,nextButton;
     String[] suits={"♠","♥","♦","♣"};String[] ranks={"Т","К","Д","В","10","9","8","7"};
     String tr(String key,String fallback){return getSharedPreferences("words",0).getString(key,fallback);}
     int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
@@ -309,22 +323,33 @@ public final class TableActivity extends Activity {
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
     void applyPanelPreference(boolean value){
-        pinAnalysis=value;side.setVisibility(value?View.VISIBLE:View.GONE);side.requestLayout();
+        pinAnalysis=value;updateAnalysisPanel();
         getSharedPreferences("table",0).edit().putBoolean("pin_analysis",value).apply();
         if(value)schedule();else pickup.refresh();
     }
+    void updateAnalysisPanel(){
+        boolean showAuto=auto&&autoAdviceMode!=ADVICE_OFF;
+        // Keep the stop control reachable while the recommendation is visible.
+        side.setVisibility(pinAnalysis||showAuto?View.VISIBLE:View.GONE);
+        unpinAnalysis.setVisibility(showAuto?View.INVISIBLE:View.VISIBLE);
+        tableHeader.hint.setEnabled(!auto);
+    }
     void showHint(){
-        if(hintDialog!=null&&hintDialog.isShowing())return;
+        if(auto||hintDialog!=null&&hintDialog.isShowing())return;
         LinearLayout l=vertical();l.setBackgroundColor(NAVY);l.setPadding(dp(16),dp(10),dp(16),dp(12));
         hintDetail=label("",15,IVORY);hintDetail.setText(SuitGlyph.text(detail.getText().toString()));l.addView(hintDetail);
-        boolean auctionAdvice=auctionMode()&&(phase()==0||phase()==4)&&next()==0;
-        if(!playing()&&!auctionAdvice&&!done()&&!pickup.applicable())l.addView(label(tr("hint_play_only","Расчёт подсказки доступен при розыгрыше или вашем слове в торговле."),13,MUTED));
+        if(!competitive){
+            hintTrainingHelp=label(trainingInstructions(),13,MUTED);
+            l.addView(hintTrainingHelp);
+        }else if(turn()!=null&&!playing()&&next()!=0){
+            l.addView(label(tr("hint_play_only","Расчёт подсказки доступен при розыгрыше или вашем слове в торговле."),13,MUTED));
+        }
         pickup.dialogApply=pickup.applyButton();l.addView(pickup.dialogApply,0);
         CheckBox pin=new CheckBox(this);pin.setText(tr("pin_analysis","Закрепить панель анализа"));pin.setTextColor(IVORY);pin.setChecked(pinAnalysis);
         pin.setOnCheckedChangeListener((v,checked)->applyPanelPreference(checked));l.addView(pin);
         ScrollView scroll=new ScrollView(this);scroll.addView(l);
         AlertDialog d=new AlertDialog.Builder(this).setTitle(tr("hint_title","Подсказка")).setView(scroll).setPositiveButton(tr("close","Закрыть"),null).create();
-        hintDialog=d;d.setOnDismissListener(x->{if(hintDialog==d){hintDialog=null;hintDetail=null;pickup.dialogApply=null;pickup.refresh();}});
+        hintDialog=d;d.setOnDismissListener(x->{if(hintDialog==d){hintDialog=null;hintDetail=null;hintTrainingHelp=null;pickup.dialogApply=null;pickup.refresh();}});
         d.show();schedule();
     }
     void showAuctionAdvice(){
@@ -332,16 +357,37 @@ public final class TableActivity extends Activity {
             int advice=read(1).optInt("recommendation",-2);
             if(!allowed(advice))throw new IllegalStateException("illegal bidding advice");
             String choice=phase()==4?(advice==1?tr("whist","Вист"):tr("pass","Пас")):bidName(advice);
-            detail.setText(tr("bid_recommended","Рекомендуемая заявка")+": "+choice+"\n\n"+tr("bid_heuristic","Предварительная эвристика по собственной руке; не оценка вероятности и не оптимальная стратегия."));
+            detail.setText(tr("bid_recommended","Рекомендуемая заявка")+": "+choice+"\n\n"+bidExplanation());
             logSimpleAdvice(phase()==4?"whist":"auction",advice,detail.getText().toString());
             usedHint=true;saveSession();
         }catch(Exception e){detail.setText(tr("error","Ошибка")+": "+e.getMessage());}
     }
     void startPracticeAuction(boolean allPass){
-        if(competitive||practiceAuction||openTraining()||mode>=0||busy)return;
+        if(competitive||practiceAuction||mode>=0||busy||auto)return;
         practiceAuction=true;auction.clear();defence.clear();declared=-1;selected=discard=0;
         if(allPass){auction.add(-1);auction.add(-1);auction.add(-1);}
         load();
+    }
+    String trainingInstructions(){
+        String cards=openTraining()
+            ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
+            :tr("training_closed_help","Закрытые карты. Чужие карты открываются по правилам контракта.");
+        String action;
+        if(done())action=tr("training_review_help","Посмотрите итог и расклад. Для новой тренировки начните следующую раздачу.");
+        else if(selecting())action=tr("training_discard_help","Возьмите прикуп, выберите две карты и подтвердите снос. Подсказка учитывает выбранные карты.");
+        else if(auctionMode()&&phase()==0)action=next()==0
+            ?tr("training_bid_help","Сделайте допустимую заявку или скажите «Пас». Если все пасуют, начнётся распасовка.")
+            :tr("training_wait_bid_help","Дождитесь своего слова. В торговле можно сделать заявку или сказать «Пас».");
+        else if(auctionMode()&&phase()==3)action=tr("training_declare_help","Закажите контракт не ниже выигранной заявки. Подтверждённый снос уже учтён.");
+        else if(auctionMode()&&phase()==4)action=next()==0
+            ?tr("training_whist_help","Выберите «Вист» или «Пас на висте».")
+            :tr("training_wait_whist_help","Дождитесь решения вистующих.");
+        else if(raspas())action=tr("training_raspas_help","Распасовка. Старайтесь брать меньше взяток. Если прикуп задаёт масть, ходите в неё при наличии.");
+        else if(playing())action=(mode==5?tr("training_misere_help","На мизере разыгрывающий старается не брать взяток."):
+            tr("training_play_help","Разыгрывающий старается выполнить контракт, защита — помешать."))+" "+
+            (openTraining()?tr("training_exact_help","Подсказка хода использует открытый расклад."):tr("training_sampled_help","Подсказка хода учитывает доступные игроку карты и историю."));
+        else action=tr("training_setup_help","Выберите, как начать эту учебную раздачу.");
+        return cards+"\n"+action;
     }
     // Measure against the actual parent allocation, including insets and
     // pinned analysis. Never force a minimum width that overflows the hand.
@@ -451,7 +497,7 @@ public final class TableActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         competitive=getIntent().getBooleanExtra("competitive",true);
-        fullOpenTraining=!competitive&&getIntent().getBooleanExtra("full_open_training",false);
+        fullOpenTraining=!competitive&&getIntent().getBooleanExtra(OPEN_TRAINING,false);
         profile=Math.max(0,Math.min(2,getIntent().getIntExtra("profile",0)));
         getWindow().getDecorView();
         if(Build.VERSION.SDK_INT>=30){
@@ -498,19 +544,22 @@ public final class TableActivity extends Activity {
         LinearLayout panelHeader=new LinearLayout(this);panelHeader.setGravity(Gravity.CENTER_VERTICAL);side.addView(panelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
         TextView title=label(tr("kibitzer","Подсказчик"),16,GOLD);title.setTypeface(Typeface.SERIF,Typeface.BOLD);panelHeader.addView(title,new LinearLayout.LayoutParams(0,-1,1));
         title.setGravity(Gravity.CENTER_VERTICAL);title.setAutoSizeTextTypeUniformWithConfiguration(11,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        Button unpin=button("×",()->applyPanelPreference(false));unpin.setContentDescription(tr("unpin_analysis","Открепить панель анализа"));unpin.setTooltipText(tr("unpin_analysis","Открепить панель анализа"));unpin.setTextSize(23);panelHeader.addView(unpin,new LinearLayout.LayoutParams(dp(44),-1));
+        unpinAnalysis=button("×",()->applyPanelPreference(false));unpinAnalysis.setContentDescription(tr("unpin_analysis","Открепить панель анализа"));unpinAnalysis.setTooltipText(tr("unpin_analysis","Открепить панель анализа"));unpinAnalysis.setTextSize(23);panelHeader.addView(unpinAnalysis,new LinearLayout.LayoutParams(dp(44),-1));
         if(competitive){
             scorePreview=label("",12,MUTED);scorePreview.setGravity(Gravity.CENTER);side.addView(scorePreview);
         }
         ScrollView scroll=new ScrollView(this);info=vertical();scroll.addView(info);side.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         detail=label("",13,IVORY);info.addView(detail);
+        if(!competitive){
+            trainingHelp=label("",13,MUTED);trainingHelp.setPadding(0,dp(8),0,0);info.addView(trainingHelp);
+        }
         pickup.panelApply=pickup.applyButton();info.addView(pickup.panelApply,0);
         detail.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             public void onTextChanged(CharSequence s,int start,int before,int count){if(hintDetail!=null)hintDetail.setText(SuitGlyph.text(s.toString()));}
             public void afterTextChanged(android.text.Editable e){}
         });
-        side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
+        updateAnalysisPanel();
         applyResponsiveLayout();
         if(!competitive||!restoreSession())fresh(false);
     }
@@ -519,9 +568,9 @@ public final class TableActivity extends Activity {
         modernBotPolicy=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         autoEquivalent=getSharedPreferences("table",0).getBoolean("auto_equivalent",false);
-        autoAdviceMode=Math.max(0,Math.min(2,getSharedPreferences("table",0).getInt("auto_advice_mode",2)));
+        readAutoAdvicePreference(getSharedPreferences("table",0));
         revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
-        epoch++;busy=false;auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;else if(competitive&&dealNumber==0)leader=rng.nextInt(3);
+        cancelDecisions();auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;else if(competitive&&dealNumber==0)leader=rng.nextInt(3);
         if(rotate&&model!=null&&done()){
             if(raspas())streak=Math.min(2,streak+1);
             else if(mode!=5&&model.optJSONObject("settlement")!=null&&model.optJSONObject("settlement").optJSONArray("pool").optInt(declarer())>0)streak=0;
@@ -542,14 +591,17 @@ public final class TableActivity extends Activity {
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
-    JSONObject read(int action)throws Exception{return new JSONObject(auctionMode()?profileStateVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),samples,open,action,profile,streak,initialMountain,modernBotPolicy):
-        openTraining()?openTrainingState(seed,analysis,leader,mode,discard,moves(),samples,action):state(seed,analysis,leader,mode,discard,moves(),samples,open,action));}
+    JSONObject read(int action)throws JSONException{return new PositionInput(this).read(action,null);}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
     boolean selecting(){return auctionMode()?phase()==1:mode>=0&&!playing();}
-    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;auction.add(b);load();}
-    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;defence.add(b);load();}
+    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;paused=false;auction.add(b);load();}
+    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;paused=false;defence.add(b);load();}
+    void declareContract(int bid){
+        if(!auctionMode()||busy||auto||next()!=0||phase()!=3||!allowed(bid))return;
+        paused=false;declared=bid;load();
+    }
     static final String SESSION="competitive_session";
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
@@ -684,7 +736,8 @@ public final class TableActivity extends Activity {
     }
     void render(){
         if(model==null)return;
-        heading.setText((competitive?profileName()+" · ":openTraining()?tr("practice_open_short","Открытые карты")+" · ":"")+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
+        String context=competitive?profileName():openTraining()?tr("practice_open_short","Открытые карты"):tr("practice_closed_short","Закрытые карты");
+        heading.setText(context+" · "+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
         desiredActions.clear();
         long own=model.optLong("own");long legal=model.optLong("legal");
         boolean selecting=selecting();boolean turn=playing()&&!done()&&next()==0&&!hold;
@@ -705,10 +758,11 @@ public final class TableActivity extends Activity {
         }else if(auctionMode()&&phase()==3){
             status.setText(tr("declare","Закажите игру"));
             detail.setText(tr("minimum_bid","Не ниже")+": "+bidName(model.optInt("bid"))+"\n"+tr("discard","Снос")+": "+names(discard));
-            if(!auto)addButton("declare_contract",tr("declare_contract","Заказать контракт"),this::chooseContract);
+            if(!busy&&!auto)addButton("declare_contract",tr("declare_contract","Заказать контракт"),this::chooseContract);
         }else if(auctionMode()&&phase()==4){
             status.setText(next()==0?tr("your_defence","Вист или пас?"):player(next())+" · "+tr("defence","Защита"));
-            detail.setText(player(declarer())+" · "+tr("declarer","Разыгрывающий")+"\n"+tr("closed_whist","Вист втемную"));
+            detail.setText(player(declarer())+" · "+tr("declarer","Разыгрывающий")+
+                (openTraining()?"":"\n"+tr("closed_whist","Вист втемную")));
             if(next()==0&&!busy&&!auto){addButton("whist",tr("whist","Вист"),()->whist(1));addButton("whist_pass",tr("whist_pass","Пас на висте"),()->whist(0));}
         }else if(competitive&&done()){
             recordCompetitive();auto=false;busy=false;hold=false;
@@ -725,17 +779,14 @@ public final class TableActivity extends Activity {
             addButton("history",tr("history","История ходов"),this::history);
         }else if(!competitive&&!practiceAuction&&mode<0){
             status.setText(tr("practice_choose_prompt","Выберите режим тренировки."));
-            detail.setText(openTraining()?tr("practice_open_detail","Открытые карты: выберите контракт и снос. При розыгрыше точный расчёт для всех сторон; подсказка по сносу пока выборочная. Для обычной торговли вернитесь к закрытой тренировке."):
-                tr("practice_choose_detail","Выбрать контракт — игра без торговли, вы разыгрывающий.\nТорговля — обычный аукцион.\nПас / Распасовка — тренировка распасовки без торговли."));
+            detail.setText(tr("practice_choose_detail","Выбрать контракт — игра без торговли, вы разыгрывающий.\nТорговля — обычный аукцион.\nПас / Распасовка — тренировка распасовки без торговли."));
             addButton("choose_button",tr("choose_button","Выбрать контракт"),this::chooseContract);
-            if(!openTraining()){
-                addButton("auction",tr("auction","Торговля"),()->startPracticeAuction(false));
-                addButton("practice_pass",tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));
-            }
+            addButton("auction",tr("auction","Торговля"),()->startPracticeAuction(false));
+            addButton("practice_pass",tr("practice_pass","Пас / Распасовка"),()->startPracticeAuction(true));
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
-            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
+            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){paused=false;discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
         }else{
             if(done()){
                 int n=model.optJSONArray("tricks").optInt(0);
@@ -752,24 +803,23 @@ public final class TableActivity extends Activity {
                 detail.setText(tr("deal_result","Результат раздачи")+"\n"+status.getText());
                 addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));
             }else{
+                detail.setText(paused&&usedReplay?tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"");
                 status.setText(busy?tr("thinking","Расчёт хода…"):hold?tr("trick_winner","Взятка")+": "+player(model.optInt("lastWinner",0)):next()==0?tr("your_turn","Ваш ход"):tr("opponent_turn","Ход соперника"));
                 if(hold&&!auto)addButton("continue",tr("continue","Продолжить"),()->{hold=false;render();schedule();});
-                if(!competitive){
-                    autoButton=actionButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),()->{
-                        boolean start=!auto;epoch++;handler.removeCallbacksAndMessages(null);busy=false;hold=false;
-                        auto=start;paused=!start;if(start)usedAuto=true;render();schedule();
-                    });autoButton.setEnabled(true);addAction(autoButton);
-                }
             }
             renderReplayActions();
             addButton("history",tr("history","История ходов"),this::history);
         }
-        if(competitive&&!done()){
-            addButton("competitive_auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleCompetitiveAuto);
-            if(paused&&!auto&&!playing())addButton("competitive_resume",tr("resume","Продолжить"),()->{paused=false;render();schedule();});
+        if(turn()!=null){
+            addButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleAuto);
+            if(paused&&!auto&&!playing())addButton("resume_preparation",tr("resume","Продолжить"),()->{paused=false;render();schedule();});
         }
         finishActions();
         updateReview();
+        updateAnalysisPanel();
+        if(trainingHelp!=null)trainingHelp.setText(trainingInstructions());
+        if(hintTrainingHelp!=null)hintTrainingHelp.setText(trainingInstructions());
+        if(currentAutoDecision()&&adviceWanted())presentAutoDecision();
         pickup.refresh();
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
@@ -796,7 +846,7 @@ public final class TableActivity extends Activity {
         scroll.setVerticalScrollBarEnabled(true);scroll.setScrollbarFadingEnabled(false);scroll.addView(l);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("choose","Выбор контракта"))
             .setView(scroll).setNegativeButton(tr("cancel","Отмена"),null).create();
-        Button misere=contractCell(tr("misere","Мизер"),0xff29384b,()->{dialog.dismiss();if(auctionMode()){if(phase()==0)say(15);else if(phase()==3&&allowed(15)){declared=15;load();}}else{level=6;mode=5;load();}});
+        Button misere=contractCell(tr("misere","Мизер"),0xff29384b,()->{dialog.dismiss();if(auctionMode()){if(phase()==0)say(15);else declareContract(15);}else{level=6;mode=5;load();}});
         if(auctionMode()){misere.setEnabled(allowed(15));misere.setAlpha(allowed(15)?1f:.38f);}
         for(int n=6;n<=10;n++){
             LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);
@@ -806,7 +856,7 @@ public final class TableActivity extends Activity {
                 final int contractMode=suit;
                 String name=n+" "+(suit==4?tr("nt_short","БК"):suits[suit]);
                 int bid=bidRank(tricks,contractMode);
-                Button b=contractCell(name,suit==4?0xff29384b:ink(suit*8),()->{dialog.dismiss();if(auctionMode()){if(phase()==0)say(bid);else if(phase()==3&&allowed(bid)){declared=bid;load();}}else{level=tricks;mode=contractMode;load();}});
+                Button b=contractCell(name,suit==4?0xff29384b:ink(suit*8),()->{dialog.dismiss();if(auctionMode()){if(phase()==0)say(bid);else declareContract(bid);}else{level=tricks;mode=contractMode;load();}});
                 if(auctionMode()){b.setEnabled(allowed(bid));b.setAlpha(allowed(bid)?1f:.38f);}
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,height);
                 lp.setMargins(margin,margin,margin,margin);row.addView(b,lp);
@@ -827,165 +877,396 @@ public final class TableActivity extends Activity {
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
             // A new human move after rewinding explicitly resumes normal play.
-            if(paused&&!competitive){paused=false;epoch++;handler.removeCallbacksAndMessages(null);}
+            if(paused){paused=false;cancelDecisions();}
             append(c);
         }
     }
-    void append(int c){
-        if(done())return;
-        String prefix=path.toString();path.add(c);detail.setText("");
-        try{JSONObject nextModel=read(0);branches.computeIfAbsent(prefix,k->new LinkedHashSet<>()).add(c);model=nextModel;syncModel();hold=path.size()%3==0&&!done()&&!paused;render();saveSession();
-            if(hold){if(adviceWanted())refreshAdvice();int e=epoch;handler.postDelayed(()->{if(e==epoch&&hold&&!paused){hold=false;render();schedule();}},auto?autoTrickDelay():trickDelay);}
-            else schedule();
-        }catch(Exception e){path.remove(path.size()-1);auto=false;busy=false;status.setText(e.toString());}
+    private enum Turn { BID, DISCARD, DECLARE, WHIST, CARD }
+
+    private Turn turn(){
+        if(model==null||done())return null;
+        if(selecting())return Turn.DISCARD;
+        if(playing())return Turn.CARD;
+        if(!auctionMode())return null;
+        switch(phase()){
+            case 0:return Turn.BID;
+            case 3:return Turn.DECLARE;
+            case 4:return Turn.WHIST;
+            default:return null;
+        }
     }
-    void toggleCompetitiveAuto(){
-        if(!competitive||!sessionReady||model==null||done())return;
-        if(auto){setCompetitiveAuto(false);return;}
+
+    private static final class Decision {
+        final Turn turn;
+        final int choice;
+        final long pair;
+        final JSONObject evidence;
+        Decision(Turn turn,int choice,long pair,JSONObject evidence){
+            this.turn=turn;this.choice=choice;this.pair=pair;this.evidence=evidence;
+        }
+    }
+
+    // Snapshot the input on the UI thread, then validate the candidate state
+    // through the normal replay entry point before publishing a move.
+    private static final class PositionInput {
+        final long seed,analysis,discard;
+        final int leader,mode,samples,declared,profile,streak;
+        final int[] auction,defence,path,mountain;
+        final boolean withAuction,fullOpen,openMisere,modernPolicy;
+        PositionInput(TableActivity table){
+            seed=table.seed;analysis=table.analysis;discard=table.discard;
+            leader=table.leader;mode=table.mode;samples=table.samples;declared=table.declared;
+            profile=table.profile;streak=table.streak;mountain=table.initialMountain.clone();
+            auction=table.ints(table.auction);defence=table.ints(table.defence);path=table.moves();
+            withAuction=table.auctionMode();fullOpen=table.openTraining();
+            openMisere=table.open;modernPolicy=table.modernBotPolicy;
+        }
+        private static int[] plus(int[] values,int choice){
+            int[] next=Arrays.copyOf(values,values.length+1);
+            next[values.length]=choice;
+            return next;
+        }
+        JSONObject read(int action,Decision decision)throws JSONException{
+            long dead=discard;int bid=declared;
+            int[] bids=auction,whists=defence,history=path;
+            if(decision!=null)switch(decision.turn){
+                case BID:bids=plus(bids,decision.choice);break;
+                case DISCARD:dead=decision.pair;break;
+                case DECLARE:bid=decision.choice;break;
+                case WHIST:whists=plus(whists,decision.choice);break;
+                case CARD:history=plus(history,decision.choice);break;
+            }
+            if(withAuction){
+                return new JSONObject(fullOpen
+                    ?openTrainingAuctionState(seed,analysis,leader,bids,dead,bid,whists,history,samples,action,profile,streak,mountain)
+                    :profileStateVersioned(seed,analysis,leader,bids,dead,bid,whists,history,samples,openMisere,action,profile,streak,mountain,modernPolicy));
+            }
+            return new JSONObject(fullOpen
+                ?openTrainingState(seed,analysis,leader,mode,dead,history,samples,action)
+                :state(seed,analysis,leader,mode,dead,history,samples,openMisere,action));
+        }
+    }
+
+    private static final class DecisionResult {
+        final Decision decision;
+        final JSONObject nextModel;
+        DecisionResult(Decision decision,JSONObject nextModel){
+            this.decision=decision;this.nextModel=nextModel;
+        }
+    }
+
+    private Decision autoDecision;
+    private String autoDecisionKey="";
+    private Future<?> decisionWork;
+    private AtomicBoolean decisionCancellation;
+
+    private void cancelDecisions(){
+        epoch++;handler.removeCallbacksAndMessages(null);
+        if(decisionCancellation!=null)decisionCancellation.set(true);
+        if(decisionWork!=null)decisionWork.cancel(false);
+        decisionWork=null;decisionCancellation=null;
+        autoDecision=null;autoDecisionKey="";busy=false;
+        pickup.invalidate();
+    }
+
+    void append(int card){
+        if(!playing()||done())return;
+        Decision decision=new Decision(Turn.CARD,card,0,null);
+        try{commitDecision(decision,new PositionInput(this).read(0,decision));}
+        catch(Exception e){decisionFailed(e);}
+    }
+
+    private void commitDecision(Decision decision,JSONObject nextModel){
+        boolean continuePickup=auto&&decision.turn==Turn.DISCARD&&auctionMode();
+        autoDecision=null;autoDecisionKey="";
+        switch(decision.turn){
+            case BID:auction.add(decision.choice);break;
+            case DISCARD:discard=decision.pair;selected=0;break;
+            case DECLARE:declared=decision.choice;break;
+            case WHIST:defence.add(decision.choice);break;
+            case CARD:
+                if(auto&&forcedHumanMove())logSimpleAdvice("automatic-forced",decision.choice,"Exactly one legal card; no strategic choice or solver call.");
+                branches.computeIfAbsent(path.toString(),k->new LinkedHashSet<>()).add(decision.choice);
+                path.add(decision.choice);break;
+        }
+        model=nextModel;syncModel();
+        if(continuePickup){
+            // Carry the evaluated bid forward with the same discard and
+            // evidence. A narrower second search can produce a different bid.
+            installAutoDecision(new Decision(Turn.DECLARE,decision.choice,decision.pair,decision.evidence));
+        }
+        hold=decision.turn==Turn.CARD&&path.size()%3==0&&!done()&&!paused;
+        render();saveSession();
+        if(hold){
+            refreshAdvice();
+            int generation=epoch;
+            handler.postDelayed(()->{
+                if(generation!=epoch||!hold||!foreground||paused||isFinishing())return;
+                hold=false;render();schedule();
+            },auto?autoTrickDelay():trickDelay);
+        }else schedule();
+    }
+
+    void toggleAuto(){
+        if(!sessionReady||turn()==null)return;
+        if(auto||!competitive){setAuto(!auto);return;}
         new AlertDialog.Builder(this).setTitle(tr("auto","Авто"))
             .setMessage(tr("competitive_auto_note","Автоматически сыграть текущую раздачу по обычным правилам. Запись войдёт в текущую пулю и будет отмечена как авто, даже если вы продолжите вручную."))
             .setNegativeButton(tr("cancel","Отмена"),null)
-            .setPositiveButton(tr("auto","Авто"),(d,w)->setCompetitiveAuto(true)).show();
+            .setPositiveButton(tr("auto","Авто"),(d,w)->setAuto(true)).show();
     }
-    void setCompetitiveAuto(boolean start){
-        if(!competitive||!sessionReady||model==null||done())return;
-        epoch++;handler.removeCallbacksAndMessages(null);pickup.invalidate();
-        busy=false;hold=false;paused=false;auto=start;
-        if(start){usedAuto=true;selected=0;}
+
+    void setAuto(boolean start){
+        if(!foreground||!sessionReady||turn()==null||auto==start)return;
+        cancelDecisions();hold=false;paused=!start;auto=start;
+        if(start){
+            if(hintDialog!=null)hintDialog.dismiss();
+            usedAuto=true;
+        }
         render();saveSession();schedule();
     }
+
     boolean autoResourcePaused(){
         if(!auto||!LabApplication.resources.read().pauseAuto())return false;
-        auto=false;paused=true;busy=false;render();
+        setAuto(false);
         String warning=tr("resource_pause","Авто приостановлено: перегрев или нехватка памяти. Продолжите после восстановления ресурсов.");
         detail.setText(warning);status.setText(tr("resource_pause_short","Авто приостановлено · нагрузка"));
-        Toast.makeText(this,warning,Toast.LENGTH_LONG).show();saveSession();return true;
+        Toast.makeText(this,warning,Toast.LENGTH_LONG).show();return true;
     }
-    // Same actor-local pickup selector as the opponent policy. The UI only
-    // receives a choice for seat zero, and applies both values atomically.
-    void computeCompetitivePickup(){
-        if(!competitive||!auto||busy||done()||(phase()!=1&&phase()!=3)||next()!=0||autoResourcePaused())return;
-        final int e=epoch,ph=phase(),ld=leader,pr=profile,st=streak,n=samples;
-        final long ds=seed,as=analysis,dd=discard;
-        final int[] ab=ints(auction),df=ints(defence),hist=moves(),heap=initialMountain.clone();
-        final int dc=declared;final boolean op=open,modern=modernBotPolicy;
-        final String key=decisionKey();busy=true;render();
-        worker.submit(()->{
-            JSONObject result=null;String error=null;
-            try{result=new JSONObject(profileStateVersioned(ds,as,ld,ab,dd,dc,df,hist,n,op,2,pr,st,heap,modern));}
-            catch(Exception x){error=x.toString();}
-            final JSONObject r=result;final String failure=error;
-            runOnUiThread(()->{
-                if(isDestroyed()||!foreground||e!=epoch||!auto||!key.equals(decisionKey()))return;
-                busy=false;
-                try{
-                    if(failure!=null)throw new IllegalStateException(failure);
-                    long dead=r.getLong("autoDiscard");int bid=r.getInt("autoBid");
-                    if(Long.bitCount(dead)!=2||bid<0||bid>25||
-                       (ph==1&&(dead&~model.optLong("own"))!=0)||
-                       (ph==3&&(dead!=discard||!allowed(bid))))throw new IllegalStateException("illegal auto pickup");
-                    // Validate the completed transaction before changing UI
-                    // history, and never publish a half-committed declaration.
-                    JSONObject nextModel=new JSONObject(profileStateVersioned(ds,as,ld,ab,dead,bid,df,hist,n,op,0,pr,st,heap,modern));
-                    discard=dead;declared=bid;selected=0;model=nextModel;syncModel();render();saveSession();schedule();
-                }catch(Exception x){auto=false;paused=true;render();status.setText(x.toString());saveSession();}
-            });
-        });
+
+    private boolean atPosition(int generation,String key){
+        return generation==epoch&&foreground&&sessionReady&&!isDestroyed()&&!isFinishing()&&key.equals(decisionKey());
     }
+
+    private void postAtPosition(int delay,Runnable action){
+        int generation=epoch;String key=decisionKey();
+        handler.postDelayed(()->{if(atPosition(generation,key)&&!paused)action.run();},delay);
+    }
+
+    private boolean settingsShowing(){return settingsDialog!=null&&settingsDialog.isShowing();}
+
     void schedule(){
-        if(!foreground||!sessionReady||model==null)return;
-        // Only one pending automatic action may be scheduled per position.
-        // Do not cancel the separate completed-trick hold callback.
+        if(!foreground||!sessionReady||model==null||isDestroyed()||isFinishing())return;
         if(!hold)handler.removeCallbacksAndMessages(null);
-        refreshAdvice();
-        if(auctionMode()&&(phase()==0||phase()==4)){
-            if(!busy&&!paused&&(next()!=0||competitive&&auto)){
-                int e=epoch,ph=phase(),n=auction.size()+defence.size();
-                handler.postDelayed(()->{if(e==epoch&&!isDestroyed()&&foreground&&!busy&&!paused&&phase()==ph&&(next()!=0||competitive&&auto)&&n==auction.size()+defence.size()){
-                    if(autoResourcePaused())return;
-                    try{int b=read(2).optInt("recommendation",-2);if(!allowed(b))throw new IllegalStateException("illegal bot action");
-                        if(auto&&next()==0&&autoAdviceMode!=0){
-                            String choice=ph==4?(b==1?tr("whist","Вист"):tr("pass","Пас")):bidName(b);
-                            String message=tr("bid_recommended","Рекомендуемая заявка")+": "+choice+(autoAdviceMode==2?"\nЭвристика по собственной руке; не оптимальная стратегия.":"");
-                            detail.setText(message);logSimpleAdvice(ph==4?"auto-whist":"auto-auction",b,message);
-                            final String key=decisionKey();final int visibility=autoAdviceMode;
-                            handler.postDelayed(()->{if(e==epoch&&auto&&foreground&&!paused&&!busy&&visibility==autoAdviceMode&&key.equals(decisionKey())&&allowed(b)){if(ph==0)auction.add(b);else defence.add(b);load();}},autoStepDelay());
-                        }else{if(ph==0)auction.add(b);else defence.add(b);load();}}
-                    catch(Exception ex){auto=false;paused=true;render();status.setText(ex.toString());}
-                }},competitive&&auto?autoStepDelay():380);
-            }return;
-        }
-        if(competitive&&auto&&(phase()==1||phase()==3)&&!busy&&!paused){
-            int e=epoch;handler.postDelayed(()->{if(e==epoch&&foreground)computeCompetitivePickup();},autoStepDelay());return;
-        }
-        if(!playing()||done()||busy||paused||hold)return;
-        if(!auto&&next()==0){
-            if((!(autoForced&&forcedHumanMove())&&equivalentManualCard()<0)||(settingsDialog!=null&&settingsDialog.isShowing()))return;
-            final int e=epoch;final String key=decisionKey();
-            // The same delay as a manual-mode opponent move; preserve the
-            // completed-trick hold above. Check the exact position again.
-            handler.postDelayed(()->{
-                if(e==epoch&&key.equals(decisionKey())&&!auto&&!busy&&!paused&&!hold&&
-                    (settingsDialog==null||!settingsDialog.isShowing()))executeManualAutomaticMove();
-            },250);
+        if(settingsShowing())return;
+        int equivalent=busy||paused?-1:equivalentManualCard();
+        if(equivalent>=0){
+            if(adviceWanted())detail.setText(SuitGlyph.text(tr("recommended","Рекомендуемый ход")+": "+cardName(equivalent)+"\n"+
+                tr("equivalent_move_note","Допустимые карты равноценны по известным картам. Выбор равновероятный.")));
+            postAtPosition(250,()->{
+                if(auto||!autoEquivalent||busy||hold||settingsShowing())return;
+                logSimpleAdvice("automatic-equivalent",equivalent,"Same-suit public rank equivalence; eligible="+
+                    Long.toUnsignedString(model.optLong("legal"))+"; seeded uniform selection");
+                append(equivalent);
+            });
             return;
         }
-        int e=epoch;final String key=decisionKey();
-        handler.postDelayed(()->{if(e==epoch&&key.equals(decisionKey())&&foreground&&!busy&&!paused&&!hold&&!done()&&(auto||next()!=0))compute(2);},auto?autoStepDelay():250);
+        refreshAdvice();
+        Turn step=turn();
+        if(step==null||busy||paused||hold)return;
+        if(auto){
+            postAtPosition(autoStepDelay(),()->{
+                if(!auto||busy||settingsShowing()||autoResourcePaused())return;
+                if(currentAutoDecision())executeAutoDecision(autoDecision);
+                else compute(next()==0?1:2);
+            });
+        }else if(next()!=0){
+            postAtPosition(step==Turn.CARD?250:380,()->{if(!busy&&!settingsShowing())compute(2);});
+        }else if(step==Turn.CARD&&autoForced&&forcedHumanMove()){
+            postAtPosition(250,()->{if(!auto&&autoForced&&!settingsShowing())executeForcedHumanMove();});
+        }
     }
-    void compute(int action){
-        if(busy||done()||!playing()||(action==1&&next()!=0))return;
-        if(autoResourcePaused())return;
-        if(action==2&&auto&&forcedHumanMove()&&!paused){if(autoAdviceMode!=0&&!currentAdvice()){forcedAdvice();schedule();return;}executeForcedHumanMove();return;}
-        // A displayed recommendation is the decision autoplay must execute.
-        if(action==2&&auto&&humanDecision()&&currentAdvice()){append(adviceCard);return;}
-        if(action==2&&auto&&humanDecision()&&autoAdviceMode!=0){compute(1);return;}
-        if(action==1&&forcedAdvice()){saveSession();schedule();return;}
-        busy=true;render();final int e=epoch,sz=path.size(),n=samples;final String key=decisionKey();
-        final long ds=seed,as=analysis,dd=discard;final int ld=leader,md=mode;final int[] hist=moves(),ab=ints(auction),df=ints(defence);final int dc=declared,pr=profile,st=streak;final int[] heap=initialMountain.clone();final boolean op=open,useAuction=auctionMode(),modern=modernBotPolicy,fullOpen=openTraining();
-        final DecisionTrace trace=new DecisionTrace(++decisionNumber,action);lastDecision=trace;
-        worker.submit(()->{
-            JSONObject result=null;String err=null;
+
+    private boolean currentAutoDecision(){
+        return auto&&autoDecision!=null&&next()==0&&autoDecision.turn==turn()&&autoDecisionKey.equals(decisionKey());
+    }
+
+    private void checkHumanDecision(Decision decision){
+        if(next()!=0||decision.turn!=turn())throw new IllegalStateException("Decision no longer applies");
+        boolean legal;
+        switch(decision.turn){
+            case CARD:
+                legal=decision.choice>=0&&decision.choice<32&&(model.optLong("legal")&(1L<<decision.choice))!=0;
+                break;
+            case DISCARD:
+                legal=Long.bitCount(decision.pair)==2&&(decision.pair&~model.optLong("own"))==0&&
+                    (decision.pair&selected)==selected&&(!auctionMode()||allowed(decision.choice));
+                break;
+            case DECLARE:
+                legal=decision.pair==discard&&allowed(decision.choice);
+                break;
+            default:
+                legal=allowed(decision.choice);
+        }
+        if(!legal)throw new IllegalStateException("Illegal recommendation");
+    }
+
+    private void installAutoDecision(Decision decision){
+        checkHumanDecision(decision);
+        autoDecision=decision;autoDecisionKey=decisionKey();
+        if(decision.turn==Turn.CARD)acceptCardAdvice(decision);
+        else if(decision.turn==Turn.DISCARD||decision.turn==Turn.DECLARE){
             try{
-                trace.nativeStartedNanos=SystemClock.elapsedRealtimeNanos();
-                String raw;
-                try{
-                    raw=useAuction?profileStateVersioned(ds,as,ld,ab,dd,dc,df,hist,n,op,action,pr,st,heap,modern):
-                         fullOpen?openTrainingState(ds,as,ld,md,dd,hist,n,action):state(ds,as,ld,md,dd,hist,n,op,action);
-                }finally{trace.nativeFinishedNanos=SystemClock.elapsedRealtimeNanos();}
-                result=new JSONObject(raw);
-            }catch(Exception x){err=x.toString();}
-            final JSONObject r=result;final String error=err;
-            runOnUiThread(()->{trace.callbacks++;if(isDestroyed()||e!=epoch||sz!=path.size())return;busy=false;if(!key.equals(decisionKey())){render();schedule();return;}
-                trace.accepted++;
-                if(error!=null){android.util.Log.e("PreferansLab","Native decision failed: "+error);auto=false;paused=true;render();detail.setText(error);return;}
-                int c=r.optInt("recommendation",-1);trace.recommendation=c;if(action==2){if(c<0){auto=false;paused=true;render();return;}append(c);}
-                else{if(!auto)usedHint=true;render();saveSession();StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+(c>=0?cardName(c):"—")+"\n");
-                    int count=r.optInt("analysisCount",0);boolean exact=r.optBoolean("analysisExact",false);
-                    if(count==1&&exact)text.append(tr("one_possible_world","Возможных раскладов: 1")).append(" · ").append(tr("exact_worlds","Все допустимые расклады (точный перебор)")).append("\n\n");
-                    else if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
-                    JSONArray a=r.optJSONArray("analysis");if(a==null)a=new JSONArray();if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")+"\n");for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);text.append(cardName(x.optInt("card"))).append("  ·  ").append(String.format(Locale.ROOT,"%.2f",x.optDouble("mean"))).append(" ").append(tr("expected","вз.")).append(mode==5&&count>0?String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*x.optInt("zero")/count):"").append('\n');}
-                    if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
-                    else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
-                    try{rememberAdvice(c,text.toString());
-                        try{logAdvice("card-estimates",new JSONObject().put("recommendation",c).put("worlds",count).put("exact",exact).put("estimates",a));}
-                        catch(JSONException auditError){android.util.Log.e("PreferansLab","Card audit record failed",auditError);}
-                        saveSession();LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");schedule();}
-                    catch(IllegalStateException ex){auto=false;paused=true;render();detail.setText(ex.getMessage());}
+                logAdvice(decision.turn==Turn.DISCARD?"auto-discard":"auto-declaration",new JSONObject()
+                    .put("recommendedDiscard",decision.pair).put("recommendedBid",decision.choice)
+                    .put("worlds",decision.evidence.getInt("worlds")).put("successes",decision.evidence.getInt("successes")));
+            }catch(JSONException e){android.util.Log.e("PreferansLab","Pickup audit record failed",e);}
+        }else logSimpleAdvice(decision.turn==Turn.BID?"auto-auction":"auto-whist",decision.choice,bidExplanation());
+    }
+
+    private String bidExplanation(){
+        return tr("bid_heuristic","Предварительная эвристика по собственной руке; не оценка вероятности и не оптимальная стратегия.");
+    }
+
+    private void presentAutoDecision(){
+        Decision d=autoDecision;
+        String action,explanation;
+        switch(d.turn){
+            case BID:
+            case WHIST:
+                String choice=d.turn==Turn.WHIST?(d.choice==1?tr("whist","Вист"):tr("pass","Пас")):bidName(d.choice);
+                action=tr("bid_recommended","Рекомендуемая заявка")+": "+choice;
+                explanation=bidExplanation();break;
+            case DISCARD:
+            case DECLARE:
+                action=d.turn==Turn.DISCARD?tr("recommended_discard","Рекомендуемый снос")+": "+names(d.pair).trim()
+                    :tr("recommended_contract","Рекомендуемый контракт")+": "+bidName(d.choice);
+                String contract=d.turn==Turn.DISCARD&&auctionMode()?tr("contract","Контракт")+": "+bidName(d.choice)+"\n":"";
+                explanation=contract+tr("auto_pickup_successes","Выполнений контракта в выборке")+": "+
+                    d.evidence.optInt("successes")+"/"+d.evidence.optInt("worlds")+". "+
+                    tr("auto_pickup_explanation","Выбор по доле выполнений в возможных раскладах.");
+                break;
+            default:
+                action=forcedHumanMove()?forcedMessage(d.choice):tr("recommended","Рекомендуемый ход")+": "+cardName(d.choice);
+                detail.setText(SuitGlyph.text(autoAdviceMode==ADVICE_FULL?adviceText:action));return;
+        }
+        detail.setText(SuitGlyph.text(autoAdviceMode==ADVICE_FULL?action+"\n"+explanation:action));
+    }
+
+    private void executeAutoDecision(Decision decision){
+        try{
+            checkHumanDecision(decision);
+            PositionInput input=new PositionInput(this);
+            runDecision(2,new AtomicBoolean(),()->new DecisionResult(decision,input.read(0,decision)));
+        }catch(Exception e){decisionFailed(e);}
+    }
+
+    void compute(int action){
+        Turn step=turn();
+        if(step==null||busy||hold||!foreground||(action==1&&next()!=0)||autoResourcePaused())return;
+        boolean autoplay=auto;
+        if(action==1&&step==Turn.CARD&&forcedHumanMove()){
+            if(autoplay){
+                installAutoDecision(new Decision(step,Long.numberOfTrailingZeros(model.optLong("legal")),0,null));
+                render();saveSession();schedule();
+            }else if(forcedAdvice()){saveSession();schedule();}
+            return;
+        }
+        try{
+            PositionInput input=new PositionInput(this);
+            PickupAdvisor.Request pickupInput=action==1&&(step==Turn.DISCARD||step==Turn.DECLARE)?pickup.request():null;
+            AtomicBoolean cancel=new AtomicBoolean();
+            runDecision(action,cancel,()->{
+                Decision decision;
+                if(pickupInput!=null){
+                    JSONObject evidence=pickupInput.calculate(cancel);
+                    if(cancel.get())return null;
+                    decision=new Decision(step,evidence.getInt("recommendedBid"),evidence.getLong("recommendedDiscard"),evidence);
+                }else{
+                    JSONObject evidence=input.read(action,null);
+                    decision=new Decision(step,evidence.getInt("recommendation"),0,evidence);
                 }
+                JSONObject nextModel=action==2&&!cancel.get()?input.read(0,decision):null;
+                return new DecisionResult(decision,nextModel);
+            });
+        }catch(Exception e){decisionFailed(e);}
+    }
+
+    private void runDecision(int action,AtomicBoolean cancel,Callable<DecisionResult> calculate){
+        int generation=epoch;
+        String key=decisionKey();
+        boolean autoplay=auto;
+        decisionCancellation=cancel;
+        busy=true;render();
+        DecisionTrace trace=new DecisionTrace(++decisionNumber,action);lastDecision=trace;
+        decisionWork=worker.submit(()->{
+            DecisionResult result=null;Exception failure=null;
+            try{
+                if(cancel.get())return;
+                trace.nativeStartedNanos=SystemClock.elapsedRealtimeNanos();
+                result=calculate.call();
+            }catch(Exception e){failure=e;}
+            finally{trace.nativeFinishedNanos=SystemClock.elapsedRealtimeNanos();}
+            DecisionResult response=result;
+            Exception error=failure;
+            runOnUiThread(()->{
+                trace.callbacks++;
+                if(cancel.get()||decisionCancellation!=cancel)return;
+                decisionWork=null;decisionCancellation=null;busy=false;
+                if(!atPosition(generation,key)||autoplay!=auto){render();schedule();return;}
+                if(autoplay&&autoResourcePaused())return;
+                try{
+                    if(error!=null)throw error;
+                    if(response==null)throw new IllegalStateException("Missing decision");
+                    trace.accepted++;trace.recommendation=response.decision.choice;
+                    if(response.nextModel!=null){
+                        commitDecision(response.decision,response.nextModel);
+                    }else{
+                        if(autoplay)installAutoDecision(response.decision);
+                        else acceptCardAdvice(response.decision);
+                        render();saveSession();schedule();
+                    }
+                }catch(Exception e){decisionFailed(e);}
             });
         });
+    }
+
+    private void acceptCardAdvice(Decision decision){
+        int card=decision.choice;
+        JSONObject r=decision.evidence;
+        if(r==null){
+            rememberAdvice(card,forcedMessage(card)+"\n"+forcedExplanation());
+            return;
+        }
+        int count=r.optInt("analysisCount",0);
+        boolean exact=r.optBoolean("analysisExact",false);
+        StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+cardName(card)+"\n");
+        if(count==1&&exact)text.append(tr("one_possible_world","Возможных раскладов: 1")).append(" · ").append(tr("exact_worlds","Все допустимые расклады (точный перебор)")).append("\n\n");
+        else if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
+        JSONArray estimates=r.optJSONArray("analysis");
+        if(estimates==null)estimates=new JSONArray();
+        if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")).append('\n');
+        for(int i=0;i<estimates.length();i++){
+            JSONObject row=estimates.optJSONObject(i);
+            text.append(cardName(row.optInt("card"))).append("  ·  ")
+                .append(String.format(Locale.ROOT,"%.2f",row.optDouble("mean"))).append(" ").append(tr("expected","вз."));
+            if(mode==5&&count>0)text.append(String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*row.optInt("zero")/count));
+            text.append('\n');
+        }
+        if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
+        else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
+        rememberAdvice(card,text.toString());
+        try{logAdvice("card-estimates",new JSONObject().put("recommendation",card).put("worlds",count).put("exact",exact).put("estimates",estimates));}
+        catch(JSONException e){android.util.Log.e("PreferansLab","Card audit record failed",e);}
+        if(!auto)usedHint=true;
+        LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
+    }
+
+    private void decisionFailed(Exception e){
+        cancelDecisions();auto=false;paused=true;hold=false;
+        android.util.Log.e("PreferansLab","Table decision failed",e);
+        render();detail.setText(e.toString());status.setText(tr("error","Ошибка")+": "+e.getMessage());saveSession();
     }
     void rewind(){
         if(competitive||path.isEmpty())return;
-        usedReplay=true;epoch++;handler.removeCallbacksAndMessages(null);paused=true;hold=false;auto=false;busy=false;
+        usedReplay=true;cancelDecisions();paused=true;hold=false;auto=false;
         path.remove(path.size()-1);detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));load();
     }
     void replayCard(int card){
         if(competitive||busy||auto)return;
         LinkedHashSet<Integer> choices=branches.get(path.toString());
         if(choices==null||!choices.contains(card))return;
-        epoch++;handler.removeCallbacksAndMessages(null);paused=true;hold=false;usedReplay=true;append(card);
+        cancelDecisions();paused=true;hold=false;usedReplay=true;append(card);
         if(!done()&&!adviceWanted())detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));
     }
     void forward(){
@@ -1007,9 +1288,14 @@ public final class TableActivity extends Activity {
         CheckBox forced=new CheckBox(this);
         forced.setText("Автоматически выполнять обязательные ходы");
         forced.setChecked(autoForced);l.addView(forced);
-        CheckBox equivalent=new CheckBox(this);equivalent.setText("Автоматически выбирать случайную карту из равноценных");equivalent.setChecked(autoEquivalent);l.addView(equivalent);
-        l.addView(label("Подсказчик в режиме «Авто»",13,0xff29384b));
-        Spinner autoAdvice=new Spinner(this);autoAdvice.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Не показывать","Показывать рекомендуемое действие","Показывать рекомендацию с обоснованием"}));autoAdvice.setSelection(autoAdviceMode);l.addView(autoAdvice);
+        CheckBox equivalent=new CheckBox(this);equivalent.setId(R.id.settings_equivalent);
+        equivalent.setText(tr("auto_equivalent","Автоматически выбирать случайную карту из равноценных"));equivalent.setChecked(autoEquivalent);l.addView(equivalent);
+        l.addView(label(tr("auto_advice","Подсказчик в режиме «Авто»"),13,0xff29384b));
+        Spinner autoAdvice=new Spinner(this);autoAdvice.setId(R.id.settings_auto_advice);
+        autoAdvice.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{
+            tr("auto_advice_off","Не показывать"),tr("auto_advice_action","Показывать рекомендуемое действие"),
+            tr("auto_advice_full","Показывать рекомендацию с обоснованием")}));
+        autoAdvice.setSelection(autoAdviceMode);l.addView(autoAdvice);
         CheckBox reveal=new CheckBox(this);
         reveal.setText("Показывать расклад без виста (со следующей раздачи)");
         reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
@@ -1041,8 +1327,9 @@ public final class TableActivity extends Activity {
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
             grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
             getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).apply();
-            autoAdviceMode=autoAdvice.getSelectedItemPosition();getSharedPreferences("table",0).edit().putInt("auto_advice_mode",autoAdviceMode).apply();
-            autoForced=forced.isChecked();autoEquivalent=equivalent.isChecked();getSharedPreferences("table",0).edit().putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent).apply();
+            autoAdviceMode=autoAdvice.getSelectedItemPosition();autoForced=forced.isChecked();autoEquivalent=equivalent.isChecked();
+            getSharedPreferences("table",0).edit().putInt(AUTO_ADVICE_MODE,autoAdviceMode)
+                .putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent).apply();
             if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
             android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
             load();
@@ -1058,14 +1345,14 @@ public final class TableActivity extends Activity {
         readCardAppearance(prefs);
         autoForced=prefs.getBoolean("auto_forced",true);
         autoEquivalent=prefs.getBoolean("auto_equivalent",false);
-        autoAdviceMode=Math.max(0,Math.min(2,prefs.getInt("auto_advice_mode",2)));
+        readAutoAdvicePreference(prefs);
         samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);autoSpeed=Math.max(0,Math.min(2,prefs.getInt("auto_speed",1)));
         trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
-        if(side!=null)side.setVisibility(pinAnalysis?View.VISIBLE:View.GONE);
+        if(side!=null)updateAnalysisPanel();
         if(sessionReady&&model!=null)render();schedule();
     }
-    @Override protected void onPause(){foreground=false;pickup.invalidate();epoch++;handler.removeCallbacksAndMessages(null);busy=false;auto=false;hold=false;saveSession();super.onPause();}
-    @Override protected void onDestroy(){pickup.destroy();epoch++;handler.removeCallbacksAndMessages(null);if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}if(settingsDialog!=null){settingsDialog.dismiss();settingsDialog=null;}worker.shutdownNow();super.onDestroy();}
+    @Override protected void onPause(){foreground=false;cancelDecisions();paused|=auto;auto=false;hold=false;saveSession();super.onPause();}
+    @Override protected void onDestroy(){foreground=false;cancelDecisions();pickup.destroy();if(contractDialog!=null){contractDialog.dismiss();contractDialog=null;}if(hintDialog!=null){hintDialog.dismiss();hintDialog=null;}if(settingsDialog!=null){settingsDialog.dismiss();settingsDialog=null;}worker.shutdownNow();super.onDestroy();}
     void paintCard(Canvas c,RectF r,int card,boolean enabled,boolean chosen){
         Paint p=new Paint(3);p.setColor(card<0?0xff253b5b:IVORY);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(chosen?3:1));p.setColor(chosen?GOLD:card<0?GOLD:0xff9d927f);c.drawRoundRect(r,dp(5),dp(5),p);p.setStyle(Paint.Style.FILL);
         if(card<0){p.setColor(0xff8292ad);p.setStrokeWidth(dp(1));for(int i=1;i<4;i++)c.drawLine(r.left+r.width()*i/4,r.top+dp(4),r.right-r.width()*i/4,r.bottom-dp(4),p);return;}

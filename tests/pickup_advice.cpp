@@ -35,6 +35,17 @@ int main(){
     for(unsigned i=0;i<p.rows.size();++i)
         for(unsigned j=0;j<=10;++j)require(q.rows[i].histogram[j]>=p.rows[i].histogram[j],"prefix lost");
     pickup::Search b(r);require(q==b.advance(2),"cumulative vs direct");
+    // Advice and execution get their choice from the very rows shown to the player.
+    auto recommendation=pickup::recommend_contract(r,q);
+    auto bot=pickup::choose_contract(r,2);
+    require(recommendation.bid==bot.bid&&recommendation.discard==bot.discard&&
+        recommendation.successes==bot.successes&&recommendation.merit==bot.merit,"advisor/bot policy divergence");
+    auto row=std::find_if(q.rows.begin(),q.rows.end(),[&](const pickup::Row& candidate){
+        return candidate.discard==recommendation.discard&&candidate.mode==c::mode(recommendation.bid);
+    });
+    require(row!=q.rows.end(),"recommended pair and denomination were not evaluated together");
+    require(std::accumulate(row->histogram.begin()+c::level(recommendation.bid),row->histogram.end(),0u)==
+        unsigned(recommendation.successes),"recommendation does not match displayed evidence");
     // All possible legal contract floors, including ten NT, and the
     // fixed-choice path; no assumption that all five modes remain legal.
     for(int floor:{0,5,14,16,24,25}){
@@ -44,7 +55,9 @@ int main(){
         for(auto& row:x.rows)require(row.discard==fixed,"confirmed discard changed");
     }
     pickup::Request partial{twelve,bit(5),bit(25),1,123};
-    pickup::Search s(partial);verify(partial,s.advance(1),1,11);
+    pickup::Search s(partial);auto partialResult=s.advance(1);verify(partial,partialResult,1,11);
+    auto requiredChoice=pickup::recommend_contract(partial,partialResult);
+    require(requiredChoice.bid==25&&(requiredChoice.discard&partial.required)==partial.required,"partial discard not honored");
     pickup::Request misere{twelve,0,bit(c::misere_bid),0,17};
     pickup::Search m(misere);verify(misere,m.advance(1),1,66);
     // Compare fixed-discard histogram to independently constructed common

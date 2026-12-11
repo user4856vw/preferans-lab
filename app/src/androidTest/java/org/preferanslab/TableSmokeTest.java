@@ -2054,6 +2054,259 @@ public class TableSmokeTest {
         JSONObject saved=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(saved.getBoolean("autoUsed"));assertTrue(saved.getBoolean("recorded"));
     }
+    private void prepareAutoPickup(TableActivity t){
+        t.seed=2026120603L;t.analysis=123;t.leader=0;t.paused=true;t.hold=false;
+        t.auction.clear();t.auction.addAll(Arrays.asList(0,-1,-1));
+        t.defence.clear();t.path.clear();t.discard=t.selected=0;t.declared=-1;
+        t.adviceLog=new JSONArray();t.load();
+        assertEquals(1,t.phase());
+        t.selected=Long.lowestOneBit(t.model.optLong("own"));
+        t.render();
+    }
+
+    private JSONObject loggedChoice(TableActivity t,String kind){
+        for(int i=0;i<t.adviceLog.length();i++){
+            JSONObject row=t.adviceLog.optJSONObject(i);
+            if(kind.equals(row.optString("kind")))return row.optJSONObject("payload");
+        }
+        throw new AssertionError("Missing "+kind+" decision");
+    }
+
+    @Test public void autoPickupAndDeclarationAcrossAdviceModes()throws Exception{
+        android.app.Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();
+        Context context=instrumentation.getTargetContext();
+        SharedPreferences settings=context.getSharedPreferences("table",0);
+        context.getSharedPreferences("words",0).edit().clear().commit();
+        context.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        settings.edit().clear().putInt("samples",8).putInt("auto_speed",2).commit();
+        Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        launchHome(launch);
+        text("Игровой стол").click();text("Сочи").click();text("Авто");
+        instrumentation.runOnMainSync(()->assertEquals(TableActivity.ADVICE_FULL,activeTable().autoAdviceMode));
+
+        long expectedPair=0;int expectedBid=-1;
+        for(int visibility:new int[]{TableActivity.ADVICE_FULL,TableActivity.ADVICE_ACTION,TableActivity.ADVICE_OFF}){
+            Map<Integer,String> shown=new HashMap<>();
+            long[] pair={0},required={0};int[] bid={-1};
+            android.text.TextWatcher[] observer={null};
+            instrumentation.runOnMainSync(()->{
+                TableActivity t=activeTable();prepareAutoPickup(t);
+                t.settings();
+                android.widget.Spinner choices=t.settingsDialog.findViewById(R.id.settings_auto_advice);
+                choices.setSelection(visibility);
+                t.settingsDialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            });
+            instrumentation.runOnMainSync(()->{
+                TableActivity t=activeTable();
+                assertEquals(visibility,settings.getInt(TableActivity.AUTO_ADVICE_MODE,-1));
+                assertEquals(visibility,t.autoAdviceMode);
+                required[0]=t.selected;
+                observer[0]=new android.text.TextWatcher(){
+                    public void beforeTextChanged(CharSequence value,int start,int count,int after){}
+                    public void onTextChanged(CharSequence value,int start,int before,int count){
+                        String message=value.toString();
+                        if(t.auto&&(message.startsWith("Рекомендуемый снос")||message.startsWith("Рекомендуемый контракт"))){
+                            assertEquals(View.VISIBLE,t.side.getVisibility());
+                            shown.put(t.phase(),message);
+                        }
+                    }
+                    public void afterTextChanged(android.text.Editable value){}
+                };
+                t.detail.addTextChangedListener(observer[0]);
+                t.setAuto(true);
+            });
+            long deadline=android.os.SystemClock.elapsedRealtime()+30000;
+            while(bid[0]<0&&android.os.SystemClock.elapsedRealtime()<deadline){
+                instrumentation.runOnMainSync(()->{
+                    TableActivity t=activeTable();
+                    if(t.declared<0)return;
+                    assertTrue(t.auto);
+                    t.detail.removeTextChangedListener(observer[0]);
+                    assertTrue(t.actionCache.get("auto").performClick());
+                    assertFalse(t.auto);assertTrue(t.paused);
+                    pair[0]=t.discard;bid[0]=t.declared;
+                    JSONObject discard=loggedChoice(t,"auto-discard");
+                    JSONObject declaration=loggedChoice(t,"auto-declaration");
+                    assertEquals(pair[0],discard.optLong("recommendedDiscard"));
+                    assertEquals(pair[0],declaration.optLong("recommendedDiscard"));
+                    assertEquals(bid[0],discard.optInt("recommendedBid"));
+                    assertEquals(bid[0],declaration.optInt("recommendedBid"));
+                    assertEquals(required[0],required[0]&pair[0]);
+                    if(visibility==TableActivity.ADVICE_OFF){
+                        assertTrue(shown.isEmpty());
+                        assertEquals(View.GONE,t.side.getVisibility());
+                    }else{
+                        assertEquals(2,shown.size());
+                        assertTrue(shown.get(1).contains(t.names(pair[0]).trim()));
+                        assertTrue(shown.get(3).contains(t.bidName(bid[0])));
+                        assertEquals(visibility==TableActivity.ADVICE_FULL,shown.get(1).contains("Выполнений контракта в выборке"));
+                        assertEquals(visibility==TableActivity.ADVICE_FULL,shown.get(3).contains("Выполнений контракта в выборке"));
+                    }
+                });
+                if(bid[0]<0)Thread.sleep(25);
+            }
+            assertTrue("Autoplay did not declare",bid[0]>=0);
+            if(visibility==TableActivity.ADVICE_FULL){expectedPair=pair[0];expectedBid=bid[0];}
+            else{assertEquals(expectedPair,pair[0]);assertEquals(expectedBid,bid[0]);}
+        }
+        text("‹ Меню").click();text("Игровой стол").click();text("Сочи").click();
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(TableActivity.ADVICE_OFF,t.autoAdviceMode);
+            assertFalse(t.auto);
+        });
+    }
+
+    @Test public void stoppingAutoInvalidatesQueuedPickupAndDelayedDeclaration()throws Exception{
+        android.app.Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();
+        Context context=instrumentation.getTargetContext();
+        context.getSharedPreferences("words",0).edit().clear().commit();
+        context.getSharedPreferences("table",0).edit().clear().putInt("samples",8).commit();
+        context.getSharedPreferences(TableActivity.SESSION,0).edit().clear().commit();
+        Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        launchHome(launch);
+        text("Игровой стол").click();text("Сочи").click();text("Авто");
+        TableActivity[] table={null};
+        instrumentation.runOnMainSync(()->{table[0]=activeTable();prepareAutoPickup(table[0]);});
+        java.util.concurrent.CountDownLatch release=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.Future<?> gate=table[0].worker.submit(()->{
+            try{release.await(15,java.util.concurrent.TimeUnit.SECONDS);}
+            catch(InterruptedException e){Thread.currentThread().interrupt();}
+        });
+        TableActivity.DecisionTrace[] trace={null};
+        try{
+            instrumentation.runOnMainSync(()->{
+                TableActivity t=table[0];t.setAuto(true);t.compute(1);
+                assertTrue(t.busy);trace[0]=t.lastDecision;
+                assertTrue(t.actionCache.get("auto").performClick());
+                assertFalse(t.busy);assertFalse(t.auto);assertTrue(t.paused);
+                assertEquals(1,t.phase());assertEquals(0,t.discard);assertEquals(-1,t.declared);
+            });
+        }finally{release.countDown();}
+        gate.get(5,java.util.concurrent.TimeUnit.SECONDS);
+        table[0].worker.submit(()->{}).get(5,java.util.concurrent.TimeUnit.SECONDS);
+        instrumentation.waitForIdleSync();
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=table[0];assertEquals(1,t.phase());assertEquals(0,t.discard);assertEquals(-1,t.declared);
+            assertEquals(0,trace[0].accepted);assertEquals(0,trace[0].nativeStartedNanos);
+            assertEquals(0,t.adviceLog.length());
+        });
+        java.util.concurrent.CountDownLatch stopped=new java.util.concurrent.CountDownLatch(1);
+        long[] confirmed={0};
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=table[0];
+            t.detail.addTextChangedListener(new android.text.TextWatcher(){
+                boolean queued;
+                public void beforeTextChanged(CharSequence value,int start,int count,int after){}
+                public void onTextChanged(CharSequence value,int start,int before,int count){
+                    if(queued||!t.auto||t.phase()!=3||!value.toString().startsWith("Рекомендуемый контракт"))return;
+                    queued=true;
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{
+                        assertEquals(-1,t.declared);confirmed[0]=t.discard;
+                        assertTrue(t.actionCache.get("auto").performClick());stopped.countDown();
+                    });
+                }
+                public void afterTextChanged(android.text.Editable value){}
+            });
+            t.setAuto(true);
+        });
+        assertTrue("No cancellable declaration was shown",stopped.await(30,java.util.concurrent.TimeUnit.SECONDS));
+        Thread.sleep(1000);
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=table[0];assertTrue(t.paused);assertFalse(t.auto);assertFalse(t.busy);
+            assertEquals(3,t.phase());assertEquals(confirmed[0],t.discard);assertEquals(-1,t.declared);
+        });
+    }
+
+    @Test public void openTrainingAuctionPassAndDirectContract()throws Exception{
+        android.app.Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();
+        Context context=instrumentation.getTargetContext();
+        context.getSharedPreferences("words",0).edit().clear().commit();
+        context.getSharedPreferences("table",0).edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
+        Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        launchHome(launch);
+        text("Учебный стол").click();text("Открытые карты · точный расчёт").click();text("Торговля").click();
+        text("Пас").click();
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.openTraining());assertTrue(t.auctionMode());
+            assertEquals(Integer.valueOf(-1),t.auction.get(0));
+            assertFalse(t.model.optJSONArray("hands").isNull(1));
+            assertFalse(t.model.optJSONArray("hands").isNull(2));
+        });
+        text("‹ Меню").click();text("Учебный стол").click();text("Открытые карты · точный расчёт").click();
+        text("Пас / Распасовка").click();
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.openTraining());assertTrue(t.raspas());assertTrue(t.playing());
+            assertEquals(Arrays.asList(-1,-1,-1),t.auction);assertFalse(t.model.optJSONArray("hands").isNull(1));
+            assertTrue(t.trainingHelp.getText().toString().contains("Старайтесь брать меньше взяток"));
+        });
+        text("‹ Меню").click();text("Учебный стол").click();text("Открытые карты · точный расчёт").click();
+        text("Выбрать контракт").click();selectContract("6 ♠");
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertTrue(t.openTraining());assertFalse(t.auctionMode());assertTrue(t.selecting());
+            assertEquals(12,Long.bitCount(t.model.optLong("own")));
+            assertTrue(t.trainingHelp.getText().toString().contains("подтвердите снос"));
+        });
+    }
+
+    @Test public void optionalEquivalentCardUsesTheManualPath()throws Exception{
+        android.app.Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();
+        Context context=instrumentation.getTargetContext();
+        context.getSharedPreferences("words",0).edit().clear().commit();
+        SharedPreferences settings=context.getSharedPreferences("table",0);
+        settings.edit().clear().putBoolean("auto_forced",false).putInt("samples",8).commit();
+        Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        assertNotNull(launch);launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        launchHome(launch);
+        text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();text("Выбрать контракт");
+        long seedFound=0,deadFound=0;
+        int leadFound=-1,expected=-1;
+        for(long seed=2026120900L;leadFound<0&&seed<2026120964L;seed++){
+            long twelve=new JSONObject(TableActivity.state(seed,123,2,4,0,new int[0],8,false,0)).getLong("own");
+            long first=Long.lowestOneBit(twelve),dead=first|Long.lowestOneBit(twelve&~first);
+            for(int lead=0;lead<32;lead++){
+                JSONObject view;
+                try{view=new JSONObject(TableActivity.state(seed,123,2,4,dead,new int[]{lead},8,false,0));}
+                catch(IllegalArgumentException notLegal){continue;}
+                int card=EquivalentCards.choose(view.optLong("legal"),view.optLong("own"),dead,1L<<lead,123);
+                if(card>=0){seedFound=seed;deadFound=dead;leadFound=lead;expected=card;break;}
+            }
+        }
+        assertTrue("No public-equivalence fixture",leadFound>=0);
+        long seed=seedFound,dead=deadFound;
+        int lead=leadFound,card=expected;
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertFalse(t.autoEquivalent);
+            t.seed=seed;t.analysis=123;t.leader=2;t.mode=4;t.open=false;
+            t.discard=dead;t.path.add(lead);t.load();
+            assertTrue(t.humanDecision());assertTrue(Long.bitCount(t.model.optLong("legal"))>=2);
+        });
+        Thread.sleep(650);
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertEquals(Arrays.asList(lead),t.path);
+            t.settings();
+            android.widget.CheckBox equivalent=t.settingsDialog.findViewById(R.id.settings_equivalent);
+            assertFalse(equivalent.isChecked());equivalent.setChecked(true);
+            t.settingsDialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+        });
+        long deadline=android.os.SystemClock.elapsedRealtime()+5000;
+        boolean[] played={false};
+        while(!played[0]&&android.os.SystemClock.elapsedRealtime()<deadline){
+            instrumentation.runOnMainSync(()->{
+                TableActivity t=activeTable();
+                if(t.path.size()<2)return;
+                assertTrue(settings.getBoolean("auto_equivalent",false));
+                assertEquals(card,t.path.get(1).intValue());
+                assertEquals(card,loggedChoice(t,"automatic-equivalent").optInt("recommendation"));
+                assertFalse(t.usedAuto);assertFalse(t.usedHint);played[0]=true;
+            });
+            if(!played[0])Thread.sleep(25);
+        }
+        assertTrue("The manual table did not perform the equivalent move",played[0]);
+    }
+
     @Test public void sixDealPositionRotationAndRestore() throws Exception{
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();

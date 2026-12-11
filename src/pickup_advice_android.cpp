@@ -14,11 +14,15 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_pickupA
         if(!get)return nullptr;
         auto cancelled=[&](){return env->CallBooleanMethod(cancel,get)==JNI_TRUE||env->ExceptionCheck();};
         if(cancelled())return nullptr;
-        pickup::Search search({static_cast<Mask>(twelve),static_cast<Mask>(required),static_cast<Mask>(allowed),leader,static_cast<std::uint64_t>(analysis)});
+        const pickup::Request request{static_cast<Mask>(twelve),static_cast<Mask>(required),static_cast<Mask>(allowed),leader,static_cast<std::uint64_t>(analysis)};
+        pickup::Search search(request);
         auto result=search.advance(samples,cancelled);
         if(cancelled())return nullptr;
+        const auto choice=pickup::recommend_contract(request,result);
         std::ostringstream o;
         o<<"{\"worlds\":"<<result.worlds<<",\"legalDiscards\":"<<result.legal_discards
+         <<",\"recommendedDiscard\":"<<choice.discard<<",\"recommendedBid\":"<<choice.bid
+         <<",\"successes\":"<<choice.successes
          <<",\"candidateKeys\":"<<result.candidate_keys<<",\"ddRequests\":"<<result.dd_requests<<",\"rows\":[";
         bool first=true;
         for(auto& r:result.rows){

@@ -43,6 +43,13 @@ final class PickupAdvisor {
             return twelve==x.twelve&&required==x.required&&allowed==x.allowed&&leader==x.leader&&analysis==x.analysis;
         }
         @Override public int hashCode(){return Objects.hash(twelve,required,allowed,leader,analysis);}
+        JSONObject calculate(AtomicBoolean cancel)throws JSONException{
+            String raw=TableActivity.pickupAdvice(twelve,required,allowed,leader,analysis,INITIAL_WORLDS,cancel);
+            if(cancel.get())return null;
+            JSONObject answer=new JSONObject(raw);
+            validate(this,answer);
+            return answer;
+        }
     }
     boolean applicable(){
         return table.model!=null&&(table.selecting()||
@@ -55,14 +62,7 @@ final class PickupAdvisor {
         long twelve=table.selecting()?own:own|table.discard;
         long allowed=0;
         if(table.auctionMode()){
-            int floor=table.model.optInt("bid",-1);
-            if(floor<0||floor>25)throw new IllegalStateException("Missing auction floor");
-            for(int bid=floor;bid<=25;bid++)if((bid==15)==(floor==15))allowed|=1L<<bid;
-            if(table.phase()==3){
-                long actual=0;
-                for(int bid=0;bid<=25;bid++)if(table.allowed(bid))actual|=1L<<bid;
-                if(actual!=allowed)throw new IllegalStateException("Declaration menu/solver legality mismatch");
-            }
+            for(int bid=0;bid<=25;++bid)if(table.allowed(bid))allowed|=1L<<bid;
         }else allowed=1L<<table.bidRank(table.level,table.mode);
         if(Long.bitCount(twelve)!=12||(required&~twelve)!=0||Long.bitCount(required)>2||allowed==0)
             throw new IllegalStateException("Invalid pickup view");
@@ -93,7 +93,7 @@ final class PickupAdvisor {
         }
     }
     private void buttons(){
-        boolean visible=table.selecting()&&recommended!=0&&result!=null&&shown!=null&&
+        boolean visible=!table.auto&&table.selecting()&&recommended!=0&&result!=null&&shown!=null&&
             shown.equals(request())&&Long.bitCount(table.selected)<2;
         for(Button b:new Button[]{panelApply,dialogApply})if(b!=null){
             b.setVisibility(visible?View.VISIBLE:View.GONE);b.setEnabled(visible);
@@ -107,14 +107,14 @@ final class PickupAdvisor {
         return b;
     }
     void apply(){
-        if(!table.selecting()||table.busy||!ready()||Long.bitCount(recommended)!=2||
+        if(table.auto||!table.selecting()||table.busy||!ready()||Long.bitCount(recommended)!=2||
             (recommended&~table.model.optLong("own"))!=0)return;
         table.selected=recommended;
         // User explicitly chose the pair; no confirm/contract ordering here.
         table.render();table.saveSession();
     }
     void refresh(){
-        if(destroyed||!table.foreground||!table.sessionReady||!table.adviceWanted()||!applicable()){
+        if(destroyed||!table.foreground||!table.sessionReady||table.auto||!table.adviceWanted()||!applicable()){
             if(pending!=null||shown!=null||highlight!=0)invalidate();
             return;
         }
@@ -138,13 +138,11 @@ final class PickupAdvisor {
             submissions++;
             future=worker.submit(()->{
                 JSONObject data=null;String error=null;
-                try{
-                    String raw=TableActivity.pickupAdvice(r.twelve,r.required,r.allowed,r.leader,r.analysis,INITIAL_WORLDS,cancel);
-                    if(!cancel.get())data=new JSONObject(raw);
-                }catch(Exception e){if(!cancel.get())error=e.toString();}
+                try{data=r.calculate(cancel);}
+                catch(Exception e){if(!cancel.get())error=e.toString();}
                 final JSONObject answer=data;final String err=error;
                 ui.post(()->{
-                    if(cancel.get()||destroyed||table.isDestroyed()||!table.foreground||!table.adviceWanted()||
+                    if(cancel.get()||destroyed||table.isDestroyed()||!table.foreground||table.auto||!table.adviceWanted()||
                         cancellation!=cancel||!r.equals(pending))return;
                     final Request current;
                     try{current=request();}catch(RuntimeException invalid){invalidate();table.detail.setText("Ошибка подсказки: "+invalid.getMessage());return;}
@@ -152,7 +150,7 @@ final class PickupAdvisor {
                     pending=null;cancellation=null;future=null;shown=r;
                     if(err!=null||answer==null){failure=err==null?"Пустой результат":err;table.detail.setText("Ошибка расчёта сноса: "+failure);return;}
                     try{
-                        validate(r,answer);result=answer;accepted++;
+                        result=answer;accepted++;
                         table.usedHint=true;table.saveSession();
                         LabStats.increment(table,"training/pickup/analyses");
                         present();
@@ -189,49 +187,42 @@ final class PickupAdvisor {
             if(mass!=n)throw new JSONException("Histogram mass");
         }
         if(!covered.equals(legal))throw new JSONException("Missing legal denomination");
+        recommendedRow(r,x);
     }
-    private static final class Choice{
-        final JSONObject row;final int bid,success,total;final long discard;
-        Choice(JSONObject row,int bid){
-            this.row=row;this.bid=bid;JSONArray h=row.optJSONArray("histogram");
-            success=successes(h,bid);total=sumTricks(h);discard=row.optLong("discard");
+    private static JSONObject recommendedRow(Request r,JSONObject result)throws JSONException{
+        int bid=result.getInt("recommendedBid");
+        long discard=result.getLong("recommendedDiscard");
+        int successes=result.getInt("successes");
+        if(bid<0||bid>25||(r.allowed&(1L<<bid))==0)throw new JSONException("Illegal recommended contract");
+        JSONArray rows=result.getJSONArray("rows");
+        for(int i=0;i<rows.length();i++){
+            JSONObject row=rows.getJSONObject(i);
+            if(row.getInt("mode")==mode(bid)&&row.getLong("discard")==discard&&
+                successes(row.getJSONArray("histogram"),bid)==successes)return row;
         }
-    }
-    private static boolean prefer(Choice a,Choice b){
-        if(b==null)return true;
-        if(a.success!=b.success)return a.success>b.success;
-        if(level(a.bid)!=level(b.bid))return level(a.bid)<level(b.bid);
-        if(a.total!=b.total)return a.bid==15?a.total<b.total:a.total>b.total;
-        if(a.bid!=b.bid)return a.bid<b.bid;
-        return a.discard<b.discard;
+        throw new JSONException("Recommendation missing from evaluated candidates");
     }
     private void present(){
         if(!ready())return;
         JSONArray rows=result.optJSONArray("rows");int n=result.optInt("worlds");
         Map<Integer,JSONObject> byMode=new TreeMap<>();
-        Choice best=null;
-        // B4 mean-ranked discard in each ordinary denomination. The
-        // separately labeled risk-oriented recommendation is based on
-        // observed fulfilments, not a financial or calibrated probability.
         for(int i=0;i<rows.length();i++){
             JSONObject row=rows.optJSONObject(i);int m=row.optInt("mode");
             JSONObject old=byMode.get(m);
             int total=sumTricks(row.optJSONArray("histogram"));
             if(old==null||(m==5?total<sumTricks(old.optJSONArray("histogram")):total>sumTricks(old.optJSONArray("histogram"))))
                 byMode.put(m,row);
-            for(int b=0;b<=25;b++)if((shown.allowed&(1L<<b))!=0&&mode(b)==m){
-                Choice candidate=new Choice(row,b);if(prefer(candidate,best))best=candidate;
-            }
         }
-        if(best==null)throw new IllegalStateException("No legal evaluated choice");
-        recommended=best.discard;recommendedBid=best.bid;
+        recommended=result.optLong("recommendedDiscard");recommendedBid=result.optInt("recommendedBid");
         mark(table.selecting()?recommended:0);buttons();
         StringBuilder text=new StringBuilder("Предварительный вариант · по доле выполнений\n");
-        text.append(table.selecting()?"Рекомендуемый снос: ":"Подтверждённый снос: ").append(table.names(best.discard)).append('\n');
-        text.append("Контракт: ").append(table.bidName(best.bid)).append(" · ").append(best.success).append('/').append(n).append(" раскладов\n");
-        text.append(String.format(Locale.ROOT,"Среднее: %.2f вз.\n",best.total/(double)n));
+        JSONArray hist;
+        try{hist=recommendedRow(shown,result).getJSONArray("histogram");}
+        catch(JSONException e){throw new IllegalStateException(e);}
+        text.append(table.selecting()?"Рекомендуемый снос: ":"Подтверждённый снос: ").append(table.names(recommended)).append('\n');
+        text.append("Контракт: ").append(table.bidName(recommendedBid)).append(" · ").append(result.optInt("successes")).append('/').append(n).append(" раскладов\n");
+        text.append(String.format(Locale.ROOT,"Среднее: %.2f вз.\n",sumTricks(hist)/(double)n));
         text.append("Распределение взяток: ");
-        JSONArray hist=best.row.optJSONArray("histogram");
         for(int k=0;k<=10;k++)if(hist.optInt(k)>0)text.append(k).append(':').append(hist.optInt(k)).append(' ');
         text.append("\n\nВарианты по мастям (снос по среднему числу взяток):\n");
         for(Map.Entry<Integer,JSONObject> entry:byMode.entrySet()){
