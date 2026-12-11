@@ -1,0 +1,15 @@
+{
+  "implementation": [],
+  "readiness": [
+    "implementation"
+  ],
+  "build": [
+    "readiness"
+  ],
+  "artifact": [
+    "build"
+  ],
+  "device": [
+    "artifact"
+  ]
+}
