@@ -898,7 +898,15 @@ public class TableSmokeTest {
         assertTrue("Contract dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
         text("Подтвердить снос");device.waitForIdle();
         assertTalonPresentation(true);
-        assertTrue(device.hasObject(By.textStartsWith("7 ♦")));proof(c,"02-diamond-contract");
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            assertEquals("Selected contract", "7 ♦", t.contract());
+            assertTrue("Expected discard phase",t.selecting());
+            assertTrue("Contract heading not shown",t.heading.isShown());
+            assertTrue("Wrong heading: "+t.heading.getText(),t.heading.getText().toString().contains(" · 7 ♦  ·  "));
+        });
+        assertTrue("Contract missing from displayed heading",device.wait(Until.hasObject(By.textContains(" · 7 ♦  ·  ")),10000));
+        proof(c,"02-diamond-contract");
         device.pressBack();
         text("Учебный стол").click();text("Закрытые карты · обычная тренировка").click();
         text("Выбрать контракт").click();
@@ -2151,6 +2159,23 @@ public class TableSmokeTest {
             else{assertEquals(expectedPair,pair[0]);assertEquals(expectedBid,bid[0]);}
         }
         text("‹ Меню").click();text("Игровой стол").click();text("Сочи").click();
+        long resumeDeadline=android.os.SystemClock.elapsedRealtime()+10000;
+        boolean[] resumed={false};
+        String[] lifecycle={""};
+        while(!resumed[0]&&android.os.SystemClock.elapsedRealtime()<resumeDeadline){
+            instrumentation.runOnMainSync(()->{
+                TableActivity t=resumedTableOrNull();
+                resumed[0]=t!=null&&t.competitive&&t.sessionReady;
+                StringBuilder states=new StringBuilder();
+                for(Stage stage:Stage.values()){
+                    for(Activity activity:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage))
+                        states.append(stage).append(':').append(activity.getClass().getSimpleName()).append(' ');
+                }
+                lifecycle[0]=states.toString();
+            });
+            if(!resumed[0])Thread.sleep(50);
+        }
+        assertTrue("Competitive table did not resume: "+lifecycle[0],resumed[0]);
         instrumentation.runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(TableActivity.ADVICE_OFF,t.autoAdviceMode);
             assertFalse(t.auto);
