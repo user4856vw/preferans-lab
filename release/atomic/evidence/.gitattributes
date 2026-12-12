@@ -1,0 +1,6 @@
+*.log -text whitespace=-trailing-space
+*.json -text
+*.xml -text
+*.patch -text whitespace=-trailing-space
+*.lock -text
+native/ctest-inventory.json whitespace=-trailing-space

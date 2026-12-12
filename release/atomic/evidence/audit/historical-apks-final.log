@@ -1,0 +1,10 @@
+Command python3 tools/release_guard.py inspect-apks --historical /workspace/work/release-archives/controls.json
+Commit 5d64cae2a730404b6aa92dbd1ee1218a8b8d99de Tree 7fcb75ce393fb802b58e37bd60062117b5398c11
+0.9
+Android Asset Packaging Tool, v0.2-11948202
+baseline {"application_id": "org.preferanslab", "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0", "sha256": "8366f8c133fc08748f39a022684f380e13257c6f55e33bdce68e34051e7cddbf", "version_code": 10, "version_name": "0.4.3"}
+archived candidate {"application_id": "org.preferanslab", "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0", "sha256": "8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71", "version_code": 11, "version_name": "0.4.4"}
+unexpected signer {"application_id": "org.preferanslab", "certificate": "89DB19ED23E8C31D8449289E23934C04D7524840C30F95A6AB986474A6C1F6AB", "sha256": "9d60df1dfca207944ce0e22af77e93467373011afc9494aa940631975ecf6241", "version_code": 10, "version_name": "0.4.3"}
+historical-signed-apk-identity: pass (2 observations)
+historical-signed-apk-unexpected-certificate: pass (1 observations)
+Exit status 0

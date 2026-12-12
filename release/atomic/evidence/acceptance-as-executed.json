@@ -1,0 +1,877 @@
+{
+  "requirements": [
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02",
+            "test_exact_patch_and_tree"
+          ]
+        }
+      },
+      "description": "Authenticate repository, commit, tree and exact substantive patch.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-01",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent source review.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01",
+            "FI-05",
+            "test_real_runner_record"
+          ]
+        },
+        "native": {
+          "reference": "release/atomic/verify-native.sh",
+          "tests": [
+            "native-regressions"
+          ]
+        }
+      },
+      "description": "Bind execution to the immutable source, command, inventory, environment, exit and artifact hashes.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        },
+        {
+          "path": "native/execution.json",
+          "sha256": "3671f566f2751f1bbc8d0317483cb631562c0979ddfeadcfd0eff572debdfe31",
+          "size": 1255
+        }
+      ],
+      "id": "REL-02",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent producer and review attestations.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04",
+            "FI-11",
+            "FI-15"
+          ]
+        }
+      },
+      "description": "Validate a deterministic, recoverable, acyclic, owned release state machine.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-03",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "limitations": [
+        "Independent review of real release integration.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "description": "Persist a circuit breaker after two consecutive iterations without substantive progress.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-04",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent review of the circuit breaker.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_qualification_failure",
+            "FI-08"
+          ]
+        }
+      },
+      "description": "Qualify repository, permissions, dependencies, toolchain, resources, network and budget before work.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-05",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Qualify the signed APK, Android runtime and external facilities.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "description": "Deduplicate immutable candidate and verification scope, and apply explicit retry policy.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-06",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Exercise equivalent GitHub calls, a different scope and explicit retry on authorized self-hosted infrastructure.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_authorization_and_budget",
+            "FI-10"
+          ]
+        }
+      },
+      "description": "Deny unauthorized local, remote, paid, signing, publishing and integration-ref actions and audit the budget.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-07",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent audit of the authorization and budget ledger.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "android-dependencies": {
+          "reference": "tools/release_engineering/dependencies.py",
+          "tests": [
+            "verified-android-dependencies"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08",
+            "test_verified_cache"
+          ]
+        },
+        "host-dependencies": {
+          "reference": "tests/host-verification/dependencies.sha256",
+          "tests": [
+            "verified-host-dependencies"
+          ]
+        }
+      },
+      "description": "Verify pinned dependencies on cache reuse and bound transient retries with offline execution.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        },
+        {
+          "path": "host-dependencies/execution.json",
+          "sha256": "c0755acd90da3e10503dbb2fab6c70d57debd6451ae66d04ea38034ba6f18e11",
+          "size": 1251
+        }
+      ],
+      "id": "REL-08",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "limitations": [
+        "Independently reviewed Android SDK and Gradle cache on the authorized builder.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "android-migration": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session"
+          ]
+        },
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        }
+      },
+      "description": "Restore a genuine unfinished competitive game through an in-place Android upgrade and prove legal continuation and exactly-once settlement.",
+      "evidence": [],
+      "id": "REL-09",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "limitations": [
+        "Execute the genuine positive and loss scenarios on reserved Android fixtures with the candidate APK.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "android": {
+          "reference": ".github/scripts/android-ui-tests.sh",
+          "tests": [
+            "android-regressions-and-installed-apk"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06",
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "description": "Verify the byte identity, expected certificate, application version and source of the tested and delivered APK.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        },
+        {
+          "path": "audit/historical-apks-final.log",
+          "sha256": "83478a7609b6c2e4a0a7a6c24f46261b09d743a53b6ce1e2a161a9c5ba6ac44c",
+          "size": 1171
+        }
+      ],
+      "id": "REL-10",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "limitations": [
+        "Verify the final candidate APK with authenticated provenance, installed bytes, and exact handoff.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12",
+            "FI-13",
+            "test_worker_signals"
+          ]
+        }
+      },
+      "description": "Independently detect failed, stalled, disappearing, missing or contradictory worker and supervisor executions.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-11",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "limitations": [
+        "Observe injected incidents across genuinely independent scheduler, worker and watchdog failure domains.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11",
+            "test_checkpoint_validation"
+          ]
+        }
+      },
+      "description": "Validate durable versioned checkpoints and recover without losing work or repeating irreversible operations.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "REL-12",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent review and replay of the persistent checkpoint.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01"
+          ]
+        }
+      },
+      "description": "Fabricate PASS evidence and verify rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-01",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02"
+          ]
+        }
+      },
+      "description": "Use a nonexistent claimed commit and verify rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-02",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "description": "Repeat status-only iterations and verify that the persisted breaker trips.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-03",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04"
+          ]
+        }
+      },
+      "description": "Inject a circular stage dependency and verify rejection before executing stages.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-04",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-05"
+          ]
+        }
+      },
+      "description": "Supply stale or unrelated test evidence and verify rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-05",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "description": "Substitute an APK and verify delivery rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        },
+        {
+          "path": "audit/historical-apks-final.log",
+          "sha256": "83478a7609b6c2e4a0a7a6c24f46261b09d743a53b6ce1e2a161a9c5ba6ac44c",
+          "size": 1171
+        }
+      ],
+      "id": "FI-06",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "limitations": [
+        "Candidate APK integration.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-unexpected-certificate"
+          ]
+        }
+      },
+      "description": "Supply a valid APK signed with an unexpected certificate and verify rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        },
+        {
+          "path": "audit/historical-apks-final.log",
+          "sha256": "83478a7609b6c2e4a0a7a6c24f46261b09d743a53b6ce1e2a161a9c5ba6ac44c",
+          "size": 1171
+        }
+      ],
+      "id": "FI-07",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "limitations": [
+        "Candidate-bound artifact verification scope.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08"
+          ]
+        }
+      },
+      "description": "Exhaust bounded transient dependency retries and verify terminal diagnostics.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-08",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "description": "Submit equivalent workflow executions and verify safe scope-specific deduplication.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-09",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Live equivalent GitHub workflow exercise.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-10"
+          ]
+        }
+      },
+      "description": "Race a remote branch update and verify atomic expected-head rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-10",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11"
+          ]
+        }
+      },
+      "description": "Interrupt a worker and verify recovery from a validated checkpoint.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-11",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12"
+          ]
+        }
+      },
+      "description": "Stop the watchdog and verify independent detection or fail-closed behavior.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-12",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "limitations": [
+        "Independent watchdog deployment exercise.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-13"
+          ]
+        }
+      },
+      "description": "Omit scheduled dispatch and detect it independently of worker completion.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-13",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "limitations": [
+        "External independent scheduler integration.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-14"
+          ]
+        }
+      },
+      "description": "Lose a genuine saved Android session during upgrade and verify release rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-14",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "limitations": [
+        "Lose a genuine saved Android game during a real upgrade and observe release rejection.",
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-15"
+          ]
+        },
+        "rehearsal": {
+          "reference": "tools/release_guard.py",
+          "tests": [
+            "local-release-rehearsal"
+          ]
+        }
+      },
+      "description": "Run a valid authorized end-to-end non-publishing rehearsal without manual handoffs.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        },
+        {
+          "path": "rehearsal/execution.json",
+          "sha256": "e5907f1f3741b92471d3c4b9aacdc44822870e18fa6a6860a9e64c4eae360ef0",
+          "size": 2923
+        }
+      ],
+      "id": "FI-15",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-16"
+          ]
+        }
+      },
+      "description": "Remove or weaken a mandatory requirement including REL-12 and verify acceptance rejection.",
+      "evidence": [
+        {
+          "path": "fault/execution.json",
+          "sha256": "c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d",
+          "size": 1385
+        }
+      ],
+      "id": "FI-16",
+      "implementation": [
+        "tools/release_engineering/contract.py"
+      ],
+      "limitations": [
+        "Formal independent acceptance is pending."
+      ],
+      "state": "executed"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record fault --output /workspace/work/release-candidate-evidence/fault
+fault: process exit 0; evidence /workspace/work/release-candidate-evidence/fault
+Exit status 0

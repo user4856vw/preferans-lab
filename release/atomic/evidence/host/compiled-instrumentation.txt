@@ -1,0 +1,5 @@
+app/src/androidTest/java/org/preferanslab/MascotTest.java
+app/src/androidTest/java/org/preferanslab/ApkProofRunner.java
+app/src/androidTest/java/org/preferanslab/DeviceResourceTest.java
+app/src/androidTest/java/org/preferanslab/EngineDiagnosticsTest.java
+app/src/androidTest/java/org/preferanslab/TableSmokeTest.java

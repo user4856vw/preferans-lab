@@ -1,0 +1,12 @@
+test_cycle (test_release_guard.GuardTest.test_cycle) ... ok
+test_false_pass (test_release_guard.GuardTest.test_false_pass) ... ok
+test_missing_gate (test_release_guard.GuardTest.test_missing_gate) ... ok
+test_no_progress (test_release_guard.GuardTest.test_no_progress) ... ok
+test_progress (test_release_guard.GuardTest.test_progress) ... ok
+test_repeated_blocker (test_release_guard.GuardTest.test_repeated_blocker) ... ok
+test_valid (test_release_guard.GuardTest.test_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK

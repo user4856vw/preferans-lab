@@ -1,0 +1,48 @@
+downloads/aapt2.jar: verified cache hit 028916a040b58f34c9c89984e1bc48f8da6581662014f2b66391860def8b9c36
+downloads/android.jar: verified cache hit 6c0670454f6fcee9f1b17aa393e81d71bf26e7e6ae7c5777ed3924b062191d5b
+downloads/androidx-annotation.jar: verified cache hit 60b10b5ef5769b79570172e015b8159405c92f034ba88b9391a977589c9deb4e
+downloads/core-1.13.1.aar: verified cache hit 2c27de199535675005553066597a4b20fa1eea7c228ab4ef6b32b5fe39ca1f59
+downloads/hamcrest-core-1.3.jar: verified cache hit 66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9
+downloads/json-20250517.jar: verified cache hit 3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796
+downloads/junit-1.2.1.aar: verified cache hit 7b146a73c545b983430d2fae0081df67c76722c19a9abd2904e131696a8c5b20
+downloads/junit-4.13.2.jar: verified cache hit 8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3
+downloads/kotlin-stdlib.jar: verified cache hit 858b902696da9cf585ab9d98ffc1c2712269828354dfe9107e3711b084a36468
+downloads/monitor-1.7.2.aar: verified cache hit 868cc120d10d024b886fa157e1e1eaee0e6a8e5d55e7f765ef41d8fc0fea775b
+downloads/runner-1.6.2.aar: verified cache hit d8eac6d9864f432b15962b2c2739a7b31685c87777364ac97323c9e4b2c94744
+downloads/uiautomator-2.3.0.aar: verified cache hit 884c675c336b663f53a1d0de440642ee80d2bdf9d0049abdae2a3ecd5e6320fc
+host-sdk/android-all-instrumented-15-robolectric-13954326-i7.jar: verified cache hit 06c4c8602d6db7486266a982bc55834ed6dfebd62a0b88daca204139ecf142cb
+host-deps/annotations-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/asm-9.8.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/asm-commons-9.8.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/asm-tree-9.8.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/auto-value-annotations-1.11.0.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/bcprov-jdk18on-1.81.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/conscrypt-openjdk-uber-2.5.2.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/error_prone_annotation-2.41.0.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/error_prone_annotations-2.36.0.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/espresso-idling-resource-3.7.0.aar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/failureaccess-1.0.3.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/guava-33.4.8-jre.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/icu4j-77.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/j2objc-annotations-3.0.0.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/javax.annotation-api-1.3.2.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/javax.inject-1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/jspecify-1.0.0.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/junit-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/monitor-1.8.0.aar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/nativeruntime-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/nativeruntime-dist-compat-1.0.18.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/pluginapi-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/plugins-maven-dependency-resolver-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/resources-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/robolectric-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/sandbox-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/shadowapi-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/shadows-framework-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/snakeyaml-2.4.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/sqlite4java-1.0.392.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/test-parameter-injector-1.18.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/utils-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+host-deps/utils-reflector-4.16.1.jar: acquisition attempt 1/3, HTTP 200, curl 0
+54

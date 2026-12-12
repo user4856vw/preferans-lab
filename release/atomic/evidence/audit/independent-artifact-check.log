@@ -1,0 +1,9 @@
+fault ['python3', 'tools/release_guard.py', 'faults'] c7950b21b4756d43087316a31c786c6c20be8022094ba3e3cf18886193836a0d 23 observed verification identifiers
+native ['bash', 'release/atomic/verify-native.sh'] 3671f566f2751f1bbc8d0317483cb631562c0979ddfeadcfd0eff572debdfe31 1 observed verification identifiers
+rehearsal ['python3', 'tools/release_guard.py', 'rehearse'] e5907f1f3741b92471d3c4b9aacdc44822870e18fa6a6860a9e64c4eae360ef0 1 observed verification identifiers
+host-dependencies ['python3', 'tools/release_guard.py', 'dependencies', 'host'] c0755acd90da3e10503dbb2fab6c70d57debd6451ae66d04ea38034ba6f18e11 1 observed verification identifiers
+Native test identities match baseline and all 50 CTest XML cases passed
+Verified 24 named existing host regressions against result artifacts
+Rehearsed archive 8301cc72a7c3a1f2bc9b77efab79054cec69c5b53a1402146741841ce05c17e8 and seven exact stage receipts verified
+Instrumentation compilation covered 5 Java files and 27 declared tests; Android execution was unavailable
+Source 5d64cae2a730404b6aa92dbd1ee1218a8b8d99de tree 7fcb75ce393fb802b58e37bd60062117b5398c11
