@@ -1,7 +1,11 @@
 """Evaluate scheduler and host observations independent of the worker's reports."""
+from contextlib import contextmanager
+import os
 from pathlib import Path
+import threading
+import time
 
-from .common import Rejected, digest, fields, require
+from .common import Rejected, digest, fields, require, write_json
 
 VERDICTS = {"waiting", "running", "success", "failure"}
 
@@ -95,16 +99,26 @@ def process_status(pid, start):
     return "alive" if start is not None and process_start(pid) == start else "missing"
 
 
-def live_heartbeat(path, candidate, execution, stop, interval=2):
-    """Report worker liveness separately from engineering progress in its checkpoint."""
-    import os
-    import time
-    from .common import write_json
-
+@contextmanager
+def worker_heartbeat(path, candidate, execution, interval=2):
+    """Report liveness during an active operation while its checkpoint lock is held."""
     pid = os.getpid()
     born = process_start(pid)
-    while True:
+    stop = threading.Event()
+
+    def report():
         write_json(path, {"version": 1, "candidate": candidate, "worker": execution,
                           "pid": pid, "birth": born, "at": int(time.time())})
-        if stop.wait(interval):
-            return
+
+    def loop():
+        while not stop.wait(interval):
+            report()
+
+    report()
+    heartbeat = threading.Thread(target=loop, daemon=True)
+    heartbeat.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        heartbeat.join()

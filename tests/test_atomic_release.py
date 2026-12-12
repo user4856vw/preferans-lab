@@ -411,11 +411,15 @@ class Faults(unittest.TestCase):
 
     def test_FI_15(self):
         ctrl, driver = self.controller()
-        final = ctrl.run(driver)
+        final = ctrl.run(driver, heartbeat=True)
         self.assertEqual(final["stage"], "success", final["diagnostics"])
         self.assertEqual(set(final["completed"]), set(STAGES))
         self.assertEqual(final["outstanding"], [])
-        self.assertEqual(ctrl.run(driver), final)
+        heartbeat = driver.workspace / "heartbeat.json"
+        sealed = (heartbeat.stat().st_mtime_ns, file_sha(heartbeat))
+        self.assertEqual(read_json(heartbeat)["worker"], final["execution"])
+        self.assertEqual(ctrl.run(driver, heartbeat=True), final)
+        self.assertEqual((heartbeat.stat().st_mtime_ns, file_sha(heartbeat)), sealed)
         self.assertEqual(file_sha(driver.workspace / "handoff/package.tar"),
                          file_sha(driver.workspace / "rehearsal.tar"))
         self.assertTrue(all(row["operation"] in final["authorization"]["limits"]

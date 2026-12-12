@@ -1,4 +1,5 @@
 """Deterministic orchestration for the existing release guard."""
+from contextlib import nullcontext
 from graphlib import CycleError, TopologicalSorter
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ from .common import (Rejected, Unavailable, atomic_write, canonical, fields, fil
 from .contract import Contract, PIN
 from .evidence import Trust, environment
 from .operations import qualify
+from .supervision import worker_heartbeat
 
 
 STAGES = ("qualification", "implementation", "readiness", "build", "artifact", "device", "delivery")
@@ -55,51 +57,57 @@ class Controller:
         self.grant = grant
         self.store = Checkpoint(self.workspace / "checkpoint.json", self.stages, sha(canonical(graph)))
 
-    def run(self, driver, *, after_stage=None):
+    def run(self, driver, *, after_stage=None, heartbeat=False):
         with self.store.locked():
             state = (self.store.load() if self.store.path.exists() else
                      self.store.initialize(self.candidate, self.mode, self.grant, self.execution_inputs))
             require((state["candidate"], state["mode"], state["inputs"], state["authorization"]) ==
                     (self.candidate, self.mode, self.execution_inputs, self.grant), "checkpoint belongs to another execution")
-            try:
-                for stage in self.stages:
-                    if stage in state["completed"]:
-                        self.read_stage(state, driver, stage, state["completed"][stage])
-                while state["stage"] not in TERMINAL:
-                    stage = state["stage"]
-                    relative = f"stages/{stage}.json"
-                    path = self.workspace / relative
-                    recovering = state["inflight"] == stage
-                    if recovering and path.is_file():
-                        self.read_stage(state, driver, stage, reference(self.workspace, relative))
-                    else:
-                        attempt = state["retries"].get(stage, 0) + int(recovering)
-                        require(attempt <= 1, f"interrupted stage exhausted recovery budget: {stage}")
-                        if recovering:
-                            state["retries"][stage] = attempt
-                        operation = STAGE_OPERATIONS[self.stages.index(stage)]
-                        reservation = f"{stage}:{attempt}"
-                        state["reservations"][reservation] = authorized(
-                            self.grant, operation, BUDGET[stage], state["reservations"])
-                        state["inflight"] = stage
+            if state["stage"] == "failure":
+                return state
+            monitor = worker_heartbeat(
+                self.workspace / "heartbeat.json", self.candidate, state["execution"]
+            ) if heartbeat and state["stage"] not in TERMINAL else nullcontext()
+            with monitor:
+                try:
+                    for stage in self.stages:
+                        if stage in state["completed"]:
+                            self.read_stage(state, driver, stage, state["completed"][stage])
+                    while state["stage"] not in TERMINAL:
+                        stage = state["stage"]
+                        relative = f"stages/{stage}.json"
+                        path = self.workspace / relative
+                        recovering = state["inflight"] == stage
+                        if recovering and path.is_file():
+                            self.read_stage(state, driver, stage, reference(self.workspace, relative))
+                        else:
+                            attempt = state["retries"].get(stage, 0) + int(recovering)
+                            require(attempt <= 1, f"interrupted stage exhausted recovery budget: {stage}")
+                            if recovering:
+                                state["retries"][stage] = attempt
+                            operation = STAGE_OPERATIONS[self.stages.index(stage)]
+                            reservation = f"{stage}:{attempt}"
+                            state["reservations"][reservation] = authorized(
+                                self.grant, operation, BUDGET[stage], state["reservations"])
+                            state["inflight"] = stage
+                            self.store.save(state)
+                            started = time.monotonic_ns()
+                            result = driver.execute(stage, state)
+                            require(time.monotonic_ns() - started <= BUDGET[stage] * 10**9,
+                                    f"stage exceeded its reserved execution time: {stage}")
+                            write_json(path, {"version": 1, "execution": state["execution"], "candidate": self.candidate,
+                                              "stage": stage, "mode": self.mode, "result": result})
+                            self.read_stage(state, driver, stage, reference(self.workspace, relative))
+                        if after_stage is not None:
+                            after_stage(stage)
+                        state["completed"][stage] = state["evidence"][stage] = reference(self.workspace, relative)
+                        state["outstanding"].pop(0)
+                        state.update(stage=state["outstanding"][0] if state["outstanding"] else "success", inflight=None)
                         self.store.save(state)
-                        started = time.monotonic_ns()
-                        result = driver.execute(stage, state)
-                        require(time.monotonic_ns() - started <= BUDGET[stage] * 10**9,
-                                f"stage exceeded its reserved execution time: {stage}")
-                        write_json(path, {"version": 1, "execution": state["execution"], "candidate": self.candidate,
-                                          "stage": stage, "mode": self.mode, "result": result})
-                        self.read_stage(state, driver, stage, reference(self.workspace, relative))
-                    if after_stage is not None:
-                        after_stage(stage)
-                    state["completed"][stage] = state["evidence"][stage] = reference(self.workspace, relative)
-                    state["outstanding"].pop(0)
-                    state.update(stage=state["outstanding"][0] if state["outstanding"] else "success", inflight=None)
-                    self.store.save(state)
-            except (OSError, Rejected) as exc:
-                self.store.fail(state, {"stage": state["stage"], "kind": "infrastructure" if
-                                       isinstance(exc, (OSError, Unavailable)) else "validation", "error": str(exc)},
-                                RECOVERY + " Open a successor execution with a corrected input or approach.")
+                except (OSError, Rejected) as exc:
+                    self.store.fail(state, {"stage": state["stage"], "kind": "infrastructure" if
+                                           isinstance(exc, (OSError, Unavailable)) else "validation", "error": str(exc)},
+                                    RECOVERY + " Open a successor execution with a corrected input or approach.")
             return state
 
     def read_stage(self, state, driver, stage, ref):

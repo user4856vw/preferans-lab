@@ -3,7 +3,6 @@ import argparse
 import os
 from pathlib import Path
 import sys
-import threading
 import time
 import uuid
 
@@ -72,17 +71,7 @@ def run_controller(args, mode):
             grant = Checkpoint(checkpoint, stage_order(graph), sha(canonical(graph))).load()["authorization"]
     controller = Controller(repository, candidate, graph, workspace, mode, grant, inputs)
     driver = ReleaseInputs(repository, candidate, workspace, grant, context=inputs if context else None)
-    from .supervision import live_heartbeat
-    stop = threading.Event()
-    heartbeat = threading.Thread(target=live_heartbeat, args=(workspace / "heartbeat.json", candidate,
-                                 os.environ.get("ATOMIC_WORKER_ID", str(uuid.uuid4())), stop), daemon=True)
-    require(not workspace.is_relative_to(repository.path), "heartbeat location must be external")
-    heartbeat.start()
-    try:
-        state = controller.run(driver)
-    finally:
-        stop.set()
-        heartbeat.join(timeout=3)
+    state = controller.run(driver, heartbeat=True)
     print(f"{state['execution']} {mode} {state['stage']}: {controller.store.path}")
     if state["stage"] != "success":
         for diagnostic in state["diagnostics"]:
