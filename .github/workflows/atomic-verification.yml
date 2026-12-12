@@ -19,16 +19,28 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'user4856vw/preferans-lab' && vars.ATOMIC_CI_ENABLED == 'true'
+    if: github.repository == 'user4856vw/preferans-lab' && vars.ATOMIC_CI_ENABLED == 'true' && vars.ATOMIC_CONTROLLER_SHA != ''
     runs-on: [self-hosted, atomic-release]
     timeout-minutes: 10
     steps:
+      - name: Validate the independently configured controller revision
+        env:
+          CONTROLLER_SHA: ${{ vars.ATOMIC_CONTROLLER_SHA }}
+        run: '[[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ vars.ATOMIC_CONTROLLER_SHA }}
+          path: approved-controller
+          fetch-depth: 1
+          persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ inputs.candidate }}
+          path: candidate
           fetch-depth: 0
           persist-credentials: false
       - name: Claim candidate scope and verify
+        working-directory: candidate
         env:
           CANDIDATE: ${{ inputs.candidate }}
           SCOPE: ${{ inputs.scope }}
@@ -37,5 +49,5 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$RETRY_OF" != 0 ]]; then args=(--retry-of "$RETRY_OF"); fi
-          python3 tools/release_guard.py ci-run --candidate "$CANDIDATE" --scope "$SCOPE" \
+          python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-run --candidate "$CANDIDATE" --scope "$SCOPE" \
             --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" "${args[@]}"

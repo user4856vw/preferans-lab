@@ -135,7 +135,7 @@ def record(args):
             operation = "device_verify"
             required_tools.append("adb")
         if args.scope == "github":
-            required_tools.append("gh")
+            required_tools.append("curl")
     if args.scope == "native":
         required_tools.extend(("cmake", "ctest", "c++", "make"))
     if args.scope == "host-dependencies":

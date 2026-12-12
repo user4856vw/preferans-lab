@@ -24,7 +24,7 @@ The rehearsal transports a Git archive through one controller invocation and che
 
 ## Audit and update the engineering branch
 
-Read the candidate and default-branch workflow triggers, rulesets and current engineering ref. The two broad push workflows explicitly exclude the engineering branch. Other existing push paths remain scoped. The atomic workflow is reusable-only, needs an authorized caller and an enabled repository variable, and targets a dedicated self-hosted runner. No caller or enabled variable is provided by this branch. Check create and downstream workflow triggers and do not open a PR or dispatch a workflow during this assignment.
+Read the candidate and default-branch workflow triggers, rulesets and current engineering ref. The two broad push workflows explicitly exclude the engineering branch. Other existing push paths remain scoped. The atomic workflow is reusable-only, needs an authorized caller and an enabled repository variable, and targets a dedicated self-hosted runner. An independently pinned controller checkout authorizes the candidate before its tests execute. No caller or enabled variable is provided by this branch. Check create and downstream workflow triggers and do not open a PR or dispatch a workflow during this assignment.
 
 The update helper checks the candidate's workflow tree against the inspected SHA-256, ensures the explicit branch exclusions, restricts the target to the engineering ref and proves the expected head is an ancestor. For creation use an empty exact lease. For an update pass the inspected full remote SHA as --expected. The Git server rejects stale leases. Keep the failed diagnostic and re-inspect any changed head.
 

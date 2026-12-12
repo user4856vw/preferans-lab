@@ -182,7 +182,8 @@ def observe_ci(repository, candidate, context):
         require(type(row["run_id"]) is int and row["run_id"] > 0 and type(row["run_attempt"]) is int
                 and row["run_attempt"] > 0 and digest(row["evidence_sha256"]), "invalid run identity")
         endpoint = f"repos/user4856vw/preferans-lab/actions/runs/{row['run_id']}/attempts/{row['run_attempt']}"
-        run = json.loads(checked(["gh", "api", endpoint]))
+        run = json.loads(checked(["curl", "--fail", "--silent", "--show-error", "--max-time", "20",
+                                  f"https://api.github.com/{endpoint}"]))
         require(run["head_sha"] == candidate["commit"] and run["id"] == row["run_id"]
                 and run["run_attempt"] == row["run_attempt"] and run["status"] == "completed"
                 and run["conclusion"] == "success", "GitHub Actions records contradict CI evidence")
