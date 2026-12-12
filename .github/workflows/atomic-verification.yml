@@ -1,0 +1,41 @@
+name: Atomic release verification
+# No event activates this reusable workflow. A later caller needs separate approval.
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      scope:
+        required: true
+        type: string
+      retry_of:
+        default: 0
+        type: number
+permissions:
+  contents: read
+concurrency:
+  group: atomic-release-${{ github.repository_id }}-${{ inputs.candidate }}-${{ inputs.scope }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'user4856vw/preferans-lab' && vars.ATOMIC_CI_ENABLED == 'true'
+    runs-on: [self-hosted, atomic-release]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.candidate }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Claim candidate scope and verify
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          SCOPE: ${{ inputs.scope }}
+          RETRY_OF: ${{ inputs.retry_of }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$RETRY_OF" != 0 ]]; then args=(--retry-of "$RETRY_OF"); fi
+          python3 tools/release_guard.py ci-run --candidate "$CANDIDATE" --scope "$SCOPE" \
+            --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" "${args[@]}"

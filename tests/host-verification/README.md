@@ -10,7 +10,7 @@ The original API 35 Robolectric and Linux JNI run verified source commit `f48967
 - `evidence/` contains 15 original files. The archive includes the final eight-test and intermediate six-test host logs, Java compilation, JVM unit tests, equivalent-card and release-guard tests, native build and CTest output, detailed native baseline and candidate logs, the original Java source list, both progress JSON records, and two intermediate source diffs. The progress records keep their historical paths. [Final host log](evidence/host-final.log) · [Final progress record](evidence/progress-after.json)
 - `originals.sha256` checks the byte-for-byte copies. `dependency-downloads.tsv` records exact artifact URLs, and `dependencies.sha256` records digests of the 54 compile-time and runtime artifacts used for reproduction. `prepare-dependencies.sh` is a new setup helper that downloads and checks those artifacts outside the checkout.
 
-The machine-local `host-settings.xml` described the original Maven proxy. Supply your own external settings file with `HOST_VERIFICATION_MAVEN_SETTINGS` where needed. Downloaded tools and libraries, build outputs, signing material, and caches are excluded. The scratch directory had no standalone raw stderr files for the early failed setup invocations. The recorded Java and Robolectric setup failures are preserved in `progress-after.json`.
+The current dependency helper can prime the cache from the versioned URL list using --online. It validates every downloaded or cached artifact against the original SHA-256 inventory and derives classes.jar from pinned AARs. The machine-local historical Maven settings and tools are outside the repository. The scratch directory had no standalone raw stderr files for the early failed setup invocations. The recorded Java and Robolectric setup failures are preserved in progress-after.json.
 
 ## Portability changes
 
@@ -29,7 +29,7 @@ Verify the preserved files from the checkout root.
 
 ## Reproduce from a clean checkout
 
-Use Linux x86_64 with Bash, GNU coreutils and findutils, a full JDK 21, a C++20 compiler, CMake 3.20 or newer, Make, Python 3, Maven, curl, and unzip. The original run used OpenJDK 21.0.13+9, GCC 14.2.0, CMake 4.5.1, and Maven 3.9.9. The original Debian JNI headers came from `openjdk-21-jdk-headless 21.0.13+9-1~deb13u2 amd64`.
+Use Linux x86_64 with Bash, GNU coreutils and findutils, a full JDK 21, a C++20 compiler, CMake 3.20 or newer, Make, Python 3, curl, and unzip. The original run used OpenJDK 21.0.13+9, GCC 14.2.0, CMake 4.5.1, and Maven 3.9.9. The original Debian JNI headers came from `openjdk-21-jdk-headless 21.0.13+9-1~deb13u2 amd64`.
 
 From a clean checkout of `review/0.4.4-host-harness` at its repository root, set a writable working directory outside the checkout. Point `JAVA_HOME` to your JDK 21 installation for both Java and the JNI headers.
 
@@ -37,10 +37,10 @@ From a clean checkout of `review/0.4.4-host-harness` at its repository root, set
 export HOST_VERIFICATION_WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/preferans-044-host.XXXXXX")"
 jdk="${JAVA_HOME:?Set JAVA_HOME to the JDK 21 installation}"
 export HOST_VERIFICATION_JAVA="$jdk/bin/java"
-bash tests/host-verification/prepare-dependencies.sh
+bash tests/host-verification/prepare-dependencies.sh --online
 ```
 
-The dependency directory defaults to `HOST_VERIFICATION_WORK_DIR`. Set `HOST_VERIFICATION_DEPS_DIR` to reuse a separate folder containing `downloads/`, `host-deps/`, and `host-sdk/`. Set `HOST_VERIFICATION_MAVEN` if Maven is outside `PATH`. The setup helper resolves the archived POM using Maven Dependency Plugin 3.8.1 and extracts `classes.jar` from the AARs. It downloads the Android compile jar `15-robolectric-12650502` and the instrumented runtime jar `15-robolectric-13954326-i7`. The latter is the SDK expected by Robolectric 4.16.1 for this test.
+The dependency directory defaults to `HOST_VERIFICATION_WORK_DIR`. Set `HOST_VERIFICATION_DEPS_DIR` to reuse a separate folder containing `downloads/`, `host-deps/`, and `host-sdk/`. The current helper acquires pinned artifacts directly and checks extracted classes.jar files against their recorded digests. It downloads the Android compile jar `15-robolectric-12650502` and the instrumented runtime jar `15-robolectric-13954326-i7`. The latter is the SDK expected by Robolectric 4.16.1 for this test.
 
 ### Build Linux JNI
 

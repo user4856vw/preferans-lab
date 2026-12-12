@@ -1,0 +1,9 @@
+{
+  "qualification": [],
+  "implementation": ["qualification"],
+  "readiness": ["implementation"],
+  "build": ["readiness"],
+  "artifact": ["build"],
+  "device": ["artifact"],
+  "delivery": ["device"]
+}

@@ -1,6 +1,6 @@
 # Release engineering changes
 
-Read [version 1 of the corrective programme](atomic/PROGRAMME.md) and [the operating guide](ENGINEERING.md). Keep the fixed acceptance contract, inventory and fault scenarios in scope on every recovery. Independently approved changes to the contract require a new version and trusted external pin.
+Read [version 1 of the corrective programme](release/atomic/PROGRAMME.md) and [the operating guide](release/ENGINEERING.md). Keep the fixed acceptance contract, inventory and fault scenarios in scope on every recovery. Independently approved changes to the contract require a new version and trusted external pin.
 
 Check the remote ref and workflow triggers before updating the branch. Make local commits on engineering/atomic-release-harness with [skip ci] and push only by exact expected head after proving the update is a fast-forward or an authorized creation. Keep all other refs untouched. Record candidate and tree from Git.
 

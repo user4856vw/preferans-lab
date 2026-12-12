@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Existing Robolectric/JNI, JVM and equivalent-card regressions.
+set -euo pipefail
+out="${1:?Provide an evidence directory outside the checkout}"
+deps="${HOST_VERIFICATION_DEPS_DIR:?Provide the verified host dependency cache}"
+includes="${PREFERANS_JNI_HEADERS:-${JAVA_HOME:?Set JAVA_HOME or PREFERANS_JNI_HEADERS}/include}"
+test -r "$includes/jni.h" && test -r "$includes/linux/jni_md.h"
+mkdir -p "$out"
+scratch=$(mktemp -d "$out/jni-work.XXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+export HOST_VERIFICATION_WORK_DIR="$scratch"
+export PYTHONDONTWRITEBYTECODE=1
+cmake -S . -B "$scratch/native" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$scratch/native" --parallel 2 --target pref upstream
+c++ -std=c++20 -O3 -fPIC -shared -pthread -DCONSOLE -DFINAL_RELEASE \
+    -I src -I vendor/solver -I "$includes" -I "$includes/linux" \
+    src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp \
+    "$scratch/native/libpref.a" "$scratch/native/libupstream.a" -o "$scratch/libpreferans_jni.so"
+bash tests/host-verification/compile-java.sh
+grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||
+    grep '^app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt"
+bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"
+java -cp "$scratch/classes:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar" \
+    org.junit.runner.JUnitCore org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest \
+    org.preferanslab.WorkerLimitsTest | tee "$out/jvm.log"
+java -cp "$scratch/classes" org.preferanslab.EquivalentCardsTest | tee "$out/equivalent-cards.log"
+python3 -m unittest discover -s tests -p test_release_guard.py -v 2>&1 | tee "$out/legacy-guard.log"
+python3 - "$out" <<'PY'
+import json
+from pathlib import Path
+import re
+import sys
+out = Path(sys.argv[1])
+groups = {
+  "robolectric": [Path("tests/host-verification/LocalTableVerification.java")],
+  "jvm": sorted(Path("app/src/test/java").rglob("*Test.java")),
+}
+tests={}
+for label, files in groups.items():
+    tests[label] = [f"{file.stem}#{name}" for file in files for name in
+                    re.findall(r"@Test\s+public\s+void\s+(\w+)", file.read_text())]
+    match = re.search(r"OK \((\d+) tests?\)", (out / f"{label}.log").read_text())
+    assert match and len(tests[label]) == int(match[1]) and len(tests[label]) > 0
+legacy = (out / "legacy-guard.log").read_text()
+tests["legacy-guard"] = re.findall(r"^(test_\w+)\s+\([^)]+\) \.\.\. ok$", legacy, re.M)
+assert len(tests["legacy-guard"]) == 7
+tests["standalone"] = ["EquivalentCardsTest"]
+(out / "test-inventory.json").write_text(json.dumps(tests, sort_keys=True, indent=2) + "\n")
+PY
