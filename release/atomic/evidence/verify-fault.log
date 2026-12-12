@@ -1,3 +1,3 @@
-Command python3 tools/release_guard.py verify-record fault --output /workspace/work/release-candidate-evidence/fault
+Command python3 tools/release_guard.py verify-record fault --output /workspace/work/release-sealed-evidence/fault
 fault: revalidated 23 verification identifiers
 Exit status 0

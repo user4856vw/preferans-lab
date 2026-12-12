@@ -1,5 +1,5 @@
 Command python3 tools/release_guard.py inspect-apks --historical /workspace/work/release-archives/controls.json
-Commit 5d64cae2a730404b6aa92dbd1ee1218a8b8d99de Tree 7fcb75ce393fb802b58e37bd60062117b5398c11
+Commit fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76 Tree ff20d2d3202f67d1d5b8d689e7554f1ad462452b
 0.9
 Android Asset Packaging Tool, v0.2-11948202
 baseline {"application_id": "org.preferanslab", "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0", "sha256": "8366f8c133fc08748f39a022684f380e13257c6f55e33bdce68e34051e7cddbf", "version_code": 10, "version_name": "0.4.3"}

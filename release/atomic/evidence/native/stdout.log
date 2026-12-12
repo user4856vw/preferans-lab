@@ -14,8 +14,8 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 -- Detecting CXX compile features - done
 -- Configuring done (0.1s)
 -- Generating done (0.0s)
--- Build files have been written to: /workspace/work/release-candidate-evidence/native/native.BJrYlT
-[  2%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+-- Build files have been written to: /workspace/work/release-sealed-evidence/native/native.9keGeM
+[  1%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
 [  2%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
 [  3%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
 [  4%] Linking CXX static library libupstream.a
@@ -40,10 +40,10 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 [ 21%] Built target worker-tests
 [ 22%] Building CXX object CMakeFiles/endgame-study.dir/src/endgame_study.cpp.o
 [ 24%] Linking CXX executable endgame-study
-[ 24%] Built target endgame-study
-[ 25%] Building CXX object CMakeFiles/policy-study.dir/src/policy_study.cpp.o
-[ 26%] Linking CXX executable optimization-tests
-[ 26%] Built target optimization-tests
+[ 25%] Linking CXX executable optimization-tests
+[ 25%] Built target optimization-tests
+[ 25%] Built target endgame-study
+[ 26%] Building CXX object CMakeFiles/policy-study.dir/src/policy_study.cpp.o
 [ 27%] Building CXX object CMakeFiles/policy-tests.dir/tests/policies.cpp.o
 [ 28%] Linking CXX executable policy-tests
 [ 28%] Built target policy-tests
@@ -67,9 +67,9 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 [ 43%] Built target bidding-counterfactual
 [ 44%] Building CXX object CMakeFiles/literature-ak014.dir/tests/literature/kaplun014.cpp.o
 [ 45%] Linking CXX executable literature-ak015
-[ 46%] Linking CXX executable literature-ak014
-[ 46%] Built target literature-ak015
-[ 48%] Building CXX object CMakeFiles/literature-ak013.dir/tests/literature/kaplun013.cpp.o
+[ 45%] Built target literature-ak015
+[ 46%] Building CXX object CMakeFiles/literature-ak013.dir/tests/literature/kaplun013.cpp.o
+[ 48%] Linking CXX executable literature-ak014
 [ 48%] Built target literature-ak014
 [ 49%] Building CXX object CMakeFiles/literature-ak012.dir/tests/literature/kaplun012.cpp.o
 [ 50%] Linking CXX executable literature-ak012
@@ -84,23 +84,23 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 [ 57%] Linking CXX executable literature-ak010
 [ 57%] Built target literature-ak010
 [ 59%] Building CXX object CMakeFiles/literature-ak008.dir/tests/literature/kaplun008.cpp.o
-[ 60%] Linking CXX executable literature-ak009
-[ 60%] Built target literature-ak009
+[ 60%] Linking CXX executable literature-ak008
+[ 60%] Built target literature-ak008
 [ 61%] Building CXX object CMakeFiles/literature-ak007.dir/tests/literature/kaplun007.cpp.o
-[ 62%] Linking CXX executable literature-ak008
-[ 62%] Built target literature-ak008
+[ 62%] Linking CXX executable literature-ak009
+[ 62%] Built target literature-ak009
 [ 63%] Building CXX object CMakeFiles/literature-ak006.dir/tests/literature/kaplun006.cpp.o
-[ 65%] Linking CXX executable literature-ak007
-[ 65%] Built target literature-ak007
+[ 65%] Linking CXX executable literature-ak006
+[ 65%] Built target literature-ak006
 [ 66%] Building CXX object CMakeFiles/literature-ak005.dir/tests/literature/kaplun005.cpp.o
-[ 67%] Linking CXX executable literature-ak006
-[ 67%] Built target literature-ak006
+[ 67%] Linking CXX executable literature-ak007
+[ 67%] Built target literature-ak007
 [ 68%] Building CXX object CMakeFiles/literature-ak004.dir/tests/literature/kaplun004.cpp.o
-[ 69%] Linking CXX executable literature-ak004
-[ 69%] Built target literature-ak004
+[ 69%] Linking CXX executable literature-ak005
+[ 69%] Built target literature-ak005
 [ 71%] Building CXX object CMakeFiles/literature-corpus.dir/tests/literature/corpus.cpp.o
-[ 72%] Linking CXX executable literature-ak005
-[ 72%] Built target literature-ak005
+[ 72%] Linking CXX executable literature-ak004
+[ 72%] Built target literature-ak004
 [ 73%] Building CXX object CMakeFiles/literature-etudes.dir/tests/literature/etudes.cpp.o
 [ 74%] Linking CXX executable literature-etudes
 [ 74%] Built target literature-etudes
@@ -126,40 +126,40 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 [ 91%] Linking CXX executable table-game-tests
 [ 91%] Built target table-game-tests
 [ 92%] Building CXX object CMakeFiles/training-tests.dir/tests/training.cpp.o
-[ 93%] Linking CXX executable misere-exposure-tests
-[ 93%] Built target misere-exposure-tests
-[ 95%] Building CXX object CMakeFiles/misere-fixtures.dir/tests/misere_fixtures.cpp.o
-[ 96%] Linking CXX executable training-tests
-[ 96%] Built target training-tests
+[ 93%] Linking CXX executable training-tests
+[ 95%] Linking CXX executable misere-exposure-tests
+[ 95%] Built target misere-exposure-tests
+[ 95%] Built target training-tests
+[ 96%] Building CXX object CMakeFiles/misere-fixtures.dir/tests/misere_fixtures.cpp.o
 [ 97%] Building CXX object CMakeFiles/pref-tests.dir/tests/tests.cpp.o
 [ 98%] Linking CXX executable pref-tests
 [ 98%] Built target pref-tests
 [100%] Linking CXX executable misere-fixtures
 [100%] Built target misere-fixtures
-Test project /workspace/work/release-candidate-evidence/native/native.BJrYlT
+Test project /workspace/work/release-sealed-evidence/native/native.9keGeM
       Start  1: worker_failure_and_order
       Start  2: worker_reproducibility
- 1/50 Test  #1: worker_failure_and_order ...................   Passed    0.00 sec
+ 1/50 Test  #1: worker_failure_and_order ...................   Passed    0.01 sec
       Start  3: prepared_sampler_and_experimental_reuse
  2/50 Test  #3: prepared_sampler_and_experimental_reuse ....   Passed    0.06 sec
       Start  4: endgame_probe_smoke
- 3/50 Test  #4: endgame_probe_smoke ........................   Passed    0.08 sec
+ 3/50 Test  #4: endgame_probe_smoke ........................   Passed    0.07 sec
       Start  5: exact_world_and_scoring
- 4/50 Test  #5: exact_world_and_scoring ....................   Passed    0.03 sec
+ 4/50 Test  #5: exact_world_and_scoring ....................   Passed    0.02 sec
       Start  6: policy_study_smoke
- 5/50 Test  #6: policy_study_smoke .........................   Passed    0.03 sec
+ 5/50 Test  #6: policy_study_smoke .........................   Passed    0.04 sec
       Start  7: competitive_rules
  6/50 Test  #7: competitive_rules ..........................   Passed    0.00 sec
       Start  8: bidding_counterfactual_invariants
- 7/50 Test  #8: bidding_counterfactual_invariants ..........   Passed    0.71 sec
+ 7/50 Test  #8: bidding_counterfactual_invariants ..........   Passed    0.78 sec
       Start  9: pickup_advice_actor_local_and_cumulative
- 8/50 Test  #9: pickup_advice_actor_local_and_cumulative ...   Passed    0.17 sec
+ 8/50 Test  #9: pickup_advice_actor_local_and_cumulative ...   Passed    0.08 sec
       Start 10: position_dd_smoke
  9/50 Test #10: position_dd_smoke ..........................   Passed    0.01 sec
       Start 11: position_info_smoke
 10/50 Test #11: position_info_smoke ........................   Passed    0.01 sec
       Start 12: literature_ak015
-11/50 Test  #2: worker_reproducibility .....................   Passed    1.95 sec
+11/50 Test  #2: worker_reproducibility .....................   Passed    2.09 sec
       Start 13: literature_ak014
 12/50 Test #13: literature_ak014 ...........................   Passed    0.03 sec
       Start 14: literature_ak013
@@ -171,7 +171,7 @@ Test project /workspace/work/release-candidate-evidence/native/native.BJrYlT
       Start 17: literature_ak010
 16/50 Test #17: literature_ak010 ...........................   Passed    0.01 sec
       Start 18: literature_ak009
-17/50 Test #12: literature_ak015 ...........................   Passed    1.21 sec
+17/50 Test #12: literature_ak015 ...........................   Passed    1.34 sec
       Start 19: literature_ak008
 18/50 Test #19: literature_ak008 ...........................   Passed    0.02 sec
       Start 20: literature_ak007
@@ -179,17 +179,17 @@ Test project /workspace/work/release-candidate-evidence/native/native.BJrYlT
       Start 21: literature_ak006
 20/50 Test #21: literature_ak006 ...........................   Passed    0.03 sec
       Start 22: literature_ak005
-21/50 Test #22: literature_ak005 ...........................   Passed    0.02 sec
+21/50 Test #22: literature_ak005 ...........................   Passed    0.01 sec
       Start 23: literature_ak004
-22/50 Test #23: literature_ak004 ...........................   Passed    0.03 sec
+22/50 Test #23: literature_ak004 ...........................   Passed    0.04 sec
       Start 24: literature_corpus
-23/50 Test #18: literature_ak009 ...........................   Passed    1.48 sec
+23/50 Test #18: literature_ak009 ...........................   Passed    1.72 sec
       Start 25: literature_etudes
 24/50 Test #25: literature_etudes ..........................   Passed    0.21 sec
       Start 26: literature_gambit
 25/50 Test #26: literature_gambit ..........................   Passed    0.01 sec
       Start 27: literature_vienna
-26/50 Test #27: literature_vienna ..........................   Passed    0.18 sec
+26/50 Test #24: literature_corpus ..........................   Passed    1.64 sec
       Start 28: cache_equivalence
 27/50 Test #28: cache_equivalence ..........................   Passed    0.03 sec
       Start 29: table_game_rules
@@ -205,9 +205,9 @@ Test project /workspace/work/release-candidate-evidence/native/native.BJrYlT
       Start 34: strong_opponent_smoke
 33/50 Test #34: strong_opponent_smoke ......................   Passed    0.01 sec
       Start 35: misere_tactical_and_selection
-34/50 Test #35: misere_tactical_and_selection ..............   Passed    0.01 sec
+34/50 Test #35: misere_tactical_and_selection ..............   Passed    0.02 sec
       Start 36: misere_selection_smoke
-35/50 Test #24: literature_corpus ..........................   Passed    1.64 sec
+35/50 Test #27: literature_vienna ..........................   Passed    0.18 sec
       Start 37: misere_selection_invalid
 36/50 Test #37: misere_selection_invalid ...................   Passed    0.00 sec
       Start 38: misere_study_smoke
@@ -217,9 +217,9 @@ Test project /workspace/work/release-candidate-evidence/native/native.BJrYlT
       Start 40: misere_study_invalid
 39/50 Test #40: misere_study_invalid .......................   Passed    0.00 sec
       Start 41: differential
-40/50 Test #36: misere_selection_smoke .....................   Passed    0.07 sec
+40/50 Test #36: misere_selection_smoke .....................   Passed    0.11 sec
       Start 42: headless_smoke
-41/50 Test #42: headless_smoke .............................   Passed    0.01 sec
+41/50 Test #42: headless_smoke .............................   Passed    0.02 sec
       Start 43: cli_help
 42/50 Test #43: cli_help ...................................   Passed    0.00 sec
       Start 44: cli_benchmark_help
@@ -235,9 +235,9 @@ Test project /workspace/work/release-candidate-evidence/native/native.BJrYlT
       Start 49: cli_duplicate_option
 48/50 Test #49: cli_duplicate_option .......................   Passed    0.00 sec
       Start 50: cli_legacy
-49/50 Test #50: cli_legacy .................................   Passed    0.01 sec
+49/50 Test #50: cli_legacy .................................   Passed    0.02 sec
 50/50 Test #41: differential ...............................   Passed    1.19 sec
 
 100% tests passed, 0 tests failed out of 50
 
-Total Test time (real) =   5.27 sec
+Total Test time (real) =   5.53 sec

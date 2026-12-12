@@ -1,3 +1,3 @@
-Command python3 tools/release_guard.py verify-record rehearsal --output /workspace/work/release-candidate-evidence/rehearsal
+Command python3 tools/release_guard.py verify-record rehearsal --output /workspace/work/release-sealed-evidence/rehearsal
 rehearsal: revalidated 1 verification identifiers
 Exit status 0

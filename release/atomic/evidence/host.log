@@ -1,4 +1,4 @@
-Command bash release/atomic/verify-host.sh /workspace/work/release-candidate-evidence/host
+Command bash release/atomic/verify-host.sh /workspace/work/release-sealed-evidence/host
 -- The CXX compiler identification is GNU 14.2.0
 -- Detecting CXX compiler ABI info
 -- Detecting CXX compiler ABI info - done
@@ -7,14 +7,14 @@ Command bash release/atomic/verify-host.sh /workspace/work/release-candidate-evi
 -- Detecting CXX compile features - done
 -- Configuring done (0.1s)
 -- Generating done (0.0s)
--- Build files have been written to: /workspace/work/release-candidate-evidence/host/jni-work.S58nRU/native
-[ 18%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+-- Build files have been written to: /workspace/work/release-sealed-evidence/host/jni-work.S7zTiC/native
+[  9%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
 [ 18%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
 [ 27%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
 [ 36%] Linking CXX static library libupstream.a
 [ 36%] Built target upstream
-[ 45%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
 [ 54%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 54%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
 [ 63%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
 [ 72%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
 [ 81%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
@@ -24,17 +24,17 @@ Command bash release/atomic/verify-host.sh /workspace/work/release-candidate-evi
 [100%] Built target upstream
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-Note: /workspace/work/release-clean-candidate/tests/host-verification/LocalTableVerification.java uses or overrides a deprecated API.
+Note: /workspace/work/release-clean-recovered/tests/host-verification/LocalTableVerification.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 JUnit version 4.13.2
 ........
-Time: 10.888
+Time: 11.121
 
 OK (8 tests)
 
 JUnit version 4.13.2
 ........
-Time: 0.267
+Time: 0.292
 
 OK (8 tests)
 

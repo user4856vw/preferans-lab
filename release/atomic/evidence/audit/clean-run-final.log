@@ -9,6 +9,6 @@ verify-native
 verify-rehearsal
 verify-host-dependencies
 
-real	1m1.786s
-user	1m32.053s
-sys	0m8.503s
+real	1m5.071s
+user	1m35.664s
+sys	0m10.239s

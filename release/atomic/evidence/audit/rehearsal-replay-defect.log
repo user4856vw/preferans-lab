@@ -1,0 +1,7 @@
+5d64cae2a730404b6aa92dbd1ee1218a8b8d99de 7fcb75ce393fb802b58e37bd60062117b5398c11
+afbd4167ac2c77b2d011c9a2472a2f2717cd96dc53171e23fd8fe14ea3a690e4  /workspace/work/release-replay-defect/rehearsal/controller/heartbeat.json
+324d9d9ae3824a32b3d9359e0d283e26 rehearsal success: /workspace/work/release-replay-defect/rehearsal/controller/checkpoint.json
+local-release-rehearsal: pass (7 observations)
+726b9e67b39740e42a4ae7a50b02ce8be18e1ebde7ee070e3f4a782fdf2bb9e2  /workspace/work/release-replay-defect/rehearsal/controller/heartbeat.json
+release guard rejected: substituted artifact: controller/heartbeat.json
+Post-replay evidence validation exit 1

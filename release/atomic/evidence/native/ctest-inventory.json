@@ -7,7 +7,7 @@
     ],
     "files" : 
     [
-      "/workspace/work/release-clean-candidate/CMakeLists.txt"
+      "/workspace/work/release-clean-recovered/CMakeLists.txt"
     ],
     "nodes" : 
     [
@@ -470,14 +470,14 @@
       "backtrace" : 1,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/worker-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/worker-tests"
       ],
       "name" : "worker_failure_and_order",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -486,18 +486,18 @@
       "command" : 
       [
         "/workspace/work/release-toolchain/python/cmake/data/bin/cmake",
-        "-DLAB=/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
-        "-DMISERE=/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
-        "-DOUT=/workspace/work/release-candidate-evidence/native/native.BJrYlT",
+        "-DLAB=/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
+        "-DMISERE=/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
+        "-DOUT=/workspace/work/release-sealed-evidence/native/native.9keGeM",
         "-P",
-        "/workspace/work/release-clean-candidate/tests/worker_reproducibility.cmake"
+        "/workspace/work/release-clean-recovered/tests/worker_reproducibility.cmake"
       ],
       "name" : "worker_reproducibility",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -505,14 +505,14 @@
       "backtrace" : 5,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/optimization-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/optimization-tests"
       ],
       "name" : "prepared_sampler_and_experimental_reuse",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -520,7 +520,7 @@
       "backtrace" : 7,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/endgame-study",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/endgame-study",
         "2"
       ],
       "name" : "endgame_probe_smoke",
@@ -528,7 +528,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -536,14 +536,14 @@
       "backtrace" : 9,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/policy-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/policy-tests"
       ],
       "name" : "exact_world_and_scoring",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -551,7 +551,7 @@
       "backtrace" : 11,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/policy-study",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/policy-study",
         "1",
         "16",
         "open",
@@ -566,7 +566,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -574,14 +574,14 @@
       "backtrace" : 13,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/competitive-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/competitive-tests"
       ],
       "name" : "competitive_rules",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -589,7 +589,7 @@
       "backtrace" : 15,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/bidding-counterfactual",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/bidding-counterfactual",
         "--self-test"
       ],
       "name" : "bidding_counterfactual_invariants",
@@ -597,7 +597,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -605,14 +605,14 @@
       "backtrace" : 17,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/pickup-advice-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/pickup-advice-tests"
       ],
       "name" : "pickup_advice_actor_local_and_cumulative",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -620,7 +620,7 @@
       "backtrace" : 19,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-position",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-position",
         "dd",
         "M",
         "0",
@@ -636,7 +636,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -644,7 +644,7 @@
       "backtrace" : 21,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-position",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-position",
         "info",
         "M",
         "0",
@@ -666,7 +666,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -674,14 +674,14 @@
       "backtrace" : 23,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak015"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak015"
       ],
       "name" : "literature_ak015",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -689,14 +689,14 @@
       "backtrace" : 25,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak014"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak014"
       ],
       "name" : "literature_ak014",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -704,14 +704,14 @@
       "backtrace" : 27,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak013"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak013"
       ],
       "name" : "literature_ak013",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -719,14 +719,14 @@
       "backtrace" : 29,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak012"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak012"
       ],
       "name" : "literature_ak012",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -734,14 +734,14 @@
       "backtrace" : 31,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak011"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak011"
       ],
       "name" : "literature_ak011",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -749,14 +749,14 @@
       "backtrace" : 33,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak010"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak010"
       ],
       "name" : "literature_ak010",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -764,14 +764,14 @@
       "backtrace" : 35,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak009"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak009"
       ],
       "name" : "literature_ak009",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -779,14 +779,14 @@
       "backtrace" : 37,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak008"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak008"
       ],
       "name" : "literature_ak008",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -794,14 +794,14 @@
       "backtrace" : 39,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak007"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak007"
       ],
       "name" : "literature_ak007",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -809,14 +809,14 @@
       "backtrace" : 41,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak006"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak006"
       ],
       "name" : "literature_ak006",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -824,14 +824,14 @@
       "backtrace" : 43,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak005"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak005"
       ],
       "name" : "literature_ak005",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -839,14 +839,14 @@
       "backtrace" : 45,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-ak004"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-ak004"
       ],
       "name" : "literature_ak004",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -854,16 +854,16 @@
       "backtrace" : 47,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-corpus",
-        "/workspace/work/release-clean-candidate/tests/literature/preferans-de.psv",
-        "/workspace/work/release-clean-candidate/tests/literature/preferans-de-reference.psv"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-corpus",
+        "/workspace/work/release-clean-recovered/tests/literature/preferans-de.psv",
+        "/workspace/work/release-clean-recovered/tests/literature/preferans-de-reference.psv"
       ],
       "name" : "literature_corpus",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -871,14 +871,14 @@
       "backtrace" : 49,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-etudes"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-etudes"
       ],
       "name" : "literature_etudes",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -886,14 +886,14 @@
       "backtrace" : 51,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-gambit"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-gambit"
       ],
       "name" : "literature_gambit",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -901,14 +901,14 @@
       "backtrace" : 53,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/literature-vienna"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/literature-vienna"
       ],
       "name" : "literature_vienna",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -916,14 +916,14 @@
       "backtrace" : 55,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/cache-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/cache-tests"
       ],
       "name" : "cache_equivalence",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -931,14 +931,14 @@
       "backtrace" : 57,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/table-game-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/table-game-tests"
       ],
       "name" : "table_game_rules",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -946,14 +946,14 @@
       "backtrace" : 59,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/misere-exposure-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/misere-exposure-tests"
       ],
       "name" : "misere_exposure_boundary",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -961,7 +961,7 @@
       "backtrace" : 61,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-d",
         "1",
         "-n",
@@ -980,7 +980,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -988,7 +988,7 @@
       "backtrace" : 63,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-c",
         "6",
         "--defence",
@@ -1003,7 +1003,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1011,14 +1011,14 @@
       "backtrace" : 65,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/training-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/training-tests"
       ],
       "name" : "training_information_boundary",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1026,7 +1026,7 @@
       "backtrace" : 67,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-d",
         "9",
         "-n",
@@ -1043,7 +1043,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1051,14 +1051,14 @@
       "backtrace" : 69,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/misere-fixtures"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/misere-fixtures"
       ],
       "name" : "misere_tactical_and_selection",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1066,7 +1066,7 @@
       "backtrace" : 71,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-d",
         "1",
         "-n",
@@ -1085,7 +1085,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1093,7 +1093,7 @@
       "backtrace" : 73,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-c",
         "8",
         "--selection-pool",
@@ -1108,7 +1108,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1116,7 +1116,7 @@
       "backtrace" : 75,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-d",
         "9",
         "-n",
@@ -1131,7 +1131,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1139,7 +1139,7 @@
       "backtrace" : 77,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-h"
       ],
       "name" : "misere_study_help",
@@ -1154,7 +1154,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1162,7 +1162,7 @@
       "backtrace" : 79,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-misere",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-misere",
         "-n",
         "0"
       ],
@@ -1175,7 +1175,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1183,14 +1183,14 @@
       "backtrace" : 81,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/pref-tests"
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/pref-tests"
       ],
       "name" : "differential",
       "properties" : 
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1198,7 +1198,7 @@
       "backtrace" : 83,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "--deals",
         "2",
@@ -1216,7 +1216,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1224,7 +1224,7 @@
       "backtrace" : 85,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "-h"
       ],
       "name" : "cli_help",
@@ -1239,7 +1239,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1247,7 +1247,7 @@
       "backtrace" : 87,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "--help"
       ],
@@ -1263,7 +1263,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1271,7 +1271,7 @@
       "backtrace" : 89,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "--cards",
         "11"
@@ -1285,7 +1285,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1293,7 +1293,7 @@
       "backtrace" : 91,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "--trump",
         "spades",
@@ -1308,7 +1308,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1316,7 +1316,7 @@
       "backtrace" : 93,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "--unknown"
       ],
@@ -1329,7 +1329,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1337,7 +1337,7 @@
       "backtrace" : 95,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "--deals"
       ],
@@ -1350,7 +1350,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1358,7 +1358,7 @@
       "backtrace" : 97,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "-d",
         "1",
@@ -1374,7 +1374,7 @@
         },
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     },
@@ -1382,7 +1382,7 @@
       "backtrace" : 99,
       "command" : 
       [
-        "/workspace/work/release-candidate-evidence/native/native.BJrYlT/preferans-lab",
+        "/workspace/work/release-sealed-evidence/native/native.9keGeM/preferans-lab",
         "benchmark",
         "2",
         "4",
@@ -1396,7 +1396,7 @@
       [
         {
           "name" : "WORKING_DIRECTORY",
-          "value" : "/workspace/work/release-candidate-evidence/native/native.BJrYlT"
+          "value" : "/workspace/work/release-sealed-evidence/native/native.9keGeM"
         }
       ]
     }

@@ -6,87 +6,87 @@
 	skipped="0"
 	hostname=""
 	time="5"
-	timestamp="2026-12-12T08:32:57"
+	timestamp="2026-12-12T08:41:28"
 	>
-	<testcase name="worker_failure_and_order" classname="worker_failure_and_order" time="0.00302971" status="run">
+	<testcase name="worker_failure_and_order" classname="worker_failure_and_order" time="0.00648532" status="run">
 		<properties/>
 		<system-out>worker 2: intentional failure
 worker ordering, failure and auto resolution passed
 </system-out>
 	</testcase>
-	<testcase name="worker_reproducibility" classname="worker_reproducibility" time="1.9547" status="run">
+	<testcase name="worker_reproducibility" classname="worker_reproducibility" time="2.08755" status="run">
 		<properties/>
 		<system-out>-- All worker-count JSON and CSV comparisons identical
 </system-out>
 	</testcase>
-	<testcase name="prepared_sampler_and_experimental_reuse" classname="prepared_sampler_and_experimental_reuse" time="0.0570949" status="run">
+	<testcase name="prepared_sampler_and_experimental_reuse" classname="prepared_sampler_and_experimental_reuse" time="0.0597601" status="run">
 		<properties/>
 		<system-out>Sampler identical draws: 15840; vendor reuse comparisons: 4320
-sampler cards=3 map_ms=0.448163 prepared_ms=0.050685
+sampler cards=3 map_ms=0.464035 prepared_ms=0.055061
 </system-out>
 	</testcase>
-	<testcase name="endgame_probe_smoke" classname="endgame_probe_smoke" time="0.0754195" status="run">
+	<testcase name="endgame_probe_smoke" classname="endgame_probe_smoke" time="0.0687133" status="run">
 		<properties/>
-		<system-out>depth=2 entries=8190 bytes=147436 generation_s=0.013101
-cards=2 mode=0 checks=72 baseline_ms=0.03341 tablebase_ms=0.021892 hits=24 misses=0
-cards=2 mode=1 checks=72 baseline_ms=0.028623 tablebase_ms=0.017636 hits=24 misses=0
-cards=2 mode=2 checks=72 baseline_ms=0.030195 tablebase_ms=0.018207 hits=24 misses=0
-cards=2 mode=3 checks=72 baseline_ms=0.028002 tablebase_ms=0.017796 hits=24 misses=0
-cards=2 mode=4 checks=72 baseline_ms=0.033981 tablebase_ms=0.043804 hits=24 misses=0
-cards=2 mode=5 checks=72 baseline_ms=0.03378 tablebase_ms=0.02059 hits=24 misses=0
-cards=3 mode=0 checks=72 baseline_ms=0.056974 tablebase_ms=0.03324 hits=126 misses=0
-cards=3 mode=1 checks=72 baseline_ms=0.059128 tablebase_ms=0.03397 hits=133 misses=0
-cards=3 mode=2 checks=72 baseline_ms=0.05421 tablebase_ms=0.031136 hits=107 misses=0
-cards=3 mode=3 checks=72 baseline_ms=0.059659 tablebase_ms=0.031677 hits=125 misses=0
-cards=3 mode=4 checks=72 baseline_ms=0.06094 tablebase_ms=0.032398 hits=129 misses=0
-cards=3 mode=5 checks=72 baseline_m...
+		<system-out>depth=2 entries=8190 bytes=147436 generation_s=0.0141816
+cards=2 mode=0 checks=72 baseline_ms=0.029904 tablebase_ms=0.018537 hits=24 misses=0
+cards=2 mode=1 checks=72 baseline_ms=0.024757 tablebase_ms=0.015252 hits=24 misses=0
+cards=2 mode=2 checks=72 baseline_ms=0.025748 tablebase_ms=0.015223 hits=24 misses=0
+cards=2 mode=3 checks=72 baseline_ms=0.023905 tablebase_ms=0.014301 hits=24 misses=0
+cards=2 mode=4 checks=72 baseline_ms=0.029533 tablebase_ms=0.016925 hits=24 misses=0
+cards=2 mode=5 checks=72 baseline_ms=0.029383 tablebase_ms=0.016474 hits=24 misses=0
+cards=3 mode=0 checks=72 baseline_ms=0.048462 tablebase_ms=0.028301 hits=126 misses=0
+cards=3 mode=1 checks=72 baseline_ms=0.048341 tablebase_ms=0.027361 hits=133 misses=0
+cards=3 mode=2 checks=72 baseline_ms=0.044967 tablebase_ms=0.080739 hits=107 misses=0
+cards=3 mode=3 checks=72 baseline_ms=0.122801 tablebase_ms=0.035633 hits=125 misses=0
+cards=3 mode=4 checks=72 baseline_ms=0.049173 tablebase_ms=0.027911 hits=129 misses=0
+cards=3 mode=5 checks=72 ba...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="exact_world_and_scoring" classname="exact_world_and_scoring" time="0.0325186" status="run">
+	<testcase name="exact_world_and_scoring" classname="exact_world_and_scoring" time="0.017937" status="run">
 		<properties/>
 		<system-out>exact support, score and inference fixtures passed
 </system-out>
 	</testcase>
-	<testcase name="policy_study_smoke" classname="policy_study_smoke" time="0.0319057" status="run">
+	<testcase name="policy_study_smoke" classname="policy_study_smoke" time="0.0360289" status="run">
 		<properties/>
 		<system-out>deal,pool,exposure,opponent,budget,opp_budget,seed,leader,declarer,prebid,hand0,hand1,hand2,talon,discard,gap,seat,policy,tricks,decisions,enumerated,fallback,ess_sum,ms
-0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,vote,1,8,7,0,0,14.7285
-0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,zero,1,8,7,0,0,0.026198
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,vote,1,8,7,0,0,14.7438
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,zero,1,8,7,0,0,0.025399
 0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,sochi,1,8,7,0,0,0.018808
-0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,leningrad,1,8,7,0,0,0.016965
-0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,exact,1,8,7,0,0,0.014142
-0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,bid,1,8,0,0,9,0.201888
-0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,play,1,8,0,0,9,0.036765
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,leningrad,1,8,7,0,0,0.016202
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,exact,1,8,7,0,0,0.014252
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,bid,1,8,0,0,9,0.188251
+0,16,open,vote,2,2,20261201,0,0,1080733840,1080866944,2290157326,923811937,264192,131088,12,0,play,1,8,0,0,9,0.036103
 0,16,open,vote,2,2,2026...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="competitive_rules" classname="competitive_rules" time="0.00358639" status="run">
+	<testcase name="competitive_rules" classname="competitive_rules" time="0.00367964" status="run">
 		<properties/>
 		<system-out>competitive auction, discard, settlement and raspas fixtures passed
 </system-out>
 	</testcase>
-	<testcase name="bidding_counterfactual_invariants" classname="bidding_counterfactual_invariants" time="0.709921" status="run">
+	<testcase name="bidding_counterfactual_invariants" classname="bidding_counterfactual_invariants" time="0.77815" status="run">
 		<properties/>
 		<system-out></system-out>
 	</testcase>
-	<testcase name="pickup_advice_actor_local_and_cumulative" classname="pickup_advice_actor_local_and_cumulative" time="0.16568" status="run">
+	<testcase name="pickup_advice_actor_local_and_cumulative" classname="pickup_advice_actor_local_and_cumulative" time="0.0845588" status="run">
 		<properties/>
 		<system-out>pickup advice public input, candidate coverage, fixed choice, DD differential and cumulative cancellation PASS
 </system-out>
 	</testcase>
-	<testcase name="position_dd_smoke" classname="position_dd_smoke" time="0.010642" status="run">
+	<testcase name="position_dd_smoke" classname="position_dd_smoke" time="0.0121266" status="run">
 		<properties/>
-		<system-out>{"mode":"dd","reference_ms":0.003606,"root_cache_cold_ms":0.002343,"warm_ms":0.0002573333333,"repeats":3,"independent_verified":true,"moves":[{"card":"SA","tricks":1,"optimal":true},{"card":"S7","tricks":1,"optimal":true}]}
+		<system-out>{"mode":"dd","reference_ms":0.004467,"root_cache_cold_ms":0.003215,"warm_ms":0.0002503333333,"repeats":3,"independent_verified":true,"moves":[{"card":"SA","tricks":1,"optimal":true},{"card":"S7","tricks":1,"optimal":true}]}
 </system-out>
 	</testcase>
-	<testcase name="position_info_smoke" classname="position_info_smoke" time="0.0095907" status="run">
+	<testcase name="position_info_smoke" classname="position_info_smoke" time="0.0112086" status="run">
 		<properties/>
-		<system-out>{"mode":"info","feasible_worlds":6,"evaluated_worlds":6,"exact":true,"elapsed_ms":7.559129,"recommendations":{"vote":"SA","mean":"SA","zero":"SA"},"moves":[{"card":"SA","mean":1,"zero":0,"votes":6,"histogram":[0,6,0,0,0,0,0,0,0,0,0]},{"card":"S7","mean":1,"zero":0,"votes":6,"histogram":[0,6,0,0,0,0,0,0,0,0,0]}]}
+		<system-out>{"mode":"info","feasible_worlds":6,"evaluated_worlds":6,"exact":true,"elapsed_ms":8.397441,"recommendations":{"vote":"SA","mean":"SA","zero":"SA"},"moves":[{"card":"SA","mean":1,"zero":0,"votes":6,"histogram":[0,6,0,0,0,0,0,0,0,0,0]},{"card":"S7","mean":1,"zero":0,"votes":6,"histogram":[0,6,0,0,0,0,0,0,0,0,0]}]}
 </system-out>
 	</testcase>
-	<testcase name="literature_ak015" classname="literature_ak015" time="1.21205" status="run">
+	<testcase name="literature_ak015" classname="literature_ak015" time="1.34273" status="run">
 		<properties/>
 		<system-out>settlement convention=0 tricks=5/2/3 third_both_whists=8 third_pass_whists=2 third_both_mountain=0 third_pass_mountain=0
 settlement convention=0 tricks=5/3/2 third_both_whists=6 third_pass_whists=2 third_both_mountain=0 third_pass_mountain=0
@@ -100,12 +100,12 @@ settlement convention=2 tricks=5/4/1 third_bot...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="literature_ak014" classname="literature_ak014" time="0.0324963" status="run">
+	<testcase name="literature_ak014" classname="literature_ak014" time="0.0296815" status="run">
 		<properties/>
 		<system-out>AK014 auction, ten historical opening leads, all thirty prefix values, six alternative heart-discard pairs and information boundaries passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak013" classname="literature_ak013" time="0.0221908" status="run">
+	<testcase name="literature_ak013" classname="literature_ak013" time="0.0241666" status="run">
 		<properties/>
 		<system-out>settlement convention=0 partner_lost_whists=2 partner_added_mountain=2 first_direct_entries_unchanged=1
 settlement convention=1 partner_lost_whists=2 partner_added_mountain=1 first_direct_entries_unchanged=1
@@ -113,22 +113,22 @@ settlement convention=2 partner_lost_whists=4 partner_added_mountain=2 first_dir
 AK013 actual values, historical replay, separate defender payoffs, ledger and closed supports passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak012" classname="literature_ak012" time="0.0110266" status="run">
+	<testcase name="literature_ak012" classname="literature_ak012" time="0.0122498" status="run">
 		<properties/>
 		<system-out>AK012 actual values, historical prefix, indistinguishable counterexample and 36036-world support passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak011" classname="literature_ak011" time="0.0192398" status="run">
+	<testcase name="literature_ak011" classname="literature_ak011" time="0.0198359" status="run">
 		<properties/>
 		<system-out>AK011 opening/seat-swap/prefix values passed: 4 -&gt; 5 after SA -&gt; 6 after C7 -&gt; 7 after ST; support 42678636 closed, 66 open
 </system-out>
 	</testcase>
-	<testcase name="literature_ak010" classname="literature_ak010" time="0.0117936" status="run">
+	<testcase name="literature_ak010" classname="literature_ak010" time="0.0125551" status="run">
 		<properties/>
 		<system-out>AK010 six discards, 48 conditional diamond branches, 2170 closed worlds, 315 actual-shape worlds passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak009" classname="literature_ak009" time="1.48389" status="run">
+	<testcase name="literature_ak009" classname="literature_ak009" time="1.72123" status="run">
 		<properties/>
 		<system-out>AK009 objective=0 HK 7/1/2 7/2/1 HT 7/2/1 7/3/0 states=723688
 AK009 objective=1 HK 7/1/2 7/2/1 8/1/1 HT 7/2/1 7/3/0 8/2/0 states=723688
@@ -136,18 +136,18 @@ AK009 objective=2 HK 7/1/2 7/2/1 HT 7/2/1 7/3/0 states=723688
 AK009 historical replay, coalition tie, separate payoff frontiers, individual scoring and support passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak008" classname="literature_ak008" time="0.0192987" status="run">
+	<testcase name="literature_ak008" classname="literature_ak008" time="0.0171418" status="run">
 		<properties/>
 		<system-out>AK008 replay, seven tactical leads, three overtrump branches, 36 exact open worlds and 411840 closed worlds passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak007" classname="literature_ak007" time="0.0164915" status="run">
+	<testcase name="literature_ak007" classname="literature_ak007" time="0.0196491" status="run">
 		<properties/>
 		<system-out>AK007 production void inference: 70 -&gt; 15 worlds; 55 impossible eliminated; table/training/reference/exact support passed
 AK007 replay and 60 exact candidate values passed; 15 worlds, DD successes SK/SJ/DA/DJ=15/1/12/3
 </system-out>
 	</testcase>
-	<testcase name="literature_ak006" classname="literature_ak006" time="0.0292259" status="run">
+	<testcase name="literature_ak006" classname="literature_ak006" time="0.0278844" status="run">
 		<properties/>
 		<system-out>open-exact weight=66 ESS=66
 S9 mean=4.803030303 votes=0.9545454545 down=0.7727272727
@@ -163,7 +163,7 @@ CT mean=4.818181818 votes=0.9393939394 down=0.7727272727
 AK006 root, historical prefix, six-trick winning line, open enumeration passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak005" classname="literature_ak005" time="0.0157031" status="run">
+	<testcase name="literature_ak005" classname="literature_ak005" time="0.0144937" status="run">
 		<properties/>
 		<system-out>open-exact weight=36 ESS=36 KQ=1
 S8 mean=4.833333333 votes=0.9166666667 defeated=1
@@ -176,12 +176,12 @@ C8 mean=5.083333333 votes=0.6666666667 defeated=1
 AK005 replay, all leads, open exact, individual whist and settlement projection passed
 </system-out>
 	</testcase>
-	<testcase name="literature_ak004" classname="literature_ak004" time="0.0321627" status="run">
+	<testcase name="literature_ak004" classname="literature_ak004" time="0.0351285" status="run">
 		<properties/>
 		<system-out>AK-004 replay, every lead, second-trick mistake, counterexample passed
 </system-out>
 	</testcase>
-	<testcase name="literature_corpus" classname="literature_corpus" time="1.6392" status="run">
+	<testcase name="literature_corpus" classname="literature_corpus" time="1.6419" status="run">
 		<properties/>
 		<system-out>001 moves=7 C7:0 C8:0 D9:1 HJ:2 HK:1 S8:1 ST:1
 002 moves=10 C7:0 CK:2 DA:2 DJ:2 DQ:2 DT:2 HA:0 HJ:0 S7:0 SJ:0
@@ -203,7 +203,7 @@ AK005 replay, all leads, open exact, individual whist and settlement projection 
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="literature_etudes" classname="literature_etudes" time="0.208143" status="run">
+	<testcase name="literature_etudes" classname="literature_etudes" time="0.213935" status="run">
 		<properties/>
 		<system-out>etude=1 independent_exhaustive=yes ST=1 S8=1 HK=1 HJ=2 D9=1 C8=0 C7=0
 etude=2 independent_exhaustive=no SJ=0 S7=0 HA=0 HJ=0 DA=2 DQ=2 DJ=2 DT=2 CK=2 C7=0
@@ -211,87 +211,87 @@ etude=3 independent_exhaustive=no HA=6 HQ=6 DA=6 DQ=5 D7=6 CK=7 CQ=7 C9=6 C8=6 C
 etude=4 independent_exhaustive=no ST=0 S9=0 HA=0 HQ=0 H8=0 DA=0 DQ=0 D8=0 CT=0 C9=0
 </system-out>
 	</testcase>
-	<testcase name="literature_gambit" classname="literature_gambit" time="0.0141416" status="run">
+	<testcase name="literature_gambit" classname="literature_gambit" time="0.0142535" status="run">
 		<properties/>
 		<system-out>Gambit: unique DT ruff, DJ unblock and full six-trick line verified
 </system-out>
 	</testcase>
-	<testcase name="literature_vienna" classname="literature_vienna" time="0.180811" status="run">
+	<testcase name="literature_vienna" classname="literature_vienna" time="0.184667" status="run">
 		<properties/>
 		<system-out>Vienna: all 7 leads and 21-move winning line verified
 </system-out>
 	</testcase>
-	<testcase name="cache_equivalence" classname="cache_equivalence" time="0.028867" status="run">
+	<testcase name="cache_equivalence" classname="cache_equivalence" time="0.0295676" status="run">
 		<properties/>
 		<system-out>1800 canonical equivalence cases passed
-cards=3 mode=0 repeated=0 worlds=8 uncached_ms=0.009474 cached_ms=0.00654 uncached_solves=24 cached_solves=21 cache_hits=3
-cards=3 mode=0 repeated=1 worlds=8 uncached_ms=0.005108 cached_ms=0.002684 uncached_solves=24 cached_solves=3 cache_hits=21
-cards=3 mode=4 repeated=0 worlds=8 uncached_ms=0.008292 cached_ms=0.006189 uncached_solves=24 cached_solves=18 cache_hits=6
-cards=3 mode=4 repeated=1 worlds=8 uncached_ms=0.003646 cached_ms=0.002574 uncached_solves=24 cached_solves=2 cache_hits=22
-cards=3 mode=5 repeated=0 worlds=8 uncached_ms=0.018457 cached_ms=0.010505 uncached_solves=24 cached_solves=18 cache_hits=6
-cards=3 mode=5 repeated=1 worlds=8 uncached_ms=0.005869 cached_ms=0.003035 uncached_solves=24 cached_solves=3 cache_hits=21
-cards=6 mode=0 repeated=0 worlds=8 uncached_ms=0.398709 cached_ms=0.178363 uncached_solves=48 cached_solves=48 cache_hits=0
-cards=6 mode=0 repeated=1 worlds=8 uncached_ms=0.09433 cached_ms=0.011787 uncached_solves=48 cached_solves=6 cache_hi...
+cards=3 mode=0 repeated=0 worlds=8 uncached_ms=0.017576 cached_ms=0.010165 uncached_solves=24 cached_solves=21 cache_hits=3
+cards=3 mode=0 repeated=1 worlds=8 uncached_ms=0.007921 cached_ms=0.003725 uncached_solves=24 cached_solves=3 cache_hits=21
+cards=3 mode=4 repeated=0 worlds=8 uncached_ms=0.010716 cached_ms=0.00646 uncached_solves=24 cached_solves=18 cache_hits=6
+cards=3 mode=4 repeated=1 worlds=8 uncached_ms=0.005018 cached_ms=0.003506 uncached_solves=24 cached_solves=2 cache_hits=22
+cards=3 mode=5 repeated=0 worlds=8 uncached_ms=0.022483 cached_ms=0.012358 uncached_solves=24 cached_solves=18 cache_hits=6
+cards=3 mode=5 repeated=1 worlds=8 uncached_ms=0.008783 cached_ms=0.003566 uncached_solves=24 cached_solves=3 cache_hits=21
+cards=6 mode=0 repeated=0 worlds=8 uncached_ms=0.423105 cached_ms=0.170752 uncached_solves=48 cached_solves=48 cache_hits=0
+cards=6 mode=0 repeated=1 worlds=8 uncached_ms=0.120929 cached_ms=0.012218 uncached_solves=48 cached_solves=6 cache_h...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="table_game_rules" classname="table_game_rules" time="0.0126294" status="run">
+	<testcase name="table_game_rules" classname="table_game_rules" time="0.0147944" status="run">
 		<properties/>
 		<system-out>Table contract, discard, replay and information tests passed
 </system-out>
 	</testcase>
-	<testcase name="misere_exposure_boundary" classname="misere_exposure_boundary" time="0.00466888" status="run">
+	<testcase name="misere_exposure_boundary" classname="misere_exposure_boundary" time="0.00425382" status="run">
 		<properties/>
 		<system-out>Exposure timing, exact public hands and concealed discard tests passed
 </system-out>
 	</testcase>
-	<testcase name="misere_open_smoke" classname="misere_open_smoke" time="0.0258401" status="run">
+	<testcase name="misere_open_smoke" classname="misere_open_smoke" time="0.0321339" status="run">
 		<properties/>
 		<system-out>{"deals":1,"cards":10,"samples":2,"opponent_samples":2,"opponent_policy":"vote","defence":"open","seed":202611301,"selection_pool":16,"dd_zero_deals":1,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}},"defender":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="misere_open_invalid" classname="misere_open_invalid" time="0.00180149" status="run">
+	<testcase name="misere_open_invalid" classname="misere_open_invalid" time="0.00173601" status="run">
 		<properties/>
 		<system-out>Error: open defence requires selected full post-discard hands
 Use -h for help.
 </system-out>
 	</testcase>
-	<testcase name="training_information_boundary" classname="training_information_boundary" time="0.0129881" status="run">
+	<testcase name="training_information_boundary" classname="training_information_boundary" time="0.012876" status="run">
 		<properties/>
 		<system-out>Training replay and concealed-information tests passed
 </system-out>
 	</testcase>
-	<testcase name="strong_opponent_smoke" classname="strong_opponent_smoke" time="0.0125913" status="run">
+	<testcase name="strong_opponent_smoke" classname="strong_opponent_smoke" time="0.0129038" status="run">
 		<properties/>
 		<system-out>{"deals":9,"cards":3,"samples":4,"opponent_samples":4,"opponent_policy":"zero","defence":"closed","seed":202611301,"selection_pool":0,"dd_zero_deals":4,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":9,"mean":1.11111111111,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.444444444444,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":-0.111111111111,"se":0.111111111111},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"mean":{"tricks":{"n":9,"mean":1,"se":0.37267799625},"zero_rate":{"n":9,"mean":0.444444444444,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"zero":{"tricks":{"n":9,"mean":1,"se":0.37267799625},"zero_rate":{"n":9,"mean":0.444444444444,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="misere_tactical_and_selection" classname="misere_tactical_and_selection" time="0.0143528" status="run">
+	<testcase name="misere_tactical_and_selection" classname="misere_tactical_and_selection" time="0.0169658" status="run">
 		<properties/>
 		<system-out>Misere tactical fixtures and visible-hand selection passed
 </system-out>
 	</testcase>
-	<testcase name="misere_selection_smoke" classname="misere_selection_smoke" time="0.0729178" status="run">
+	<testcase name="misere_selection_smoke" classname="misere_selection_smoke" time="0.106212" status="run">
 		<properties/>
 		<system-out>{"deals":1,"cards":10,"samples":1,"opponent_samples":1,"opponent_policy":"vote","defence":"closed","seed":20261228,"selection_pool":16,"dd_zero_deals":1,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"mean":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}},"zero":{"tricks":{"n":1,"mean":0,"se":null},"zero_rate":{"n":1,"mean":1,"se":null},"vs_vote_tricks":{"n":1,"mean":0,"se":null},"vs_vote_zero":{"n":1,"mean":0,"se":null},"vs_mean_tricks":{"n":1,"mean":0,"se":null},"vs_mean_zero":{"n":1,"mean":0,"se":null}}},"defender":{"vote":{"tricks":{"n":1,"mean":0.5,"se":null},"zero_rate":{"n...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="misere_selection_invalid" classname="misere_selection_invalid" time="0.00162391" status="run">
+	<testcase name="misere_selection_invalid" classname="misere_selection_invalid" time="0.00209609" status="run">
 		<properties/>
 		<system-out>Error: selection pool requires 10 cards and 1–10000 candidates
 Use -h for help.
 </system-out>
 	</testcase>
-	<testcase name="misere_study_smoke" classname="misere_study_smoke" time="0.0118045" status="run">
+	<testcase name="misere_study_smoke" classname="misere_study_smoke" time="0.0128702" status="run">
 		<properties/>
 		<system-out>{"deals":9,"cards":3,"samples":4,"opponent_samples":4,"opponent_policy":"vote","defence":"closed","seed":202611301,"selection_pool":0,"dd_zero_deals":4,"groups":{"all":{"declarer":{"vote":{"tricks":{"n":9,"mean":0.888888888889,"se":0.423098505881},"zero_rate":{"n":9,"mean":0.555555555556,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0,"se":0},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":-0.111111111111,"se":0.111111111111},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"mean":{"tricks":{"n":9,"mean":0.777777777778,"se":0.364302140239},"zero_rate":{"n":9,"mean":0.555555555556,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero":{"n":9,"mean":0,"se":0},"vs_mean_tricks":{"n":9,"mean":0,"se":0},"vs_mean_zero":{"n":9,"mean":0,"se":0}},"zero":{"tricks":{"n":9,"mean":0.777777777778,"se":0.364302140239},"zero_rate":{"n":9,"mean":0.555555555556,"se":0.175682092232},"vs_vote_tricks":{"n":9,"mean":0.111111111111,"se":0.111111111111},"vs_vote_zero"...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="misere_study_help" classname="misere_study_help" time="0.00115283" status="run">
+	<testcase name="misere_study_help" classname="misere_study_help" time="0.00151458" status="run">
 		<properties/>
 		<system-out>Preferans Lab — dedicated misere study
 Usage: preferans-misere [OPTIONS]
@@ -313,23 +313,23 @@ Positive paired deltas always fav...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="misere_study_invalid" classname="misere_study_invalid" time="0.00138983" status="run">
+	<testcase name="misere_study_invalid" classname="misere_study_invalid" time="0.00131716" status="run">
 		<properties/>
 		<system-out>Error: invalid configuration
 Use -h for help.
 </system-out>
 	</testcase>
-	<testcase name="differential" classname="differential" time="1.18677" status="run">
+	<testcase name="differential" classname="differential" time="1.18953" status="run">
 		<properties/>
 		<system-out>3600 differential comparisons passed; uniform sampling and exclusions passed
 </system-out>
 	</testcase>
-	<testcase name="headless_smoke" classname="headless_smoke" time="0.00999429" status="run">
+	<testcase name="headless_smoke" classname="headless_smoke" time="0.0162273" status="run">
 		<properties/>
 		<system-out>{"deals":2,"paired_seat_runs":6,"samples_per_move":4,"cards_per_hand":2,"seed":2026,"trump":4,"misere":false,"mean_signed_trick_delta":0.00000,"cluster_standard_error":0.00000,"wins":0,"ties":6,"losses":0}
 </system-out>
 	</testcase>
-	<testcase name="cli_help" classname="cli_help" time="0.00114155" status="run">
+	<testcase name="cli_help" classname="cli_help" time="0.00171057" status="run">
 		<properties/>
 		<system-out>Preferans Lab — headless research benchmark
 
@@ -355,7 +355,7 @@ errors go to stderr. This is a synthetic card-play experimen...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="cli_benchmark_help" classname="cli_benchmark_help" time="0.00102503" status="run">
+	<testcase name="cli_benchmark_help" classname="cli_benchmark_help" time="0.0014183" status="run">
 		<properties/>
 		<system-out>Preferans Lab — headless research benchmark
 
@@ -381,37 +381,37 @@ errors go to stderr. This is a synthetic card-play experimen...
 [This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
 </system-out>
 	</testcase>
-	<testcase name="cli_invalid_cards" classname="cli_invalid_cards" time="0.00104114" status="run">
+	<testcase name="cli_invalid_cards" classname="cli_invalid_cards" time="0.00132472" status="run">
 		<properties/>
 		<system-out>Error: --cards must be between 1 and 10
 Use --help for usage.
 </system-out>
 	</testcase>
-	<testcase name="cli_invalid_misere" classname="cli_invalid_misere" time="0.00121103" status="run">
+	<testcase name="cli_invalid_misere" classname="cli_invalid_misere" time="0.00121749" status="run">
 		<properties/>
 		<system-out>Error: --misere requires --trump nt
 Use --help for usage.
 </system-out>
 	</testcase>
-	<testcase name="cli_unknown_option" classname="cli_unknown_option" time="0.00111847" status="run">
+	<testcase name="cli_unknown_option" classname="cli_unknown_option" time="0.00118931" status="run">
 		<properties/>
 		<system-out>Error: unknown option: --unknown
 Use --help for usage.
 </system-out>
 	</testcase>
-	<testcase name="cli_missing_value" classname="cli_missing_value" time="0.00106557" status="run">
+	<testcase name="cli_missing_value" classname="cli_missing_value" time="0.00179321" status="run">
 		<properties/>
 		<system-out>Error: missing value for --deals
 Use --help for usage.
 </system-out>
 	</testcase>
-	<testcase name="cli_duplicate_option" classname="cli_duplicate_option" time="0.00116477" status="run">
+	<testcase name="cli_duplicate_option" classname="cli_duplicate_option" time="0.00202204" status="run">
 		<properties/>
 		<system-out>Error: duplicate option: --deals
 Use --help for usage.
 </system-out>
 	</testcase>
-	<testcase name="cli_legacy" classname="cli_legacy" time="0.00950168" status="run">
+	<testcase name="cli_legacy" classname="cli_legacy" time="0.0152153" status="run">
 		<properties/>
 		<system-out>{"deals":2,"paired_seat_runs":6,"samples_per_move":4,"cards_per_hand":2,"seed":2026,"trump":4,"misere":false,"mean_signed_trick_delta":0.00000,"cluster_standard_error":0.00000,"wins":0,"ties":6,"losses":0}
 </system-out>

@@ -45,6 +45,6 @@ ok
 test_worker_signals (test_atomic_release.Faults.test_worker_signals) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 2.199s
+Ran 23 tests in 2.019s
 
 OK

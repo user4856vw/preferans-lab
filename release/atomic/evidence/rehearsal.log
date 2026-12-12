@@ -1,3 +1,3 @@
-Command python3 tools/release_guard.py record rehearsal --output /workspace/work/release-candidate-evidence/rehearsal
-rehearsal: process exit 0; evidence /workspace/work/release-candidate-evidence/rehearsal
+Command python3 tools/release_guard.py record rehearsal --output /workspace/work/release-sealed-evidence/rehearsal
+rehearsal: process exit 0; evidence /workspace/work/release-sealed-evidence/rehearsal
 Exit status 0
