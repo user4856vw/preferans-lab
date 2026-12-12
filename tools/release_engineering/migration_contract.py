@@ -41,7 +41,7 @@ def verify_matrix(matrix, candidate, apk_sha256):
 
 
 def verify_case(case, row, apk_sha256, index):
-    fields(row, "predecessor candidate_apk instrumentation_sha256 installed phase before_position after_position "
+    fields(row, "predecessor candidate_apk instrumentation_sha256 installed phase before_position after_position fixture_counts "
                 "public_boundary pause before_sha256 expected_sha256 after_sha256 fault settlement", case)
     require(row["phase"] == PHASES[case] and row["public_boundary"] is True and
             all(digest(row[key]) for key in ("before_sha256", "expected_sha256", "after_sha256",
@@ -71,14 +71,19 @@ def verify_case(case, row, apk_sha256, index):
     before, after = row["before_position"], row["after_position"]
     position(before)
     position(after)
+    counts = row["fixture_counts"]
+    fields(counts, "bids defence played selected", "fixture action counts")
+    require(all(type(counts[k]) is int and 0 <= counts[k] <= limit
+                for k, limit in (("bids", 60), ("defence", 2), ("played", 30), ("selected", 2))),
+            f"{case} invalid public fixture measurements")
     if case == "MIG-01":
-        phase_ok = before["phase"] == 0 and before["actor"] == 0
+        phase_ok = before["phase"] == 0 and before["actor"] == 0 and counts["bids"] > 0 and counts["played"] == 0
     elif case == "MIG-02":
-        phase_ok = before["phase"] == 1 and before["actor"] == 0
+        phase_ok = before["phase"] == 1 and before["actor"] == 0 and counts["selected"] == 1 and counts["played"] == 0
     elif case == "MIG-06":
-        phase_ok = before["done"] and not before["unplayed"] and sum(before["tricks"]) == 10
+        phase_ok = before["done"] and not before["unplayed"] and sum(before["tricks"]) == 10 and counts["played"] == 30
     else:
-        phase_ok = before["phase"] == 2 and not before["done"] and sum(before["tricks"]) >= 1
+        phase_ok = before["phase"] == 2 and not before["done"] and 3 <= counts["played"] < 30 and sum(before["tricks"]) >= 1
         if case == "MIG-04":
             phase_ok = phase_ok and before["bid"] == 15
         elif case == "MIG-05":

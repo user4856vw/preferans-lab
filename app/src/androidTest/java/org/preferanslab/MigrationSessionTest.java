@@ -202,18 +202,23 @@ public final class MigrationSessionTest {
         open();
         seedViaNewPool(seed, leader);
         long deadline = SystemClock.elapsedRealtime() + 180000;
-        boolean autoStarted = false;
+        boolean autoStarted = false, explicitStop = false;
         while (SystemClock.elapsedRealtime() < deadline) {
-            if (main(() -> targetPhase(table(), phase))) { observe(true); return; }
+            if (main(() -> targetPhase(table(), phase))) {
+                assertTrue("Paused fixture required the public Stop action", phase != 7 || explicitStop);
+                observe(true);
+                return;
+            }
             if (phase == 7 && !autoStarted && main(() -> table().playing() && !table().busy && !table().done())) {
                 autoplay();
                 autoStarted = true;
             }
             if (autoStarted) {
-                main(() -> {
+                explicitStop |= main(() -> {
                     TableActivity t = table();
-                    if (t.auto && t.path.size() >= 3 && !t.done()) press(t, "Остановить авто");
-                    return null;
+                    if (!t.auto || t.path.size() < 3 || t.done()) return false;
+                    press(t, "Остановить авто");
+                    return true;
                 });
             } else {
                 String choice = main(() -> drive(table(), bid));

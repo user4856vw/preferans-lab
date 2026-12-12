@@ -10,7 +10,7 @@ from tools.release_engineering.session_snapshot import (
 )
 
 
-PREDECESSOR = "3fe2880babf683851040d97530d87fca238b361f"
+PREDECESSORS = ("3fe2880babf683851040d97530d87fca238b361f", "45a13e59ef95f81bd454591793e625fed57e1f34")
 SOURCE = "app/src/main/java/org/preferanslab/TableActivity.java"
 
 
@@ -107,9 +107,9 @@ class MigrationSnapshotTest(unittest.TestCase):
             restore_check(before, before)
 
     def test_schema_matches_both_production_writers(self):
-        sources = (subprocess.check_output(["git", "show", f"{PREDECESSOR}:{SOURCE}"], text=True),
-                   Path(SOURCE).read_text())
-        for version, source, expected in zip((1, 2), sources, (V1_FIELDS, V2_FIELDS), strict=True):
+        sources = [(1, subprocess.check_output(["git", "show", f"{revision}:{SOURCE}"], text=True), V1_FIELDS)
+                   for revision in PREDECESSORS] + [(2, Path(SOURCE).read_text(), V2_FIELDS)]
+        for version, source, expected in sources:
             writer = source.split("JSONObject snapshot()", 1)[1].split("void saveSession()", 1)[0]
             self.assertEqual(set(re.findall(r'\.put\("(\w+)"', writer)), expected)
             if version == 1:

@@ -329,6 +329,8 @@ class MigrationMatrix:
                  "installed": {"application_id": APPLICATION_ID, "version_code": self.new["version_code"],
                                "version_name": self.new["version_name"], "same_installation": device.package(self.new) == installation},
                  "phase": SCENARIOS[case], "before_position": observed["position"], "after_position": seen["position"],
+                 "fixture_counts": {"bids": len(before["auction"]), "defence": len(before["defence"]),
+                                    "played": len(before["path"]), "selected": before["selected"].bit_count()},
                  "public_boundary": True, "pause": {"before": observed["paused"], "after": seen["paused"],
                    "auto_history_before": observed["autoUsed"], "auto_history_after": seen["autoUsed"],
                    "samples_before": observed["samples"], "samples_after": seen["samples"]}, "before_sha256": fingerprint(before, observed["position"], self.nonce),
