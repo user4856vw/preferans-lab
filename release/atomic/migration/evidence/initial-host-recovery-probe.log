@@ -1,0 +1,65 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/migration-app-probe/jni-work.8COZY5/native
+[  9%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 18%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 27%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 36%] Linking CXX static library libupstream.a
+[ 36%] Built target upstream
+[ 45%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 54%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 63%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 72%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 81%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 90%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[100%] Linking CXX static library libpref.a
+[100%] Built target pref
+[100%] Built target upstream
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /workspace/work/preferans-lab/tests/host-verification/LocalTableVerification.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+JUnit version 4.13.2
+.E....E.E.E...
+Time: 36.69
+There were 4 failures:
+1) pausedAutoRestoreIsQuiescentUntilIntentionalResume(org.preferanslab.LocalTableVerification)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.preferanslab.LocalTableVerification.pausedAutoRestoreIsQuiescentUntilIntentionalResume(LocalTableVerification.java:330)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+2) stopCancelsQueuedWorkAndPreventsDelayedDeclaration(org.preferanslab.LocalTableVerification)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at org.preferanslab.LocalTableVerification.stopCancelsQueuedWorkAndPreventsDelayedDeclaration(LocalTableVerification.java:129)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+3) legacyPoolAndEarlierPreferenceValuesRestore(org.preferanslab.LocalTableVerification)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at org.preferanslab.LocalTableVerification.legacyPoolAndEarlierPreferenceValuesRestore(LocalTableVerification.java:318)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+4) pickupAndDeclarationIndependentOfVisibility(org.preferanslab.LocalTableVerification)
+java.lang.AssertionError: current phase=1 state=Выберите две карты в снос (1/2) / Прикуп: Т♠ В♥ 
+Снос: Т♠ 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.preferanslab.LocalTableVerification.waitUntil(LocalTableVerification.java:54)
+	at org.preferanslab.LocalTableVerification.pickupAndDeclarationIndependentOfVisibility(LocalTableVerification.java:90)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+FAILURES!!!
+Tests run: 10,  Failures: 4
+

@@ -1,0 +1,20 @@
+Command python3 tools/release_guard.py record migration-local --timeout 360 --output /workspace/work/migration-run-1/results/migration-local
+release guard rejected: execution log or result missing
+migration-local: process exit 1; evidence /workspace/work/migration-run-1/results/migration-local
+Exit status 1
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /workspace/work/migration-clean-1/tests/host-verification/LocalTableVerification.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Traceback (most recent call last):
+  File "<stdin>", line 23, in <module>
+AssertionError
+org.preferanslab.TableSmokeTest#initializationError
+org.preferanslab.DeviceResourceTest#initializationError
+org.preferanslab.EngineDiagnosticsTest#initializationError
+org.preferanslab.MascotTest#initializationError
+org.preferanslab.MigrationSessionTest#continueAndSettle
+org.preferanslab.MigrationSessionTest#observeMissingSessionLaunch
+org.preferanslab.MigrationSessionTest#observeRestoredPosition
+org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence
+org.preferanslab.MigrationSessionTest#preparePosition

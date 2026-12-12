@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record host-dependencies --output /workspace/work/migration-audited-run/results/host-dependencies
+host-dependencies: process exit 0; evidence /workspace/work/migration-audited-run/results/host-dependencies
+Exit status 0
