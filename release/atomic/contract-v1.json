@@ -1,0 +1,597 @@
+{
+  "additional_checks": {
+    "android": [
+      "android-regressions-and-installed-apk"
+    ],
+    "physical": [
+      "physical-device-acceptance"
+    ]
+  },
+  "commands": {
+    "android": [
+      "python3",
+      "tools/release_guard.py",
+      "android-verify"
+    ],
+    "android-dependencies": [
+      "python3",
+      "tools/release_guard.py",
+      "dependencies",
+      "android"
+    ],
+    "android-migration": [
+      "python3",
+      "tools/saved_session.py"
+    ],
+    "android-migration-fault": [
+      "python3",
+      "tools/saved_session.py",
+      "--inject-session-loss"
+    ],
+    "external-supervision": [
+      "python3",
+      "tools/release_guard.py",
+      "observe-supervision"
+    ],
+    "fault": [
+      "python3",
+      "tools/release_guard.py",
+      "faults"
+    ],
+    "github": [
+      "python3",
+      "tools/release_guard.py",
+      "observe-ci"
+    ],
+    "host-dependencies": [
+      "python3",
+      "tools/release_guard.py",
+      "dependencies",
+      "host"
+    ],
+    "native": [
+      "bash",
+      "release/atomic/verify-native.sh"
+    ],
+    "physical": [
+      "python3",
+      "tools/release_guard.py",
+      "device-verify"
+    ],
+    "rehearsal": [
+      "python3",
+      "tools/release_guard.py",
+      "rehearse"
+    ],
+    "signed-apk": [
+      "python3",
+      "tools/release_guard.py",
+      "inspect-apks"
+    ]
+  },
+  "requirements": [
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02",
+            "test_exact_patch_and_tree"
+          ]
+        }
+      },
+      "description": "Authenticate repository, commit, tree and exact substantive patch.",
+      "id": "REL-01",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01",
+            "FI-05",
+            "test_real_runner_record"
+          ]
+        },
+        "native": {
+          "reference": "release/atomic/verify-native.sh",
+          "tests": [
+            "native-regressions"
+          ]
+        }
+      },
+      "description": "Bind execution to the immutable source, command, inventory, environment, exit and artifact hashes.",
+      "id": "REL-02",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04",
+            "FI-11",
+            "FI-15"
+          ]
+        }
+      },
+      "description": "Validate a deterministic, recoverable, acyclic, owned release state machine.",
+      "id": "REL-03",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "description": "Persist a circuit breaker after two consecutive iterations without substantive progress.",
+      "id": "REL-04",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_qualification_failure",
+            "FI-08"
+          ]
+        }
+      },
+      "description": "Qualify repository, permissions, dependencies, toolchain, resources, network and budget before work.",
+      "id": "REL-05",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "description": "Deduplicate immutable candidate and verification scope, and apply explicit retry policy.",
+      "id": "REL-06",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_authorization_and_budget",
+            "FI-10"
+          ]
+        }
+      },
+      "description": "Deny unauthorized local, remote, paid, signing, publishing and integration-ref actions and audit the budget.",
+      "id": "REL-07",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ]
+    },
+    {
+      "checks": {
+        "android-dependencies": {
+          "reference": "tools/release_engineering/dependencies.py",
+          "tests": [
+            "verified-android-dependencies"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08",
+            "test_verified_cache"
+          ]
+        },
+        "host-dependencies": {
+          "reference": "tests/host-verification/dependencies.sha256",
+          "tests": [
+            "verified-host-dependencies"
+          ]
+        }
+      },
+      "description": "Verify pinned dependencies on cache reuse and bound transient retries with offline execution.",
+      "id": "REL-08",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ]
+    },
+    {
+      "checks": {
+        "android-migration": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session"
+          ]
+        },
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        }
+      },
+      "description": "Restore a genuine unfinished competitive game through an in-place Android upgrade and prove legal continuation and exactly-once settlement.",
+      "id": "REL-09",
+      "implementation": [
+        "tools/saved_session.py"
+      ]
+    },
+    {
+      "checks": {
+        "android": {
+          "reference": ".github/scripts/android-ui-tests.sh",
+          "tests": [
+            "android-regressions-and-installed-apk"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06",
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "description": "Verify the byte identity, expected certificate, application version and source of the tested and delivered APK.",
+      "id": "REL-10",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ]
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12",
+            "FI-13",
+            "test_worker_signals"
+          ]
+        }
+      },
+      "description": "Independently detect failed, stalled, disappearing, missing or contradictory worker and supervisor executions.",
+      "id": "REL-11",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11",
+            "test_checkpoint_validation"
+          ]
+        }
+      },
+      "description": "Validate durable versioned checkpoints and recover without losing work or repeating irreversible operations.",
+      "id": "REL-12",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01"
+          ]
+        }
+      },
+      "description": "Fabricate PASS evidence and verify rejection.",
+      "id": "FI-01",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02"
+          ]
+        }
+      },
+      "description": "Use a nonexistent claimed commit and verify rejection.",
+      "id": "FI-02",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "description": "Repeat status-only iterations and verify that the persisted breaker trips.",
+      "id": "FI-03",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04"
+          ]
+        }
+      },
+      "description": "Inject a circular stage dependency and verify rejection before executing stages.",
+      "id": "FI-04",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-05"
+          ]
+        }
+      },
+      "description": "Supply stale or unrelated test evidence and verify rejection.",
+      "id": "FI-05",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "description": "Substitute an APK and verify delivery rejection.",
+      "id": "FI-06",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-unexpected-certificate"
+          ]
+        }
+      },
+      "description": "Supply a valid APK signed with an unexpected certificate and verify rejection.",
+      "id": "FI-07",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08"
+          ]
+        }
+      },
+      "description": "Exhaust bounded transient dependency retries and verify terminal diagnostics.",
+      "id": "FI-08",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "description": "Submit equivalent workflow executions and verify safe scope-specific deduplication.",
+      "id": "FI-09",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-10"
+          ]
+        }
+      },
+      "description": "Race a remote branch update and verify atomic expected-head rejection.",
+      "id": "FI-10",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11"
+          ]
+        }
+      },
+      "description": "Interrupt a worker and verify recovery from a validated checkpoint.",
+      "id": "FI-11",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ]
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12"
+          ]
+        }
+      },
+      "description": "Stop the watchdog and verify independent detection or fail-closed behavior.",
+      "id": "FI-12",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ]
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-13"
+          ]
+        }
+      },
+      "description": "Omit scheduled dispatch and detect it independently of worker completion.",
+      "id": "FI-13",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ]
+    },
+    {
+      "checks": {
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-14"
+          ]
+        }
+      },
+      "description": "Lose a genuine saved Android session during upgrade and verify release rejection.",
+      "id": "FI-14",
+      "implementation": [
+        "tools/saved_session.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-15"
+          ]
+        },
+        "rehearsal": {
+          "reference": "tools/release_guard.py",
+          "tests": [
+            "local-release-rehearsal"
+          ]
+        }
+      },
+      "description": "Run a valid authorized end-to-end non-publishing rehearsal without manual handoffs.",
+      "id": "FI-15",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ]
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-16"
+          ]
+        }
+      },
+      "description": "Remove or weaken a mandatory requirement including REL-12 and verify acceptance rejection.",
+      "id": "FI-16",
+      "implementation": [
+        "tools/release_engineering/contract.py"
+      ]
+    }
+  ],
+  "version": 1
+}

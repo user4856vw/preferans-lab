@@ -1,6 +1,7 @@
 name: Preferans Lab CI
 on:
   push:
+    branches-ignore: ['engineering/atomic-release-harness']
     paths-ignore:
       - '.github/workflows/kaplun-beauty-*.yml'
   pull_request:

@@ -1,6 +1,7 @@
 name: Preferans Lab - Android UI smoke
 on:
   push:
+    branches-ignore: ['engineering/atomic-release-harness']
     paths:
       - '.github/workflows/android-ui.yml'
       - '.github/scripts/android-ui-tests.sh'
