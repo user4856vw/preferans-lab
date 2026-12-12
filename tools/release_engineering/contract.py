@@ -58,6 +58,18 @@ class Contract:
                             f"missing versioned implementation or test reference: {path}")
         return rows
 
+    def test_source_pins(self, repository, candidate):
+        sources = {check["reference"] for item in self.items.values() for check in item["checks"].values()}
+        sources.update(command[1] for command in self.commands.values())
+        sources.update(("release/atomic/graph-v1.json",))
+        library = repository.git("ls-tree", "-r", "--name-only", candidate["commit"], "--", "tools/release_engineering")
+        sources.update(library.decode().splitlines())
+        return {name: sha(repository.git("show", f"{candidate['commit']}:{name}")) for name in sorted(sources)}
+
+    def verify_test_sources(self, repository, candidate, policy_pins):
+        require(policy_pins == self.test_source_pins(repository, candidate),
+                "mandatory test implementation differs from the independently pinned sources")
+
     def verified_scope(self, evidence_root, candidate, scope, trust, *, apk_sha256=None):
         root = Path(evidence_root) / scope
         execution = read_json(root / "execution.json")

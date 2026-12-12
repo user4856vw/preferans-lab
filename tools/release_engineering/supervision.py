@@ -93,3 +93,18 @@ def process_start(pid):
 
 def process_status(pid, start):
     return "alive" if start is not None and process_start(pid) == start else "missing"
+
+
+def live_heartbeat(path, candidate, execution, stop, interval=2):
+    """Report worker liveness separately from engineering progress in its checkpoint."""
+    import os
+    import time
+    from .common import write_json
+
+    pid = os.getpid()
+    born = process_start(pid)
+    while True:
+        write_json(path, {"version": 1, "candidate": candidate, "worker": execution,
+                          "pid": pid, "birth": born, "at": int(time.time())})
+        if stop.wait(interval):
+            return

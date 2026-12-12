@@ -242,11 +242,14 @@ def verify_execution(root, record, candidate, scope, command, expected, *, requi
 class Trust:
     """An independently provisioned set of public keys. Keys are never read from evidence."""
     def __init__(self, document):
-        fields(document, "version contract_sha256 keys", "trust policy")
+        fields(document, "version contract_sha256 keys test_sources", "trust policy")
         require(document["version"] == 1 and digest(document["contract_sha256"]), "invalid trust policy")
         require(isinstance(document["keys"], dict), "invalid trust keys")
         self.contract_sha256 = document["contract_sha256"]
         self.keys = document["keys"]
+        self.test_sources = document["test_sources"]
+        require(isinstance(self.test_sources, dict) and all(isinstance(k, str) and digest(v)
+                for k, v in self.test_sources.items()), "invalid independently pinned test implementations")
         material = set()
         for key in self.keys.values():
             fields(key, "role public_key", "trust key")

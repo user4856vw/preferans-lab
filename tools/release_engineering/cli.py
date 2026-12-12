@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import sys
+import threading
 import time
 import uuid
 
@@ -71,7 +72,17 @@ def run_controller(args, mode):
             grant = Checkpoint(checkpoint, stage_order(graph), sha(canonical(graph))).load()["authorization"]
     controller = Controller(repository, candidate, graph, workspace, mode, grant, inputs)
     driver = ReleaseInputs(repository, candidate, workspace, grant, context=inputs if context else None)
-    state = controller.run(driver)
+    from .supervision import live_heartbeat
+    stop = threading.Event()
+    heartbeat = threading.Thread(target=live_heartbeat, args=(workspace / "heartbeat.json", candidate,
+                                 os.environ.get("ATOMIC_WORKER_ID", str(uuid.uuid4())), stop), daemon=True)
+    require(not workspace.is_relative_to(repository.path), "heartbeat location must be external")
+    heartbeat.start()
+    try:
+        state = controller.run(driver)
+    finally:
+        stop.set()
+        heartbeat.join(timeout=3)
     print(f"{state['execution']} {mode} {state['stage']}: {controller.store.path}")
     if state["stage"] != "success":
         for diagnostic in state["diagnostics"]:
@@ -199,6 +210,56 @@ def dependencies(args):
         toolchain = validate_cache(context["android_sdk"], checksums(context["toolchain_checksums"]))
         passed("verified-android-dependencies", [*items, *toolchain])
     return 0
+
+
+def test_pins(args):
+    repository, candidate = repository_and_candidate()
+    contract = Contract(repository.path / "release/atomic/contract-v1.json")
+    print(canonical(contract.test_source_pins(repository, candidate)).decode())
+    return 0
+
+
+def supervise(args):
+    from .supervision import external_verdict
+    repository, candidate = repository_and_candidate()
+    require(not Path(args.output).resolve().is_relative_to(repository.path), "supervision evidence must be external")
+    context = read_json(args.context)
+    grant = authorized_release(candidate, context["authorization"], context["trust"])
+    authorized(grant, "local_verify", 1, {})
+    trust = Trust(read_json(context["trust"]))
+    contract = Contract(repository.path / "release/atomic/contract-v1.json", trusted_pin=trust.contract_sha256)
+    now = int(time.time())
+    execution = None
+    try:
+        schedule = read_json(context["schedule"])
+        plan = trust.verify(schedule, "scheduler")
+        require(plan["candidate"] == candidate, "dispatch belongs to another candidate")
+        execution = plan["execution"]
+
+        def completed(value):
+            if context["completion_mode"] == "rehearsal":
+                receipt = contract.verified_scope(context["evidence"], candidate, "rehearsal", trust)
+                require(receipt["sha256"] == value, "wrong engineering completion receipt")
+            elif context["completion_mode"] == "release":
+                release = read_json(context["release_inputs"])
+                release.pop("authorization")
+                driver = ReleaseInputs(repository, candidate, Path(context["release_workspace"]), grant, context=release)
+                accepted, apk = driver.accepted()
+                driver.installed()
+                handoff = Path(context["release_workspace"]) / "handoff/preferans-lab.apk"
+                require(file_sha(apk) == file_sha(handoff) == accepted["apk_sha256"] == value,
+                        "handoff does not match independently accepted release bytes")
+            else:
+                raise Rejected("unknown completion evidence mode")
+
+        status, diagnostic = external_verdict(trust, schedule, read_json(context["observation"]),
+                                              read_json(context["witness"]), now, completed)
+    except (OSError, KeyError, Rejected) as exc:
+        status, diagnostic = "failure", f"independent supervision evidence unavailable or rejected: {exc}"
+    write_json(args.output, {"version": 1, "candidate": candidate, "execution": execution, "observed_at": now,
+                            "status": status, "diagnostic": diagnostic})
+    print(f"{status}: {diagnostic}")
+    return int(status == "failure")
 
 
 def inventory(args):
@@ -362,6 +423,11 @@ def main(argv=None):
     p.add_argument("--cache", type=Path)
     p.add_argument("--online", action="store_true")
     p.set_defaults(handler=dependencies)
+    sub.add_parser("test-pins").set_defaults(handler=test_pins)
+    p = sub.add_parser("supervise")
+    p.add_argument("--context", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(handler=supervise)
     p = sub.add_parser("inventory")
     p.add_argument("--path", type=Path)
     p.set_defaults(handler=inventory)

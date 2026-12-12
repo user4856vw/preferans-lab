@@ -239,6 +239,7 @@ class ReleaseInputs:
 
     def accepted(self):
         rows = self.contract.inventory(self.context["inventory"], self.repository, self.candidate)
+        self.contract.verify_test_sources(self.repository, self.candidate, self.trust.test_sources)
         apk, path = self.release_apk()
         result = self.contract.accept(rows, self.input_root, self.candidate, self.trust,
                                       read_json(self.context["review"]), apk["sha256"])

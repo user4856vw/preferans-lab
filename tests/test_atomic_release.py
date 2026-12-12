@@ -70,14 +70,14 @@ class Faults(unittest.TestCase):
         result = self.command("ls-remote", "origin", "refs/heads/*")
         self.assertEqual(result, b"")
 
-    def positive_execution(self):
+    def positive_execution(self, scope="fault"):
         command = ["python3", "-c",
                    "import json, os; print('real executed command'); "
                    "open(os.environ['ATOMIC_REPORT_PATH'],'w').write(json.dumps("
                    "{'version':1,'tests':{'probe':{'status':'pass','details':['real test subprocess']}}}))"]
         root = self.root / "actual-run"
-        test = run_test(self.repo, self.candidate, "fault", command, {"probe"}, root, 15)
-        verify_execution(root, test, self.candidate, "fault", command, {"probe"})
+        test = run_test(self.repo, self.candidate, scope, command, {"probe"}, root, 15)
+        verify_execution(root, test, self.candidate, scope, command, {"probe"})
         return root, test, command
 
     def signed_fixture(self, payload):
@@ -85,7 +85,7 @@ class Faults(unittest.TestCase):
         public = self.root / "public-evidence.pem"
         checked(["openssl", "genpkey", "-algorithm", "Ed25519", "-out", str(private)])
         checked(["openssl", "pkey", "-in", str(private), "-pubout", "-out", str(public)])
-        trust = Trust({"version": 1, "contract_sha256": PIN, "keys": {
+        trust = Trust({"version": 1, "contract_sha256": PIN, "test_sources": {}, "keys": {
             "fixture": {"role": "producer:fault", "public_key": public.read_text()}}})
         statement = {"version": 1, "key_id": "fixture", "payload": payload}
         data = self.root / "signed-message"
@@ -275,12 +275,12 @@ class Faults(unittest.TestCase):
         self.assertEqual(attempts[0][1]["owner"], attempts[1][1]["owner"])
         self.assertEqual(claims.acquire(self.candidate, "android", "separate")[0], "acquired")
         owner = attempts[0][1]["owner"]
-        actual, record, command = self.positive_execution()
+        actual, record, command = self.positive_execution("native")
         attested = file_sha(actual / "execution.json")
 
         def verify(value):
             self.assertEqual(attested, value)
-            verify_execution(actual, record, self.candidate, "fault", command, {"probe"})
+            verify_execution(actual, record, self.candidate, "native", command, {"probe"})
 
         claims.finish(self.candidate, "native", owner, 1, "passed", attested,
                       verify=lambda value, status, handover: verify(value))
@@ -442,8 +442,15 @@ class Faults(unittest.TestCase):
             write_json(test_path, mutated)
             with self.assertRaises(Rejected):
                 contract.inventory(test_path)
+        actual = Repository(ROOT)
+        revision = actual.candidate(actual.git("rev-parse", "HEAD").decode().strip())
+        pins = contract.test_source_pins(actual, revision)
+        contract.verify_test_sources(actual, revision, pins)
+        pins["tests/test_atomic_release.py"] = sha(b"same test IDs; weakened implementation")
+        with self.assertRaisesRegex(Rejected, "independently pinned sources"):
+            contract.verify_test_sources(actual, revision, pins)
         self.no_remote_ref()
-        print("FI-16 real deleted, renamed, optional and weakened contract entries rejected including REL-12")
+        print("FI-16 deleted, renamed, optional, weakened inventory and changed same-name test digests rejected")
 
     def test_exact_patch_and_tree(self):
         evidence = self.repo.implementation(self.candidate)
