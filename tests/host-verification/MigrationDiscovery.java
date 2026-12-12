@@ -11,6 +11,18 @@ import org.junit.runners.model.TestClass;
 /** Inspect compiled JUnit methods and registration without booting Android or running an instrumentation test. */
 public final class MigrationDiscovery {
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("--fixture-seeds")) {
+            Method choose = MigrationSessionTest.class.getDeclaredMethod("selectSeed", int.class, int.class, int.class);
+            choose.setAccessible(true);
+            for (int n = 1; n <= 10; n++) {
+                int phase = n >= 8 ? 3 : n;
+                int bid = phase == 4 ? 15 : phase == 5 ? -1 : 0;
+                long seed = (Long)choose.invoke(null, phase, phase == 1 ? 1 : 0, bid);
+                if (seed < 90100012003L || seed >= 90100012259L) throw new AssertionError("Fixture seed search escaped its bound");
+                System.out.printf(java.util.Locale.ROOT, "MIG-%02d bounded rules-oracle fixture setup available%n", n);
+            }
+            return;
+        }
         for (String name : args) {
             Class<?> type = Class.forName("org.preferanslab." + name, false, MigrationDiscovery.class.getClassLoader());
             RunWith runner = type.getAnnotation(RunWith.class);

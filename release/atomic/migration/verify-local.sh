@@ -29,7 +29,10 @@ for path in Path("app/src/androidTest/java/org/preferanslab").glob("*Test.java")
         assert tests == prior, f"Existing tests changed in {path}"
         previous.update(f"org.preferanslab.{path.stem}#{i}" for i in prior)
 plan = (out / "discovery.txt").read_text().splitlines()
-assert len(plan) == len(set(plan)) and set(plan) == expected
+assert len(plan) == len(set(plan)), "Duplicate instrumentation identifiers"
+assert set(plan) == expected, f"Compiled discovery mismatch: missing {sorted(expected - set(plan))}, extra {sorted(set(plan) - expected)}"
+assert {line.split()[0] for line in (out / "fixture-seed-search.log").read_text().splitlines()} == {
+    f"MIG-{i:02}" for i in range(1,11)}
 assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("app/build.gradle").read_text()
 assert len(previous) == 27 and len(plan) == len(previous) + 5
 groups = json.loads((out / "test-inventory.json").read_text())

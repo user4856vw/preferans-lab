@@ -3,7 +3,6 @@
 import argparse
 from copy import deepcopy
 import json
-import os
 import secrets
 import subprocess
 from pathlib import Path
@@ -20,21 +19,21 @@ from tools.release_engineering.artifact import (
 )
 from tools.release_engineering.checkpoint import authorized
 from tools.release_engineering.common import (
-    Rejected, Unavailable, checked, file_sha, read_json, require, write_json,
+    Rejected, Unavailable, checked, read_json, require, write_json,
 )
 from tools.release_engineering.evidence import Repository, Trust
 
-SESSION = "shared_prefs/competitive_session.xml"
-STATS = "shared_prefs/competitive_rounds_v1.xml"
+from tools.release_engineering.migration_contract import CORRUPTIONS, PHASES as SCENARIOS
 from tools.release_engineering.session_snapshot import (
     SessionLost, equal, expected_upgrade, fingerprint, parse, restore_check, validate,
 )
 
+SESSION = "shared_prefs/competitive_session.xml"
+STATS = "shared_prefs/competitive_rounds_v1.xml"
 OBSERVATION = "files/release-migration-observation.json"
 TEST_CLASS = "org.preferanslab.MigrationSessionTest"
 TEST_PACKAGE = "org.preferanslab.test"
 RUNNER = TEST_PACKAGE + "/org.preferanslab.ApkProofRunner"
-from tools.release_engineering.migration_contract import CORRUPTIONS, PHASES as SCENARIOS
 
 
 def wait_for(predicate, seconds, description):
@@ -86,40 +85,6 @@ class Android:
         first = re.search(r"\bfirstInstallTime=([^\n]+)", result)
         require(uid and first, "missing installed application UID or creation time")
         return uid[1], first[1]
-
-    def hierarchy(self):
-        target = "/data/local/tmp/preferans-atomic-window.xml"
-        # UIAutomator exposes accessibility labels from public application views.
-        self.shell("uiautomator", "dump", target, timeout=12)
-        return ElementTree.fromstring(self.shell("cat", target))
-
-    def control(self, labels, *, resource=None, prefix=False):
-        for node in self.hierarchy().iter("node"):
-            if node.get("package") != APPLICATION_ID and node.get("package") != "android":
-                continue
-            if node.get("enabled") != "true" or (resource and node.get("resource-id") != resource):
-                continue
-            values = [node.get(key, "") for key in ("text", "content-desc")]
-            matched = any(value.startswith(label) if prefix else value == label for label in labels for value in values)
-            if matched:
-                bounds = [int(value) for value in re.findall(r"\d+", node.get("bounds", ""))]
-                if len(bounds) == 4 and bounds[0] < bounds[2] and bounds[1] < bounds[3]:
-                    return (bounds[0] + bounds[2]) // 2, (bounds[1] + bounds[3]) // 2
-        return None
-
-    def click(self, labels, **options):
-        x, y = wait_for(lambda: self.control(labels, **options), 20, "public control " + "/".join(labels))
-        self.shell("input", "tap", str(x), str(y))
-
-    def enter(self):
-        self.shell("am", "start", "-W", "-n", f"{APPLICATION_ID}/.HomeActivity")
-        self.click(START)
-        self.click(("Сочи", "Sochi"))
-        wait_for(lambda: self.control(SCORE), 20, "live competitive table")
-
-    def autoplay(self):
-        self.click(AUTO)
-        self.click(AUTO, resource="android:id/button1")
 
     def exists(self, name):
         return self.shell(f"run-as {APPLICATION_ID} test -f {name} && printf present || true") == "present"
@@ -353,14 +318,10 @@ class MigrationMatrix:
             device.write_fixture(SESSION, b"<?xml version='1.0'?><map><string>")
             require(device.private_bytes(SESSION) != original and device.private_bytes(SESSION + ".bak") == original,
                     "partial-write and committed backup fault was not established")
-            require(len(stats) == 1 and device.exists(STATS), "no committed statistic available for interrupted index repair")
-            device.shell("run-as", APPLICATION_ID, "rm", "-f", STATS, STATS + ".bak")
-            require(not device.exists(STATS), "derived statistics deletion was not observed")
             expected, after, seen = self.equal_restore(case, before, observed)
-            require(not device.exists(SESSION + ".bak") and equal(device.stats(), stats),
-                    "backup restore or exactly-once statistics repair failed")
+            require(not device.exists(SESSION + ".bak"), "backup recovery left an ambiguous preference state")
             failure = {"confirmed": True, "terminated": terminated, "partial_write_recovered": True,
-                       "statistics_repaired_once": True}
+                       "unfinished_public_boundary": seen["publicBoundary"]}
         else:
             expected, after, seen = self.equal_restore(case, before, observed)
         require(equal(device.stats(), stats), "restoring committed data changed competitive statistics")
@@ -375,7 +336,26 @@ class MigrationMatrix:
                  "after_sha256": fingerprint(after, seen["position"], self.nonce),
                  "fault": failure}
         proof["settlement"] = None if case == "MIG-09" else self.finish(case, after, stats)
+        if case == "MIG-10":
+            self.repair_interrupted_statistics(case)
+            proof["fault"]["statistics_repaired_once"] = True
         return proof
+
+    def repair_interrupted_statistics(self, case):
+        device = self.device
+        committed = device.session()
+        before = self.instrument(case, "observeRestoredPosition", self.new)
+        stats = device.stats()
+        require(committed["recorded"] and len(stats) == 1 and device.exists(STATS),
+                "committed score and index are required before testing interruption")
+        self.force_stop()
+        raw = device.private_bytes(SESSION)
+        device.shell("run-as", APPLICATION_ID, "rm", "-f", STATS, STATS + ".bak")
+        require(not device.exists(STATS) and device.private_bytes(SESSION) == raw,
+                "derived-index interruption did not leave the committed score intact")
+        for _ in range(2):
+            self.equal_restore(case, committed, before, version=2)
+            require(equal(device.stats(), stats), "recovery did not rebuild the committed statistics exactly once")
 
     def run(self):
         report = {"version": 1, "candidate": self.candidate, "cases": {}}
@@ -395,7 +375,7 @@ def expected_phase(case, saved, seen):
         correct = phase["phase"] == 0 and saved["auction"] and phase["actor"] == 0
     elif case == "MIG-02":
         correct = phase["phase"] == 1 and saved["selected"].bit_count() == 1 and saved["discard"] == 0
-    elif case in ("MIG-06", "MIG-10"):
+    elif case == "MIG-06":
         correct = phase["done"] and saved["recorded"] and played == 30
     elif case == "MIG-04":
         correct = phase["phase"] == 2 and phase["bid"] == 15 and 3 <= played < 30 and not phase["done"]

@@ -20,6 +20,8 @@ bash tests/host-verification/compile-java.sh
 printf -v discovery_classpath '%s:' "$scratch/classes" "$deps"/downloads/*.jar
 java com.sun.tools.javac.Main -cp "${discovery_classpath%:}" -d "$scratch/classes" tests/host-verification/MigrationDiscovery.java
 java -cp "${discovery_classpath%:}" org.preferanslab.MigrationDiscovery     TableSmokeTest DeviceResourceTest EngineDiagnosticsTest MascotTest MigrationSessionTest > "$out/discovery.txt"
+java -Djava.library.path="$scratch" -cp "${discovery_classpath%:}" \
+    org.preferanslab.MigrationDiscovery --fixture-seeds > "$out/fixture-seed-search.log"
 grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||
     grep '^app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt"
 bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"

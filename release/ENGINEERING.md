@@ -94,3 +94,7 @@ Prepare an independent inventory outside the immutable source tree with the fixe
       --workspace /external/release-execution
 
 The release context maps root, trust, manifest, inventory, review and authorization to the approved resources. The independent acceptance result authorizes review of a later activation proposal. A separate operator decision is required to deploy a trusted caller, reserve equivalent authorized runners, provision separate watchdogs and start release operations. Roll back by disabling the later caller and its authorization, quarantining the unaccepted handoff, preserving all evidence and restoring the last independently approved workflow through a reviewed expected-head update. Retain the last authorized APK and checkpoint inventory for recovery. Keep product branches and published artifacts subject to their own authorization.
+
+## Supplemental Android migration acceptance
+
+The original pinned acceptance inventory remains mandatory. The additional migration contract requires all ten Android cases and an authenticated local migration regression and discovery scope. Real fixture execution, pre/postgame fingerprints, and exact installed bytes are mandatory for Android evidence. The legacy loss scope uses the validated result for MIG-09 from the single authorized matrix. [Environment, fixture boundaries, and bounded execution](atomic/migration/ANDROID-EXECUTION.md)

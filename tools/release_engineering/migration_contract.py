@@ -75,7 +75,7 @@ def verify_case(case, row, apk_sha256, index):
         phase_ok = before["phase"] == 0 and before["actor"] == 0
     elif case == "MIG-02":
         phase_ok = before["phase"] == 1 and before["actor"] == 0
-    elif case in ("MIG-06", "MIG-10"):
+    elif case == "MIG-06":
         phase_ok = before["done"] and not before["unplayed"] and sum(before["tricks"]) == 10
     else:
         phase_ok = before["phase"] == 2 and not before["done"] and sum(before["tricks"]) >= 1
@@ -103,5 +103,5 @@ def verify_case(case, row, apk_sha256, index):
         expected = {"variant": CORRUPTIONS[index], "confirmed": True, "rejected": True, "original_recovered": True}
     if case == "MIG-10":
         expected = {"confirmed": True, "terminated": True, "partial_write_recovered": True,
-                    "statistics_repaired_once": True}
+                    "statistics_repaired_once": True, "unfinished_public_boundary": True}
     require(row["fault"] == expected, f"{case} missing actual fault or recovery observations")

@@ -192,7 +192,7 @@ public final class MigrationSessionTest {
     }
 
     @Test public void preparePosition() throws Exception {
-        int requested = scenario(), phase = requested >= 8 ? (requested == 10 ? 6 : 3) : requested;
+        int requested = scenario(), phase = requested >= 8 ? 3 : requested;
         int leader = phase == 1 ? 1 : 0;
         int bid = phase == 4 ? 15 : phase == 5 ? -1 : 0;
         assertTrue(target.getSharedPreferences("table", 0).edit().putBoolean("open", false)
@@ -216,7 +216,7 @@ public final class MigrationSessionTest {
                     return null;
                 });
             } else {
-                String choice = main(() -> drive(table(), phase, bid));
+                String choice = main(() -> drive(table(), bid));
                 if (choice != null) click(choice);
             }
             SystemClock.sleep(35);
@@ -224,7 +224,7 @@ public final class MigrationSessionTest {
         fail("Actual application did not reach the requested fixture phase");
     }
 
-    private static String drive(TableActivity t, int phase, int bid) {
+    private static String drive(TableActivity t, int bid) {
         if (t.busy || t.hold || t.done() || t.next() != 0) return null;
         if (t.phase() == 0) {
             if (!t.auction.isEmpty() || bid == -1) press(t, "Пас");
