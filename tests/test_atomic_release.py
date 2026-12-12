@@ -21,7 +21,8 @@ from tools.release_engineering.dependencies import Cache
 from tools.release_engineering.evidence import Repository, Trust, run_test, verify_execution
 from tools.release_engineering.operations import Claims, qualify, update_engineering_ref
 from tools.release_engineering.supervision import evaluate, process_start, process_status
-from tools.saved_session import SessionLost, restore_check
+from tools.release_engineering.session_snapshot import expected_upgrade, restore_check
+from test_migration_snapshot import snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -385,11 +386,8 @@ class Faults(unittest.TestCase):
 
     def test_FI_14(self):
         ctrl, driver = self.controller()
-        before = {"profile": 0, "leader": 1, "number": 2, "declared": 1, "auction": [1, -1, -1],
-                  "defence": [0, 1], "pool": [2, 0, 0], "mountain": [0, 0, 0],
-                  "whists": [[0] * 3 for _ in range(3)], "seed": 100, "analysis": 200,
-                  "path": [4, 17, 18], "rounds": [{"number": 1}], "recorded": False}
-        restore_check(before, deepcopy(before))
+        before = snapshot()
+        restore_check(before, expected_upgrade(before))
         save = self.root / "migration-fixture.json"
         write_json(save, before)
         save.unlink()

@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 
+from .supervision import process_start
 from .common import (Rejected, atomic_write, canonical, checked, digest, fields, oid,
                      read_json, reference, require, sha, verified_file, write_json)
 
@@ -144,7 +145,7 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
     argv = [sys.executable if command[0] == "python3" else command[0], *command[1:]]
     env = {key: os.environ[key] for key in ("PATH", "JAVA_HOME", "ANDROID_HOME", "ANDROID_SDK_ROOT",
            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
-           "SSL_CERT_FILE", "SSL_CERT_DIR", "HOST_VERIFICATION_DEPS_DIR", "GRADLE_USER_HOME")
+           "SSL_CERT_FILE", "SSL_CERT_DIR", "HOST_VERIFICATION_DEPS_DIR", "PREFERANS_JNI_HEADERS", "GRADLE_USER_HOME")
            if key in os.environ}
     env.update(PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8", TZ="UTC", ATOMIC_SCOPE=scope,
                ATOMIC_REPORT_PATH=str(result_path), ATOMIC_EVIDENCE_DIR=str(output))
@@ -160,14 +161,17 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
     started_monotonic = time.monotonic_ns()
     usage_before = resource.getrusage(resource.RUSAGE_CHILDREN)
     identity = environment()
-    with (output / "stdout.log").open("xb") as log:
+    with (output / "stdout.log").open("xb") as log, (output / "stderr.log").open("xb") as errors:
         try:
             process = subprocess.Popen(argv, cwd=repository.path, env=env,
-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                                       stdout=log, stderr=errors, start_new_session=True)
         except OSError as exc:
             log.write(f"test process unavailable: {exc}\n".encode())
             exit_code = 127
         else:
+            process_id = {"pid": process.pid, "process_birth": process_start(process.pid),
+                          "started_ns": started, "timeout_seconds": timeout}
+            write_json(output / "process.json", {**process_id, "status": "running"})
             try:
                 exit_code = process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
@@ -176,8 +180,10 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
                 except ProcessLookupError:
                     pass
                 process.wait()
-                log.write(b"test execution exceeded its time budget\n")
+                errors.write(b"test execution exceeded its time budget\n")
                 exit_code = 124
+            write_json(output / "process.json", {**process_id, "exit_status": exit_code,
+                "status": "process-timeout" if exit_code == 124 else "success" if exit_code == 0 else "process-failed"})
     usage_after = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = {
         "version": 1, "candidate": candidate, "scope": scope, "command": command, "argv": argv,

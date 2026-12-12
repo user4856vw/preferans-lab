@@ -67,7 +67,7 @@ public final class TableActivity extends Activity {
     final int[] pool=new int[3],mountain=new int[3];
     final int[][] whists=new int[3][3];
     JSONArray rounds=new JSONArray();
-    boolean sessionReady=false,foreground=false;
+    boolean sessionReady=false,foreground=false,awaitingResume=false;
     TextView scorePreview;
     static final int[] BID_SUITS={0,3,2,1,4};
     static final int NAVY=0xff111e30,PANEL=0xff1d2c40,GOLD=0xffd9b477,IVORY=0xfffaf4e5,MUTED=0xffaebccc;
@@ -151,6 +151,7 @@ public final class TableActivity extends Activity {
     }
     boolean adviceWanted(){return auto?autoAdviceMode!=ADVICE_OFF:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
     void refreshAdvice(){
+        if(awaitingResume)return;
         pickup.refresh();
         if(!foreground||!sessionReady||model==null||auto||!adviceWanted()||pickup.applicable())return;
         if(!humanDecision()){
@@ -215,9 +216,9 @@ public final class TableActivity extends Activity {
         nextButton=actionButton("forward","▶",this::forward);
         nextButton.setContentDescription(tr("step_forward","Вперёд"));
         nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));
-        Button resume=actionButton("resume","▷",()->{paused=false;hold=false;render();schedule();});
+        Button resume=actionButton("resume","▷",this::resumePlay);
         resume.setContentDescription(tr("resume","Продолжить"));
-        resume.setEnabled(!busy&&!auto&&paused&&!done());
+        resume.setEnabled(!busy&&!auto&&(paused||awaitingResume)&&!done());
         if(replayActions==null){
             replayActions=new LinearLayout(this);
             if(!competitive){
@@ -226,7 +227,7 @@ public final class TableActivity extends Activity {
             }
             replayActions.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
         }
-        if(!competitive||paused)addAction(replayActions);
+        if(!competitive||paused||awaitingResume)addAction(replayActions);
     }
     void switchMode(boolean targetCompetitive){
         if(targetCompetitive==competitive)return;
@@ -567,7 +568,7 @@ public final class TableActivity extends Activity {
         if(!competitive||!restoreSession())fresh(false);
     }
     void fresh(boolean rotate){
-        sessionReady=true;
+        sessionReady=true;awaitingResume=false;
         modernBotPolicy=true;
         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
         autoEquivalent=getSharedPreferences("table",0).getBoolean("auto_equivalent",false);
@@ -599,18 +600,18 @@ public final class TableActivity extends Activity {
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
     boolean selecting(){return auctionMode()?phase()==1:mode>=0&&!playing();}
-    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;paused=false;auction.add(b);load();}
-    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;paused=false;defence.add(b);load();}
+    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;awaitingResume=false;paused=false;auction.add(b);load();}
+    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;awaitingResume=false;paused=false;defence.add(b);load();}
     void declareContract(int bid){
         if(!auctionMode()||busy||auto||next()!=0||phase()!=3||!allowed(bid))return;
-        paused=false;declared=bid;load();
+        awaitingResume=false;paused=false;declared=bid;load();
     }
     static final String SESSION="competitive_session";
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
-        j.put("version",1).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
+        j.put("version",SessionSnapshot.VERSION).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
-         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
+         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("paused",paused).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
@@ -621,6 +622,9 @@ public final class TableActivity extends Activity {
             // One transaction: history and ledger cannot be persisted separately.
             if(!getSharedPreferences(sessionName(),0).edit().putString("state",snapshot().toString()).commit())
                 throw new IllegalStateException("commit failed");
+            // The score and history are the authority. Rebuild the derived
+            // statistics only after the committed snapshot exists.
+            if(finishedRecorded&&rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));
         }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
             status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
     }
@@ -641,9 +645,15 @@ public final class TableActivity extends Activity {
         return (Boolean)flag;
     }
     boolean restoreSession(){
-        String raw=getSharedPreferences(sessionName(),0).getString("state",null);if(raw==null)return false;
         try{
-            JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
+            String raw=getSharedPreferences(sessionName(),0).getString("state",null);
+            if(raw==null){
+                java.io.File file=new java.io.File(getApplicationInfo().dataDir,"shared_prefs/"+sessionName()+".xml");
+                if(new java.io.File(file.getPath()+".bak").exists()||(file.exists()&&!SessionSnapshot.emptyPreferences(file)))
+                    throw new JSONException("missing session record");
+                return false;
+            }
+            JSONObject j=SessionSnapshot.read(raw,profile);
             modernBotPolicy=snapshotPolicy(j);
             streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
             if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
@@ -660,17 +670,33 @@ public final class TableActivity extends Activity {
             JSONArray w=j.getJSONArray("whists");if(w.length()!=3)throw new JSONException("invalid whists");for(int i=0;i<3;i++)readTotals(w.getJSONArray(i),whists[i]);
             rounds=j.getJSONArray("rounds");
             model=read(0);syncModel();
-            if(finishedRecorded&&!done())throw new JSONException("ledger marked settled before completion");
+            if(finishedRecorded!=done())throw new JSONException("ledger completion differs from the replayed game");
+            if(finishedRecorded){
+                JSONObject last=rounds.getJSONObject(rounds.length()-1);
+                if(last.has("id")&&(!last.getString("id").equals(Long.toHexString(seed)+":"+Long.toHexString(analysis))
+                   ||last.getInt("bid")!=model.optInt("bid",-1)||last.getInt("declarer")!=declarer()
+                   ||last.getBoolean("unplayed")!=model.optBoolean("unplayed")
+                   ||last.getInt("whistMask")!=model.optInt("whistMask")
+                   ||!last.getJSONArray("tricks").toString().equals(model.getJSONArray("tricks").toString())
+                   ||!SessionSnapshot.sameSettlement(last.getJSONObject("settlement"),model.getJSONObject("settlement"))))
+                    throw new JSONException("ledger differs from the replayed game");
+            }
             if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
             if((selected&~model.optLong("own"))!=0||(!selecting()&&selected!=0))throw new JSONException("invalid selection");
-            sessionReady=true;auto=false;paused=false;hold=false;render();saveSession();return true;
+            cancelDecisions();
+            paused=j.getBoolean("paused");
+            // Legacy and current unfinished sessions open at the committed position.
+            // Rebuilding the UI never queues autoplay, bot turns or analysis.
+            awaitingResume=!done();
+            sessionReady=true;auto=false;hold=false;render();saveSession();return true;
         }catch(Exception e){
             // Preserve the saved evidence, never replace an unreadable pool silently.
-            sessionReady=false;android.util.Log.e("PreferansLab","Restore failed",e);
+            cancelDecisions();sessionReady=false;awaitingResume=false;auto=false;model=null;
+            android.util.Log.w("PreferansLab","Competitive session restoration rejected");
             new AlertDialog.Builder(this).setTitle(tr("restore_failed","Не удалось восстановить пулю"))
-                .setMessage(tr("restore_note","Запись сохранена. Можно вернуться в меню или начать новую пулю.")+"\n"+e.getMessage())
+                .setMessage(tr("restore_note","Запись сохранена. Можно вернуться в меню или начать новую пулю."))
                 .setNegativeButton(tr("menu","Меню"),(d,w)->finish())
-                .setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->resetPool()).setCancelable(false).show();
+                .setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->confirmNewPool()).setCancelable(false).show();
             return true;
         }
     }
@@ -712,7 +738,8 @@ public final class TableActivity extends Activity {
     }
     String triple(JSONArray a){return a==null?"—":a.optInt(0)+" / "+a.optInt(1)+" / "+a.optInt(2);}
     void recordCompetitive(){
-        if(finishedRecorded){if(rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));return;}JSONObject l=model.optJSONObject("settlement");if(l==null)return;
+        if(finishedRecorded)return;
+        JSONObject l=model.optJSONObject("settlement");if(l==null)return;
         JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain"),w=l.optJSONArray("whists");
         if(p==null||m==null||w==null)return;
         try{
@@ -723,7 +750,6 @@ public final class TableActivity extends Activity {
             for(int i=0;i<3;i++){pool[i]+=p.getInt(i);mountain[i]+=m.getInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.getJSONArray(i).getInt(j);}
             rounds.put(row);finishedRecorded=true;
             saveSession();
-            LabStats.recordRound(this,row);
         }catch(JSONException ex){throw new IllegalStateException(ex);}
     }
     boolean done(){return model!=null&&model.optBoolean("done");}
@@ -789,7 +815,7 @@ public final class TableActivity extends Activity {
         }else if(selecting()){
             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
-            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){paused=false;discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
+            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){awaitingResume=false;paused=false;discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
         }else{
             if(done()){
                 int n=model.optJSONArray("tricks").optInt(0);
@@ -815,7 +841,8 @@ public final class TableActivity extends Activity {
         }
         if(turn()!=null){
             addButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleAuto);
-            if(paused&&!auto&&!playing())addButton("resume_preparation",tr("resume","Продолжить"),()->{paused=false;render();schedule();});
+            if((paused||awaitingResume)&&!auto&&!playing())
+                addButton("resume_preparation",tr("resume","Продолжить"),this::resumePlay);
         }
         finishActions();
         updateReview();
@@ -880,7 +907,7 @@ public final class TableActivity extends Activity {
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
             // A new human move after rewinding explicitly resumes normal play.
-            if(paused){paused=false;cancelDecisions();}
+            if(paused||awaitingResume){awaitingResume=false;paused=false;cancelDecisions();}
             int chosen=equivalentManualCard(c);
             if(chosen>=0&&chosen!=c)logSimpleAdvice("automatic-equivalent",chosen,"Seeded selection within tapped card equivalence class; tapped="+c);
             append(chosen>=0?chosen:c);
@@ -1012,6 +1039,12 @@ public final class TableActivity extends Activity {
         }else schedule();
     }
 
+    void resumePlay(){
+        if(!foreground||!sessionReady||done())return;
+        cancelDecisions();awaitingResume=false;paused=false;hold=false;
+        render();saveSession();schedule();
+    }
+
     void toggleAuto(){
         if(!sessionReady||turn()==null)return;
         if(auto||!competitive){setAuto(!auto);return;}
@@ -1023,7 +1056,7 @@ public final class TableActivity extends Activity {
 
     void setAuto(boolean start){
         if(!foreground||!sessionReady||turn()==null||auto==start)return;
-        cancelDecisions();hold=false;paused=!start;auto=start;
+        cancelDecisions();hold=false;awaitingResume=false;paused=!start;auto=start;
         if(start){
             if(hintDialog!=null)hintDialog.dismiss();
             usedAuto=true;
@@ -1040,7 +1073,7 @@ public final class TableActivity extends Activity {
     }
 
     private boolean atPosition(int generation,String key){
-        return generation==epoch&&foreground&&sessionReady&&!isDestroyed()&&!isFinishing()&&key.equals(decisionKey());
+        return generation==epoch&&foreground&&sessionReady&&!awaitingResume&&!isDestroyed()&&!isFinishing()&&key.equals(decisionKey());
     }
 
     private void postAtPosition(int delay,Runnable action){
@@ -1051,7 +1084,7 @@ public final class TableActivity extends Activity {
     private boolean settingsShowing(){return settingsDialog!=null&&settingsDialog.isShowing();}
 
     void schedule(){
-        if(!foreground||!sessionReady||model==null||isDestroyed()||isFinishing())return;
+        if(!foreground||!sessionReady||awaitingResume||model==null||isDestroyed()||isFinishing())return;
         if(!hold)handler.removeCallbacksAndMessages(null);
         if(settingsShowing())return;
         int equivalent=busy||paused?-1:equivalentManualCard();
@@ -1158,7 +1191,7 @@ public final class TableActivity extends Activity {
 
     void compute(int action){
         Turn step=turn();
-        if(step==null||busy||hold||!foreground||(action==1&&next()!=0)||autoResourcePaused())return;
+        if(step==null||busy||hold||!foreground||awaitingResume||(action==1&&next()!=0)||autoResourcePaused())return;
         boolean autoplay=auto;
         if(action==1&&step==Turn.CARD&&forcedHumanMove()){
             if(autoplay){

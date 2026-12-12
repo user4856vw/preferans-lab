@@ -120,27 +120,29 @@ def record(args):
         require(args.context, "this scope requires a context and separate authorization")
         context = read_json(args.context)
         grant = authorized_release(candidate, context["authorization"], context["trust"])
-        if args.scope in {"physical", "android", "android-migration", "android-migration-fault"}:
+        if args.scope in {"physical", "android", "android-migration"}:
             operation = "device_verify"
             required_tools.append("adb")
         if args.scope == "github":
             required_tools.append("curl")
     if args.scope == "native":
         required_tools.extend(("cmake", "ctest", "c++", "make"))
-    if args.scope == "host-dependencies":
+    if args.scope in {"host-dependencies", "migration-local"}:
         root = os.environ.get("HOST_VERIFICATION_DEPS_DIR")
         require(root, "provide HOST_VERIFICATION_DEPS_DIR for offline host dependency verification")
 
         def dependency_probe():
             validate_cache(root, checksums(repository.path / "tests/host-verification/dependencies.sha256"))
 
+    if args.scope == "migration-local":
+        required_tools.extend(("cmake", "ctest", "c++", "make", "java", "openssl"))
     qualify(repository, candidate, Path(args.output).resolve().parent, grant, operation=operation,
-            tools=required_tools, min_free=(512 if args.scope in {"native", "android"} else 64) * 1024**2,
+            tools=required_tools, min_free=(512 if args.scope in {"native", "android", "migration-local"} else 64) * 1024**2,
             dependencies=dependency_probe, seconds=args.timeout)
     with lock(Path(args.output).parent / ("." + Path(args.output).name + ".record.lock"), nonblocking=True):
         require(not Path(args.output).exists(), "result location already exists")
         budget_root = context["budget_root"] if operation == "device_verify" or args.scope in {
-            "github", "external-supervision", "signed-apk", "android-dependencies"} else Path(args.output).parent / ".budget"
+            "github", "external-supervision", "signed-apk", "android-dependencies", "android-migration-fault"} else Path(args.output).parent / ".budget"
         require(not Path(budget_root).resolve().is_relative_to(repository.path), "budget audit must be external")
         budget = reserve_operation(budget_root, grant, candidate, operation, args.timeout, str(Path(args.output).resolve()))
         result = run_test(repository, candidate, args.scope, plan, expected, args.output, args.timeout,
@@ -307,7 +309,7 @@ def push(args):
 
 def ci_run(args):
     repository, candidate = repository_and_candidate()
-    require(candidate["commit"] == args.candidate and args.scope in {"fault", "native", "rehearsal"},
+    require(candidate["commit"] == args.candidate and args.scope in {"fault", "native", "rehearsal", "android-migration"},
             "CI requested wrong candidate or unsupported verification scope")
     workspace = Path(args.workspace).resolve()
     require(not workspace.is_relative_to(repository.path), "CI claim storage must be external")
@@ -315,7 +317,13 @@ def ci_run(args):
     context = read_json(args.context)
     trust = Trust(read_json(context["trust"]))
     grant = authorized_release(candidate, context["authorization"], context["trust"])
+    is_migration = args.scope == "android-migration"
+    require(0 < args.timeout <= (5400 if is_migration else 540), "CI scope deadline exceeds the authorized bound")
     authorized(grant, "remote_ci", args.timeout, {})
+    if is_migration:
+        authorized(grant, "device_verify", args.timeout, {})
+        qualify(repository, candidate, workspace, grant, operation="device_verify", seconds=args.timeout,
+                tools=("git", "python3", "openssl", "adb"), min_free=2 * 1024**3)
     require(os.environ.get("RUNNER_ENVIRONMENT") == "self-hosted", "hosted remote CI requires separate integration")
     owner = "/".join(os.environ.get(key, "") for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
     require(all(token.isdigit() for token in owner.split("/")), "runner execution identity unavailable")
@@ -326,6 +334,9 @@ def ci_run(args):
         require(file_sha(root / "execution.json") == value, "cached CI execution digest mismatch")
         verify_execution(root, read_json(root / "execution.json"), candidate, args.scope,
                          contract.commands[args.scope], contract.scopes[args.scope])
+        if is_migration:
+            from .migration_contract import verify_matrix
+            verify_matrix(read_json(root / "migration-matrix.json"), candidate, context["apk_sha256"])
 
     outcome, entry = claims.acquire(candidate, args.scope, owner, retry_of=args.retry_of,
                                     validate_evidence=verify_existing)
@@ -335,8 +346,13 @@ def ci_run(args):
     run = workspace / "runs" / f"{entry['key']}-{entry['attempt']}"
     budget = reserve_operation(workspace / "budgets", grant, candidate, "remote_ci", args.timeout,
                                f"{entry['key']}/{entry['attempt']}")
+    if is_migration:
+        budget = {"remote_ci": budget, "device_verify": reserve_operation(
+            workspace / "budgets", grant, candidate, "device_verify", args.timeout,
+            f"{entry['key']}/{entry['attempt']}/device")}
     result = run_test(repository, candidate, args.scope, contract.commands[args.scope],
-                      contract.scopes[args.scope], run, args.timeout, budget=budget)
+                      contract.scopes[args.scope], run, args.timeout, budget=budget,
+                      context=args.context if is_migration else None)
     evidence = file_sha(run / "execution.json")
     target = workspace / "results" / evidence
     target.parent.mkdir(parents=True, exist_ok=True)

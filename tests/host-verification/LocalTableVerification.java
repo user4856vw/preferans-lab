@@ -309,6 +309,7 @@ public class LocalTableVerification {
         reset();TableActivity t=open(true,false);
         pickup(t);
         JSONObject old=t.snapshot();
+        old.put("version",1);old.remove("paused");
         old.remove("modernBotPolicy");old.remove("adviceLog");old.remove("initialMountain");
         close();
         prefs(TableActivity.SESSION).edit().putString("state",old.toString()).commit();
@@ -319,4 +320,57 @@ public class LocalTableVerification {
         assertEquals(1,restored.autoAdviceMode);assertTrue(restored.autoEquivalent);
         assertEquals(old.getJSONArray("auction").toString(),new JSONArray(restored.auction).toString());
     }
+
+    @Test public void pausedAutoRestoreIsQuiescentUntilIntentionalResume()throws Exception{
+        reset();
+        TableActivity original=open(true,false);
+        pickup(original);
+        original.load();
+        original.setAuto(true);
+        assertTrue(original.auto);
+        original.setAuto(false);
+        assertTrue(original.paused);
+        assertTrue(original.usedAuto);
+        String committed=prefs(TableActivity.SESSION).getString("state","");
+        close();
+        TableActivity restored=open(true,false);
+        assertTrue(restored.paused);
+        assertTrue(restored.awaitingResume);
+        assertFalse(restored.auto);
+        assertFalse(restored.busy);
+        assertTrue(restored.usedAuto);
+        tick(3000);
+        assertEquals(committed,prefs(TableActivity.SESSION).getString("state",""));
+        assertEquals(original.samples,restored.samples);
+        assertEquals(original.seed,restored.seed);
+        assertEquals(original.analysis,restored.analysis);
+        android.widget.Button resume=restored.actionCache.get("resume_preparation");
+        assertNotNull(resume);
+        assertTrue(resume.performClick());
+        assertFalse(restored.awaitingResume);
+        assertFalse(restored.paused);
+        assertFalse(restored.auto);
+        assertTrue(restored.usedAuto);
+    }
+
+    @Test public void corruptSessionPreservedWithoutFreshGame()throws Exception{
+        reset();
+        TableActivity initial=open(true,false);
+        pickup(initial);
+        String valid=initial.snapshot().toString();
+        close();
+        JSONObject wrong=new JSONObject(valid);
+        wrong.put("paused",1);
+        String[] cases={"{\"version\":2",wrong.toString(),valid.replaceFirst("\"version\":","\"version\":2,\"version\":")};
+        for(String bad:cases){
+            assertTrue(prefs(TableActivity.SESSION).edit().putString("state",bad).commit());
+            TableActivity rejected=open(true,false);
+            assertFalse(rejected.sessionReady);
+            assertNull(rejected.model);
+            tick(1000);
+            assertEquals(bad,prefs(TableActivity.SESSION).getString("state",""));
+            close();
+        }
+    }
+
 }

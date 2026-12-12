@@ -18,6 +18,7 @@ def inspect_apks(repository, candidate, context, *, historical=False):
     old = apk_identity(context["baseline_apk"])
     expected = expected_product(repository, candidate)
     if historical:
+        expected = {**expected, "version_code": 11}
         # Archive controls only. They are never evidence for a new immutable candidate.
         new = apk_identity(context["candidate_apk"])
     else:

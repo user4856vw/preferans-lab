@@ -20,8 +20,8 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'user4856vw/preferans-lab' && vars.ATOMIC_CI_ENABLED == 'true' && vars.ATOMIC_CONTROLLER_SHA != ''
-    runs-on: [self-hosted, atomic-release]
-    timeout-minutes: 10
+    runs-on: ${{ fromJSON(inputs.scope == 'android-migration' && '["self-hosted","atomic-release","android-migration"]' || '["self-hosted","atomic-release"]') }}
+    timeout-minutes: ${{ inputs.scope == 'android-migration' && 105 || 10 }}
     steps:
       - name: Validate the independently configured controller revision
         env:
@@ -48,6 +48,8 @@ jobs:
         run: |
           set -euo pipefail
           args=()
+          timeout=180
+          if [[ "$SCOPE" == android-migration ]]; then timeout=5400; fi
           if [[ "$RETRY_OF" != 0 ]]; then args=(--retry-of "$RETRY_OF"); fi
           python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-run --candidate "$CANDIDATE" --scope "$SCOPE" \
-            --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" "${args[@]}"
+            --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" --timeout "$timeout" "${args[@]}"

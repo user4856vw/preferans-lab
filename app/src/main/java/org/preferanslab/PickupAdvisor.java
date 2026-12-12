@@ -52,7 +52,7 @@ final class PickupAdvisor {
         }
     }
     boolean applicable(){
-        return table.model!=null&&(table.selecting()||
+        return !table.awaitingResume&&table.model!=null&&(table.selecting()||
             table.auctionMode()&&table.phase()==3&&table.next()==0&&table.declarer()==0);
     }
     Request request(){

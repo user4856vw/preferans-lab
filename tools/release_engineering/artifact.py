@@ -68,10 +68,17 @@ def verify_identity(actual, expected):
     return actual
 
 
-def pair(previous, current, expected=None):
-    verify_identity(previous, {"sha256": BASELINE_APK_SHA256, "application_id": APPLICATION_ID,
-                               "certificate": CERTIFICATE, "version_code": BASELINE_VERSION_CODE,
-                               "version_name": "0.4.3"})
+PREDECESSORS = {
+    10: (BASELINE_APK_SHA256, "0.4.3"),
+    11: ("8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71", "0.4.4"),
+}
+
+
+def pair(previous, current, expected=None, *, predecessor_code=BASELINE_VERSION_CODE):
+    require(predecessor_code in PREDECESSORS, "unsupported predecessor APK")
+    checksum, version = PREDECESSORS[predecessor_code]
+    verify_identity(previous, {"sha256": checksum, "application_id": APPLICATION_ID, "certificate": CERTIFICATE,
+                               "version_code": predecessor_code, "version_name": version})
     verify_identity(current, expected or {"application_id": APPLICATION_ID, "certificate": CERTIFICATE})
     require(current["version_code"] > previous["version_code"], "APK versionCode did not increase")
     return previous, current

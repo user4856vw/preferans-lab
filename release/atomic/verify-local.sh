@@ -26,8 +26,8 @@ run faults "${guard[@]}" record fault --output "$out/fault" || results=1
 run native "${guard[@]}" record native --output "$out/native" || results=1
 run rehearsal "${guard[@]}" record rehearsal --output "$out/rehearsal" || results=1
 run dependencies "${guard[@]}" record host-dependencies --output "$out/host-dependencies" || results=1
-run host bash release/atomic/verify-host.sh "$out/host" || results=1
-for scope in fault native rehearsal host-dependencies; do
+run host "${guard[@]}" record migration-local --timeout 360 --output "$out/migration-local" || results=1
+for scope in fault native rehearsal host-dependencies migration-local; do
     run "verify-$scope" "${guard[@]}" verify-record "$scope" --output "$out/$scope" || results=1
 done
 exit "$results"

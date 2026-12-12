@@ -1,0 +1,123 @@
+{
+  "cases": {
+    "MIG-01": {
+      "description": "Unfinished auction with public calls and a pending human turn.",
+      "phase": "unfinished-auction"
+    },
+    "MIG-02": {
+      "description": "Human talon pickup with one selected card and an unconfirmed discard.",
+      "phase": "partial-discard"
+    },
+    "MIG-03": {
+      "description": "Unfinished whisted ordinary contract after at least one completed trick.",
+      "phase": "ordinary-contract"
+    },
+    "MIG-04": {
+      "description": "Unfinished mis\u00e8re after at least one completed trick.",
+      "phase": "misere"
+    },
+    "MIG-05": {
+      "description": "Unfinished raspas after a genuine three-pass auction and at least one trick.",
+      "phase": "raspas"
+    },
+    "MIG-06": {
+      "description": "Completed played deal before the next deal, followed by one intentional next deal.",
+      "phase": "completed-deal"
+    },
+    "MIG-07": {
+      "description": "An unfinished automatic deal stopped with the predecessor's public Stop control.",
+      "phase": "paused-autoplay"
+    },
+    "MIG-08": {
+      "description": "Malformed JSON, missing field, invalid type and inconsistent history in separate genuine fixtures.",
+      "phase": "corrupt-session"
+    },
+    "MIG-09": {
+      "description": "Genuine saved session removed after package replacement, with release rejection.",
+      "phase": "deleted-session"
+    },
+    "MIG-10": {
+      "description": "Committed checkpoint, process termination, SharedPreferences backup recovery and statistics repair.",
+      "phase": "interrupted-recovery"
+    }
+  },
+  "findings": {
+    "MIG-AUD-01": {
+      "description": "Strict full schema and type-aware canonical comparison.",
+      "tests": [
+        "test_every_mandatory_field_changed_and_removed",
+        "test_schema_matches_both_production_writers",
+        "test_strict_serialization_version_and_numeric_types"
+      ]
+    },
+    "MIG-AUD-02": {
+      "description": "Exact logical position before any explicit move.",
+      "tests": [
+        "test_exact_histories_and_derived_actor_tricks"
+      ]
+    },
+    "MIG-AUD-03": {
+      "description": "Production gameplay fixture generation for all seven phases.",
+      "tests": [
+        "MIG-01",
+        "MIG-02",
+        "MIG-03",
+        "MIG-04",
+        "MIG-05",
+        "MIG-06",
+        "MIG-07"
+      ]
+    },
+    "MIG-AUD-04": {
+      "description": "Genuine damaged, lost and interrupted persistence scenarios.",
+      "tests": [
+        "MIG-08",
+        "MIG-09",
+        "MIG-10"
+      ]
+    },
+    "MIG-AUD-05": {
+      "description": "Qualified bounded Android run with durable supervision and full instrumentation discovery.",
+      "tests": [
+        "migration-instrumentation-discovery",
+        "migration-supervision-local"
+      ]
+    },
+    "MIG-AUD-06": {
+      "description": "Persist paused automatic state across upgrade and restart with explicit action gates.",
+      "tests": [
+        "MIG-07",
+        "pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "test_versioned_pause_transition"
+      ]
+    }
+  },
+  "local_scope": {
+    "command": [
+      "bash",
+      "release/atomic/migration/verify-local.sh"
+    ],
+    "ids": [
+      "migration-comparator",
+      "migration-host",
+      "migration-instrumentation-discovery",
+      "migration-supervision-local"
+    ]
+  },
+  "sources": [
+    "app/src/main/java/org/preferanslab/SessionSnapshot.java",
+    "app/src/main/java/org/preferanslab/TableActivity.java",
+    "app/src/main/java/org/preferanslab/PickupAdvisor.java",
+    "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java",
+    "tests/test_migration_snapshot.py",
+    "tests/test_migration_supervision.py",
+    "tests/host-verification/MigrationDiscovery.java",
+    "tests/host-verification/LocalTableVerification.java",
+    ".github/workflows/atomic-verification.yml",
+    "tools/saved_session.py",
+    "tools/verify_process.py",
+    "release/atomic/verify-host.sh",
+    "release/atomic/migration/verify-local.sh"
+  ],
+  "version": 1
+}

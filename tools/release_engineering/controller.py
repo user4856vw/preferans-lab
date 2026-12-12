@@ -147,7 +147,7 @@ class ReleaseInputs:
             return impl
         if stage == "readiness":
             if self.release:
-                return self.scopes("fault", "native", "host-dependencies", "android-dependencies")
+                return self.scopes("fault", "native", "host-dependencies", "migration-local", "android-dependencies")
             self.repository.git("fsck", "--no-reflogs", self.candidate["commit"])
             return {"git_fsck": 0, "source": self.candidate, "environment": environment()}
         if stage == "build":
@@ -187,7 +187,7 @@ class ReleaseInputs:
             self.repository.verify_implementation(self.candidate, result, self.patch.read_bytes())
         elif stage == "readiness":
             if self.release:
-                require(result == self.scopes("fault", "native", "host-dependencies", "android-dependencies"),
+                require(result == self.scopes("fault", "native", "host-dependencies", "migration-local", "android-dependencies"),
                         "readiness evidence changed")
             else:
                 require(result["git_fsck"] == 0 and result["source"] == self.candidate, "invalid rehearsal verification")

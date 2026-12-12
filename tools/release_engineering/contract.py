@@ -1,8 +1,9 @@
 """Frozen scope completeness and the independent, fail-closed acceptance gate."""
 from pathlib import Path
 
-from .common import canonical, digest, fields, file_sha, read_json, reference, require, sha
+from .common import canonical, digest, fields, file_sha, read_json, reference, require, sha, verified_file
 from .evidence import verify_execution
+from .migration_contract import MIGRATION_FILE, requirements, verify_matrix
 
 
 PIN = "6e494b2372daea923a687af256c9057324e9bab568b3443db4822831eab807f0"
@@ -17,7 +18,9 @@ class Contract:
         fields(document, "version requirements commands additional_checks", "normative acceptance contract")
         require(type(document["version"]) is int and document["version"] == 1, "unsupported acceptance version")
         self.items = self.index(document["requirements"])
+        self.migration = requirements(Path(path).parents[2] / MIGRATION_FILE)
         self.commands = document["commands"]
+        self.commands["migration-local"] = self.migration["local_scope"]["command"]
         self.scopes = {scope: set() for scope in self.commands}
         for item in self.items.values():
             fields(item, "id description implementation checks", "normative requirement")
@@ -25,6 +28,7 @@ class Contract:
                 self.scopes[scope].update(check["tests"])
         for scope, ids in document["additional_checks"].items():
             self.scopes[scope].update(ids)
+        self.scopes["migration-local"].update(self.migration["local_scope"]["ids"])
         require(all(self.scopes.values()), "contract defines an empty verification scope")
 
     @staticmethod
@@ -61,7 +65,7 @@ class Contract:
     def test_source_pins(self, repository, candidate):
         sources = {check["reference"] for item in self.items.values() for check in item["checks"].values()}
         sources.update(command[1] for command in self.commands.values())
-        sources.update(("release/atomic/graph-v1.json",))
+        sources.update(("release/atomic/graph-v1.json", MIGRATION_FILE, *self.migration["sources"]))
         library = repository.git("ls-tree", "-r", "--name-only", candidate["commit"], "--", "tools/release_engineering")
         sources.update(library.decode().splitlines())
         return {name: sha(repository.git("show", f"{candidate['commit']}:{name}")) for name in sorted(sources)}
@@ -80,6 +84,15 @@ class Contract:
                            "execution_sha256": file_sha(root / "execution.json"), "apk_sha256": apk_sha256},
                 f"scope attestation differs from evidence or artifact: {scope}")
         verify_execution(root, execution, candidate, scope, self.commands[scope], self.scopes[scope])
+        artifacts = {entry["path"]: entry for entry in execution["artifacts"]}
+        if scope == "android-migration":
+            require("migration-matrix.json" in artifacts, "genuine migration matrix evidence is missing")
+            verify_matrix(read_json(verified_file(root, artifacts["migration-matrix.json"])), candidate, apk_sha256)
+        if scope == "android-migration-fault":
+            require("linked-matrix.json" in artifacts, "genuine deleted-session case is missing its matrix")
+            original = self.verified_scope(evidence_root, candidate, "android-migration", trust, apk_sha256=apk_sha256)
+            require(read_json(verified_file(root, artifacts["linked-matrix.json"])) == original,
+                    "deleted-session evidence is unrelated to the independently verified matrix")
         return reference(evidence_root, f"{scope}/attestation.json")
 
     def accept(self, inventory, evidence_root, candidate, trust, review, apk_sha256):

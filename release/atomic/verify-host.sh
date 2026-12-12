@@ -17,6 +17,9 @@ c++ -std=c++20 -O3 -fPIC -shared -pthread -DCONSOLE -DFINAL_RELEASE \
     src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp \
     "$scratch/native/libpref.a" "$scratch/native/libupstream.a" -o "$scratch/libpreferans_jni.so"
 bash tests/host-verification/compile-java.sh
+printf -v discovery_classpath '%s:' "$scratch/classes" "$deps"/downloads/*.jar
+java com.sun.tools.javac.Main -cp "${discovery_classpath%:}" -d "$scratch/classes" tests/host-verification/MigrationDiscovery.java
+java -cp "${discovery_classpath%:}" org.preferanslab.MigrationDiscovery     TableSmokeTest DeviceResourceTest EngineDiagnosticsTest MascotTest MigrationSessionTest > "$out/discovery.txt"
 grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||
     grep '^app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt"
 bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"

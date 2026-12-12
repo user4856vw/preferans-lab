@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# The migration host scope includes the complete archived host regression harness.
+set -euo pipefail
+out="${ATOMIC_EVIDENCE_DIR:?Use release_guard.py record migration-local}"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p test_migration_snapshot.py -v 2>&1 | tee "$out/comparator.log"
+python3 -m unittest discover -s tests -p test_migration_supervision.py -v 2>&1 | tee "$out/supervision.log"
+bash release/atomic/verify-host.sh "$out"
+python3 - "$out" <<'PY'
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+out = Path(sys.argv[1])
+baseline = "fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76"
+def discovered(source):
+    return set(re.findall(r"@Test\s+public\s+void\s+(\w+)", source))
+expected = set()
+previous = set()
+for path in Path("app/src/androidTest/java/org/preferanslab").glob("*Test.java"):
+    tests = discovered(path.read_text())
+    expected.update(f"org.preferanslab.{path.stem}#{i}" for i in tests)
+    if path.stem != "MigrationSessionTest":
+        old = subprocess.check_output(["git", "show", f"{baseline}:{path}"], text=True)
+        prior = discovered(old)
+        assert tests == prior, f"Existing tests changed in {path}"
+        previous.update(f"org.preferanslab.{path.stem}#{i}" for i in prior)
+plan = (out / "discovery.txt").read_text().splitlines()
+assert len(plan) == len(set(plan)) and set(plan) == expected
+assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("app/build.gradle").read_text()
+assert len(previous) == 27 and len(plan) == len(previous) + 5
+groups = json.loads((out / "test-inventory.json").read_text())
+host = sorted(test for group in groups.values() for test in group)
+assert len(host) == 26 and any("pausedAutoRestore" in test for test in host)
+def names(log):
+    return re.findall(r"^(test_\w+)\s+\([^)]+\) \.\.\. ok$", (out / log).read_text(), re.M)
+checks = {"migration-comparator": names("comparator.log"), "migration-host": host,
+          "migration-instrumentation-discovery": sorted(plan), "migration-supervision-local": names("supervision.log")}
+assert len(checks["migration-comparator"]) == 5 and len(checks["migration-supervision-local"]) == 3
+Path(os.environ["ATOMIC_REPORT_PATH"]).write_text(json.dumps({"version":1,"tests":{
+     key: {"status": "pass", "details": items} for key, items in checks.items()}},sort_keys=True)+"\n")
+PY
