@@ -56,6 +56,14 @@ public final class MigrationSessionTest {
         object.click();
     }
 
+    private void dialogButton(String id, String label) {
+        UiObject2 button = device.wait(Until.findObject(By.res("android", id)), 12000);
+        assertNotNull("Missing Android confirmation button " + id, button);
+        assertTrue("Unexpected confirmation label: " + button.getText(), label.equalsIgnoreCase(button.getText()));
+        assertTrue("Disabled Android confirmation", button.isEnabled());
+        button.click();
+    }
+
     private void home() {
         Intent launch = target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
         assertNotNull("Home entry point", launch);
@@ -135,8 +143,8 @@ public final class MigrationSessionTest {
         UiObject2 score = device.findObject(By.desc("Пуля · гора · висты"));
         if (score != null) score.click();
         else click("Пуля · гора · висты");
-        click("Новая пуля");
-        click("Новая пуля");
+        dialogButton("button3", "Новая пуля");
+        dialogButton("button1", "Новая пуля");
         assertTrue("Production new-pool action used the fixture seed",
             main(() -> table().seed == seed && table().analysis == ANALYSIS_SEED && table().leader == leader));
     }
@@ -179,10 +187,7 @@ public final class MigrationSessionTest {
 
     private void autoplay() {
         click("Авто");
-        UiObject2 confirm = device.wait(Until.findObject(By.res("android", "button1")), 10000);
-        assertNotNull("Autoplay confirmation", confirm);
-        assertEquals("Авто", confirm.getText());
-        confirm.click();
+        dialogButton("button1", "Авто");
     }
 
     private boolean targetPhase(TableActivity t, int number) {
