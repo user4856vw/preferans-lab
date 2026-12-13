@@ -1,0 +1,43 @@
+{
+  "candidate": {
+    "commit": "baa9ec1f5d821e42f5632b33c3d0fbad34af75d1",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "66d16972e4e6d9747e3597360ee8414aea0db57f"
+  },
+  "runs": [
+    {
+      "argv": [
+        "/workspace/work/release-toolchain/android-15/aapt2",
+        "version"
+      ],
+      "exit_status": 0,
+      "seconds": 0.001922,
+      "stdout": "",
+      "stderr": "Android Asset Packaging Tool (aapt) 2.19-11948202\n"
+    },
+    {
+      "argv": [
+        "/workspace/work/release-toolchain/android-15/aapt2",
+        "compile",
+        "--dir",
+        "app/src/main/res",
+        "-o",
+        "/workspace/work/046-qualification/stage-i-resource-replay.zip"
+      ],
+      "exit_status": 0,
+      "seconds": 0.003007,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/work/046-qualification/stage-i-resource-replay.zip"
+      ],
+      "exit_status": 0,
+      "seconds": 0.00228,
+      "stdout": "9e5fd8162f5c780d6654e07f517da72f9701ca4b6cfc1af8cfadb2696f384169  /workspace/work/046-qualification/stage-i-resource-replay.zip\n",
+      "stderr": ""
+    }
+  ]
+}

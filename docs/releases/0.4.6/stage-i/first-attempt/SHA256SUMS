@@ -1,0 +1,9 @@
+d162a5cecb1fb0bfda48cba769c0f034decadbd0a07059e77f46debd96bf0c3a  ./execution.json
+0d0240e2f3539be9b7b29ecf2b94101aaa675b7dddc0727d8631f885454e4233  ./process/plan.json
+d47625c077dd76e53390a2ea8dbd8e34d5c5a962b1b2be49e77cc440d9a43ef0  ./process/status.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./process/stderr.log
+1e26c0fdfbed6e4b27c0d9347d78e3b9072b316741fdbd774703da969e38daec  ./process/stdout.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./process/supervisor.log
+d193a01f8b4e5dbb7c58ec3531ffaa6bf2bff6cee035ce748a69a8e849fb6649  ./robolectric.log
+129e5bcbd1f6f8a56054c8958e2d16fb21d0c5810887b8de73b9ea3012588ba1  ./stderr.log
+486f364484b3b2d5805ea71b9e66d530011b9b05a85b98d9467a33f85fe1f8f1  ./stdout.log

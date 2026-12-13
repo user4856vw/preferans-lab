@@ -1,0 +1,45 @@
+{
+  "candidate": {
+    "commit": "baa9ec1f5d821e42f5632b33c3d0fbad34af75d1",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "66d16972e4e6d9747e3597360ee8414aea0db57f"
+  },
+  "exit_status": 0,
+  "seconds": 131.568802485,
+  "local_test_counts": {
+    "jvm": 8,
+    "legacy-guard": 7,
+    "robolectric": 54,
+    "standalone": 1,
+    "native": 50,
+    "fault-and-controller": 23,
+    "snapshot-and-metadata": 7,
+    "local-supervision": 5
+  },
+  "local_total": 155,
+  "new_local_tests": [
+    "StageOneSettingsRendering#sharedEditorLayoutAndScreenshotInBothOrientations",
+    "StageOneVerification#archiveTrainingUsesTheGraphicTableAndCannotChangeThePool",
+    "StageOneVerification#autoStepCommitsOneDecisionInEveryPhaseAndBothTables",
+    "StageOneVerification#autoplayTimingDoesNotChangeTheDeterministicNativeLine",
+    "StageOneVerification#cancelExportDirectoryDoesNotSaveOrAuthorizeAnything",
+    "StageOneVerification#cancelLeavesSettingsAndAnOngoingGameUnchanged",
+    "StageOneVerification#cancelPortablePickerLeavesTheArchiveAndJournalUntouched",
+    "StageOneVerification#existingGameAndPreferencesSurviveBothSettingsEntryPoints",
+    "StageOneVerification#freshHomeSettingsUseTheSharedFormWithoutStartingAGame",
+    "StageOneVerification#malformedFilesAndCompetitiveCheckpointsCannotBeImported",
+    "StageOneVerification#portableDealAndSeparatelySavedVariationRoundTripExactly",
+    "StageOneVerification#portableWriteDetectsCollisionsAndRecoversFromInterruption",
+    "StageOneVerification#rotationKeepsTheSettingsDraftAndSpeedDoesNotChangeTheLegacyBudget",
+    "StageOneVerification#stopCancelsQueuedOpponentWorkAcrossRotationAndNavigation",
+    "StageOneVerification#unwhistedDisclosureChangesOnlyOnTheFollowingDeal"
+  ],
+  "android_compiled_discovery_count": 36,
+  "added_android_tests": [
+    "org.preferanslab.StageOneSettingsTest#cancelDoesNotTouchPreferencesOrCheckpoint",
+    "org.preferanslab.StageOneSettingsTest#sharedSettingsOnBothTablesAndOrientations"
+  ],
+  "actual_android_executions": 0,
+  "host_dependency_hashes_verified": 54,
+  "rehearsal_stages_passed": 7
+}

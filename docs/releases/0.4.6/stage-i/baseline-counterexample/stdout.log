@@ -1,0 +1,20 @@
+17e7a380a106418876a7c2ba728c483b2684f77d390c2d6a1a54d5a2816e4e44  /workspace/work/046-final-check/tests/host-verification/StageOneSettingsRendering.java
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.StageOneSettingsRendering#sharedEditorLayoutAndScreenshotInBothOrientations
+E
+Time: 9.755
+There was 1 failure:
+1) sharedEditorLayoutAndScreenshotInBothOrientations(org.preferanslab.StageOneSettingsRendering)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at org.junit.Assert.assertNotNull(Assert.java:723)
+	at org.preferanslab.StageOneSettingsRendering.render(StageOneSettingsRendering.java:47)
+	at org.preferanslab.StageOneSettingsRendering.sharedEditorLayoutAndScreenshotInBothOrientations(StageOneSettingsRendering.java:29)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

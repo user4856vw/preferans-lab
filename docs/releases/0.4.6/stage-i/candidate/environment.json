@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "candidate": {
+    "commit": "baa9ec1f5d821e42f5632b33c3d0fbad34af75d1",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "66d16972e4e6d9747e3597360ee8414aea0db57f"
+  },
+  "local_environment": {
+    "cpu_count": 3,
+    "git": "git version 2.56.1",
+    "machine": "x86_64",
+    "node": "feaaefd191b3",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14"
+  },
+  "environment_boundary": {
+    "kvm_device_present": false,
+    "usb_device_nodes_present": false,
+    "adb_binary": "37.0.4-17106620",
+    "adb_server_observed_error": "Cannot mkdir /home/agent/.android: Read-only file system",
+    "emulator_on_path": null,
+    "sdkmanager_on_path": null,
+    "android_runtime_executions": 0
+  },
+  "resource_qualification": [
+    {
+      "argv": [
+        "df",
+        "-h",
+        "/workspace"
+      ],
+      "exit_status": 0,
+      "seconds": 0.001231,
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\noverlay         7.9G  1.8G  5.7G  24% /workspace\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "free",
+        "-m"
+      ],
+      "exit_status": 0,
+      "seconds": 0.001195,
+      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            9968         983        8452           4         828        8984\nSwap:              0           0           0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "java",
+        "-version"
+      ],
+      "exit_status": 0,
+      "seconds": 0.02196,
+      "stdout": "",
+      "stderr": "openjdk version \"21.0.13\" 2026-10-20\nOpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13+9-1-deb13u2-Debian, mixed mode, sharing)\n"
+    },
+    {
+      "argv": [
+        "/workspace/work/release-toolchain/python/cmake/data/bin/cmake",
+        "--version"
+      ],
+      "exit_status": 0,
+      "seconds": 0.003067,
+      "stdout": "cmake version 4.2.3\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+      "stderr": ""
+    }
+  ],
+  "authorization": {
+    "local_verification": true,
+    "hosted_ci": false,
+    "release_signing": false,
+    "publication": false,
+    "new_service_purchases": 0,
+    "github_dispatches": 0
+  }
+}

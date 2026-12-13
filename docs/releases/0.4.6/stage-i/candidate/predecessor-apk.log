@@ -1,0 +1,39 @@
+{
+  "predecessor_commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+  "runs": [
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/work/045-delivery/app-debug.apk"
+      ],
+      "exit_status": 0,
+      "seconds": 0.01992,
+      "stdout": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca  /workspace/work/045-delivery/app-debug.apk\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/work/release-toolchain/android-15/aapt",
+        "dump",
+        "badging",
+        "/workspace/work/045-delivery/app-debug.apk"
+      ],
+      "exit_status": 0,
+      "seconds": 0.003117,
+      "stdout": "package: name='org.preferanslab' versionCode='12' versionName='0.4.5' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'\nsdkVersion:'26'\ntargetSdkVersion:'35'\nnative-code: 'arm64-v8a' 'x86_64'\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/work/release-toolchain/android-15/apksigner",
+        "verify",
+        "--print-certs",
+        "/workspace/work/045-delivery/app-debug.apk"
+      ],
+      "exit_status": 0,
+      "seconds": 0.17953,
+      "stdout": "Signer #1 certificate SHA-256 digest: ac5cf8ecdf5e6078e1c3628739f2268a59d447298235e9c410200fa32bc0dbe0\n",
+      "stderr": ""
+    }
+  ]
+}

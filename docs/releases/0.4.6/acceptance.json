@@ -17,22 +17,32 @@
     "I": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null
+      "evidence": "stage-i/REPORT.md",
+      "review_status": "awaiting_independent_review",
+      "tested_candidate": {
+        "commit": "baa9ec1f5d821e42f5632b33c3d0fbad34af75d1",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "66d16972e4e6d9747e3597360ee8414aea0db57f"
+      },
+      "release_or_deployment_authorized": false
     },
     "II": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null
+      "evidence": null,
+      "requires_independently_accepted_stage": "I"
     },
     "III": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null
+      "evidence": null,
+      "requires_independently_accepted_stage": "II"
     },
     "IV": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null
+      "evidence": null,
+      "requires_independently_accepted_stage": "III"
     }
   },
   "work_packages": {
@@ -74,105 +84,264 @@
             "stage-i/BASELINE.md"
           ]
         }
-      }
+      },
+      "evidence": [
+        "stage-i/BASELINE.md",
+        "stage-i/baseline-counterexample/status.json"
+      ]
     },
     "WP1": {
       "stage": "I",
       "title": "Persistence, fair play and usability",
-      "status": "pending",
+      "status": "blocked",
       "independent_acceptance": "pending",
       "requirements": {
         "UX-001": {
           "description": "Expose archive save and load with exact private and portable storage locations.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#portableDealAndSeparatelySavedVariationRoundTripExactly",
+            "StageOneVerification#cancelPortablePickerLeavesTheArchiveAndJournalUntouched"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "UX-002": {
           "description": "Select authorized directories and filenames via SAF with cancellation, collisions and revoked permissions handled.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#portableWriteDetectsCollisionsAndRecoversFromInterruption",
+            "StageOneVerification#cancelExportDirectoryDoesNotSaveOrAuthorizeAnything"
+          ],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Run the SAF import/export flow against a real Android document provider."
+          }
         },
         "UX-003": {
           "description": "Validate bounded versioned portable files, recover writes, round-trip deal and variation data, and isolate the competitive checkpoint.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#portableDealAndSeparatelySavedVariationRoundTripExactly",
+            "StageOneVerification#malformedFilesAndCompetitiveCheckpointsCannotBeImported",
+            "StageOneVerification#portableWriteDetectsCollisionsAndRecoversFromInterruption"
+          ],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Exercise real provider failures, process interruption and the predecessor Android migration matrix."
+          }
         },
         "UX-004": {
           "description": "Open archive replay in the graphical training table, with immutable origin and separate variations.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#archiveTrainingUsesTheGraphicTableAndCannotChangeThePool"
+          ],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Run the existing signed predecessor archive instrumentation against the graphical route."
+          }
         },
         "UX-005": {
           "description": "Expose the shared persistent settings editor from Home and the table.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#freshHomeSettingsUseTheSharedFormWithoutStartingAGame",
+            "StageOneVerification#existingGameAndPreferencesSurviveBothSettingsEntryPoints"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "UX-006": {
           "description": "Save and cancel safely with and without a live session. Apply presentation settings immediately and defer visibility changes.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#cancelLeavesSettingsAndAnOngoingGameUnchanged",
+            "StageOneVerification#rotationKeepsTheSettingsDraftAndSpeedDoesNotChangeTheLegacyBudget"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "UX-007": {
           "description": "Keep manual resume, one autonomous action, continuous Auto, stop and replay as separate controls.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#autoStepCommitsOneDecisionInEveryPhaseAndBothTables",
+            "StageOneVerification#stopCancelsQueuedOpponentWorkAcrossRotationAndNavigation"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "UX-008": {
           "description": "Preserve the unwhisted-deal reveal default and new-deal behavior, saved preferences and sessions.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#unwhistedDisclosureChangesOnlyOnTheFollowingDeal",
+            "StageOneVerification#existingGameAndPreferencesSurviveBothSettingsEntryPoints"
+          ],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Run the settings-preserving signed upgrade with the genuine recovery fixtures."
+          }
         },
         "G-AUTO-SPEED": {
           "description": "Keep bounded custom timing, trick pauses and fair recommendation display without changing decisions or leaving stale work.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#autoplayTimingDoesNotChangeTheDeterministicNativeLine",
+            "StageOneVerification#rotationKeepsTheSettingsDraftAndSpeedDoesNotChangeTheLegacyBudget",
+            "StageOneVerification#stopCancelsQueuedOpponentWorkAcrossRotationAndNavigation"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "ISSUE-3-1": {
           "description": "Save Home settings on a fresh install and start a game with them.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#freshHomeSettingsUseTheSharedFormWithoutStartingAGame"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "ISSUE-3-2": {
           "description": "Share settings across both entry points and process restart with an existing session.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#existingGameAndPreferencesSurviveBothSettingsEntryPoints"
+          ],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Confirm in a new Android process. Host coverage recreates the Activity with persisted preferences."
+          }
         },
         "ISSUE-3-3": {
           "description": "Cancel from both entry points without modifying preferences or gameplay.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#cancelLeavesSettingsAndAnOngoingGameUnchanged"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "ISSUE-3-4": {
           "description": "Check enabled and disabled disclosure on a following unwhisted deal with unchanged score.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#unwhistedDisclosureChangesOnlyOnTheFollowingDeal"
+          ],
+          "android_verification": {
+            "status": "pending"
+          }
         },
         "ISSUE-3-5": {
           "description": "Check active-deal deferral and responsive settings in both orientations.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-i/candidate/migration-local/robolectric.log"
+          ],
+          "implementation_status": "implemented",
+          "local_test_ids": [
+            "StageOneVerification#rotationKeepsTheSettingsDraftAndSpeedDoesNotChangeTheLegacyBudget",
+            "StageOneSettingsRendering#sharedEditorLayoutAndScreenshotInBothOrientations"
+          ],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Run the retained Android layout checks and new StageOneSettingsTest methods on a device."
+          }
         },
         "ISSUE-3-6": {
           "description": "Verify signed in-place upgrade of preferences and genuine saved sessions.",
-          "status": "pending",
+          "status": "blocked",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "implementation_status": "implemented",
+          "local_test_ids": [],
+          "android_verification": {
+            "status": "blocked",
+            "reason": "Run the signed upgrade from the exact 0.4.5 APK without uninstalling or selecting an unsigned substitute."
+          }
         }
-      }
+      },
+      "implementation_status": "implemented",
+      "local_verification_status": "tested",
+      "blocked_verification": [
+        "Genuine running Android instrumentation and document-provider behavior",
+        "Exact permanently signed in-place upgrade and rerun of the predecessor migration cases"
+      ]
     },
     "WP2": {
       "stage": "II",
