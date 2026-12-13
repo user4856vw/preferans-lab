@@ -253,6 +253,10 @@ public class StageOneVerification {
         PortableDeal loaded = PortableDeal.decode(exported.encode());
         assertEquals(fixture.toString(), loaded.fixture.toString());
         assertEquals(fixture.toString(), PortableDeal.decode(fixture.toString().getBytes(StandardCharsets.UTF_8)).fixture.toString());
+        JSONObject oldShare = new JSONObject(fixture.toString());
+        oldShare.remove("competitive");
+        oldShare.remove("revealUnplayed");
+        assertEquals(oldShare.toString(), PortableDeal.decode(oldShare.toString().getBytes(StandardCharsets.UTF_8)).fixture.toString());
         int[] line = Arrays.copyOf(game.moves(), 8);
         String untouched = prefs(DealArchive.STORE).getString(entry.id, null);
         PortableDeal variation = PortableDeal.decode(PortableDeal.variation(entry, line).encode());
@@ -295,6 +299,7 @@ public class StageOneVerification {
         String id = archive.importCompleted(fixture);
         String committed = checkpoint();
         Map<String, ?> stats = prefs("competitive_rounds_v1").getAll();
+        Map<String, ?> practice = prefs("cardplay_stats_v1").getAll();
         String original = prefs(DealArchive.STORE).getString(id, null);
         closeTable();
         Intent archived = new Intent(context(), TableActivity.class).putExtra(TableActivity.ARCHIVE_ID, id)
@@ -312,6 +317,12 @@ public class StageOneVerification {
         assertNull(Shadows.shadowOf(training).getNextStartedActivity());
         press(training.tableRoot, "Назад на ход");
         assertTrue(training.path.isEmpty());
+        assertTrue("Archive Auto must exercise the decision path", Long.bitCount(training.model.getLong("legal")) > 1);
+        assertTrue(training.actionCache.get("auto_step").performClick());
+        waitFor(() -> !training.auto && training.paused && training.path.size() == 1, training);
+        assertEquals(fixture.getJSONArray("play").getJSONObject(0).getInt("card"), training.path.get(0).intValue());
+        assertEquals(practice, prefs("cardplay_stats_v1").getAll());
+        press(training.tableRoot, "Назад на ход");
         for (int move = 0; move < 30; move++) training.forward();
         assertTrue(training.done());
         assertEquals(30, training.path.size());

@@ -1540,7 +1540,7 @@ public final class TableActivity extends Activity {
         try{logAdvice("card-estimates",new JSONObject().put("recommendation",card).put("worlds",count).put("exact",exact).put("estimates",estimates));}
         catch(JSONException e){android.util.Log.e("PreferansLab","Card audit record failed",e);}
         if(!auto)usedHint=true;
-        if(!competitive)LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
+        if(!competitive&&archiveId==null)LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
     }
 
     private void decisionFailed(Exception e){
