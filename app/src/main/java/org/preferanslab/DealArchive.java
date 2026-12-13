@@ -202,8 +202,13 @@ final class DealArchive {
         static Replay fromShared(JSONObject shared) throws JSONException {
             if (!DealExport.SCHEMA.equals(shared.optString("schema")))
                 throw new JSONException("unsupported share format");
+            if (shared.has("snapshot") || shared.has("seed") || shared.has("analysis"))
+                throw new JSONException("private checkpoint fields cannot be part of a portable deal");
+            if (integer(shared, "dealNumber") < 1) throw new JSONException("invalid deal number");
+            boolean competitive = flag(shared, "competitive");
+            boolean revealUnplayed = flag(shared, "revealUnplayed");
             boolean unplayed = flag(shared, "unplayed");
-            if (unplayed && flag(shared, "competitive") && !flag(shared, "revealUnplayed"))
+            if (unplayed && competitive && !revealUnplayed)
                 throw new JSONException("this deal was saved without disclosure");
             JSONArray play = shared.getJSONArray("play");
             if (play.length() != (unplayed ? 0 : 30)) throw new JSONException("share is not complete");

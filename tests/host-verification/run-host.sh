@@ -7,7 +7,10 @@ java_cmd=${HOST_VERIFICATION_JAVA:-java}
 cd -- "$harness_dir/../.."
 
 printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar "$deps"/downloads/junit-4.13.2.jar "$deps"/downloads/hamcrest-core-1.3.jar
-"$java_cmd" com.sun.tools.javac.Main -encoding UTF-8 -cp "${classpath%:}:$scratch/classes" -d "$scratch/classes" "$harness_dir/HostTestRunner.java" "$harness_dir/LocalTableVerification.java" "$harness_dir/ArchiveBoundaryVerification.java" "$harness_dir/AutoAcknowledgementVerification.java"
+"$java_cmd" com.sun.tools.javac.Main -encoding UTF-8 -cp "${classpath%:}:$scratch/classes" -d "$scratch/classes" \
+    "$harness_dir/HostTestRunner.java" "$harness_dir/LocalTableVerification.java" "$harness_dir/ArchiveBoundaryVerification.java" \
+    "$harness_dir/AutoAcknowledgementVerification.java" "$harness_dir/StageOneVerification.java"
 "$java_cmd" -Djava.library.path="$scratch" -Drobolectric.offline=true -Drobolectric.dependency.dir="$deps/host-sdk" \
     -cp "$scratch/classes:$deps/host-deps/*:$deps/downloads/android.jar:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar:$deps/downloads/core-1.13.1.jar:$deps/downloads/kotlin-stdlib.jar" \
-    org.preferanslab.HostTestRunner org.preferanslab.LocalTableVerification org.preferanslab.ArchiveBoundaryVerification org.preferanslab.AutoAcknowledgementVerification
+    org.preferanslab.HostTestRunner org.preferanslab.LocalTableVerification org.preferanslab.ArchiveBoundaryVerification \
+    org.preferanslab.AutoAcknowledgementVerification org.preferanslab.StageOneVerification

@@ -67,7 +67,7 @@ final class PortableStorage {
 
     static String filename(String requested) throws IOException {
         String name = requested.trim();
-        if (name.isEmpty() || name.length() > 84 || name.startsWith(".") ||
+        if (name.isEmpty() || name.length() > 84 || name.startsWith(".") || name.startsWith(STAGE_PREFIX) ||
                 name.indexOf('/') >= 0 || name.indexOf('\\') >= 0 || name.chars().anyMatch(Character::isISOControl))
             throw new IOException("invalid filename");
         return name.endsWith(".json") ? name : name + ".json";
@@ -119,7 +119,7 @@ final class PortableStorage {
     private static void recoverPending(DocumentTree tree, SharedPreferences journal, String key) throws IOException {
         String temporary = journal.getString(key, null);
         if (temporary == null) return;
-        if (!temporary.startsWith(STAGE_PREFIX) || !temporary.endsWith(STAGE_SUFFIX))
+        if (!temporary.matches(STAGE_PREFIX + "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.pending\\.json"))
             throw new IOException("invalid document recovery record");
         Uri staged = tree.find(temporary);
         if (staged != null) tree.delete(staged);

@@ -20,10 +20,13 @@ def discovered(source):
     return set(re.findall(r"@Test\s+public\s+void\s+(\w+)", source))
 expected = set()
 previous = set()
+stage_one = set()
 for path in Path("app/src/androidTest/java/org/preferanslab").glob("*Test.java"):
     tests = discovered(path.read_text())
     expected.update(f"org.preferanslab.{path.stem}#{i}" for i in tests)
-    if path.stem != "MigrationSessionTest":
+    if path.stem == "StageOneSettingsTest":
+        stage_one = tests
+    elif path.stem != "MigrationSessionTest":
         old = subprocess.check_output(["git", "show", f"{baseline}:{path}"], text=True)
         prior = discovered(old)
         assert tests == prior, f"Existing tests changed in {path}"
@@ -34,7 +37,8 @@ assert set(plan) == expected, f"Compiled discovery mismatch: missing {sorted(exp
 assert {line.split()[0] for line in (out / "fixture-seed-search.log").read_text().splitlines()} == {
     f"MIG-{i:02}" for i in range(1,11)}
 assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("app/build.gradle").read_text()
-assert len(previous) == 27 and len(plan) == len(previous) + 7
+assert stage_one == {"sharedSettingsOnBothTablesAndOrientations", "cancelDoesNotTouchPreferencesOrCheckpoint"}
+assert len(previous) == 27 and len(plan) == len(previous) + 7 + len(stage_one)
 groups = json.loads((out / "test-inventory.json").read_text())
 host = sorted(test for group in groups.values() for test in group)
 old_host = json.loads((Path("release/atomic/migration/evidence/migration-local/test-inventory.json")).read_text())
