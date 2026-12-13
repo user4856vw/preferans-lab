@@ -152,7 +152,7 @@ final class PickupAdvisor {
                     try{
                         result=answer;accepted++;
                         table.usedHint=true;table.saveSession();
-                        LabStats.increment(table,"training/pickup/analyses");
+                        if(!table.competitive)LabStats.increment(table,"training/pickup/analyses");
                         present();
                     }catch(Exception e){result=null;recommended=0;recommendedBid=-1;mark(0);failure=e.toString();buttons();table.detail.setText("Ошибка расчёта сноса: "+failure);}
                 });

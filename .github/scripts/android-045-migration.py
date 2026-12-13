@@ -52,6 +52,9 @@ def upgrade_044(matrix):
     require(archive["archiveOperations"] is True and archive["competitiveSnapshotUnchanged"] is True
             and equal(matrix.device.session(), restored) and equal(matrix.device.stats(), stats),
             "archive replay changed the migrated pool or statistics")
+    settlement = matrix.finish(case, restored, stats)
+    require(matrix.device.private_bytes(FILES[1]) == files[FILES[1]],
+            "competitive continuation changed the migrated training records")
     from tools.release_engineering.session_snapshot import fingerprint
     proof = {
         "previous": old, "candidate": matrix.candidate, "apk": matrix.new,
@@ -61,7 +64,7 @@ def upgrade_044(matrix):
         "competitive_after": fingerprint(restored, current["position"], matrix.nonce),
         "phase": current["position"],
         "archive": archive,
-        "settlement": matrix.finish(case, restored, stats),
+        "settlement": settlement,
         "limitations": ["The signed 0.4.4 predecessor has no completed-deal archive UI. "
                         "A migrated real deal is saved, reopened, renamed, replayed and deleted on 0.4.5."],
     }

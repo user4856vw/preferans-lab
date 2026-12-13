@@ -91,4 +91,23 @@ public class ArchiveBoundaryVerification extends LocalTableVerification {
         t=open(true,false);
         assertTrue(t.sessionReady);assertTrue(t.auction.isEmpty());assertEquals(1,t.dealNumber);
     }
+
+    @Test public void competitiveAdviceLeavesTheTrainingCountersUnchanged() throws Exception {
+        reset();TableActivity t=open(true,false);pickup(t);
+        java.util.Map<String,?> training=prefs("cardplay_stats_v1").getAll();
+        t.applyPanelPreference(true);
+        waitUntil(t,t.pickup::ready);
+        assertTrue(t.usedHint);
+        assertEquals(training,prefs("cardplay_stats_v1").getAll());
+
+        t.applyPanelPreference(false);
+        t.auction.clear();t.auction.addAll(java.util.Arrays.asList(-1,-1,-1));
+        t.selected=0;t.load();
+        for(int i=0;i<8&&Long.bitCount(t.model.optLong("legal"))<2;i++){t.seed++;t.load();}
+        assertEquals(0,t.next());assertTrue(Long.bitCount(t.model.optLong("legal"))>=2);
+        t.compute(1);
+        waitUntil(t,t::currentAdvice);
+        assertTrue(logged(t,"card-estimates").has("recommendation"));
+        assertEquals(training,prefs("cardplay_stats_v1").getAll());
+    }
 }
