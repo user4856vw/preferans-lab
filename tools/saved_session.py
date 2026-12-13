@@ -22,6 +22,7 @@ from tools.release_engineering.common import (
     Rejected, Unavailable, checked, read_json, require, write_json,
 )
 from tools.release_engineering.evidence import Repository, Trust
+from tools.release_engineering.integrations import installed_sha
 
 from tools.release_engineering.migration_contract import CORRUPTIONS, PHASES as SCENARIOS
 from tools.release_engineering.session_snapshot import (
@@ -147,7 +148,7 @@ class MigrationMatrix:
         manifest = read_json(context["manifest"])
         actual, apk = verify_manifest(repository, candidate, context["root"], manifest, trust)
         require(actual["sha256"] == context["apk_sha256"], "migration candidate APK differs from scope binding")
-        instrument = apk_identity(context["instrumentation_apk"])
+        instrument = apk_identity(context["instrumentation_apk"], instrumentation=True)
         signed = trust.verify(read_json(context["instrumentation_manifest"]), "builder")
         require(signed == {"version": 1, "candidate": candidate, "instrumentation": instrument},
                 "instrumentation APK lacks exact candidate provenance")
@@ -158,7 +159,7 @@ class MigrationMatrix:
         """Only for the build job testing its own bytes. Does not issue a trusted receipt."""
         instance = cls.__new__(cls)
         instance.configure(repository, candidate, context, output, apk, apk_identity(apk),
-                           apk_identity(context["instrumentation_apk"]))
+                           apk_identity(context["instrumentation_apk"], instrumentation=True))
         return instance
 
     def configure(self, repository, candidate, context, output, apk, actual, instrument):
@@ -192,15 +193,9 @@ class MigrationMatrix:
         device.install(self.old[name])
         identity = device.package(prior)
         device.install(self.instrumentation, test_only=True)
-        require(self.installed_digest(TEST_PACKAGE) == self.instrument_hash, "wrong measurement instrumentation installed")
+        require(installed_sha(device, TEST_PACKAGE) == self.instrument_hash, "wrong measurement instrumentation installed")
         device.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
         return prior, identity
-
-    def installed_digest(self, package=APPLICATION_ID):
-        value = self.device.shell("pm", "path", package).strip()
-        require(re.fullmatch(r"package:/[a-zA-Z0-9._=/+-]+\.apk", value), "unexpected installed APK path")
-        result = self.device.shell("sha256sum", value.removeprefix("package:"))
-        return result.split()[0]
 
     def instrument(self, case, method, apk):
         from tools.release_engineering.integrations import parse_instrumentation
@@ -232,7 +227,7 @@ class MigrationMatrix:
         parse_instrumentation(result.stdout.decode(errors="replace").replace("\r", ""), {name})
         hashes = re.findall(r"^installed-sha256=([a-f0-9]{64})$",
                             device.adb("logcat", "-d", "-v", "raw", "-s", "PreferansApkProof:I", "*:S"), re.M)
-        require(hashes == [apk["sha256"]] and self.installed_digest() == apk["sha256"],
+        require(hashes == [apk["sha256"]] and installed_sha(device) == apk["sha256"],
                 "instrumentation tested different installed bytes")
         observed = parse(device.private_bytes(OBSERVATION))
         require(observed.get("publicBoundary") is True, "instrumentation did not verify the public boundary")

@@ -26,7 +26,19 @@ def build_tool(name):
     raise Unavailable(f"Android build tool missing: {name}")
 
 
-def apk_identity(path, *, signer=None, aapt=None):
+def package_metadata(badging, *, instrumentation=False):
+    match = re.search(r"^package: name='([^']+)' versionCode='([0-9]*)' versionName='([^']*)'",
+                      badging, re.M)
+    require(match is not None, "unable to read APK package or version")
+    application_id, code, name = match.groups()
+    if instrumentation:
+        require(application_id == APPLICATION_ID + ".test", "unexpected instrumentation package")
+    else:
+        require(bool(code and name), "release APK must declare versionCode and versionName")
+    return {"application_id": application_id, "version_code": int(code) if code else None, "version_name": name}
+
+
+def apk_identity(path, *, signer=None, aapt=None, instrumentation=False):
     """Use the Android SDK's independent signature verifier and package parser."""
     path = Path(path).resolve()
     verified = checked([signer or build_tool("apksigner"), "verify", "--print-certs", str(path)]).decode()
@@ -40,12 +52,9 @@ def apk_identity(path, *, signer=None, aapt=None):
         require(len(fallback) == 1, "APK missing a single verified signing certificate")
         certificate = fallback.pop().replace(":", "").upper()
     require(re.fullmatch(r"[A-F0-9]{64}", certificate), "malformed signing certificate digest")
-    package = checked([aapt or build_tool("aapt"), "dump", "badging", str(path)]).decode()
-    match = re.search(r"^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'", package, re.M)
-    require(match is not None, "unable to read APK package or version")
-    application_id, code, name = match.groups()
-    return {"sha256": file_sha(path), "application_id": application_id,
-            "version_code": int(code), "version_name": name, "certificate": certificate}
+    badging = checked([aapt or build_tool("aapt"), "dump", "badging", str(path)]).decode()
+    return {"sha256": file_sha(path), **package_metadata(badging, instrumentation=instrumentation),
+            "certificate": certificate}
 
 
 def expected_product(repository, candidate):

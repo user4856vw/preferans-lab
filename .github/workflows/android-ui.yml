@@ -180,6 +180,20 @@ jobs:
           (cd ui-proof/upgrade-044 && sha256sum -c SHA256SUMS)
           bash .github/scripts/verify-apk-certificate.sh ui-proof/upgrade-044/app-debug.apk ui-proof/upgrade-044-certificate.txt
           bash .github/scripts/verify-apk-certificate.sh app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk ui-proof/instrumentation-certificate.txt
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' | tee ui-proof/android-package-identities.json
+          import json, os
+          from pathlib import Path
+          from tools.release_engineering.artifact import apk_identity, expected_product, verify_identity
+          from tools.release_engineering.evidence import Repository
+          repository = Repository(Path.cwd())
+          release = repository.candidate(os.environ["GITHUB_SHA"])
+          expected = expected_product(repository, release)
+          app = verify_identity(apk_identity("app/build/outputs/apk/debug/app-debug.apk"), expected)
+          instrument = verify_identity(
+              apk_identity("app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk", instrumentation=True),
+              {"application_id": "org.preferanslab.test", "certificate": expected["certificate"]})
+          print(json.dumps({"application": app, "instrumentation": instrument}, sort_keys=True))
+          PY
       - uses: reactivecircus/android-emulator-runner@v2
         if: env.RELEASE_045 != '1'
         env:

@@ -4,7 +4,11 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+from unittest.mock import Mock
 
+from tools.release_engineering.artifact import package_metadata
+from tools.release_engineering.common import Rejected
+from tools.release_engineering.integrations import installed_sha
 from tools.release_engineering.session_snapshot import (
     SessionLost, V1_FIELDS, V2_FIELDS, expected_upgrade, parse, restore_check,
 )
@@ -118,3 +122,28 @@ class MigrationSnapshotTest(unittest.TestCase):
                 self.assertIn('j.put("version",SessionSnapshot.VERSION)', writer)
                 self.assertRegex(Path(SOURCE.replace("TableActivity", "SessionSnapshot")).read_text(),
                                  r"static final int VERSION = 2;")
+
+    def test_instrumentation_metadata_permits_absent_release_version(self):
+        test = "package: name='org.preferanslab.test' versionCode='' versionName=''"
+        app = "package: name='org.preferanslab' versionCode='12' versionName='0.4.5'"
+        self.assertEqual(package_metadata(test, instrumentation=True),
+                         {"application_id": "org.preferanslab.test", "version_code": None, "version_name": ""})
+        self.assertEqual(package_metadata(app),
+                         {"application_id": "org.preferanslab", "version_code": 12, "version_name": "0.4.5"})
+        with self.assertRaises(Rejected):
+            package_metadata(test)
+        with self.assertRaises(Rejected):
+            package_metadata(app, instrumentation=True)
+
+    def test_installed_apk_hash_handles_android_randomized_install_paths(self):
+        device = Mock()
+        path = "/data/app/~~R6X1_a-=/_/org.preferanslab.test-22+3==/base.apk"
+        fingerprint = "9" * 64
+        device.shell.side_effect = [f"package:{path}\n", f"{fingerprint}  {path}\n"]
+        self.assertEqual(installed_sha(device, "org.preferanslab.test"), fingerprint)
+        device.shell.assert_called_with("sha256sum", path)
+        for unsafe in (["package:/data/a.apk; unwanted"], ["package:/data/a.apk\npackage:/data/b.apk"],
+                       ["package:/data/a.apk", ""]):
+            device.shell.side_effect = unsafe
+            with self.assertRaises(Rejected):
+                installed_sha(device)

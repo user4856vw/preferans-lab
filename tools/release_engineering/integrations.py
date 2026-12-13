@@ -80,13 +80,13 @@ def parse_instrumentation(text, expected):
     return sorted(observed)
 
 
-def installed_sha(device):
-    path = device.shell("pm", "path", APPLICATION_ID).strip()
-    require(re.fullmatch(r"package:/[a-zA-Z0-9._=/+-]+\.apk", path), "ambiguous installed APK path")
+def installed_sha(device, package=APPLICATION_ID):
+    path = device.shell("pm", "path", package).strip()
+    require(re.fullmatch(r"package:/[a-zA-Z0-9._=/+~-]+\.apk", path), "ambiguous installed APK path")
     digest_line = device.shell("sha256sum", path.removeprefix("package:"))
-    value = digest_line.split()[0]
-    require(digest(value), "unable to measure installed APK bytes")
-    return value
+    fields = digest_line.split()
+    require(fields and digest(fields[0]), "unable to measure installed APK bytes")
+    return fields[0]
 
 
 def android_verify(repository, candidate, context):
@@ -95,7 +95,7 @@ def android_verify(repository, candidate, context):
     trust = Trust(read_json(context["trust"]))
     actual, apk = verify_manifest(repository, candidate, context["root"], read_json(context["manifest"]), trust)
     test_apk = Path(context["instrumentation_apk"])
-    verify_identity(apk_identity(test_apk), {"application_id": APPLICATION_ID + ".test",
+    verify_identity(apk_identity(test_apk, instrumentation=True), {"application_id": APPLICATION_ID + ".test",
                                             "certificate": CERTIFICATE, "sha256": context["instrumentation_sha256"]})
     device = Android(context["serial"])
     runner = APPLICATION_ID + ".test/org.preferanslab.ApkProofRunner"
