@@ -145,12 +145,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+          cache-read-only: ${{ env.RELEASE_045 != '1' && github.ref_name != github.event.repository.default_branch }}
       - name: Build APK and instrumentation prerequisites
         env:
           PREFERANS_PERMANENT_SIGNING: ${{ env.SIGNED_BUILD == 'true' && '1' || '0' }}
           PREFERANS_KEYSTORE: ${{ runner.temp }}/preferans-release.p12
           ANDROID_KEYSTORE_PASSWORD: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
           ANDROID_KEY_ALIAS: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
+          PREFERANS_INITIAL_CENTRAL: ${{ env.RELEASE_045 == '1' && 'mirror' || 'primary' }}
         shell: bash
         run: bash .github/scripts/android-build-preflight.sh
       - name: Retrieve verified 0.4.3 upgrade baseline

@@ -46,7 +46,7 @@ def names(log):
     return re.findall(r"^(test_\w+)\s+\([^)]+\) \.\.\. ok$", (out / log).read_text(), re.M)
 checks = {"migration-comparator": names("comparator.log"), "migration-host": host,
           "migration-instrumentation-discovery": sorted(plan), "migration-supervision-local": names("supervision.log")}
-assert len(checks["migration-comparator"]) == 7 and len(checks["migration-supervision-local"]) == 3
+assert len(checks["migration-comparator"]) == 7 and len(checks["migration-supervision-local"]) == 5
 Path(os.environ["ATOMIC_REPORT_PATH"]).write_text(json.dumps({"version":1,"tests":{
      key: {"status": "pass", "details": items} for key, items in checks.items()}},sort_keys=True)+"\n")
 PY

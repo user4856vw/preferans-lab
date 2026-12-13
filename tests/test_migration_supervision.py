@@ -1,5 +1,6 @@
 """Actual subprocess checks for observer timeout, deadline, and process failure."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -8,6 +9,7 @@ import unittest
 
 
 SCRIPT = Path("tools/verify_process.py").resolve()
+PREFLIGHT = Path(".github/scripts/android-build-preflight.sh").resolve()
 
 
 class MigrationSupervisionTest(unittest.TestCase):
@@ -54,3 +56,57 @@ class MigrationSupervisionTest(unittest.TestCase):
             self.assertEqual(json.loads(result.stdout)["state"], "process-failed")
             self.assertEqual((root / "stdout.log").read_text().strip(), "out")
             self.assertEqual((root / "stderr.log").read_text().strip(), "err")
+
+
+class AndroidDependencyPreflightTest(unittest.TestCase):
+    def run_preflight(self, root, allowed):
+        stub = root / "gradle"
+        stub.write_text("""#!/usr/bin/env bash
+set -eu
+source_id=$PREFERANS_CENTRAL_ENDPOINT
+if [[ "$*" == *--offline* ]]; then
+    printf 'offline:%s\n' "$source_id" >> invocations
+    if [[ -f ready && $(cat ready) == "$source_id" ]]; then exit 0; fi
+    printf '%s\n' 'No cached version available for offline mode.'
+    exit 1
+fi
+printf 'online:%s\n' "$source_id" >> invocations
+if [[ "$source_id" != "$TEST_AVAILABLE_ENDPOINT" ]]; then
+    printf '%s\n' 'Received status code 429 from server: Too Many Requests'
+    exit 1
+fi
+mkdir -p app/build/outputs/apk/debug
+printf '%s\n' 'preflight test fixture' > app/build/outputs/apk/debug/app-debug.apk
+printf '%s\n' "$source_id" > ready
+""")
+        stub.chmod(0o700)
+        invocation = root / "invocations"
+        invocation.unlink(missing_ok=True)
+        result = subprocess.run(["bash", str(PREFLIGHT)], cwd=root, capture_output=True, text=True,
+                                timeout=12, check=False,
+                                env={**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
+                                     "PREFERANS_PERMANENT_SIGNING": "0", "PREFERANS_INITIAL_CENTRAL": "primary",
+                                     "TEST_AVAILABLE_ENDPOINT": allowed})
+        return result, invocation.read_text().splitlines()
+
+    def test_android_preflight_reuses_the_mirror_cache_offline(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            result, calls = self.run_preflight(root, "mirror")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(calls, ["offline:primary", "offline:alternate", "offline:mirror",
+                                     "online:primary", "online:alternate", "online:mirror", "offline:mirror"])
+            self.assertEqual((root / "ui-proof/central-endpoint.txt").read_text().strip(), "mirror")
+            result, calls = self.run_preflight(root, "")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(calls, ["offline:primary", "offline:alternate", "offline:mirror"])
+
+    def test_android_preflight_rate_limit_exhausts_the_bounded_endpoints(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            result, calls = self.run_preflight(root, "")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Dependency acquisition exhausted", result.stdout)
+            self.assertEqual(calls, ["offline:primary", "offline:alternate", "offline:mirror",
+                                     "online:primary", "online:alternate", "online:mirror"])
+            self.assertFalse((root / "ui-proof/prebuilt-apk.sha256").exists())

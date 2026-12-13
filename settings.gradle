@@ -3,7 +3,10 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        if (System.getenv('PREFERANS_CENTRAL_ENDPOINT') == 'alternate') {
+        def central = System.getenv('PREFERANS_CENTRAL_ENDPOINT')
+        if (central == 'mirror') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        } else if (central == 'alternate') {
             maven { url = uri('https://repo1.maven.org/maven2/') }
         } else {
             mavenCentral()

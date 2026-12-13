@@ -1,39 +1,50 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p ui-proof
+rm -f ui-proof/central-endpoint.txt
 tasks=(:app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest)
-# Prefer the restored cache; a cache miss is not a reason to start an emulator.
-if gradle --offline --no-daemon "${tasks[@]}" 2>&1 | tee ui-proof/build-offline.txt; then
-  echo primary > ui-proof/central-endpoint.txt
-else
-  if ! grep -Eqi 'no cached version|not available for offline mode|no cached resource|offline mode' ui-proof/build-offline.txt; then
-    echo "::error::Offline build failed without evidence of missing dependencies"
+case "${PREFERANS_INITIAL_CENTRAL:-primary}" in
+  primary) endpoints=(primary alternate mirror) ;;
+  mirror) endpoints=(mirror primary alternate) ;;
+  *) printf '%s\n' 'Unknown initial Maven Central endpoint.' >&2; exit 2 ;;
+esac
+run_gradle() {
+  local endpoint=$1
+  shift
+  printf 'Maven Central source %s\n' "$endpoint"
+  PREFERANS_CENTRAL_ENDPOINT="$endpoint" timeout --kill-after=20s 6m gradle --no-daemon "$@" "${tasks[@]}"
+}
+selected=
+for endpoint in "${endpoints[@]}"; do
+  log="ui-proof/build-offline-$endpoint.txt"
+  if run_gradle "$endpoint" --offline 2>&1 | tee "$log"; then
+    selected=$endpoint
+    break
+  fi
+  if ! grep -Eqi 'no cached version|not available for offline mode|no cached resource|offline mode' "$log"; then
+    printf '%s\n' '::error::Offline build failed without evidence of missing dependencies.'
     exit 1
   fi
-  endpoint=primary
-  for attempt in 1 2 3; do
-    log="ui-proof/build-attempt-$attempt.txt"
-    if PREFERANS_CENTRAL_ENDPOINT="$endpoint" gradle --no-daemon "${tasks[@]}" 2>&1 | tee "$log"; then
-      printf '%s\n' "$endpoint" > ui-proof/central-endpoint.txt
+done
+if [[ -z "$selected" ]]; then
+  for endpoint in "${endpoints[@]}"; do
+    log="ui-proof/build-online-$endpoint.txt"
+    if run_gradle "$endpoint" 2>&1 | tee "$log"; then
+      selected=$endpoint
       break
     fi
-    if ! grep -Eq 'Received status code (429|500|502|503|504) from server' "$log"; then
-      echo "::error::Non-transient build failure"
+    if ! grep -Eqi 'Received status code (429|500|502|503|504) from server|Read timed out|Connection reset|Connect timed out' "$log"; then
+      printf '%s\n' '::error::Build failed before a recoverable Maven repository response.'
       exit 1
     fi
-    if [[ "$attempt" == 3 ]]; then
-      echo "::error::Dependency acquisition exhausted"
-      exit 1
-    fi
-    if grep -Eq 'https://repo.maven.apache.org/maven2/.*Received status code (429|500|502|503|504)' "$log"; then
-      endpoint=alternate
-    fi
-    sleep "$((60 * attempt))"
   done
+  if [[ -z "$selected" ]]; then
+    printf '%s\n' '::error::Dependency acquisition exhausted all qualified Maven Central endpoints.'
+    exit 1
+  fi
+  run_gradle "$selected" --offline 2>&1 | tee ui-proof/build-verified-offline.txt
 fi
-# Confirm the exact task graph can run without the network.
-export PREFERANS_CENTRAL_ENDPOINT="$(cat ui-proof/central-endpoint.txt)"
-gradle --offline --no-daemon "${tasks[@]}"
+printf '%s\n' "$selected" > ui-proof/central-endpoint.txt
 sha256sum app/build/outputs/apk/debug/app-debug.apk > ui-proof/prebuilt-apk.sha256
 if [[ "${PREFERANS_PERMANENT_SIGNING:-0}" == 1 ]]; then
   bash .github/scripts/verify-apk-certificate.sh app/build/outputs/apk/debug/app-debug.apk ui-proof/prebuilt-signing-certificate.txt
