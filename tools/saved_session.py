@@ -37,6 +37,11 @@ TEST_PACKAGE = "org.preferanslab.test"
 RUNNER = TEST_PACKAGE + "/org.preferanslab.ApkProofRunner"
 
 
+class FixtureLaunchFailure(Rejected):
+    """A shared fixture setup failed before any migration operation."""
+
+
+
 def wait_for(predicate, seconds, description):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
@@ -224,7 +229,23 @@ class MigrationMatrix:
         write_json(prefix.with_suffix(".json"), {"argv": [*device.prefix, "shell", *argv],
                    "seconds": time.monotonic() - started, "timed_out": False, "exit_status": result.returncode})
         require(result.returncode == 0, f"{case} instrumentation transport exited {result.returncode}")
-        parse_instrumentation(result.stdout.decode(errors="replace").replace("\r", ""), {name})
+        stream = result.stdout.decode(errors="replace").replace("\r", "")
+        try:
+            parse_instrumentation(stream, {name})
+        except Rejected as exc:
+            try:
+                diagnostic = device.adb("logcat", "-d", "-s", "ActivityTaskManager:I", "AndroidRuntime:E",
+                                        "PreferansApkProof:I", "*:S")
+                prefix.with_suffix(".launch.log").write_text(diagnostic)
+            except (Rejected, Unavailable, OSError, subprocess.TimeoutExpired) as error:
+                prefix.with_suffix(".launch.log").write_text(str(error) + "\n")
+            failure = next((line.split("java.lang.AssertionError: ", 1)[1]
+                            for line in stream.splitlines()
+                            if line.startswith("INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: ")), "")
+            if failure.startswith(("Migration could not focus the Home window", "Unexpected launch activity",
+                                   "Repeated external launcher ANR during migration")):
+                raise FixtureLaunchFailure(failure) from exc
+            raise
         hashes = re.findall(r"^installed-sha256=([a-f0-9]{64})$",
                             device.adb("logcat", "-d", "-v", "raw", "-s", "PreferansApkProof:I", "*:S"), re.M)
         require(hashes == [apk["sha256"]] and installed_sha(device) == apk["sha256"],
@@ -387,6 +408,7 @@ class MigrationMatrix:
     def run(self):
         report = {"version": 1, "candidate": self.candidate, "cases": {}}
         failures = {}
+        launch_failures = 0
         for case in SCENARIOS:
             print(f"Starting genuine Android fixture {case}", flush=True)
             for variant in CORRUPTIONS if case == "MIG-08" else (None,):
@@ -396,7 +418,10 @@ class MigrationMatrix:
                     failures[case if variant is None else f"{case}:{variant}"] = str(exc)
                     print(f"{case} fixture failed: {exc}", flush=True)
                     write_json(self.output / "failed-fixtures.json", failures)
+                    launch_failures = launch_failures + 1 if isinstance(exc, FixtureLaunchFailure) else 0
+                    require(launch_failures < 2, "Two consecutive fixture launch failures. See the retained launch diagnostics.")
                     continue
+                launch_failures = 0
                 report["cases"].setdefault(case, []).append(work)
                 write_json(self.output / "migration-matrix.json", report)
                 print(f"Completed local Android observations for {case}", flush=True)

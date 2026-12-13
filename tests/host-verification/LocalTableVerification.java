@@ -361,7 +361,10 @@ public class LocalTableVerification {
         close();
         JSONObject wrong=new JSONObject(valid);
         wrong.put("paused",1);
-        String[] cases={"{\"version\":2",wrong.toString(),valid.replaceFirst("\"version\":","\"version\":2,\"version\":")};
+        JSONObject missingPolicy=new JSONObject(valid);
+        missingPolicy.remove("modernBotPolicy");
+        String[] cases={"{\"version\":2",wrong.toString(),missingPolicy.toString(),
+            valid.replaceFirst("\"version\":","\"version\":2,\"version\":")};
         for(String bad:cases){
             assertTrue(prefs(TableActivity.SESSION).edit().putString("state",bad).commit());
             TableActivity rejected=open(true,false);

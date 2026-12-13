@@ -13,6 +13,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.BySelector;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
@@ -64,14 +65,41 @@ public final class MigrationSessionTest {
         button.click();
     }
 
-    private void home() {
+    private void home() throws Exception {
         Intent launch = target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
         assertNotNull("Home entry point", launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        target.startActivity(launch);
+        device.wakeUp();
+        device.executeShellCommand("wm dismiss-keyguard");
+        boolean recovered = recoverLauncher();
+        assertTrue("Unexpected launch activity", instrumentation.startActivitySync(launch) instanceof HomeActivity);
+        instrumentation.waitForIdleSync();
+        long deadline = SystemClock.elapsedRealtime() + 15000;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (device.hasObject(By.pkg("android").text("Pixel Launcher isn't responding"))) {
+                assertFalse("Repeated external launcher ANR during migration", recovered);
+                recovered = recoverLauncher();
+            }
+            if (target.getPackageName().equals(device.getCurrentPackageName())
+                    && device.hasObject(By.pkg(target.getPackageName()).text("Игровой стол"))
+                    && device.hasObject(By.pkg(target.getPackageName()).text("Учебный стол"))) return;
+            SystemClock.sleep(100);
+        }
+        fail("Migration could not focus the Home window. Foreground package: " + device.getCurrentPackageName());
     }
 
-    private void open() {
+    private boolean recoverLauncher() {
+        BySelector title = By.pkg("android").text("Pixel Launcher isn't responding");
+        if (!device.hasObject(title)) return false;
+        UiObject2 close = device.findObject(By.pkg("android").text("Close app"));
+        assertNotNull("External Pixel Launcher ANR has no close button", close);
+        assertTrue(close.isEnabled());
+        close.click();
+        assertTrue("External Pixel Launcher ANR stayed visible", device.wait(Until.gone(title), 10000));
+        return true;
+    }
+
+    private void open() throws Exception {
         home();
         click("Игровой стол");
         click("Сочи");

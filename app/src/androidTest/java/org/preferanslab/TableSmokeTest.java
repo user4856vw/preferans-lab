@@ -1998,9 +1998,13 @@ public class TableSmokeTest {
         });
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         text("‹ Меню").click();text("Игровой стол");
+        JSONObject expected=new JSONObject(before.toString());
         if(!modern){
-            JSONObject old=new JSONObject(before.toString());old.remove("modernBotPolicy");
+            // Write the actual old schema. A modern snapshot missing a required field is corrupt.
+            JSONObject old=new JSONObject(before.toString()).put("version",1);
+            old.remove("paused");old.remove("modernBotPolicy");
             assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
+            expected.put("paused",old.getBoolean("autoUsed")&&!old.getBoolean("recorded"));
         }
         text("Игровой стол").click();text("Сочи").click();
         // Wait for the live restored board, not a synthetic model alone.
@@ -2014,7 +2018,7 @@ public class TableSmokeTest {
             if(!restored[0])Thread.sleep(100);
         }
         assertTrue("Midplay session did not restore",restored[0]);
-        assertSnapshotFields(before,new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
+        assertSnapshotFields(expected,new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(modern,t.modernBotPolicy);
             assertEquals(beforeModel[0],t.model.toString());assertNull(t.review.distribution);
