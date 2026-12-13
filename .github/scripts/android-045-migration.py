@@ -153,9 +153,7 @@ def main():
         "device": identity, "run_id": os.environ["GITHUB_RUN_ID"], "snapshot": SNAPSHOT,
         "scope": "hosted-build-observations", "independent_attestation": False,
     })
-    require(not device.installed() and not device.installed("org.preferanslab.test"), "runner image is not clean")
-    require("OK" in device.adb("emu", "avd", "snapshot", "save", SNAPSHOT, timeout=90).splitlines(),
-            "cannot reserve the clean emulator state")
+    matrix.capture_clean_fixture()
     started = time.monotonic()
     failures = {}
     try:
@@ -168,10 +166,10 @@ def main():
         except (Rejected, Unavailable, OSError, subprocess.TimeoutExpired) as exc:
             failures["0.4.4-in-place"] = str(exc)
     finally:
-        require("OK" in device.adb("emu", "avd", "snapshot", "load", SNAPSHOT, timeout=90).splitlines(),
-                "post-migration clean reset failed")
-        device.adb("wait-for-device", timeout=60)
-        require(not device.installed(), "migration fixtures persisted past the disposable snapshot reset")
+        try:
+            matrix.reset_fixture()
+        except (Rejected, Unavailable, OSError, subprocess.TimeoutExpired) as exc:
+            failures["fixture-cleanup"] = str(exc)
         write_json(OUTPUT / "status.json", {"seconds": time.monotonic() - started, "failed": failures,
                    "exit_status": int(bool(failures))})
     require(not failures, "Android upgrade observations failed: " + repr(failures))

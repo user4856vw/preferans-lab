@@ -14,6 +14,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.BySelector;
+import androidx.test.uiautomator.StaleObjectException;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
@@ -44,25 +45,61 @@ public final class MigrationSessionTest {
         return task.get();
     }
 
-    private static TableActivity table() {
+    private static TableActivity resumedTable() {
         for (android.app.Activity activity : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
             if (activity instanceof TableActivity) return (TableActivity)activity;
-        throw new AssertionError("competitive table has not resumed");
+        return null;
+    }
+
+    private static TableActivity table() {
+        TableActivity activity = resumedTable();
+        assertNotNull("Table has not resumed", activity);
+        return activity;
+    }
+
+    private void await(String description, long milliseconds, Callable<Boolean> condition) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + milliseconds;
+        do {
+            if (main(condition)) return;
+            SystemClock.sleep(75);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        fail(description);
+    }
+
+    private void awaitTable(boolean competitive) throws Exception {
+        await("Requested table did not resume. Foreground: " + device.getCurrentPackageName(), 15000, () -> {
+            TableActivity t = resumedTable();
+            return t != null && t.competitive == competitive && !t.isFinishing();
+        });
     }
 
     private void click(String label) {
-        UiObject2 object = device.wait(Until.findObject(By.text(label)), 12000);
-        assertNotNull("Missing public control " + label, object);
-        assertTrue("Disabled public control " + label, object.isEnabled());
-        object.click();
+        click(By.pkg(target.getPackageName()).text(label), label);
     }
 
     private void dialogButton(String id, String label) {
-        UiObject2 button = device.wait(Until.findObject(By.res("android", id)), 12000);
-        assertNotNull("Missing Android confirmation button " + id, button);
-        assertTrue("Unexpected confirmation label: " + button.getText(), label.equalsIgnoreCase(button.getText()));
-        assertTrue("Disabled Android confirmation", button.isEnabled());
-        button.click();
+        click(By.res("android", id).pkg(target.getPackageName()), label);
+    }
+
+    private void click(BySelector selector, String label) {
+        long deadline = SystemClock.elapsedRealtime() + 12000;
+        String observed = "";
+        do {
+            UiObject2 object = device.wait(Until.findObject(selector), 450);
+            if (object != null) {
+                try {
+                    observed = object.getText();
+                    if (label.equalsIgnoreCase(observed) && object.isEnabled()) {
+                        object.click();
+                        instrumentation.waitForIdleSync();
+                        return;
+                    }
+                } catch (StaleObjectException replaced) {
+                    // Reacquire the control if its window replaced the accessibility node before the touch.
+                }
+            }
+        } while (SystemClock.elapsedRealtime() < deadline);
+        fail("Missing enabled public control " + label + ". Last candidate label: " + observed);
     }
 
     private void home() throws Exception {
@@ -103,6 +140,7 @@ public final class MigrationSessionTest {
         home();
         click("Игровой стол");
         click("Сочи");
+        awaitTable(true);
     }
 
     private int scenario() {
@@ -173,8 +211,11 @@ public final class MigrationSessionTest {
         else click("Пуля · гора · висты");
         dialogButton("button3", "Новая пуля");
         dialogButton("button1", "Новая пуля");
-        assertTrue("Production new-pool action used the fixture seed",
-            main(() -> table().seed == seed && table().analysis == ANALYSIS_SEED && table().leader == leader));
+        await("Production new-pool action did not use the fixture seed", 12000, () -> {
+            TableActivity t = resumedTable();
+            return t != null && t.sessionReady && t.seed == seed
+                    && t.analysis == ANALYSIS_SEED && t.leader == leader;
+        });
     }
 
     private static Button action(View view, String label) {
@@ -274,6 +315,7 @@ public final class MigrationSessionTest {
         home();
         click("Учебный стол");
         click("Закрытые карты · обычная тренировка");
+        awaitTable(false);
         click("Пас / Распасовка");
         click("Авто");
         long deadline = SystemClock.elapsedRealtime() + 120000;

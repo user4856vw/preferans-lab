@@ -186,13 +186,39 @@ class MigrationMatrix:
             pair(self.predecessors[name], self.new, expected_product(repository, candidate), predecessor_code=code)
         self.nonce = secrets.token_bytes(32)
         self.observations = 0
+        self.initial_clean_fixture = False
+
+    def require_clean_fixture(self):
+        require(not self.device.installed() and not self.device.installed(TEST_PACKAGE),
+                "clean fixture already contains test packages")
+
+    def capture_clean_fixture(self):
+        self.require_clean_fixture()
+        response = self.device.adb("emu", "avd", "snapshot", "save", self.snapshot, timeout=90)
+        require("OK" in response.splitlines(), "cannot reserve the clean emulator state")
+        # The first fixture is already running on the state just saved.
+        self.initial_clean_fixture = True
+
+    def reset_fixture(self):
+        response = self.device.adb("emu", "avd", "snapshot", "load", self.snapshot, timeout=90)
+        require("OK" in response.splitlines(), "isolated emulator snapshot reset did not succeed")
+        try:
+            self.device.adb("wait-for-device", timeout=35)
+        except Unavailable as exc:
+            if not isinstance(exc.__cause__, subprocess.TimeoutExpired):
+                raise
+            print(f"Reconnect disposable emulator after snapshot reload: {exc}", flush=True)
+            self.device.adb("reconnect", timeout=15)
+            self.device.adb("wait-for-device", timeout=70)
+        self.require_clean_fixture()
 
     def fresh(self, case, *, predecessor=None):
         device = self.device
-        response = device.adb("emu", "avd", "snapshot", "load", self.snapshot, timeout=60)
-        require("OK" in response.splitlines(), "isolated emulator snapshot reset did not succeed")
-        device.adb("wait-for-device", timeout=60)
-        require(not device.installed() and not device.installed(TEST_PACKAGE), "clean fixture already contains test packages")
+        if self.initial_clean_fixture:
+            self.initial_clean_fixture = False
+            self.require_clean_fixture()
+        else:
+            self.reset_fixture()
         name = predecessor or ("0.4.4" if case == "MIG-07" else "0.4.3")
         prior = self.predecessors[name]
         device.install(self.old[name])
@@ -243,7 +269,7 @@ class MigrationMatrix:
                             for line in stream.splitlines()
                             if line.startswith("INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: ")), "")
             if failure.startswith(("Migration could not focus the Home window", "Unexpected launch activity",
-                                   "Repeated external launcher ANR during migration")):
+                                   "Repeated external launcher ANR during migration", "Requested table did not resume")):
                 raise FixtureLaunchFailure(failure) from exc
             raise
         hashes = re.findall(r"^installed-sha256=([a-f0-9]{64})$",
@@ -383,6 +409,8 @@ class MigrationMatrix:
                  "expected_sha256": fingerprint(expected, observed["position"], self.nonce),
                  "after_sha256": fingerprint(after, seen["position"], self.nonce),
                  "fault": failure}
+        label = f"{case}-{variant}" if variant else case
+        write_json(self.output / "position-observations" / f"{label}.json", proof)
         proof["settlement"] = None if case == "MIG-09" else self.finish(case, after, stats)
         if case == "MIG-10":
             self.repair_interrupted_statistics(case)
