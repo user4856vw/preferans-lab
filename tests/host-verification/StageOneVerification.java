@@ -335,10 +335,30 @@ public class StageOneVerification {
             press(activity.getWindow().getDecorView(), "Загрузить файл раздачи");
             Intent picker = Shadows.shadowOf(activity).getNextStartedActivityForResult().intent;
             assertEquals(Intent.ACTION_OPEN_DOCUMENT, picker.getAction());
+            // Robolectric reports the launch through both activity queues.
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT, Shadows.shadowOf(activity).getNextStartedActivity().getAction());
             activity.onActivityResult(1, Activity.RESULT_CANCELED, new Intent().setData(Uri.parse("content://fixture/ignored")));
+            tick(1);
             assertTrue(new DealArchive(context()).list().isEmpty());
             assertNull(checkpoint());
             assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+        }
+    }
+
+    @Test public void cancelExportDirectoryDoesNotSaveOrAuthorizeAnything() throws Exception {
+        TableActivity game = table(true);
+        PortableDeal export = PortableDeal.completed(finishRaspas(game));
+        String pool = checkpoint();
+        Intent launch = new Intent(context(), DealArchiveActivity.class).putExtra(DealArchiveActivity.EXPORT_PAYLOAD, export.encode())
+                .putExtra(DealArchiveActivity.EXPORT_TITLE, export.title);
+        try (ActivityController<DealArchiveActivity> archive = Robolectric.buildActivity(DealArchiveActivity.class, launch).setup()) {
+            DealArchiveActivity activity = archive.get();
+            click(ShadowAlertDialog.getLatestAlertDialog(), AlertDialog.BUTTON_POSITIVE);
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, Shadows.shadowOf(activity).getNextStartedActivityForResult().intent.getAction());
+            activity.onActivityResult(2, Activity.RESULT_CANCELED, null);
+            assertTrue(new DealArchive(context()).list().isEmpty());
+            assertNull(new PortableStorage(context()).remembered());
+            assertEquals(pool, checkpoint());
         }
     }
 

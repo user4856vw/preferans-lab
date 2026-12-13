@@ -542,7 +542,10 @@ public final class TableActivity extends Activity {
         tableHeader=new TableHeader(this,competitive,this::finish,()->switchMode(true),
             ()->switchMode(false),this::showHint,()->{
                 if(competitive)showLedger();
-                else new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setMessage(tr("practice_no_pool","Учебные раздачи не входят в игровую пулю. Переключитесь в режим игры для просмотра записи.")).setPositiveButton(tr("close","Закрыть"),null).show();
+                else new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты"))
+                    .setMessage(archiveId==null?tr("practice_no_pool","Учебные раздачи не входят в игровую пулю. Переключитесь в режим игры для просмотра записи."):
+                        tr("archive_no_pool","Учебный вариант хранится в архиве. Счёт пули доступен из меню игры."))
+                    .setPositiveButton(tr("close","Закрыть"),null).show();
             },this::showStats,this::sharePosition,this::settings);
         if(archiveId!=null){
             tableHeader.play.setVisibility(View.GONE);

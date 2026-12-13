@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -173,7 +174,6 @@ final class TableSettingsDialog {
     private TextView label(String text, int size) {
         TextView view = new TextView(activity);
         view.setText(text);
-        view.setTextColor(0xff29384b);
         view.setTextSize(size);
         body.addView(view);
         return view;
@@ -193,7 +193,21 @@ final class TableSettingsDialog {
         if (id != 0) view.setId(id);
         view.setPrompt(name);
         view.setContentDescription(name);
-        view.setAdapter(new ArrayAdapter<>(activity, android.R.layout.simple_spinner_dropdown_item, options));
+        view.setAdapter(new ArrayAdapter<String>(activity, android.R.layout.simple_spinner_dropdown_item, options) {
+            @Override public View getView(int position, View recycled, ViewGroup parent) {
+                return wrap(super.getView(position, recycled, parent));
+            }
+            @Override public View getDropDownView(int position, View recycled, ViewGroup parent) {
+                return wrap(super.getDropDownView(position, recycled, parent));
+            }
+            private View wrap(View item) {
+                TextView text = (TextView) item;
+                text.setSingleLine(false);
+                text.setHorizontallyScrolling(false);
+                text.setEllipsize(null);
+                return text;
+            }
+        });
         view.setSelection(current);
         body.addView(view);
         return view;
