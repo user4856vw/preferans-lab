@@ -17,14 +17,62 @@
     "I": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": "stage-i/REPORT.md",
-      "review_status": "awaiting_independent_review",
+      "evidence": "stage-i/corrections/REPORT.md",
+      "review_status": "corrections_submitted_for_independent_review",
       "tested_candidate": {
-        "commit": "baa9ec1f5d821e42f5632b33c3d0fbad34af75d1",
+        "commit": "114686c5ab242157ca7f5499a7e4ef7967032360",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
-        "tree": "66d16972e4e6d9747e3597360ee8414aea0db57f"
+        "tree": "a6d30fdcaf36472f3d7ff2cc546b69727ecad849"
       },
-      "release_or_deployment_authorized": false
+      "release_or_deployment_authorized": false,
+      "independent_review": {
+        "commit": "dabd31e0778f3dfe3bf9e5ab013d38b2a7123e17",
+        "local_acceptance": [
+          "WP0"
+        ],
+        "stage_ii_authorized": false,
+        "evidence": "stage-i/INDEPENDENT-REVIEW.md"
+      },
+      "corrections": {
+        "SI-01": {
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "requirement": "UX-002",
+          "host_tests": [
+            "StageOnePortableStorageVerification#dialogRejectsLongNamesBeforePickerAndPublishesTheCorrectedName",
+            "StageOnePortableStorageVerification#filenameLimitIncludesTheSuffixAndNormalizationIsIdempotent",
+            "StageOnePortableStorageVerification#unicodeRoundTripsWhileUnsafeNamesAreRejected"
+          ],
+          "evidence": "stage-i/corrections/evidence/targeted/portable-storage.log"
+        },
+        "SI-02": {
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "requirements": [
+            "UX-001",
+            "UX-002",
+            "UX-003"
+          ],
+          "host_tests": [
+            "StageOnePortableStorageVerification#ambiguousCompletedRenamePreservesBothTargetAndUnrelatedFile",
+            "StageOnePortableStorageVerification#lateCollisionNeverDeletesDestinationAndAllowsRetry",
+            "StageOnePortableStorageVerification#recoveryPreservesIdentityMismatchesAndNameOnlyReservations",
+            "StageOnePortableStorageVerification#unverifiedCreateResponseCannotWriteOrDeleteAnExistingDocument"
+          ],
+          "android_preparation": "compiled_and_discovered",
+          "android_execution": "pending",
+          "required_work_package": "WP11",
+          "android_test_ids": [
+            "org.preferanslab.StageOneSafControlledTest#collisionsAndAmbiguousResponsesPreserveForeignBytes",
+            "org.preferanslab.StageOneSafControlledTest#interruptAppAtPublicationBoundary",
+            "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+            "org.preferanslab.StageOneSafControlledTest#recoverStagingAfterProcessRestart",
+            "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+            "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
+          ],
+          "test_plan": "stage-i/corrections/DEVICE-PLAN.md"
+        }
+      }
     },
     "II": {
       "independent_acceptance": "pending",
@@ -49,51 +97,61 @@
     "WP0": {
       "stage": "I",
       "title": "Baseline inventory and qualification",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "BASE-ANCESTRY": {
           "description": "Verify the pinned specification, delivered 0.4.5 source and evidence ancestry.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/BASELINE.md"
-          ]
+            "stage-i/BASELINE.md",
+            "stage-i/INDEPENDENT-REVIEW.md"
+          ],
+          "acceptance_scope": "local_evidence"
         },
         "BASE-INVENTORY": {
           "description": "Seal the tracked source, regression and literature inventories.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/BASELINE.md"
-          ]
+            "stage-i/BASELINE.md",
+            "stage-i/INDEPENDENT-REVIEW.md"
+          ],
+          "acceptance_scope": "local_evidence"
         },
         "BASE-REPLAY": {
           "description": "Repeat and preserve the local baseline execution, including the inherited guards.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/BASELINE.md"
-          ]
+            "stage-i/BASELINE.md",
+            "stage-i/INDEPENDENT-REVIEW.md"
+          ],
+          "acceptance_scope": "local_evidence"
         },
         "BASE-GATES": {
           "description": "Identify unresolved baseline defects, environments and independent gates.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/BASELINE.md"
-          ]
+            "stage-i/BASELINE.md",
+            "stage-i/INDEPENDENT-REVIEW.md"
+          ],
+          "acceptance_scope": "local_evidence"
         }
       },
       "evidence": [
         "stage-i/BASELINE.md",
-        "stage-i/baseline-counterexample/status.json"
-      ]
+        "stage-i/baseline-counterexample/status.json",
+        "stage-i/INDEPENDENT-REVIEW.md"
+      ],
+      "acceptance_scope": "local_evidence"
     },
     "WP1": {
       "stage": "I",
       "title": "Persistence, fair play and usability",
-      "status": "blocked",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "UX-001": {
@@ -101,7 +159,8 @@
           "status": "tested",
           "independent_acceptance": "pending",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/corrections/REPORT.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -109,7 +168,16 @@
             "StageOneVerification#cancelPortablePickerLeavesTheArchiveAndJournalUntouched"
           ],
           "android_verification": {
-            "status": "pending"
+            "status": "pending",
+            "test_plan": "stage-i/corrections/DEVICE-PLAN.md",
+            "test_ids": [
+              "org.preferanslab.StageOneSafControlledTest#collisionsAndAmbiguousResponsesPreserveForeignBytes",
+              "org.preferanslab.StageOneSafControlledTest#interruptAppAtPublicationBoundary",
+              "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+              "org.preferanslab.StageOneSafControlledTest#recoverStagingAfterProcessRestart",
+              "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+              "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
+            ]
           }
         },
         "UX-002": {
@@ -117,7 +185,8 @@
           "status": "tested",
           "independent_acceptance": "pending",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/corrections/REPORT.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -125,8 +194,18 @@
             "StageOneVerification#cancelExportDirectoryDoesNotSaveOrAuthorizeAnything"
           ],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Run the SAF import/export flow against a real Android document provider."
+            "status": "pending",
+            "reason": "Run the SAF import/export flow against a real Android document provider.",
+            "required_work_package": "WP11",
+            "test_plan": "stage-i/corrections/DEVICE-PLAN.md",
+            "test_ids": [
+              "org.preferanslab.StageOneSafControlledTest#collisionsAndAmbiguousResponsesPreserveForeignBytes",
+              "org.preferanslab.StageOneSafControlledTest#interruptAppAtPublicationBoundary",
+              "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+              "org.preferanslab.StageOneSafControlledTest#recoverStagingAfterProcessRestart",
+              "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+              "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
+            ]
           }
         },
         "UX-003": {
@@ -134,7 +213,8 @@
           "status": "tested",
           "independent_acceptance": "pending",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/corrections/REPORT.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -143,8 +223,18 @@
             "StageOneVerification#portableWriteDetectsCollisionsAndRecoversFromInterruption"
           ],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Exercise real provider failures, process interruption and the predecessor Android migration matrix."
+            "status": "pending",
+            "reason": "Exercise real provider failures, process interruption and the predecessor Android migration matrix.",
+            "required_work_package": "WP11",
+            "test_plan": "stage-i/corrections/DEVICE-PLAN.md",
+            "test_ids": [
+              "org.preferanslab.StageOneSafControlledTest#collisionsAndAmbiguousResponsesPreserveForeignBytes",
+              "org.preferanslab.StageOneSafControlledTest#interruptAppAtPublicationBoundary",
+              "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+              "org.preferanslab.StageOneSafControlledTest#recoverStagingAfterProcessRestart",
+              "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+              "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
+            ]
           }
         },
         "UX-004": {
@@ -159,8 +249,9 @@
             "StageOneVerification#archiveTrainingUsesTheGraphicTableAndCannotChangeThePool"
           ],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Run the existing signed predecessor archive instrumentation against the graphical route."
+            "status": "pending",
+            "reason": "Run the existing signed predecessor archive instrumentation against the graphical route.",
+            "required_work_package": "WP11"
           }
         },
         "UX-005": {
@@ -224,8 +315,9 @@
             "StageOneVerification#existingGameAndPreferencesSurviveBothSettingsEntryPoints"
           ],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Run the settings-preserving signed upgrade with the genuine recovery fixtures."
+            "status": "pending",
+            "reason": "Run the settings-preserving signed upgrade with the genuine recovery fixtures.",
+            "required_work_package": "WP11"
           }
         },
         "G-AUTO-SPEED": {
@@ -272,8 +364,9 @@
             "StageOneVerification#existingGameAndPreferencesSurviveBothSettingsEntryPoints"
           ],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Confirm in a new Android process. Host coverage recreates the Activity with persisted preferences."
+            "status": "pending",
+            "reason": "Confirm in a new Android process. Host coverage recreates the Activity with persisted preferences.",
+            "required_work_package": "WP11"
           }
         },
         "ISSUE-3-3": {
@@ -319,28 +412,30 @@
             "StageOneSettingsRendering#sharedEditorLayoutAndScreenshotInBothOrientations"
           ],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Run the retained Android layout checks and new StageOneSettingsTest methods on a device."
+            "status": "pending",
+            "reason": "Run the retained Android layout checks and new StageOneSettingsTest methods on a device.",
+            "required_work_package": "WP11"
           }
         },
         "ISSUE-3-6": {
           "description": "Verify signed in-place upgrade of preferences and genuine saved sessions.",
-          "status": "blocked",
+          "status": "pending",
           "independent_acceptance": "pending",
           "evidence": [],
           "implementation_status": "implemented",
           "local_test_ids": [],
           "android_verification": {
-            "status": "blocked",
-            "reason": "Run the signed upgrade from the exact 0.4.5 APK without uninstalling or selecting an unsigned substitute."
+            "status": "pending",
+            "reason": "Run the signed upgrade from the exact 0.4.5 APK without uninstalling or selecting an unsigned substitute.",
+            "required_work_package": "WP11"
           }
         }
       },
       "implementation_status": "implemented",
       "local_verification_status": "tested",
-      "blocked_verification": [
-        "Genuine running Android instrumentation and document-provider behavior",
-        "Exact permanently signed in-place upgrade and rerun of the predecessor migration cases"
+      "pending_wp11_verification": [
+        "Run controlled and platform Android SAF cases on the integrated candidate",
+        "Run the genuine signed in-place upgrade from the exact 0.4.5 APK and all predecessor MIG scenarios"
       ]
     },
     "WP2": {
@@ -601,6 +696,19 @@
           "independent_acceptance": "pending",
           "evidence": []
         }
+      },
+      "mandatory_stage_one_android_cases": {
+        "status": "pending",
+        "test_plan": "stage-i/corrections/DEVICE-PLAN.md",
+        "test_ids": [
+          "org.preferanslab.StageOneSafControlledTest#collisionsAndAmbiguousResponsesPreserveForeignBytes",
+          "org.preferanslab.StageOneSafControlledTest#interruptAppAtPublicationBoundary",
+          "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+          "org.preferanslab.StageOneSafControlledTest#recoverStagingAfterProcessRestart",
+          "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+          "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
+        ],
+        "signed_upgrade_and_predecessor_migration_required": true
       }
     }
   }

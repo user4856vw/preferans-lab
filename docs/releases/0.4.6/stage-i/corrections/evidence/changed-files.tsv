@@ -1,0 +1,16 @@
+A	app/src/androidTest/AndroidManifest.xml
+A	app/src/androidTest/java/org/preferanslab/PortableSafDevice.java
+A	app/src/androidTest/java/org/preferanslab/PortableSafFixtureProvider.java
+A	app/src/androidTest/java/org/preferanslab/StageOneSafControlledTest.java
+A	app/src/androidTest/java/org/preferanslab/StageOneSafPlatformTest.java
+M	app/src/main/java/org/preferanslab/DealArchiveActivity.java
+M	app/src/main/java/org/preferanslab/PortableStorage.java
+M	app/src/main/res/values/ids.xml
+M	docs/releases/0.4.6/STORAGE.md
+A	docs/releases/0.4.6/stage-i/INDEPENDENT-REVIEW.md
+A	docs/releases/0.4.6/stage-i/corrections/DEVICE-PLAN.md
+M	release/atomic/migration/verify-local.sh
+M	release/atomic/verify-host.sh
+A	tests/host-verification/StageOnePortableStorageVerification.java
+M	tests/host-verification/run-host.sh
+A	tools/run_stage_one_saf.py

@@ -1,0 +1,51 @@
+{
+  "previous_evidence_checkpoint": "5be6749c857c199257b653753c6bca4a5a69db2f",
+  "formal_independent_review": "dabd31e0778f3dfe3bf9e5ab013d38b2a7123e17",
+  "candidate": {
+    "commit": "114686c5ab242157ca7f5499a7e4ef7967032360",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "a6d30fdcaf36472f3d7ff2cc546b69727ecad849"
+  },
+  "targeted_seconds": 19.973248525,
+  "targeted_exit_status": 0,
+  "targeted_test_ids": [
+    "StageOnePortableStorageVerification#ambiguousCompletedRenamePreservesBothTargetAndUnrelatedFile",
+    "StageOnePortableStorageVerification#dialogRejectsLongNamesBeforePickerAndPublishesTheCorrectedName",
+    "StageOnePortableStorageVerification#filenameLimitIncludesTheSuffixAndNormalizationIsIdempotent",
+    "StageOnePortableStorageVerification#lateCollisionNeverDeletesDestinationAndAllowsRetry",
+    "StageOnePortableStorageVerification#recoveryPreservesIdentityMismatchesAndNameOnlyReservations",
+    "StageOnePortableStorageVerification#unicodeRoundTripsWhileUnsafeNamesAreRejected",
+    "StageOnePortableStorageVerification#unverifiedCreateResponseCannotWriteOrDeleteAnExistingDocument"
+  ],
+  "full_seconds": 131.733772163,
+  "full_exit_status": 0,
+  "full_local_test_counts": {
+    "jvm": 8,
+    "legacy-guard": 7,
+    "robolectric": 61,
+    "standalone": 1,
+    "native": 50,
+    "fault_and_controller": 23,
+    "comparator": 7,
+    "supervision": 5
+  },
+  "full_local_test_total": 162,
+  "host_dependency_hashes_verified": 54,
+  "local_rehearsal_stages_passed": 7,
+  "android_discovery_total": 42,
+  "android_execution_total": 0,
+  "android_modes_added": {
+    "controlled": 5,
+    "platform": 1
+  },
+  "new_android_methods": [
+    "org.preferanslab.StageOneSafControlledTest#collisionsAndAmbiguousResponsesPreserveForeignBytes",
+    "org.preferanslab.StageOneSafControlledTest#interruptAppAtPublicationBoundary",
+    "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+    "org.preferanslab.StageOneSafControlledTest#recoverStagingAfterProcessRestart",
+    "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+    "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
+  ],
+  "hosted_ci_requests": 0,
+  "signed_apk_builds": 0
+}
