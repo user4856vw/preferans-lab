@@ -1,0 +1,7 @@
+--------- beginning of main
+12-13 12:59:59.045  3954  3983 I PreferansApkProof: installed-sha256=1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311
+--------- beginning of system
+12-13 13:00:01.496   551  2015 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14008000 pkg=org.preferanslab cmp=org.preferanslab/.HomeActivity} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_PERMISSION) result code=0
+12-13 13:00:03.692   551   581 I ActivityTaskManager: Displayed org.preferanslab/.HomeActivity for user 0: +2s105ms
+12-13 13:00:06.082   551  2667 I ActivityTaskManager: START u0 {cmp=org.preferanslab/.TableActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-13 13:00:07.466   551   581 I ActivityTaskManager: Displayed org.preferanslab/.TableActivity for user 0: +1s415ms

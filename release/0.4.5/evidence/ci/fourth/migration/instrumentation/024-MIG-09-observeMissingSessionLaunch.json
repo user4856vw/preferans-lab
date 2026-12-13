@@ -1,0 +1,1 @@
+{"argv":["adb","-s","emulator-5554","shell","am","instrument","-w","-r","-e","class","org.preferanslab.MigrationSessionTest#observeMissingSessionLaunch","-e","migration_case","MIG-09","org.preferanslab.test/org.preferanslab.ApkProofRunner"],"exit_status":0,"seconds":15.79734265500008,"timed_out":false}

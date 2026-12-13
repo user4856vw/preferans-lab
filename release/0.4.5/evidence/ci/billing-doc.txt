@@ -1,0 +1,7 @@
+https://docs.github.com/en/billing/concepts/product-billing/github-actions
+
+r at $0.006 USD per minute. The use of standard GitHub-hosted runners is free: In public repositories For GitHub Pages For Dependabot Note Where larger runners are available, their cost can draw from the included compute usage for billing accounts on GitHub Team and GitHub Enterprise Cloud. Larger run
+
+ding-link" href="#storage-pricing">Storage pricing Usage beyond your included allowances is billed at the following rates: Storage type Price per GB/month Shared storage (artifacts and GitHub Packages) $0.25 USD Actions cache $0.07 USD Custom image storage $0.07 USD Example additional runner cost calculation For example
+
+facts and GitHub Packages) $0.25 USD Actions cache $0.07 USD Custom image storage $0.07 USD Example additional runner cost calculation For example, if your organization uses GitHub Team, 5,000 minutes after the included compute usage is consumed would cost $38 USD if you used baseline Linux and Windows runners. 5,000 (3,000 Linux and 2,000 Windows) minutes = $38 USD ($18 USD + $20 USD). 3,000 Linux minutes at $0.006 USD per minute = $18 USD. 2,000 Windows minutes at $0.010 USD per minute = $20 USD.</li

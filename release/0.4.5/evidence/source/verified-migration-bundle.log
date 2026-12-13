@@ -1,0 +1,8 @@
+preferans-android-migration.bundle: OK
+/workspace/work/045-consolidated/release/atomic/migration/transfer/preferans-android-migration.bundle is okay
+The bundle contains this ref:
+9a27597d0380ece94b7ed8c519b185f0ad1a48b7 refs/heads/engineering/atomic-release-harness
+The bundle requires this ref:
+fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76 
+The bundle uses this hash algorithm: sha1
+58aef23996daef8f74f25b81fdc39bcf6aaa930c 58f603269812c91c740ffa528d0342709abf8aa7 Require positive evidence of the original Android fixture positions [skip ci]

@@ -1,0 +1,8 @@
+--------- beginning of main
+12-13 13:12:27.468  4332  4352 I PreferansApkProof: installed-sha256=1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311
+--------- beginning of system
+12-13 13:12:28.587   551  1970 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x14008000 pkg=org.preferanslab cmp=org.preferanslab/.HomeActivity} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_PERMISSION) result code=0
+12-13 13:12:30.677   551   581 I ActivityTaskManager: Displayed org.preferanslab/.HomeActivity for user 0: +2s96ms
+12-13 13:12:32.007   551   647 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{a81f31c u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-13 13:12:33.754   551  1979 I ActivityTaskManager: START u0 {cmp=org.preferanslab/.TableActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-13 13:12:35.115   551   581 I ActivityTaskManager: Displayed org.preferanslab/.TableActivity for user 0: +1s303ms

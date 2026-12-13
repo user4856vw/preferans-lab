@@ -1,0 +1,67 @@
+{
+  "account_billing_api": "HTTP 403",
+  "authorized_additional_usd": 20,
+  "compute_rate_usd_per_minute": 0,
+  "compute_usd": 0,
+  "concurrent_program_builds": 1,
+  "runner": "GitHub standard ubuntu-24.04 in a public repository",
+  "runs": [
+    {
+      "commit": "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+      "completed_at": "2026-12-13T11:59:04Z",
+      "conclusion": "failure",
+      "job": 151055755259,
+      "run_id": 49106350868,
+      "runner_seconds": 266.0,
+      "started_at": "2026-12-13T11:54:38Z"
+    },
+    {
+      "commit": "1692ad3df7a0b34ec4a2309a076ad321b654a404",
+      "completed_at": "2026-12-13T12:10:42Z",
+      "conclusion": "failure",
+      "job": 151058801953,
+      "run_id": 49107313029,
+      "runner_seconds": 345.0,
+      "started_at": "2026-12-13T12:04:57Z"
+    },
+    {
+      "commit": "4ccb9a303efc5f3dcb323ce04403b1e840dbaedf",
+      "completed_at": "2026-12-13T12:38:52Z",
+      "conclusion": "failure",
+      "job": 151061968291,
+      "run_id": 49108309113,
+      "runner_seconds": 1401.0,
+      "started_at": "2026-12-13T12:15:31Z"
+    },
+    {
+      "commit": "ede31e0093b940a5670f0558aadd94632aadf953",
+      "completed_at": "2026-12-13T13:23:56Z",
+      "conclusion": "failure",
+      "job": 151073271169,
+      "run_id": 49111869062,
+      "runner_seconds": 1893.0,
+      "started_at": "2026-12-13T12:52:23Z"
+    },
+    {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "completed_at": "2026-12-13T14:13:54Z",
+      "conclusion": "success",
+      "job": 151084935002,
+      "run_id": 49115557875,
+      "runner_seconds": 2673.0,
+      "started_at": "2026-12-13T13:29:21Z"
+    },
+    {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "completed_at": "2026-12-13T14:16:27Z",
+      "conclusion": "failure",
+      "job": 151099990174,
+      "purpose": "deliberate duplicate rejection",
+      "run_id": 49120346267,
+      "runner_seconds": 8.0,
+      "started_at": "2026-12-13T14:16:19Z"
+    }
+  ],
+  "total_runner_seconds": 6586.0,
+  "version": 1
+}

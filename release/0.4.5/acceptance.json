@@ -1,0 +1,1985 @@
+{
+  "application_and_release_tracks": {
+    "A1": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/baseline/stdout.log",
+          "sha256": "eac95f823ca4705acecc0daf59763cd36c5d2704bdb6dd963dca820c92d3b39d"
+        },
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/local/native/results.json",
+          "sha256": "b3a63a5564cd24c3b27947d5a31d089bee1eeeb9b2317e4d29ec4169e14809c0"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": []
+    },
+    "A2": {
+      "commits": [
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/upgrade-from-044.json",
+          "sha256": "d91691abda016d3db276799f3f688d89c9922fe38bad8fc086fb7e30c4c8edf0"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "The signed predecessor predates archive UI."
+      ]
+    },
+    "A3": {
+      "commits": [
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/ci/fifth/android-ui/status.json",
+          "sha256": "302da4a79ad1d7090c1f38f5cb92e01d81e55ecf773f19cabaa29ba4cae93a2b"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "Custom timing and one-action stepping were verified on the host."
+      ]
+    },
+    "A4": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/upgrade-from-044.json",
+          "sha256": "d91691abda016d3db276799f3f688d89c9922fe38bad8fc086fb7e30c4c8edf0"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "Ordinary ephemeral practice variations remain in memory. Persisted training statistics migrated."
+      ]
+    },
+    "A5": {
+      "commits": [
+        "a4183a3a6e0029391ea832654da3d52efe1f7953"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/ci/fifth/android-ui/status.json",
+          "sha256": "302da4a79ad1d7090c1f38f5cb92e01d81e55ecf773f19cabaa29ba4cae93a2b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/execution.json",
+          "sha256": "cabba1d9f0b463a81bd326522c5f38319898e039acee046d89440a556b5393aa"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "One phone emulator, two orientations and enlarged font scale. Other screen sizes remain open."
+      ]
+    },
+    "A6": {
+      "commits": [
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/ci/fifth/android-ui/status.json",
+          "sha256": "302da4a79ad1d7090c1f38f5cb92e01d81e55ecf773f19cabaa29ba4cae93a2b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/upgrade-from-044.json",
+          "sha256": "d91691abda016d3db276799f3f688d89c9922fe38bad8fc086fb7e30c4c8edf0"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "The completed JSON import round trip ran on the JNI host."
+      ]
+    },
+    "A7": {
+      "commits": [
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/native/results.json",
+          "sha256": "b3a63a5564cd24c3b27947d5a31d089bee1eeeb9b2317e4d29ec4169e14809c0"
+        },
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/ci/fifth/android-ui/status.json",
+          "sha256": "302da4a79ad1d7090c1f38f5cb92e01d81e55ecf773f19cabaa29ba4cae93a2b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": []
+    },
+    "A8": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd",
+        "3279532f2bebe15f216fbebaa19c28432ecb2190",
+        "7c3cd2bf72d25ad97be44870f5746a01801ea00c",
+        "1692ad3df7a0b34ec4a2309a076ad321b654a404",
+        "4ccb9a303efc5f3dcb323ce04403b1e840dbaedf",
+        "ede31e0093b940a5670f0558aadd94632aadf953",
+        "91523be027d004b8accd575ba91a1eac2cd285af"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/totals.json",
+          "sha256": "0ff2c75d2417a9eb1e9f421e67460204f526275ab55a3a2076d17e5cc338916f"
+        },
+        {
+          "path": "evidence/ci/fifth/android-ui/status.json",
+          "sha256": "302da4a79ad1d7090c1f38f5cb92e01d81e55ecf773f19cabaa29ba4cae93a2b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "Android runtime verification used the API 35 x86_64 emulator."
+      ]
+    },
+    "B1": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "d34efeb5c81b5bd71ca953e76c59a763aedfe271"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/source/verified-migration-bundle.log",
+          "sha256": "2a225440d7cc463bae6a5479507b2bebb8a4e31c8797ead86e536310f1dcd88d"
+        },
+        {
+          "path": "evidence/source/acceptance-pins.sha256",
+          "sha256": "ce85a80c4173b60c31f1d2c83c2658c23fe34e804fdcf59d4dba8ac31b050e6a"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": []
+    },
+    "B2": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/totals.json",
+          "sha256": "0ff2c75d2417a9eb1e9f421e67460204f526275ab55a3a2076d17e5cc338916f"
+        },
+        {
+          "path": "evidence/local/rehearsal/results.json",
+          "sha256": "e89358dbd32f3be53f2375546582615b4f1cc5eaf431c8f286ffc19fa2dc6690"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": []
+    },
+    "B3": {
+      "commits": [
+        "3279532f2bebe15f216fbebaa19c28432ecb2190",
+        "7c3cd2bf72d25ad97be44870f5746a01801ea00c",
+        "1692ad3df7a0b34ec4a2309a076ad321b654a404",
+        "4ccb9a303efc5f3dcb323ce04403b1e840dbaedf",
+        "ede31e0093b940a5670f0558aadd94632aadf953",
+        "91523be027d004b8accd575ba91a1eac2cd285af"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/ci/fifth/status.json",
+          "sha256": "2ff7057bf89fffef0b7934b3495792898cc696226d97434003ebfccdb50302e3"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/execution.json",
+          "sha256": "cabba1d9f0b463a81bd326522c5f38319898e039acee046d89440a556b5393aa"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "Standard hosted Ubuntu runner. One hardware-accelerated phone emulator."
+      ]
+    },
+    "B4": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "3279532f2bebe15f216fbebaa19c28432ecb2190",
+        "7c3cd2bf72d25ad97be44870f5746a01801ea00c",
+        "1692ad3df7a0b34ec4a2309a076ad321b654a404",
+        "4ccb9a303efc5f3dcb323ce04403b1e840dbaedf",
+        "ede31e0093b940a5670f0558aadd94632aadf953",
+        "91523be027d004b8accd575ba91a1eac2cd285af"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/upgrade-from-044.json",
+          "sha256": "d91691abda016d3db276799f3f688d89c9922fe38bad8fc086fb7e30c4c8edf0"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "One disposable Android device profile. Independent sign-off is outstanding."
+      ]
+    },
+    "B5": {
+      "commits": [
+        "3279532f2bebe15f216fbebaa19c28432ecb2190",
+        "91523be027d004b8accd575ba91a1eac2cd285af"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/ci/dedup/steps.json",
+          "sha256": "c12d5c4faa1cd23c71c964523dc156f6bcf1b32f67ca14c61376131c268175a7"
+        },
+        {
+          "path": "evidence/ci/dedup/diagnostic.log",
+          "sha256": "8a0bad7bd86a59c8f65cc0ce40775a8a39f88a27d2f5936b1a8d5bf293353b25"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "Live duplicate dispatch was rejected before checkout. Other controller fault modes ran locally."
+      ]
+    },
+    "B6": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "3279532f2bebe15f216fbebaa19c28432ecb2190"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/supervision.log",
+          "sha256": "c2d10ae740331f30ebd0a5edd2593ff9d29db0db832c7571b33284d05e4c39b3"
+        },
+        {
+          "path": "evidence/ci/fifth/stdout.log",
+          "sha256": "e10eb01288c85449dea3c6eb2356f400394e45b507112a5c0b2173fada094286"
+        }
+      ],
+      "execution_status": "partially_verified",
+      "limitations": [
+        "Separate Cloud observation reused GitHub's API. External independently trusted supervision is outstanding."
+      ]
+    },
+    "B7": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/local/fault-controls.json",
+          "sha256": "3cbb59a7e3326b011a9c0ec015b0f5c3e9a05ae3c4ccdf8165f7c260da361822"
+        },
+        {
+          "path": "evidence/local/accept-without-external-context.log",
+          "sha256": "e5b1fad2f155fd472f85e22675c14e9abfdbededb019eae4e80daee432cfa676"
+        }
+      ],
+      "execution_status": "blocked",
+      "limitations": [
+        "The independent signed release context and hardware acceptance remain outstanding."
+      ]
+    },
+    "B8": {
+      "commits": [
+        "0e7b4639fae90a50864feeb021753e656932b56a",
+        "db8b9c151d458120ff7776332b9014354530d5e2",
+        "b522e2073fc686bf3dacb06b68ce4141a3b83d4a",
+        "3004de8864aa162f3b5fcc3dbc89403fab767dfd",
+        "3279532f2bebe15f216fbebaa19c28432ecb2190",
+        "7c3cd2bf72d25ad97be44870f5746a01801ea00c",
+        "1692ad3df7a0b34ec4a2309a076ad321b654a404",
+        "4ccb9a303efc5f3dcb323ce04403b1e840dbaedf",
+        "ede31e0093b940a5670f0558aadd94632aadf953",
+        "91523be027d004b8accd575ba91a1eac2cd285af"
+      ],
+      "evidence": [
+        {
+          "path": "evidence/ci/fifth/independent-byte-verification.json",
+          "sha256": "ee830d512dad9552e62b683c63e3791ad078bc07afb6bbd2ea710af187e70692"
+        },
+        {
+          "path": "evidence/ci/fifth/artifacts.json",
+          "sha256": "089cad546e4f2d3d4e91068a12a7787a1a0f38a4f05922abfcfe613f25850993"
+        }
+      ],
+      "execution_status": "passed",
+      "limitations": [
+        "Permanently signed candidate delivered. Activation and public distribution are pending authorization."
+      ]
+    }
+  },
+  "candidate": {
+    "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+  },
+  "durable_execution": {
+    "android": {
+      "path": "evidence/ci/fifth/status.json",
+      "sha256": "2ff7057bf89fffef0b7934b3495792898cc696226d97434003ebfccdb50302e3"
+    },
+    "android_environment": {
+      "path": "evidence/ci/fifth/migration/execution.json",
+      "sha256": "cabba1d9f0b463a81bd326522c5f38319898e039acee046d89440a556b5393aa"
+    },
+    "authorization_and_resources": {
+      "path": "evidence/ci/resource-and-authorization.json",
+      "sha256": "d973e15ebd83eb8ad787ff1f9d2dcca871f3dc471cfcb1bb1cc0fedf572ce2db"
+    },
+    "local": {
+      "path": "evidence/local/supervised/status.json",
+      "sha256": "130b65ed2e0fae19377eeddf6f9ead630a114eb09cfe7889e808ff7fa92b1182"
+    },
+    "local_totals": {
+      "path": "evidence/local/totals.json",
+      "sha256": "0ff2c75d2417a9eb1e9f421e67460204f526275ab55a3a2076d17e5cc338916f"
+    },
+    "tested_and_delivered_bytes": {
+      "path": "evidence/ci/fifth/independent-byte-verification.json",
+      "sha256": "ee830d512dad9552e62b683c63e3791ad078bc07afb6bbd2ea710af187e70692"
+    }
+  },
+  "independent_acceptance": "outstanding",
+  "migration_audit": {
+    "MIG-AUD-01": {
+      "description": "Strict full schema and type-aware canonical comparison.",
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/comparator.log",
+          "sha256": "999406ff59b2b50b062218b88ef2b55803c991a0e2a24fe3af2475bf03323027"
+        },
+        {
+          "path": "evidence/local/migration-local/execution.json",
+          "sha256": "1bb8c8165fba334c0c483b0f71384fddb2206c4f65d9b944b682eb636abc3e54"
+        }
+      ],
+      "execution_status": "passed",
+      "implementation": [
+        "tools/release_engineering/session_snapshot.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java",
+        "app/src/main/java/org/preferanslab/TableActivity.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "test_ids": [
+        "test_every_mandatory_field_changed_and_removed",
+        "test_schema_matches_both_production_writers",
+        "test_strict_serialization_version_and_numeric_types"
+      ],
+      "tests": [
+        "tests/test_migration_snapshot.py"
+      ]
+    },
+    "MIG-AUD-02": {
+      "description": "Exact logical position before any explicit move.",
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/comparator.log",
+          "sha256": "999406ff59b2b50b062218b88ef2b55803c991a0e2a24fe3af2475bf03323027"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        }
+      ],
+      "execution_status": "passed",
+      "implementation": [
+        "tools/release_engineering/session_snapshot.py",
+        "app/src/main/java/org/preferanslab/TableActivity.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "test_ids": [
+        "test_exact_histories_and_derived_actor_tricks"
+      ],
+      "tests": [
+        "tests/test_migration_snapshot.py",
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-AUD-03": {
+      "description": "Production gameplay fixture generation for all seven phases.",
+      "evidence": [
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/execution.json",
+          "sha256": "cabba1d9f0b463a81bd326522c5f38319898e039acee046d89440a556b5393aa"
+        }
+      ],
+      "execution_status": "passed",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "test_ids": [
+        "MIG-01",
+        "MIG-02",
+        "MIG-03",
+        "MIG-04",
+        "MIG-05",
+        "MIG-06",
+        "MIG-07"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-AUD-04": {
+      "description": "Genuine damaged, lost and interrupted persistence scenarios.",
+      "evidence": [
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/execution.json",
+          "sha256": "cabba1d9f0b463a81bd326522c5f38319898e039acee046d89440a556b5393aa"
+        }
+      ],
+      "execution_status": "passed",
+      "implementation": [
+        "tools/saved_session.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "test_ids": [
+        "MIG-08",
+        "MIG-09",
+        "MIG-10"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java",
+        "tests/test_atomic_release.py",
+        "tests/host-verification/LocalTableVerification.java"
+      ]
+    },
+    "MIG-AUD-05": {
+      "description": "Qualified bounded Android run with durable supervision and full instrumentation discovery.",
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/discovery.txt",
+          "sha256": "bb596b0d711a007b35f2efd7a07a03f9118082cc580827f2683a1ea08e7f3a18"
+        },
+        {
+          "path": "evidence/local/migration-local/supervision.log",
+          "sha256": "c2d10ae740331f30ebd0a5edd2593ff9d29db0db832c7571b33284d05e4c39b3"
+        },
+        {
+          "path": "evidence/ci/fifth/status.json",
+          "sha256": "2ff7057bf89fffef0b7934b3495792898cc696226d97434003ebfccdb50302e3"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/execution.json",
+          "sha256": "cabba1d9f0b463a81bd326522c5f38319898e039acee046d89440a556b5393aa"
+        }
+      ],
+      "execution_status": "passed",
+      "implementation": [
+        ".github/workflows/atomic-verification.yml",
+        "tools/verify_process.py",
+        "tools/release_engineering/cli.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "test_ids": [
+        "migration-instrumentation-discovery",
+        "migration-supervision-local"
+      ],
+      "tests": [
+        "tests/test_migration_supervision.py",
+        "tests/host-verification/MigrationDiscovery.java"
+      ]
+    },
+    "MIG-AUD-06": {
+      "description": "Persist paused automatic state across upgrade and restart with explicit action gates.",
+      "evidence": [
+        {
+          "path": "evidence/local/migration-local/test-inventory.json",
+          "sha256": "e82c6a2cd1f5e6cdc54ec4ca3a88d20bd88e182c3f5eeabcc940535012b6dc9c"
+        },
+        {
+          "path": "evidence/local/migration-local/robolectric.log",
+          "sha256": "cc6f2a9a86156d9c7580cbb6d505b37be8277a77609f2f6204706168e107af51"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        }
+      ],
+      "execution_status": "passed",
+      "implementation": [
+        "app/src/main/java/org/preferanslab/TableActivity.java",
+        "app/src/main/java/org/preferanslab/PickupAdvisor.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "test_ids": [
+        "MIG-07",
+        "pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "test_versioned_pause_transition"
+      ],
+      "tests": [
+        "tests/host-verification/LocalTableVerification.java",
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    }
+  },
+  "migration_cases": {
+    "MIG-01": {
+      "description": "Unfinished auction with public calls and a pending human turn.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/001-MIG-01-preparePosition.json",
+          "sha256": "87e7a2ccd941820566c37d4182594a609b7488804cd6f3550cd1982f38b13fd2"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/002-MIG-01-observeRestoredPosition.json",
+          "sha256": "a5b6a09f7d90fd9407cbfbd5b91633764116b87b6849b14251a9111ca92bf1ec"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/003-MIG-01-continueAndSettle.json",
+          "sha256": "2895e197af0bd5a5baf093f3ec8d3e15310ed7fb40d856c3c07ab88f9d2b92f6"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/004-MIG-01-observeRestoredPosition.json",
+          "sha256": "3d02872d5ab400a76e1ca32e19c99889e2b7abe76a944f4edff7d6b2cb417b8d"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/005-MIG-01-observeRestoredPosition.json",
+          "sha256": "078215d826d87b26d3442dd0a556b18243bff4b25e28a8d9c119663f93569b7e"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "unfinished-auction",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-02": {
+      "description": "Human talon pickup with one selected card and an unconfirmed discard.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/006-MIG-02-preparePosition.json",
+          "sha256": "9b086786693b5ff98265144f48c3b0b8bf5210d96814ddbab47896529dfa4f97"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/007-MIG-02-observeRestoredPosition.json",
+          "sha256": "07eec39b5508023de2bf15066e9896e6c1e14ca11c504caba42ace07e3ed220a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/008-MIG-02-continueAndSettle.json",
+          "sha256": "27c69c44d9a977f304a3bf281a8520b32cd27e32cd4ee5488b4bf66977561543"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/009-MIG-02-observeRestoredPosition.json",
+          "sha256": "62deee113e65d55ccf64842ddca15fd0d4871dc1e661a1bef2d64faa1289b17d"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/010-MIG-02-observeRestoredPosition.json",
+          "sha256": "678a19709bb121e243081c719a0ab54152ba187a50aae207aa8b582ed00f04d9"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "partial-discard",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-03": {
+      "description": "Unfinished whisted ordinary contract after at least one completed trick.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/011-MIG-03-preparePosition.json",
+          "sha256": "045aa41fd90114dd5a1cb83dec8d0e2da7d0596aa8a1a3c1d878e9bf70f77959"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/012-MIG-03-observeRestoredPosition.json",
+          "sha256": "4b45d85ef28e8d8865ba13f378c86a8eaef89f7f33490f9a3754af1cce248152"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/013-MIG-03-continueAndSettle.json",
+          "sha256": "9cccb0e69df4b782c4c4aa5b96b25a28eda61236da3499dda3839d4d91c07a24"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/014-MIG-03-observeRestoredPosition.json",
+          "sha256": "7d690a97210a0be0b72749a3601a8411894868cdcf105931a886b76cfa38871d"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/015-MIG-03-observeRestoredPosition.json",
+          "sha256": "d1c9fcc8f07b06bff914e8f1c2221ebfccd6d4c8368a13edb00eb7b27c468426"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "ordinary-contract",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-04": {
+      "description": "Unfinished misère after at least one completed trick.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/016-MIG-04-preparePosition.json",
+          "sha256": "50a9e55ae344c8f6e3ae854c9af90eb3257f3e91bd43b47aa110dc018415610f"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/017-MIG-04-observeRestoredPosition.json",
+          "sha256": "69f8bbd1bb42ec7b898f2e97e55e03eb822f81cf8f484cb2c70d39fb9c3a04d2"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/018-MIG-04-continueAndSettle.json",
+          "sha256": "323ff10121bedd721c36f032920edbf012a1963c36a8343b8865654305c71c3c"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/019-MIG-04-observeRestoredPosition.json",
+          "sha256": "8b9e0adf17bf08eed1b05138a342338fc82cfd3f7bf64f4955ba25b90f05a9d9"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/020-MIG-04-observeRestoredPosition.json",
+          "sha256": "a7b72e2b8c40b69dd63f5713535b9566011bf36b2651bbd56b58466689a3045f"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "misere",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-05": {
+      "description": "Unfinished raspas after a genuine three-pass auction and at least one trick.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/021-MIG-05-preparePosition.json",
+          "sha256": "5d07727389795f7d8d4453bb9860a168b930f42806e164133d303f4ab0cbebe2"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/022-MIG-05-observeRestoredPosition.json",
+          "sha256": "992ece2a5dbe0f421a63655ad5b5bac674b3825453cbc95ff3442918d39b745c"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/023-MIG-05-continueAndSettle.json",
+          "sha256": "56daa68358110a9204f727329c04918f481f77c185ca5d4f041932ef0cd974db"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/024-MIG-05-observeRestoredPosition.json",
+          "sha256": "e72fe32d4d0d13701c6fd5952725f16e5a20fd688961e89f3681436ae78fb736"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/025-MIG-05-observeRestoredPosition.json",
+          "sha256": "1787c73b8216f764eed7e87a1249c5778370f0e7b9ef96b7ed4a6c9f72603a92"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "raspas",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-06": {
+      "description": "Completed played deal before the next deal, followed by one intentional next deal.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/026-MIG-06-preparePosition.json",
+          "sha256": "472d77e0e8e251c6ed3e8ab88ee99c206c8e32327c157073cdc2ae19e7c4f4b6"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/027-MIG-06-observeRestoredPosition.json",
+          "sha256": "a806ea5f1f5a61368f8e54aaa975c00b157f6afe65b38e851659f929225256ea"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/028-MIG-06-continueAndSettle.json",
+          "sha256": "705bc52a9613cff8d841f26767c8fea4df170e1e3a85f1b34ee201c656aa9637"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/029-MIG-06-observeRestoredPosition.json",
+          "sha256": "2664d7ed919aaefd02614dc92b683d10cf14ab9ad7e3a631a2d769808f598460"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/030-MIG-06-observeRestoredPosition.json",
+          "sha256": "232dd082d930edeaae10435cd6221c49d00be857b38d02f7780052511472776c"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/070-MIG-06-prepare044UpgradeData.json",
+          "sha256": "0151c657a5aa04dfaaac703c4ab5a97461ccb7c8018e24906358e0c2b07d79fd"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/071-MIG-06-observeRestoredPosition.json",
+          "sha256": "65bdf7d628b4da088edeb22c29ac49baa5288850a612018ab3bf6bc3f8ba4fae"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/072-MIG-06-verifyArchived044Deal.json",
+          "sha256": "c4e4d31a9bdd4fdc8584ac36db7b640eaf5e1238e582a10ef351bb419365d068"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/073-MIG-06-continueAndSettle.json",
+          "sha256": "65b585c33a052e00048e0e87d8da78735c9408cde84f4389edf930ddb130bb47"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/074-MIG-06-observeRestoredPosition.json",
+          "sha256": "17d6f92870299b3da4011ad7e23e659e3db3dceb1fcf1af579d801ce8bd779b4"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/075-MIG-06-observeRestoredPosition.json",
+          "sha256": "be2d4bf2174808243cc3b060813b879a934ff496119ee7b164d24a9b40d4d977"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "completed-deal",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-07": {
+      "description": "An unfinished automatic deal stopped with the predecessor's public Stop control.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/031-MIG-07-preparePosition.json",
+          "sha256": "13d96c05db3cf1be59caa68a500ddfc1686f479d484f61c842a5dce996a6eea4"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/032-MIG-07-observeRestoredPosition.json",
+          "sha256": "ded8191d63cccba7067b979433e7c5a0e447224dc6c8232e1a6d3216a58119d7"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/033-MIG-07-continueAndSettle.json",
+          "sha256": "0ae14b5f6d32400bcef83724c422fdef9d898a4bc0f37802e6b66f546bfaa107"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/034-MIG-07-observeRestoredPosition.json",
+          "sha256": "5dc731d9685d2cc7d3dba858fb949d6897a49b2adfc08044aae3ce4135f1ed3a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/035-MIG-07-observeRestoredPosition.json",
+          "sha256": "0577481ab31abb2fa12b1f55f5fbcf9e0a2e4f53d607a7750d22f2c747180283"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "paused-autoplay",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-08": {
+      "description": "Malformed JSON, missing field, invalid type and inconsistent history in separate genuine fixtures.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/036-MIG-08-preparePosition.json",
+          "sha256": "3bce5902ae1bf9c9281bb42ae71642c6229f5fe1aadfdd867d55ea886350581b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/037-MIG-08-rejectsDamagedPersistence.json",
+          "sha256": "b5a51a0cf0ea6c4697dff23fe82aff75a943cc9dc04202bce90ae23bb45ee9c6"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/038-MIG-08-observeRestoredPosition.json",
+          "sha256": "ab0d729393dab290e95e5b857a5e8e5fc46331c1aac132aee501c3cf5653ac4b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/039-MIG-08-continueAndSettle.json",
+          "sha256": "925f1a8e61abe9e2c4b269a90b26d4aeb8b0a528f4a307ada8054fb7a0091308"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/040-MIG-08-observeRestoredPosition.json",
+          "sha256": "c332d1117d2a14bf7fc9b1037ff2033c827c9b2915fa6b589817bd53b902f35e"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/041-MIG-08-observeRestoredPosition.json",
+          "sha256": "f35d0847b46a6b5646898d87d1e0206d0230901e041c5b68fa47a743a72b0970"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/042-MIG-08-preparePosition.json",
+          "sha256": "797b14a452af0f79a9e7ec50d2ea028798ac2827a4c99a12fbe29879b03f6bc8"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/043-MIG-08-rejectsDamagedPersistence.json",
+          "sha256": "9c659cad28931855b4125d1e2368a23d378d916e910fe580921fbb5806f4e310"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/044-MIG-08-observeRestoredPosition.json",
+          "sha256": "509f78cea45077ce825f7024d143f81ca0c841d654a0c8ad8651144e8a6a41b6"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/045-MIG-08-continueAndSettle.json",
+          "sha256": "88eaf6cb6169c0f0215a133b3dc2e054ef8a3f2d4cd5df1c3c13635cec571eac"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/046-MIG-08-observeRestoredPosition.json",
+          "sha256": "20230bcd19feee542b5fa35971ef9549713f4103c0d41dbf540ec8263e05ce86"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/047-MIG-08-observeRestoredPosition.json",
+          "sha256": "7e68f122ab3765a96cd01b76cdb3a38995fdf7285368350c2161c7a9cd0a44a7"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/048-MIG-08-preparePosition.json",
+          "sha256": "4ab4610b2357f70d7e3d88bde2aff41da9752c45bde0f2a46938ae5a4b8de421"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/049-MIG-08-rejectsDamagedPersistence.json",
+          "sha256": "152308656597458dccf2dad5c456b0b9c71aa12ce95e357e81d12c520b7f8155"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/050-MIG-08-observeRestoredPosition.json",
+          "sha256": "228448f5ccbbd44e5cc8821094708c4b4778631eac22d45a04d07a4b1c5ef3ec"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/051-MIG-08-continueAndSettle.json",
+          "sha256": "3fe58b02c10bb580e9c54154bd811cf99d7973817c57ee11dfefa809dbe9e664"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/052-MIG-08-observeRestoredPosition.json",
+          "sha256": "bdee0d478fa96667bc98d75e31359da2d29bc93f199338bf9d5bb9568fc8a04d"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/053-MIG-08-observeRestoredPosition.json",
+          "sha256": "8f852b7ffed5461ad48b07a7ec539749549b937e1269ffb2e9955628e72418ea"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/054-MIG-08-preparePosition.json",
+          "sha256": "970d6238c2a3cca3ebb7855476c4446fa122aaa3c2e86d3532d04c1fd0682dc5"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/055-MIG-08-rejectsDamagedPersistence.json",
+          "sha256": "254013c862762aefbc9d983125699f051022dda223ece1e6f1d10e489e6e8057"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/056-MIG-08-observeRestoredPosition.json",
+          "sha256": "61e547157917dd966832984180256485d3ca1035a1b10ba0c2177b867a0a9a2d"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/057-MIG-08-continueAndSettle.json",
+          "sha256": "78fb51d7eee1777f6ced6f2eee4dcda81506b8b0ce3daaebacb8dfd9fd5fec36"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/058-MIG-08-observeRestoredPosition.json",
+          "sha256": "0f92b864988c2e07d46fb632dbcbabda1eaba4bc81603e2bb5412c6f2e3b54ae"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/059-MIG-08-observeRestoredPosition.json",
+          "sha256": "48c3103fdfa6020a6a2aaba2212fcaa8d5180b66970425e544df53ab4802276a"
+        }
+      ],
+      "passed_experiments": 4,
+      "phase": "corrupt-session",
+      "required_experiments": 4,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-09": {
+      "description": "Genuine saved session removed after package replacement, with release rejection.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/060-MIG-09-preparePosition.json",
+          "sha256": "f56226b4e173b98f49c85bd6f950faa2ba68e2666ac5f4211dbd70d99ec6f0b4"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/061-MIG-09-observeMissingSessionLaunch.json",
+          "sha256": "4c2d2c3e5fab5606609c44bb442c5f58569758e60c57db23eaf6c6bcd4b0ee25"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "deleted-session",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeMissingSessionLaunch"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    "MIG-10": {
+      "description": "Committed checkpoint, process termination, SharedPreferences backup recovery and statistics repair.",
+      "execution_status": "passed",
+      "fixture_evidence": {
+        "path": "evidence/ci/fifth/migration/migration-matrix.json",
+        "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+      },
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "independent_acceptance": "outstanding",
+      "instrumentation_invocations": [
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/062-MIG-10-preparePosition.json",
+          "sha256": "80bd745daf16bed8aa77503075bb67e807f94e6ad501e6ede39e95197b72650a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/063-MIG-10-observeRestoredPosition.json",
+          "sha256": "c688752e7226205aa80a78f8d54621e0b6b96990ed28e862c631b988d4560c88"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/064-MIG-10-continueAndSettle.json",
+          "sha256": "dc78d49bf8a8bf45ade58eac30df38e634b0180ae395b28e738513f3ae7aad4a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/065-MIG-10-observeRestoredPosition.json",
+          "sha256": "453755b00afd407fb655707caf8777af453658777a84b8841a268d96c94f4edf"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/066-MIG-10-observeRestoredPosition.json",
+          "sha256": "2299be286bd148aaac78c11c757465beba0f3bedb38369000970bc8d09b4ad4a"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/067-MIG-10-observeRestoredPosition.json",
+          "sha256": "92a1491da69d8bd8e4bbea2a7ad41d42d1e16715d35c3ad49405530f80c3323b"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/068-MIG-10-observeRestoredPosition.json",
+          "sha256": "ed3594fe03a062f64c8bf22a91a0f209c9f564fea69b18c074ee3d855e20a3dc"
+        },
+        {
+          "path": "evidence/ci/fifth/migration/instrumentation/069-MIG-10-observeRestoredPosition.json",
+          "sha256": "49977cfcc58cf5b2539c869e016be2aaed312a9578b57edc30ca82b9bccd4962"
+        }
+      ],
+      "passed_experiments": 1,
+      "phase": "interrupted-recovery",
+      "required_experiments": 1,
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    }
+  },
+  "original_local_faults": {
+    "FI-01": {
+      "description": "Fabricate PASS evidence and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_01"
+      ]
+    },
+    "FI-02": {
+      "description": "Use a nonexistent claimed commit and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_02"
+      ]
+    },
+    "FI-03": {
+      "description": "Repeat status-only iterations and verify that the persisted breaker trips.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_03"
+      ]
+    },
+    "FI-04": {
+      "description": "Inject a circular stage dependency and verify rejection before executing stages.",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_04"
+      ]
+    },
+    "FI-05": {
+      "description": "Supply stale or unrelated test evidence and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-05"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_05"
+      ]
+    },
+    "FI-06": {
+      "description": "Substitute an APK and verify delivery rejection.",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "signed-apk": {
+          "path": "evidence/ci/fifth/independent-byte-verification.json",
+          "sha256": "ee830d512dad9552e62b683c63e3791ad078bc07afb6bbd2ea710af187e70692"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_06"
+      ]
+    },
+    "FI-07": {
+      "description": "Supply a valid APK signed with an unexpected certificate and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "signed-apk": {
+          "path": "evidence/ci/fifth/independent-byte-verification.json",
+          "sha256": "ee830d512dad9552e62b683c63e3791ad078bc07afb6bbd2ea710af187e70692"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-unexpected-certificate"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_07"
+      ]
+    },
+    "FI-08": {
+      "description": "Exhaust bounded transient dependency retries and verify terminal diagnostics.",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_08"
+      ]
+    },
+    "FI-09": {
+      "description": "Submit equivalent workflow executions and verify safe scope-specific deduplication.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "github": {
+          "path": "evidence/ci/dedup/steps.json",
+          "sha256": "c12d5c4faa1cd23c71c964523dc156f6bcf1b32f67ca14c61376131c268175a7"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_09"
+      ]
+    },
+    "FI-10": {
+      "description": "Race a remote branch update and verify atomic expected-head rejection.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-10"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_10"
+      ]
+    },
+    "FI-11": {
+      "description": "Interrupt a worker and verify recovery from a validated checkpoint.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_11"
+      ]
+    },
+    "FI-12": {
+      "description": "Stop the watchdog and verify independent detection or fail-closed behavior.",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "external-supervision": {
+          "path": "evidence/ci/fifth/stdout.log",
+          "sha256": "e10eb01288c85449dea3c6eb2356f400394e45b507112a5c0b2173fada094286"
+        },
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_12"
+      ]
+    },
+    "FI-13": {
+      "description": "Omit scheduled dispatch and detect it independently of worker completion.",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "external-supervision": {
+          "path": "evidence/ci/fifth/stdout.log",
+          "sha256": "e10eb01288c85449dea3c6eb2356f400394e45b507112a5c0b2173fada094286"
+        },
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-13"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_13"
+      ]
+    },
+    "FI-14": {
+      "description": "Lose a genuine saved Android session during upgrade and verify release rejection.",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "android-migration-fault": {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        },
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-14"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_14"
+      ]
+    },
+    "FI-15": {
+      "description": "Run a valid authorized end-to-end non-publishing rehearsal without manual handoffs.",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "rehearsal": {
+          "path": "evidence/local/rehearsal/execution.json",
+          "sha256": "e5cd71ddf867d9f5b433155c19f6d00417f8866343a8ebcb783c402919e0c2fa"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-15"
+          ]
+        },
+        "rehearsal": {
+          "reference": "tools/release_guard.py",
+          "tests": [
+            "local-release-rehearsal"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_15"
+      ]
+    },
+    "FI-16": {
+      "description": "Remove or weaken a mandatory requirement including REL-12 and verify acceptance rejection.",
+      "implementation": [
+        "tools/release_engineering/contract.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "local": "pass",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-16"
+          ]
+        }
+      },
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_16"
+      ]
+    }
+  },
+  "original_requirements": {
+    "REL-01": {
+      "description": "Authenticate repository, commit, tree and exact substantive patch.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02",
+            "test_exact_patch_and_tree"
+          ]
+        }
+      }
+    },
+    "REL-02": {
+      "description": "Bind execution to the immutable source, command, inventory, environment, exit and artifact hashes.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "native": {
+          "path": "evidence/local/native/execution.json",
+          "sha256": "21e293deaa59ad735f50a0214e42aa033ef01729bcce9384bc2807d8cc8371f3"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01",
+            "FI-05",
+            "test_real_runner_record"
+          ]
+        },
+        "native": {
+          "reference": "release/atomic/verify-native.sh",
+          "tests": [
+            "native-regressions"
+          ]
+        }
+      }
+    },
+    "REL-03": {
+      "description": "Validate a deterministic, recoverable, acyclic, owned release state machine.",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04",
+            "FI-11",
+            "FI-15"
+          ]
+        }
+      }
+    },
+    "REL-04": {
+      "description": "Persist a circuit breaker after two consecutive iterations without substantive progress.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      }
+    },
+    "REL-05": {
+      "description": "Qualify repository, permissions, dependencies, toolchain, resources, network and budget before work.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_qualification_failure",
+            "FI-08"
+          ]
+        }
+      }
+    },
+    "REL-06": {
+      "description": "Deduplicate immutable candidate and verification scope, and apply explicit retry policy.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "github": {
+          "path": "evidence/ci/dedup/steps.json",
+          "sha256": "c12d5c4faa1cd23c71c964523dc156f6bcf1b32f67ca14c61376131c268175a7"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      }
+    },
+    "REL-07": {
+      "description": "Deny unauthorized local, remote, paid, signing, publishing and integration-ref actions and audit the budget.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_authorization_and_budget",
+            "FI-10"
+          ]
+        }
+      }
+    },
+    "REL-08": {
+      "description": "Verify pinned dependencies on cache reuse and bound transient retries with offline execution.",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "android-dependencies": {
+          "path": "evidence/ci/fifth/central-endpoint.txt",
+          "sha256": "4c4fc90b2605c6c4d7e7ec888afa427f5294a603bb4f67423de7fc0b20bf2cf8"
+        },
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "host-dependencies": {
+          "path": "evidence/local/host-dependencies/execution.json",
+          "sha256": "00b23c213b7db5a84e26382f492cbd6b495db9188b9418ac79c3893a0de36ada"
+        }
+      },
+      "required_checks": {
+        "android-dependencies": {
+          "reference": "tools/release_engineering/dependencies.py",
+          "tests": [
+            "verified-android-dependencies"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08",
+            "test_verified_cache"
+          ]
+        },
+        "host-dependencies": {
+          "reference": "tests/host-verification/dependencies.sha256",
+          "tests": [
+            "verified-host-dependencies"
+          ]
+        }
+      }
+    },
+    "REL-09": {
+      "description": "Restore a genuine unfinished competitive game through an in-place Android upgrade and prove legal continuation and exactly-once settlement.",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "android-migration": {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        },
+        "android-migration-fault": {
+          "path": "evidence/ci/fifth/migration/migration-matrix.json",
+          "sha256": "59b9bf74b709c4fcc060ec4ca8d84b249981d60998af6e056893fc2be14b7e4a"
+        }
+      },
+      "required_checks": {
+        "android-migration": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session"
+          ]
+        },
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        }
+      }
+    },
+    "REL-10": {
+      "description": "Verify the byte identity, expected certificate, application version and source of the tested and delivered APK.",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "android": {
+          "path": "evidence/ci/fifth/android-ui/status.json",
+          "sha256": "302da4a79ad1d7090c1f38f5cb92e01d81e55ecf773f19cabaa29ba4cae93a2b"
+        },
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        },
+        "signed-apk": {
+          "path": "evidence/ci/fifth/independent-byte-verification.json",
+          "sha256": "ee830d512dad9552e62b683c63e3791ad078bc07afb6bbd2ea710af187e70692"
+        }
+      },
+      "required_checks": {
+        "android": {
+          "reference": ".github/scripts/android-ui-tests.sh",
+          "tests": [
+            "android-regressions-and-installed-apk"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06",
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      }
+    },
+    "REL-11": {
+      "description": "Independently detect failed, stalled, disappearing, missing or contradictory worker and supervisor executions.",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "external-supervision": {
+          "path": "evidence/ci/fifth/stdout.log",
+          "sha256": "e10eb01288c85449dea3c6eb2356f400394e45b507112a5c0b2173fada094286"
+        },
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12",
+            "FI-13",
+            "test_worker_signals"
+          ]
+        }
+      }
+    },
+    "REL-12": {
+      "description": "Validate durable versioned checkpoints and recover without losing work or repeating irreversible operations.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "independent_acceptance": "outstanding",
+      "observations": {
+        "fault": {
+          "path": "evidence/local/fault/execution.json",
+          "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+        }
+      },
+      "required_checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11",
+            "test_checkpoint_validation"
+          ]
+        }
+      }
+    }
+  },
+  "scope": "Recorded implementation and execution observations for 0.4.5",
+  "version": 1
+}

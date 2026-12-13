@@ -1,0 +1,183 @@
+{
+  "fault": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "tools/release_guard.py",
+      "faults"
+    ],
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "feaaefd191b3",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "exit_status": 0,
+    "resources": {
+      "child_high_water_kib": 25064,
+      "system_us": 491694,
+      "user_us": 1619314
+    },
+    "results": {
+      "FI-01": 1,
+      "FI-02": 1,
+      "FI-03": 1,
+      "FI-04": 1,
+      "FI-05": 1,
+      "FI-06": 1,
+      "FI-07": 1,
+      "FI-08": 1,
+      "FI-09": 1,
+      "FI-10": 1,
+      "FI-11": 1,
+      "FI-12": 1,
+      "FI-13": 1,
+      "FI-14": 1,
+      "FI-15": 1,
+      "FI-16": 1,
+      "test_authorization_and_budget": 1,
+      "test_checkpoint_validation": 1,
+      "test_exact_patch_and_tree": 1,
+      "test_qualification_failure": 1,
+      "test_real_runner_record": 1,
+      "test_verified_cache": 1,
+      "test_worker_signals": 1
+    },
+    "seconds": 2.324408414
+  },
+  "host-dependencies": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "tools/release_guard.py",
+      "dependencies",
+      "host"
+    ],
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "feaaefd191b3",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "exit_status": 0,
+    "resources": {
+      "child_high_water_kib": 15200,
+      "system_us": 43995,
+      "user_us": 962684
+    },
+    "results": {
+      "verified-host-dependencies": 54
+    },
+    "seconds": 1.019966572
+  },
+  "host_dependencies": 54,
+  "instrumentation_methods_discovered": 34,
+  "migration-local": {
+    "argv": [
+      "bash",
+      "release/atomic/migration/verify-local.sh"
+    ],
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "feaaefd191b3",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "exit_status": 0,
+    "resources": {
+      "child_high_water_kib": 781000,
+      "system_us": 4218300,
+      "user_us": 56474211
+    },
+    "results": {
+      "migration-comparator": 7,
+      "migration-host": 55,
+      "migration-instrumentation-discovery": 34,
+      "migration-supervision-local": 5
+    },
+    "seconds": 78.365123136
+  },
+  "native": {
+    "argv": [
+      "bash",
+      "release/atomic/verify-native.sh"
+    ],
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "feaaefd191b3",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "exit_status": 0,
+    "resources": {
+      "child_high_water_kib": 357796,
+      "system_us": 5333115,
+      "user_us": 53757926
+    },
+    "results": {
+      "native-regressions": 50
+    },
+    "seconds": 32.076119639
+  },
+  "native_cases": 50,
+  "native_failures": 0,
+  "original_test_executions_replayed": 107,
+  "rehearsal": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "tools/release_guard.py",
+      "rehearse"
+    ],
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "feaaefd191b3",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "exit_status": 0,
+    "resources": {
+      "child_high_water_kib": 35144,
+      "system_us": 192883,
+      "user_us": 722451
+    },
+    "results": {
+      "local-release-rehearsal": 7
+    },
+    "seconds": 1.032517196
+  },
+  "rehearsal_stages": 7,
+  "total": 140
+}

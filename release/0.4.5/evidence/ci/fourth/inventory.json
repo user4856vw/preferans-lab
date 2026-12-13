@@ -1,0 +1,200 @@
+{
+  "candidate": {
+    "commit": "ede31e0093b940a5670f0558aadd94632aadf953",
+    "tree": "d795fba96275c82892329cd8a7748c96d8916159"
+  },
+  "cases": {
+    "MIG-01": {
+      "errors": {
+        "fixture": "adb unavailable or timed out: Command '['adb', '-s', 'emulator-5554', 'wait-for-device']' timed out after 60 seconds"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "unfinished-auction",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-02": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#preparePosition was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "partial-discard",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-03": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#preparePosition was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "ordinary-contract",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-04": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#continueAndSettle was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "misere",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-05": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#continueAndSettle was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "raspas",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-06": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#continueAndSettle was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "completed-deal",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-07": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#preparePosition was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "paused-autoplay",
+      "required_experiments": 1,
+      "status": "failed"
+    },
+    "MIG-08": {
+      "errors": {
+        "inconsistent-history": "Android test org.preferanslab.MigrationSessionTest#preparePosition was skipped or failed with status -2",
+        "invalid-type": "Android test org.preferanslab.MigrationSessionTest#preparePosition was skipped or failed with status -2",
+        "malformed": "Android test org.preferanslab.MigrationSessionTest#continueAndSettle was skipped or failed with status -2",
+        "missing-field": "Android test org.preferanslab.MigrationSessionTest#continueAndSettle was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "corrupt-session",
+      "required_experiments": 4,
+      "status": "failed"
+    },
+    "MIG-09": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "deleted-session",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-10": {
+      "errors": {
+        "fixture": "Android test org.preferanslab.MigrationSessionTest#continueAndSettle was skipped or failed with status -2"
+      },
+      "fixture_observations": null,
+      "passed_experiments": 0,
+      "phase": "interrupted-recovery",
+      "required_experiments": 1,
+      "status": "failed"
+    }
+  },
+  "execution": {
+    "artifact": {
+      "application_id": "org.preferanslab",
+      "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0",
+      "sha256": "1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311",
+      "version_code": 12,
+      "version_name": "0.4.5"
+    },
+    "candidate": {
+      "commit": "ede31e0093b940a5670f0558aadd94632aadf953",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "d795fba96275c82892329cd8a7748c96d8916159"
+    },
+    "device": {
+      "adb": "Android Debug Bridge version 1.0.41\nVersion 37.0.3-16887417\nInstalled as /usr/local/lib/android/sdk/platform-tools/adb\nRunning on Linux 7.0.0-1020-azure (x86_64)",
+      "density": "Physical density: 420",
+      "display": "Physical size: 1080x2400",
+      "ro.build.fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "ro.build.version.sdk": "35",
+      "ro.product.cpu.abilist": "x86_64,arm64-v8a"
+    },
+    "environment": {
+      "cpu_count": 4,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "runnervmdxvd2",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "independent_attestation": false,
+    "run_id": "49111869062",
+    "scope": "hosted-build-observations",
+    "snapshot": "preferans-clean-045"
+  },
+  "extra_044_upgrade": null,
+  "independent_acceptance": "outstanding",
+  "ui_regressions": {
+    "exit_status": 0,
+    "failed": {},
+    "installed": [
+      "1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311",
+      "1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311",
+      "1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311",
+      "1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311",
+      "1d50ec762f1144ab5131d31e7904a5d38454737d09edcd4908549d6f49a24311"
+    ],
+    "passed": {
+      "DeviceResourceTest": [
+        "org.preferanslab.DeviceResourceTest#deviceResourceDiscovery"
+      ],
+      "EngineDiagnosticsTest": [
+        "org.preferanslab.EngineDiagnosticsTest#loadedSnapshotAndScreen"
+      ],
+      "MascotTest": [
+        "org.preferanslab.MascotTest#actualPackagedArtAndLauncher"
+      ],
+      "TableSmokeTest": [
+        "org.preferanslab.TableSmokeTest#actualCardSuitColours",
+        "org.preferanslab.TableSmokeTest#actualDealFromTalonThroughSettlement",
+        "org.preferanslab.TableSmokeTest#allCardIdentitiesInBothOrientationsAndPanelStates",
+        "org.preferanslab.TableSmokeTest#autoPickupAndDeclarationAcrossAdviceModes",
+        "org.preferanslab.TableSmokeTest#calculationContinuesAcrossRotation",
+        "org.preferanslab.TableSmokeTest#competitiveAuctionAndSettlement",
+        "org.preferanslab.TableSmokeTest#competitiveAutoDogfood",
+        "org.preferanslab.TableSmokeTest#competitiveInformationBoundary",
+        "org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy",
+        "org.preferanslab.TableSmokeTest#diamondSevenAndHandLayout",
+        "org.preferanslab.TableSmokeTest#homeMenuTextFits",
+        "org.preferanslab.TableSmokeTest#hybridAnalysisMetadata",
+        "org.preferanslab.TableSmokeTest#manualForcedMoveExecution",
+        "org.preferanslab.TableSmokeTest#onDemandPanels",
+        "org.preferanslab.TableSmokeTest#openTrainingAuctionPassAndDirectContract",
+        "org.preferanslab.TableSmokeTest#optionalEquivalentCardUsesTheManualPath",
+        "org.preferanslab.TableSmokeTest#pickupAdviceDiscardAndDeclaration",
+        "org.preferanslab.TableSmokeTest#profilesInformationBoundary",
+        "org.preferanslab.TableSmokeTest#responsiveRotationPreservesPosition",
+        "org.preferanslab.TableSmokeTest#sixDealPositionRotationAndRestore",
+        "org.preferanslab.TableSmokeTest#stoppingAutoInvalidatesQueuedPickupAndDelayedDeclaration",
+        "org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes",
+        "org.preferanslab.TableSmokeTest#toolbarWidthAndFontScaleMatrix",
+        "org.preferanslab.TableSmokeTest#trainingAuctionAndAllPass"
+      ],
+      "large-text": [
+        "org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy",
+        "org.preferanslab.TableSmokeTest#homeMenuTextFits",
+        "org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes"
+      ]
+    },
+    "seconds_last": 48.69960806900008
+  },
+  "version": 1
+}

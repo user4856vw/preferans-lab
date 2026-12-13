@@ -1,0 +1,10 @@
+Commands compared the three affected Maven Central POMs from the primary, alternate and qualified mirror URLs.
+596f4a62f3086ad98f0e78b3e257ba5b247cd313bffa9818e509696210e83a37  ./alternate-kotlin-stdlib-1.8.22.pom
+49f7e32474d64396ece2c014dbdc2204d665cfa8fd73e69a6a1b3fab138198b7  ./alternate-kotlinx-coroutines-android-1.6.4.pom
+53873caf26bc1ed8a567ea6c939ab2aaa3f47a5e32d5cade95ddf5080d23238a  ./alternate-listenablefuture-1.0.pom
+596f4a62f3086ad98f0e78b3e257ba5b247cd313bffa9818e509696210e83a37  ./mirror-kotlin-stdlib-1.8.22.pom
+49f7e32474d64396ece2c014dbdc2204d665cfa8fd73e69a6a1b3fab138198b7  ./mirror-kotlinx-coroutines-android-1.6.4.pom
+53873caf26bc1ed8a567ea6c939ab2aaa3f47a5e32d5cade95ddf5080d23238a  ./mirror-listenablefuture-1.0.pom
+596f4a62f3086ad98f0e78b3e257ba5b247cd313bffa9818e509696210e83a37  ./primary-kotlin-stdlib-1.8.22.pom
+49f7e32474d64396ece2c014dbdc2204d665cfa8fd73e69a6a1b3fab138198b7  ./primary-kotlinx-coroutines-android-1.6.4.pom
+53873caf26bc1ed8a567ea6c939ab2aaa3f47a5e32d5cade95ddf5080d23238a  ./primary-listenablefuture-1.0.pom

@@ -1,0 +1,5 @@
+DeviceResourceTest: adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.DeviceResourceTest org.preferanslab.test/org.preferanslab.ApkProofRunner
+TableSmokeTest: adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.TableSmokeTest org.preferanslab.test/org.preferanslab.ApkProofRunner
+EngineDiagnosticsTest: adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.EngineDiagnosticsTest org.preferanslab.test/org.preferanslab.ApkProofRunner
+MascotTest: adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MascotTest org.preferanslab.test/org.preferanslab.ApkProofRunner
+large-text: adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy,org.preferanslab.TableSmokeTest#homeMenuTextFits,org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes org.preferanslab.test/org.preferanslab.ApkProofRunner

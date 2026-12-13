@@ -1,0 +1,98 @@
+Starting genuine Android fixture MIG-01
+MIG-01 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-01 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-01 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-01 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-01 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-01 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-01 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-01 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-01 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-01 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-01
+Starting genuine Android fixture MIG-02
+MIG-02 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-02 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-02 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-02 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-02 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-02 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-02 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-02 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-02 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-02 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-02
+Starting genuine Android fixture MIG-03
+MIG-03 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-03 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-03 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-03 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-03 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-03 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-03 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-03 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-03 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-03 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-03
+Starting genuine Android fixture MIG-04
+MIG-04 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-04 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-04 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-04 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-04 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-04 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-04 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-04 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-04 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-04 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-04
+Starting genuine Android fixture MIG-05
+MIG-05 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-05 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-05 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-05 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-05 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-05 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-05 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-05 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-05 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-05 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-05
+Starting genuine Android fixture MIG-06
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-06
+Starting genuine Android fixture MIG-07
+MIG-07 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-07 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-07 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-07 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-07 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-07 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-07 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-07 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-07 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-07 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-07
+Starting genuine Android fixture MIG-08
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-08
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-08
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-08
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-08 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-08 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-08
+Starting genuine Android fixture MIG-09
+MIG-09 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-09 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-09 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeMissingSessionLaunch -e migration_case MIG-09 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-09
+Starting genuine Android fixture MIG-10
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#preparePosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-10 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-10 org.preferanslab.test/org.preferanslab.ApkProofRunner
+Completed local Android observations for MIG-10
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#prepare044UpgradeData -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#verifyArchived044Deal -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#continueAndSettle -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner
+MIG-06 adb -s emulator-5554 shell am instrument -w -r -e class org.preferanslab.MigrationSessionTest#observeRestoredPosition -e migration_case MIG-06 org.preferanslab.test/org.preferanslab.ApkProofRunner

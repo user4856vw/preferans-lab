@@ -1,0 +1,7 @@
+Performing Streamed Install
+Success
+    versionCode=10 minSdk=26 targetSdk=35
+Performing Streamed Install
+Success
+    versionCode=12 minSdk=26 targetSdk=35
+PASS: same-package signed 0.4.3 replacement with the current candidate preserves app-private file and preferences

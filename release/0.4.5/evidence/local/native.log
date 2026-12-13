@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record native --output /workspace/work/045-sync-results/native
+native: process exit 0; evidence /workspace/work/045-sync-results/native
+Exit status 0

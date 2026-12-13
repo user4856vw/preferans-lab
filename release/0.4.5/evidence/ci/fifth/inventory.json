@@ -1,0 +1,236 @@
+{
+  "candidate": {
+    "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+    "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+  },
+  "cases": {
+    "MIG-01": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "unfinished-auction",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-02": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "partial-discard",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-03": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "ordinary-contract",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-04": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "misere",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-05": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "raspas",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-06": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "completed-deal",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-07": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "paused-autoplay",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-08": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 4,
+      "phase": "corrupt-session",
+      "required_experiments": 4,
+      "status": "passed"
+    },
+    "MIG-09": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "deleted-session",
+      "required_experiments": 1,
+      "status": "passed"
+    },
+    "MIG-10": {
+      "errors": {},
+      "fixture_observations": "test-evidence/migration/migration-matrix.json",
+      "passed_experiments": 1,
+      "phase": "interrupted-recovery",
+      "required_experiments": 1,
+      "status": "passed"
+    }
+  },
+  "execution": {
+    "artifact": {
+      "application_id": "org.preferanslab",
+      "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0",
+      "sha256": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+      "version_code": 12,
+      "version_name": "0.4.5"
+    },
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "device": {
+      "adb": "Android Debug Bridge version 1.0.41\nVersion 37.0.3-16887417\nInstalled as /usr/local/lib/android/sdk/platform-tools/adb\nRunning on Linux 7.0.0-1020-azure (x86_64)",
+      "density": "Physical density: 420",
+      "display": "Physical size: 1080x2400",
+      "ro.build.fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "ro.build.version.sdk": "35",
+      "ro.product.cpu.abilist": "x86_64,arm64-v8a"
+    },
+    "environment": {
+      "cpu_count": 4,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "runnervmdxvd2",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.12.3"
+    },
+    "independent_attestation": false,
+    "run_id": "49115557875",
+    "scope": "hosted-build-observations",
+    "snapshot": "preferans-clean-045"
+  },
+  "extra_044_upgrade": {
+    "apk": {
+      "application_id": "org.preferanslab",
+      "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0",
+      "sha256": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+      "version_code": 12,
+      "version_name": "0.4.5"
+    },
+    "archive": {
+      "archiveOperations": true,
+      "competitiveSnapshotUnchanged": true,
+      "publicBoundary": true
+    },
+    "candidate": {
+      "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+    },
+    "competitive_after": "20945dd03f6750a13e07401d8bbd71f531f2794a2bf94a5f0f611eba0efe6915",
+    "competitive_before": "f802e3b8efe56e5804cede4d252ff2206ebddd1389f94b955cfa99e752a418d6",
+    "instrumentation_sha256": "83d6df3de4fd1425d6e6a88ff7197ccae83c8501fcf9dd4bb03041f3ea114c27",
+    "limitations": [
+      "The signed 0.4.4 predecessor has no completed-deal archive UI. A migrated real deal is saved, reopened, renamed, replayed and deleted on 0.4.5."
+    ],
+    "phase": {
+      "actor": 2,
+      "bid": 0,
+      "done": true,
+      "mode": 0,
+      "phase": 2,
+      "raspas": false,
+      "tricks": [
+        2,
+        6,
+        2
+      ],
+      "unplayed": false
+    },
+    "previous": {
+      "application_id": "org.preferanslab",
+      "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0",
+      "sha256": "8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71",
+      "version_code": 11,
+      "version_name": "0.4.4"
+    },
+    "real_settings_and_training_sha256": {
+      "shared_prefs/cardplay_stats_v1.xml": "019b3691caa408604e5e2ea3f2dd4db1dbedcd13ee4cc471a408d031a41b14b1",
+      "shared_prefs/table.xml": "a4ba8eac98c689822d5751a911dc90996fa90248e2cfa40b539873468defd930"
+    },
+    "same_installation": true,
+    "settlement": {
+      "deals": 2,
+      "exactly_once": true,
+      "statistics": 2,
+      "tricks": 10,
+      "unplayed": false
+    }
+  },
+  "independent_acceptance": "outstanding",
+  "ui_regressions": {
+    "exit_status": 0,
+    "failed": {},
+    "installed": [
+      "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+      "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+      "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+      "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+      "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca"
+    ],
+    "passed": {
+      "DeviceResourceTest": [
+        "org.preferanslab.DeviceResourceTest#deviceResourceDiscovery"
+      ],
+      "EngineDiagnosticsTest": [
+        "org.preferanslab.EngineDiagnosticsTest#loadedSnapshotAndScreen"
+      ],
+      "MascotTest": [
+        "org.preferanslab.MascotTest#actualPackagedArtAndLauncher"
+      ],
+      "TableSmokeTest": [
+        "org.preferanslab.TableSmokeTest#actualCardSuitColours",
+        "org.preferanslab.TableSmokeTest#actualDealFromTalonThroughSettlement",
+        "org.preferanslab.TableSmokeTest#allCardIdentitiesInBothOrientationsAndPanelStates",
+        "org.preferanslab.TableSmokeTest#autoPickupAndDeclarationAcrossAdviceModes",
+        "org.preferanslab.TableSmokeTest#calculationContinuesAcrossRotation",
+        "org.preferanslab.TableSmokeTest#competitiveAuctionAndSettlement",
+        "org.preferanslab.TableSmokeTest#competitiveAutoDogfood",
+        "org.preferanslab.TableSmokeTest#competitiveInformationBoundary",
+        "org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy",
+        "org.preferanslab.TableSmokeTest#diamondSevenAndHandLayout",
+        "org.preferanslab.TableSmokeTest#homeMenuTextFits",
+        "org.preferanslab.TableSmokeTest#hybridAnalysisMetadata",
+        "org.preferanslab.TableSmokeTest#manualForcedMoveExecution",
+        "org.preferanslab.TableSmokeTest#onDemandPanels",
+        "org.preferanslab.TableSmokeTest#openTrainingAuctionPassAndDirectContract",
+        "org.preferanslab.TableSmokeTest#optionalEquivalentCardUsesTheManualPath",
+        "org.preferanslab.TableSmokeTest#pickupAdviceDiscardAndDeclaration",
+        "org.preferanslab.TableSmokeTest#profilesInformationBoundary",
+        "org.preferanslab.TableSmokeTest#responsiveRotationPreservesPosition",
+        "org.preferanslab.TableSmokeTest#sixDealPositionRotationAndRestore",
+        "org.preferanslab.TableSmokeTest#stoppingAutoInvalidatesQueuedPickupAndDelayedDeclaration",
+        "org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes",
+        "org.preferanslab.TableSmokeTest#toolbarWidthAndFontScaleMatrix",
+        "org.preferanslab.TableSmokeTest#trainingAuctionAndAllPass"
+      ],
+      "large-text": [
+        "org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy",
+        "org.preferanslab.TableSmokeTest#homeMenuTextFits",
+        "org.preferanslab.TableSmokeTest#tableHeaderLiveBothModes"
+      ]
+    },
+    "seconds_last": 45.551271137000185
+  },
+  "version": 1
+}

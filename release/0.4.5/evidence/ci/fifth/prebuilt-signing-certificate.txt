@@ -1,0 +1,4 @@
+V2 Signer: certificate DN: CN=Preferans Lab, OU=Engineering, O=NIIPROVIST, L=Frankfurt am Main, ST=Hessen, C=DE
+V2 Signer: certificate SHA-256 digest: ac5cf8ecdf5e6078e1c3628739f2268a59d447298235e9c410200fa32bc0dbe0
+V2 Signer: certificate SHA-1 digest: 84a7d60fbda019919b57c0ac5ce4440956274d5d
+V2 Signer: certificate MD5 digest: e5d49d6ca91d05c37b2df37a328cf46e

@@ -1,0 +1,52 @@
+.github/workflows/headless-workers.yml:3:  push:
+.github/workflows/headless-workers.yml:4:    paths: ['.github/workflows/headless-workers.yml']
+.github/workflows/headless-workers.yml:5:  workflow_dispatch:
+.github/workflows/etude-corpus.yml:3:  push:
+.github/workflows/etude-corpus.yml:4:    paths: ['tests/literature/corpus.cpp','tests/literature/preferans-de.psv','tests/literature/preferans-de-reference.psv','.github/workflows/etude-corpus.yml']
+.github/workflows/etude-corpus.yml:5:  workflow_dispatch:
+.github/workflows/inference-benchmark.yml:3:  push:
+.github/workflows/inference-benchmark.yml:4:    paths:
+.github/workflows/inference-benchmark.yml:8:  workflow_dispatch:
+.github/workflows/misere-long.yml:3:  push:
+.github/workflows/misere-long.yml:4:    paths:
+.github/workflows/misere-long.yml:6:  workflow_dispatch:
+.github/workflows/literature.yml:3:  push:
+.github/workflows/literature.yml:4:    paths: ['tests/literature/**','.github/workflows/literature.yml']
+.github/workflows/literature.yml:5:  workflow_dispatch:
+.github/workflows/misere-strong.yml:3:  push:
+.github/workflows/misere-strong.yml:4:    paths: ['.github/workflows/misere-strong.yml']
+.github/workflows/misere-strong.yml:5:  workflow_dispatch:
+.github/workflows/misere-open.yml:3:  push:
+.github/workflows/misere-open.yml:4:    paths: ['.github/workflows/misere-open.yml']
+.github/workflows/misere-open.yml:5:  workflow_dispatch:
+.github/workflows/android-ui.yml:3:  push:
+.github/workflows/android-ui.yml:4:    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
+.github/workflows/android-ui.yml:5:    paths:
+.github/workflows/android-ui.yml:18:  workflow_dispatch:
+.github/workflows/misere.yml:3:  push:
+.github/workflows/misere.yml:4:    paths:
+.github/workflows/misere.yml:6:  workflow_dispatch:
+.github/workflows/atomic-verification.yml:4:  workflow_call:
+.github/workflows/optimization-pilot.yml:3:  push:
+.github/workflows/optimization-pilot.yml:4:    paths: ['.github/workflows/optimization-pilot.yml']
+.github/workflows/optimization-pilot.yml:5:  workflow_dispatch:
+.github/workflows/solver-latency.yml:3:  push:
+.github/workflows/solver-latency.yml:4:    paths: ['.github/workflows/solver-latency.yml']
+.github/workflows/solver-latency.yml:5:  workflow_dispatch:
+.github/workflows/etudes.yml:3:  push:
+.github/workflows/etudes.yml:4:    paths: ['tests/literature/etudes.cpp','.github/workflows/etudes.yml']
+.github/workflows/etudes.yml:5:  workflow_dispatch:
+.github/workflows/scale.yml:3:  push:
+.github/workflows/scale.yml:4:    paths:
+.github/workflows/scale.yml:6:  workflow_dispatch:
+.github/workflows/policy-pilot.yml:3:  push:
+.github/workflows/policy-pilot.yml:4:    paths: ['.github/workflows/policy-pilot.yml']
+.github/workflows/policy-pilot.yml:5:  workflow_dispatch:
+.github/workflows/build.yml:3:  push:
+.github/workflows/build.yml:4:    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
+.github/workflows/build.yml:5:    paths-ignore:
+.github/workflows/build.yml:7:  pull_request:
+.github/workflows/build.yml:8:  workflow_dispatch:
+.github/workflows/misere-selected.yml:3:  push:
+.github/workflows/misere-selected.yml:4:    paths:
+.github/workflows/misere-selected.yml:6:  workflow_dispatch:

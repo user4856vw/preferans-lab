@@ -1,0 +1,113 @@
+{
+  "candidate": {
+    "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+  },
+  "compiled_instrumentation_count": 34,
+  "evidence": {
+    "path": "evidence/local/fault/execution.json",
+    "sha256": "9cdcb6a7d768a7e4e34a075ea139fa7d40ea107a03cbbc7e5fb15a2db7c4eba1"
+  },
+  "independent_acceptance_status": "outstanding",
+  "local_test_executions_passed": 140,
+  "original_mandatory_faults": {
+    "FI-01": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_01"
+      ]
+    },
+    "FI-02": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_02"
+      ]
+    },
+    "FI-03": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_03"
+      ]
+    },
+    "FI-04": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_04"
+      ]
+    },
+    "FI-05": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_05"
+      ]
+    },
+    "FI-06": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_06"
+      ]
+    },
+    "FI-07": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_07"
+      ]
+    },
+    "FI-08": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_08"
+      ]
+    },
+    "FI-09": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_09"
+      ]
+    },
+    "FI-10": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_10"
+      ]
+    },
+    "FI-11": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_11"
+      ]
+    },
+    "FI-12": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_12"
+      ]
+    },
+    "FI-13": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_13"
+      ]
+    },
+    "FI-14": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_14"
+      ]
+    },
+    "FI-15": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_15"
+      ]
+    },
+    "FI-16": {
+      "local": "pass",
+      "test_ids": [
+        "test_atomic_release.Faults.test_FI_16"
+      ]
+    }
+  },
+  "version": 1
+}

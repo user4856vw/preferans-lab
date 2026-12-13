@@ -1,0 +1,4 @@
+* -text
+*.log whitespace=-trailing-space
+*.stdout whitespace=-trailing-space
+*.stderr whitespace=-trailing-space
