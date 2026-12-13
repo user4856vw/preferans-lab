@@ -15,10 +15,10 @@
   ],
   "stages": {
     "I": {
-      "independent_acceptance": "pending",
-      "accepted_commit": null,
+      "independent_acceptance": "independently_accepted",
+      "accepted_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
       "evidence": "stage-i/corrections/REPORT.md",
-      "review_status": "corrections_submitted_for_independent_review",
+      "review_status": "accepted_within_local_scope",
       "tested_candidate": {
         "commit": "114686c5ab242157ca7f5499a7e4ef7967032360",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
@@ -36,18 +36,20 @@
       "corrections": {
         "SI-01": {
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "requirement": "UX-002",
           "host_tests": [
             "StageOnePortableStorageVerification#dialogRejectsLongNamesBeforePickerAndPublishesTheCorrectedName",
             "StageOnePortableStorageVerification#filenameLimitIncludesTheSuffixAndNormalizationIsIdempotent",
             "StageOnePortableStorageVerification#unicodeRoundTripsWhileUnsafeNamesAreRejected"
           ],
-          "evidence": "stage-i/corrections/evidence/targeted/portable-storage.log"
+          "evidence": "stage-i/corrections/evidence/targeted/portable-storage.log",
+          "acceptance_evidence": "stage-i/INDEPENDENT-ACCEPTANCE.md",
+          "closure_scope": "local_verification"
         },
         "SI-02": {
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "requirements": [
             "UX-001",
             "UX-002",
@@ -70,15 +72,25 @@
             "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
             "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
           ],
-          "test_plan": "stage-i/corrections/DEVICE-PLAN.md"
+          "test_plan": "stage-i/corrections/DEVICE-PLAN.md",
+          "acceptance_evidence": "stage-i/INDEPENDENT-ACCEPTANCE.md",
+          "closure_scope": "test_readiness_only"
         }
+      },
+      "acceptance_scope": "local_evidence_and_test_readiness",
+      "formal_acceptance": {
+        "commit": "4c5dc9effb700e1e1ab193987ca6a1575ddca0fe",
+        "evidence": "stage-i/INDEPENDENT-ACCEPTANCE.md",
+        "stage_ii_authorized": true,
+        "release_or_deployment_authorized": false
       }
     },
     "II": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
       "evidence": null,
-      "requires_independently_accepted_stage": "I"
+      "requires_independently_accepted_stage": "I",
+      "starting_checkpoint": "5213a988421a403b54bb720a5f543eaf5e814b81"
     },
     "III": {
       "independent_acceptance": "pending",
@@ -151,16 +163,17 @@
     "WP1": {
       "stage": "I",
       "title": "Persistence, fair play and usability",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "UX-001": {
           "description": "Expose archive save and load with exact private and portable storage locations.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-i/candidate/migration-local/robolectric.log",
-            "stage-i/corrections/REPORT.md"
+            "stage-i/corrections/REPORT.md",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -178,15 +191,17 @@
               "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
               "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
             ]
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-002": {
           "description": "Select authorized directories and filenames via SAF with cancellation, collisions and revoked permissions handled.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-i/candidate/migration-local/robolectric.log",
-            "stage-i/corrections/REPORT.md"
+            "stage-i/corrections/REPORT.md",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -206,15 +221,17 @@
               "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
               "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
             ]
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-003": {
           "description": "Validate bounded versioned portable files, recover writes, round-trip deal and variation data, and isolate the competitive checkpoint.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-i/candidate/migration-local/robolectric.log",
-            "stage-i/corrections/REPORT.md"
+            "stage-i/corrections/REPORT.md",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -235,14 +252,16 @@
               "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
               "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
             ]
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-004": {
           "description": "Open archive replay in the graphical training table, with immutable origin and separate variations.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -252,14 +271,16 @@
             "status": "pending",
             "reason": "Run the existing signed predecessor archive instrumentation against the graphical route.",
             "required_work_package": "WP11"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-005": {
           "description": "Expose the shared persistent settings editor from Home and the table.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -268,14 +289,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-006": {
           "description": "Save and cancel safely with and without a live session. Apply presentation settings immediately and defer visibility changes.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -284,14 +307,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-007": {
           "description": "Keep manual resume, one autonomous action, continuous Auto, stop and replay as separate controls.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -300,14 +325,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "UX-008": {
           "description": "Preserve the unwhisted-deal reveal default and new-deal behavior, saved preferences and sessions.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -318,14 +345,16 @@
             "status": "pending",
             "reason": "Run the settings-preserving signed upgrade with the genuine recovery fixtures.",
             "required_work_package": "WP11"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "G-AUTO-SPEED": {
           "description": "Keep bounded custom timing, trick pauses and fair recommendation display without changing decisions or leaving stale work.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -335,14 +364,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "ISSUE-3-1": {
           "description": "Save Home settings on a fresh install and start a game with them.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -350,14 +381,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "ISSUE-3-2": {
           "description": "Share settings across both entry points and process restart with an existing session.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -367,14 +400,16 @@
             "status": "pending",
             "reason": "Confirm in a new Android process. Host coverage recreates the Activity with persisted preferences.",
             "required_work_package": "WP11"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "ISSUE-3-3": {
           "description": "Cancel from both entry points without modifying preferences or gameplay.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -382,14 +417,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "ISSUE-3-4": {
           "description": "Check enabled and disabled disclosure on a following unwhisted deal with unchanged score.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -397,14 +434,16 @@
           ],
           "android_verification": {
             "status": "pending"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "ISSUE-3-5": {
           "description": "Check active-deal deferral and responsive settings in both orientations.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
-            "stage-i/candidate/migration-local/robolectric.log"
+            "stage-i/candidate/migration-local/robolectric.log",
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
           ],
           "implementation_status": "implemented",
           "local_test_ids": [
@@ -415,20 +454,24 @@
             "status": "pending",
             "reason": "Run the retained Android layout checks and new StageOneSettingsTest methods on a device.",
             "required_work_package": "WP11"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         },
         "ISSUE-3-6": {
           "description": "Verify signed in-place upgrade of preferences and genuine saved sessions.",
-          "status": "pending",
-          "independent_acceptance": "pending",
-          "evidence": [],
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
+          "evidence": [
+            "stage-i/INDEPENDENT-ACCEPTANCE.md"
+          ],
           "implementation_status": "implemented",
           "local_test_ids": [],
           "android_verification": {
             "status": "pending",
             "reason": "Run the signed upgrade from the exact 0.4.5 APK without uninstalling or selecting an unsigned substitute.",
             "required_work_package": "WP11"
-          }
+          },
+          "acceptance_scope": "local_evidence_and_test_readiness"
         }
       },
       "implementation_status": "implemented",
@@ -436,6 +479,10 @@
       "pending_wp11_verification": [
         "Run controlled and platform Android SAF cases on the integrated candidate",
         "Run the genuine signed in-place upgrade from the exact 0.4.5 APK and all predecessor MIG scenarios"
+      ],
+      "acceptance_scope": "local_evidence_and_test_readiness",
+      "evidence": [
+        "stage-i/INDEPENDENT-ACCEPTANCE.md"
       ]
     },
     "WP2": {
