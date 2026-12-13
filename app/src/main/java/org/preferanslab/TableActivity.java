@@ -602,6 +602,10 @@ public final class TableActivity extends Activity {
     int handPosition(int seat){if(seat<0||seat>=3)throw new IllegalArgumentException("seat");return (seat-leader+3)%3+1;}
     String handPositionLabel(int seat){return handPosition(seat)+"-я рука";}
     String player(int i){return i==0?tr("you","Вы"):tr("opponent","Соперник")+" "+i;}
+    int dealer(){return (leader+2)%3;}
+    String boardPlayer(int seat){
+        return player(seat)+(dealer()==seat?" · "+tr("deals_cards","Сдаёт"):"");
+    }
     String bidName(int b){if(b==-2)return "—";if(b==-1)return tr("pass","Пас");if(b==15)return tr("misere","Мизер");int z=b-(b>15?1:0);int m=BID_SUITS[z%5];return (6+z/5)+" "+(m==4?tr("nt_short","БК"):suits[m]);}
     int bidRank(int l,int m){if(m==5)return 15;int i=0;while(BID_SUITS[i]!=m)i++;return (l-6)*5+i+(l>=9?1:0);}
     boolean allowed(int b){JSONArray a=model.optJSONArray("allowed");if(a!=null)for(int i=0;i<a.length();i++)if(a.optInt(i)==b)return true;return false;}
@@ -1612,7 +1616,7 @@ public final class TableActivity extends Activity {
             for(int i=1;i<3;i++){float x=w*(i==1?.25f:.75f);int n=remain==null?10:remain.optInt(i);int won=tricks==null?0:tricks.optInt(i);
                 String role=auctionMode()&&declarer()==i&&phase()!=0?" · "+tr("declarer_short","Играет"):auctionMode()&&phase()>=2&&(model.optInt("whistMask")&(1<<i))!=0?" · "+tr("whist","Вист"):"";
                 if(auctionMode()&&phase()==0){JSONArray calls=model.optJSONArray("calls");role=" · "+bidName(calls==null?-2:calls.optInt(i,-2));}
-                String name=player(i)+role+"  ·  "+won;
+                String name=boardPlayer(i)+role+"  ·  "+won;
                 playerLines(c,i,name,x,dp(7),w*.46f,h,next()==i&&!done()?GOLD:IVORY);
                 float cw=Math.min(dp(25),w*.045f),ch=opponentCardsHeight(h),step=cw*(hands!=null&&!hands.isNull(i)?.86f:.57f),xx=x-(n==0?0:(cw+(n-1)*step)/2);
                 ArrayList<Integer> visible=hands!=null&&!hands.isNull(i)?sorted(hands.optLong(i),null):null;
@@ -1631,9 +1635,10 @@ public final class TableActivity extends Activity {
             drawTalon(c,w,top,bottom);
             if(playing()&&(table==null||table.length()==0))text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
             // Trick winner appears in status, not over the lower name lines.
-            String ownRole=auctionMode()&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):"";
+            String ownRole=auctionMode()&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):
+                auctionMode()&&phase()>=2&&(model.optInt("whistMask")&1)!=0?" · "+tr("whist","Вист"):"";
             if(auctionMode()&&phase()==0){JSONArray calls=model.optJSONArray("calls");ownRole=" · "+bidName(calls==null?-2:calls.optInt(0,-2));}
-            playerLines(c,0,player(0)+ownRole+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(8)-2*labelLine(h),w*.94f,h,playing()&&next()==0&&!done()?GOLD:IVORY);
+            playerLines(c,0,boardPlayer(0)+ownRole+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(8)-2*labelLine(h),w*.94f,h,turn()!=null&&next()==0?GOLD:IVORY);
         }
     }
 }

@@ -49,6 +49,9 @@ public class ArchiveBoundaryVerification extends LocalTableVerification {
         archive.rename(entry.id,"Архивная раздача");
         close();
         t=open(true,false);
+        assertEquals(2,t.dealer());
+        assertEquals("3-я рука",t.handPositionLabel(t.dealer()));
+        assertTrue(t.boardPlayer(2).endsWith("Сдаёт"));
         archive=new DealArchive(t);
         assertEquals("Архивная раздача",archive.read(entry.id).title);
         assertEquals(2,archive.list().size());
@@ -73,6 +76,10 @@ public class ArchiveBoundaryVerification extends LocalTableVerification {
         assertEquals(1,new DealArchive(t).list().size());
         assertEquals(pool,prefs(TableActivity.SESSION).getString("state",null));
         assertEquals(stats,prefs("competitive_rounds_v1").getAll());
+        t.fresh(true);
+        assertEquals(0,t.dealer());
+        assertTrue(t.boardPlayer(0).endsWith("Сдаёт"));
+        assertFalse(t.boardPlayer(2).endsWith("Сдаёт"));
     }
 
     @Test public void approvedTerminationClearsOnlyTheCurrentSession() {
