@@ -34,7 +34,7 @@ assert set(plan) == expected, f"Compiled discovery mismatch: missing {sorted(exp
 assert {line.split()[0] for line in (out / "fixture-seed-search.log").read_text().splitlines()} == {
     f"MIG-{i:02}" for i in range(1,11)}
 assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("app/build.gradle").read_text()
-assert len(previous) == 27 and len(plan) == len(previous) + 5
+assert len(previous) == 27 and len(plan) == len(previous) + 7
 groups = json.loads((out / "test-inventory.json").read_text())
 host = sorted(test for group in groups.values() for test in group)
 old_host = json.loads((Path("release/atomic/migration/evidence/migration-local/test-inventory.json")).read_text())

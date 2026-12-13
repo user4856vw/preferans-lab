@@ -17,5 +17,5 @@ code=$(awk '/^ *versionCode [0-9]+$/{print $2}' app/build.gradle)
   test "$(adb shell "run-as $pkg cat files-upgrade-sentinel" | tr -d '\r')" = upgrade-preservation-044
   adb shell "run-as $pkg cat shared_prefs/table.xml" > ui-proof/upgrade-preferences-after.xml
   cmp ui-proof/upgrade-preferences-before.xml ui-proof/upgrade-preferences-after.xml
-  echo "PASS: same-package signed 0.4.3 to 0.4.4 replacement preserves app-private file and preferences"
+  echo "PASS: same-package signed 0.4.3 replacement with the current candidate preserves app-private file and preferences"
 } 2>&1 | tee ui-proof/upgrade-result.txt

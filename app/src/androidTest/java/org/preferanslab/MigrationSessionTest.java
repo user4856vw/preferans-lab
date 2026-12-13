@@ -56,11 +56,15 @@ public final class MigrationSessionTest {
         object.click();
     }
 
-    private void open() {
+    private void home() {
         Intent launch = target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
         assertNotNull("Home entry point", launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         target.startActivity(launch);
+    }
+
+    private void open() {
+        home();
         click("Игровой стол");
         click("Сочи");
     }
@@ -227,6 +231,67 @@ public final class MigrationSessionTest {
             SystemClock.sleep(35);
         }
         fail("Actual application did not reach the requested fixture phase");
+    }
+
+    @Test public void prepare044UpgradeData() throws Exception {
+        assertEquals("0.4.4", target.getPackageManager().getPackageInfo(target.getPackageName(), 0).versionName);
+        assertEquals(6, scenario());
+        android.content.SharedPreferences stats = target.getSharedPreferences("cardplay_stats_v1", 0);
+        long games = stats.getLong("practice_auction/auto/raspas/games", 0);
+        home();
+        click("Учебный стол");
+        click("Закрытые карты · обычная тренировка");
+        click("Пас / Распасовка");
+        click("Авто");
+        long deadline = SystemClock.elapsedRealtime() + 120000;
+        while (stats.getLong("practice_auction/auto/raspas/games", 0) == games &&
+                SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50);
+        assertEquals(games + 1, stats.getLong("practice_auction/auto/raspas/games", 0));
+        assertTrue(main(() -> !table().competitive && table().done() && table().path.size() == 30));
+        preparePosition();
+    }
+
+    @Test public void verifyArchived044Deal() throws Exception {
+        open();
+        android.content.SharedPreferences pool = target.getSharedPreferences(TableActivity.SESSION, 0);
+        String original = pool.getString("state", null);
+        assertNotNull(original);
+        assertTrue(main(() -> table().done() && table().finishedRecorded && table().path.size() == 30));
+        java.util.Map<String, ?> stats = target.getSharedPreferences("competitive_rounds_v1", 0).getAll();
+        assertEquals(1, stats.size());
+        main(() -> { press(table(), "Сохранить раздачу"); return null; });
+        home();
+        click("Архив раздач");
+        UiObject2 entry = device.wait(Until.findObject(By.clazz(Button.class).textStartsWith("Раздача 1")), 12000);
+        assertNotNull("Saved deal is visible after navigation", entry);
+        entry.click();
+        click("Переименовать раздачу");
+        UiObject2 rename = device.wait(Until.findObject(By.clazz(android.widget.EditText.class)), 12000);
+        assertNotNull(rename);
+        rename.setText("Upgrade replay");
+        UiObject2 save = device.wait(Until.findObject(By.res("android", "button1")), 12000);
+        assertNotNull(save);save.click();
+        click("Тренировка по раздаче");
+        assertNotNull(device.wait(Until.findObject(By.text("Тренировка · открытые карты")), 12000));
+        UiObject2 forward = device.wait(Until.findObject(By.textStartsWith("Вперёд на ход")), 12000);
+        assertNotNull(forward);forward.click();
+        assertNotNull(device.wait(Until.findObject(By.text("Ход 1/30")), 12000));
+        click("Назад на ход");
+        assertNotNull(device.wait(Until.findObject(By.text("Ход 0/30")), 12000));
+        device.pressBack();
+        click("Удалить раздачу");
+        UiObject2 cancel = device.wait(Until.findObject(By.res("android", "button2")), 12000);
+        assertNotNull(cancel);cancel.click();
+        assertEquals("Upgrade replay", new DealArchive(target).list().get(0).title);
+        click("Удалить раздачу");
+        UiObject2 delete = device.wait(Until.findObject(By.res("android", "button1")), 12000);
+        assertNotNull(delete);delete.click();
+        assertNotNull(device.wait(Until.findObject(By.text("Сохранённых раздач пока нет.")), 12000));
+        assertTrue(new DealArchive(target).list().isEmpty());
+        assertEquals(original, pool.getString("state", null));
+        assertEquals(stats, target.getSharedPreferences("competitive_rounds_v1", 0).getAll());
+        emit(new JSONObject().put("publicBoundary", true).put("archiveOperations", true)
+                .put("competitiveSnapshotUnchanged", true));
     }
 
     private static String drive(TableActivity t, int bid) {

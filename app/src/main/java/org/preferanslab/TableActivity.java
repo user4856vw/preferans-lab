@@ -626,6 +626,18 @@ public final class TableActivity extends Activity {
          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
     }
+    void saveSession(){
+        if(!competitive||!sessionReady||model==null)return;
+        try{
+            // One transaction: history and ledger cannot be persisted separately.
+            if(!getSharedPreferences(sessionName(),0).edit().putString("state",snapshot().toString()).commit())
+                throw new IllegalStateException("commit failed");
+            // The score and history are the authority. Rebuild the derived
+            // statistics only after the committed snapshot exists.
+            if(finishedRecorded&&rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));
+        }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
+            status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
+    }
     // Archive storage is deliberately disjoint from competitive recovery.
     static final String COMPLETED_ARCHIVE=DealArchive.STORE;
     JSONObject completedArchiveEntry() throws JSONException {
@@ -645,18 +657,6 @@ public final class TableActivity extends Activity {
             android.util.Log.e("PreferansLab","Completed deal archive failed",e);
             Toast.makeText(this,tr("archive_failed","Не удалось сохранить завершённую раздачу"),Toast.LENGTH_LONG).show();
         }
-    }
-    void saveSession(){
-        if(!competitive||!sessionReady||model==null)return;
-        try{
-            // One transaction: history and ledger cannot be persisted separately.
-            if(!getSharedPreferences(sessionName(),0).edit().putString("state",snapshot().toString()).commit())
-                throw new IllegalStateException("commit failed");
-            // The score and history are the authority. Rebuild the derived
-            // statistics only after the committed snapshot exists.
-            if(finishedRecorded&&rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));
-        }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
-            status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
     }
     static void readList(JSONArray a,ArrayList<Integer> out,int max,int lo,int hi)throws JSONException{
         if(a.length()>max)throw new JSONException("history too long");

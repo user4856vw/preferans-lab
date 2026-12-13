@@ -144,7 +144,26 @@ def verify_settlement(before, settled, previous_stats, stats):
 
 class MigrationMatrix:
     def __init__(self, repository, candidate, context, output, trust):
+        manifest = read_json(context["manifest"])
+        actual, apk = verify_manifest(repository, candidate, context["root"], manifest, trust)
+        require(actual["sha256"] == context["apk_sha256"], "migration candidate APK differs from scope binding")
+        instrument = apk_identity(context["instrumentation_apk"])
+        signed = trust.verify(read_json(context["instrumentation_manifest"]), "builder")
+        require(signed == {"version": 1, "candidate": candidate, "instrumentation": instrument},
+                "instrumentation APK lacks exact candidate provenance")
+        self.configure(repository, candidate, context, output, apk, actual, instrument)
+
+    @classmethod
+    def observe_hosted_build(cls, repository, candidate, context, output, apk):
+        """Only for the build job testing its own bytes. Does not issue a trusted receipt."""
+        instance = cls.__new__(cls)
+        instance.configure(repository, candidate, context, output, apk, apk_identity(apk),
+                           apk_identity(context["instrumentation_apk"]))
+        return instance
+
+    def configure(self, repository, candidate, context, output, apk, actual, instrument):
         self.candidate, self.context, self.output = candidate, context, output
+        self.apk, self.new = apk, verify_identity(actual, expected_product(repository, candidate))
         require(context["isolated_fixture"] is True, "an independently reserved disposable emulator is required")
         self.device = Android(context["serial"])
         require(re.fullmatch(r"emulator-\d+", self.device.serial)
@@ -152,28 +171,23 @@ class MigrationMatrix:
                 "migration faults require a disposable Android emulator")
         self.snapshot = context["clean_emulator_snapshot"]
         require(re.fullmatch(r"[a-zA-Z0-9._-]+", self.snapshot), "invalid clean fixture snapshot")
-        self.new, self.apk = verify_manifest(repository, candidate, context["root"], read_json(context["manifest"]), trust)
-        require(self.new["sha256"] == context["apk_sha256"], "migration candidate APK differs from scope binding")
         self.instrumentation = Path(context["instrumentation_apk"])
-        instrument = apk_identity(self.instrumentation)
         verify_identity(instrument, {"application_id": TEST_PACKAGE, "certificate": CERTIFICATE})
-        signed = trust.verify(read_json(context["instrumentation_manifest"]), "builder")
-        require(signed == {"version": 1, "candidate": candidate, "instrumentation": instrument},
-                "instrumentation APK lacks exact candidate provenance")
         self.instrument_hash = instrument["sha256"]
         self.old = {"0.4.3": Path(context["baseline_apk"]), "0.4.4": Path(context["pause_predecessor_apk"])}
         self.predecessors = {name: apk_identity(path) for name, path in self.old.items()}
         for name, code in (("0.4.3", 10), ("0.4.4", 11)):
             pair(self.predecessors[name], self.new, expected_product(repository, candidate), predecessor_code=code)
         self.nonce = secrets.token_bytes(32)
+        self.observations = 0
 
-    def fresh(self, case):
+    def fresh(self, case, *, predecessor=None):
         device = self.device
         response = device.adb("emu", "avd", "snapshot", "load", self.snapshot, timeout=60)
         require("OK" in response.splitlines(), "isolated emulator snapshot reset did not succeed")
         device.adb("wait-for-device", timeout=60)
         require(not device.installed() and not device.installed(TEST_PACKAGE), "clean fixture already contains test packages")
-        name = "0.4.4" if case == "MIG-07" else "0.4.3"
+        name = predecessor or ("0.4.4" if case == "MIG-07" else "0.4.3")
         prior = self.predecessors[name]
         device.install(self.old[name])
         identity = device.package(prior)
@@ -197,7 +211,23 @@ class MigrationMatrix:
         print(f"{case} adb -s {device.serial} shell {' '.join(argv)}", flush=True)
         device.adb("logcat", "-c")
         device.shell("run-as", APPLICATION_ID, "rm", "-f", OBSERVATION)
-        result = subprocess.run([*device.prefix, "shell", *argv], capture_output=True, timeout=275, check=False)
+        self.observations += 1
+        evidence = self.output / "instrumentation"
+        evidence.mkdir(parents=True, exist_ok=True)
+        prefix = evidence / f"{self.observations:03}-{case}-{method}"
+        started = time.monotonic()
+        try:
+            result = subprocess.run([*device.prefix, "shell", *argv], capture_output=True, timeout=275, check=False)
+        except subprocess.TimeoutExpired as exc:
+            prefix.with_suffix(".stdout").write_bytes(exc.stdout or b"")
+            prefix.with_suffix(".stderr").write_bytes(exc.stderr or b"")
+            write_json(prefix.with_suffix(".json"), {"argv": [*device.prefix, "shell", *argv],
+                       "seconds": time.monotonic() - started, "timed_out": True, "exit_status": None})
+            raise
+        prefix.with_suffix(".stdout").write_bytes(result.stdout)
+        prefix.with_suffix(".stderr").write_bytes(result.stderr)
+        write_json(prefix.with_suffix(".json"), {"argv": [*device.prefix, "shell", *argv],
+                   "seconds": time.monotonic() - started, "timed_out": False, "exit_status": result.returncode})
         require(result.returncode == 0, f"{case} instrumentation transport exited {result.returncode}")
         parse_instrumentation(result.stdout.decode(errors="replace").replace("\r", ""), {name})
         hashes = re.findall(r"^installed-sha256=([a-f0-9]{64})$",
@@ -361,12 +391,21 @@ class MigrationMatrix:
 
     def run(self):
         report = {"version": 1, "candidate": self.candidate, "cases": {}}
+        failures = {}
         for case in SCENARIOS:
             print(f"Starting genuine Android fixture {case}", flush=True)
-            executions = [self.single(case, variant) for variant in CORRUPTIONS] if case == "MIG-08" else [self.single(case)]
-            report["cases"][case] = executions
-            write_json(self.output / "migration-matrix.json", report)
-            print(f"Completed local Android observations for {case}", flush=True)
+            for variant in CORRUPTIONS if case == "MIG-08" else (None,):
+                try:
+                    work = self.single(case, variant)
+                except (Rejected, Unavailable, OSError, subprocess.TimeoutExpired) as exc:
+                    failures[case if variant is None else f"{case}:{variant}"] = str(exc)
+                    print(f"{case} fixture failed: {exc}", flush=True)
+                    write_json(self.output / "failed-fixtures.json", failures)
+                    continue
+                report["cases"].setdefault(case, []).append(work)
+                write_json(self.output / "migration-matrix.json", report)
+                print(f"Completed local Android observations for {case}", flush=True)
+        require(not failures, "Android migration failed: " + ", ".join(failures))
         return report
 
 

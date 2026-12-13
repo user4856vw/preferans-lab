@@ -137,6 +137,10 @@ public final class DealArchiveActivity extends Activity {
             }
             training = false;
             label(tr("archive_inspection", "Просмотр завершённой раздачи"), 16);
+            if (replay != null && !replay.unplayed)
+                button(tr("archive_train", "Тренировка по раздаче"), () -> open(entry.id, true));
+            button(tr("rename_deal", "Переименовать раздачу"), () -> rename(entry));
+            button(tr("delete_deal", "Удалить раздачу"), () -> confirmDelete(entry));
             if (replay == null) {
                 label(tr("archive_unrevealed", "Раздача завершена без розыгрыша. Расклад закрыт настройками игры."), 16);
             } else {
@@ -149,7 +153,6 @@ public final class DealArchiveActivity extends Activity {
                     for (int i = 0; i < replay.recorded.length; i += 3)
                         label((i / 3 + 1) + ". " + card(replay.recorded[i]) + " " + card(replay.recorded[i + 1])
                                 + " " + card(replay.recorded[i + 2]), 16);
-                    button(tr("archive_train", "Тренировка по раздаче"), () -> open(entry.id, true));
                 }
             }
             button(tr("rename_deal", "Переименовать раздачу"), () -> rename(entry));

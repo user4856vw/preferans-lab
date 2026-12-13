@@ -1,7 +1,7 @@
 name: Preferans Lab - Android UI smoke
 on:
   push:
-    branches-ignore: ['engineering/atomic-release-harness']
+    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
     paths:
       - '.github/workflows/android-ui.yml'
       - '.github/scripts/android-ui-tests.sh'
@@ -16,21 +16,85 @@ on:
       - 'CMakeLists.txt'
       - 'vendor/**'
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: Exact 40-character commit for the dedicated 0.4.5 integration ref
+        type: string
+      retry_run:
+        description: Previous failed or cancelled run ID for an authorized retry of the same candidate
+        type: string
+concurrency:
+  group: android-ui-${{ github.sha }}-${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read
 jobs:
   emulator:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
+    env:
+      RELEASE_045: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/engineering/0.4.5-consolidated' && '1' || '0' }}
+      SIGNED_BUILD: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/engineering/0.4.5-consolidated') || (github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1') }}
     steps:
+      - name: Claim candidate and bound duplicate execution
+        id: claim
+        if: env.RELEASE_045 == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_INPUT: ${{ inputs.candidate }}
+          RETRY_RUN: ${{ inputs.retry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == 'user4856vw/preferans-lab' ]]
+          [[ "$CANDIDATE_INPUT" =~ ^[0-9a-f]{40}$ && "$CANDIDATE_INPUT" == "$GITHUB_SHA" ]]
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&head_sha=$GITHUB_SHA&per_page=100" |
+            jq -cs --arg ref "${GITHUB_REF#refs/heads/}" --argjson run "$GITHUB_RUN_ID" '
+               [.[].workflow_runs[] | select(.id < $run and .head_branch == $ref)] | sort_by(.id)')
+          published=$(jq -r '[.[] | select(.conclusion == "success")] | last | .id // empty' <<< "$runs")
+          if [[ -n "$published" ]]; then
+            echo "::error::Existing completed release verification in run $published. Revalidate its retained artifacts."
+            exit 1
+          fi
+          previous=$(jq -c 'last // empty' <<< "$runs")
+          if [[ -n "$previous" ]]; then
+            id=$(jq -er .id <<< "$previous")
+            state=$(jq -er .status <<< "$previous")
+            result=$(jq -r .conclusion <<< "$previous")
+            if [[ "$state" != completed || ! "$result" =~ ^(failure|cancelled|timed_out|startup_failure)$ || "$RETRY_RUN" != "$id" ]]; then
+              echo "::error::Existing run $id ($state/$result) requires explicit retry of an eligible failure."
+              exit 1
+            fi
+          elif [[ -n "$RETRY_RUN" ]]; then
+            echo "::error::Retry was requested without a matching earlier candidate execution"
+            exit 1
+          fi
+          echo "Reserved workflow scope release-045 for $GITHUB_SHA, run $GITHUB_RUN_ID"
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ env.RELEASE_045 == '1' && '0' || '1' }}
+          persist-credentials: false
+      - name: Verify the checked-out candidate
+        if: env.RELEASE_045 == '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git remote set-url origin https://github.com/user4856vw/preferans-lab.git
+          git show -s --format='%H %T'
+          java -version
+          uname -sm
+          df -h .
+          free -mh
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Validate permanent signing inputs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1'
+        if: env.SIGNED_BUILD == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -83,14 +147,14 @@ jobs:
           gradle-version: '8.9'
       - name: Build APK and instrumentation prerequisites
         env:
-          PREFERANS_PERMANENT_SIGNING: ${{ github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1' && '1' || '0' }}
+          PREFERANS_PERMANENT_SIGNING: ${{ env.SIGNED_BUILD == 'true' && '1' || '0' }}
           PREFERANS_KEYSTORE: ${{ runner.temp }}/preferans-release.p12
-          ANDROID_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/integration/consolidated-rc1' && github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-          ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/integration/consolidated-rc1' && github.event_name == 'push' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
         shell: bash
         run: bash .github/scripts/android-build-preflight.sh
       - name: Retrieve verified 0.4.3 upgrade baseline
-        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1'
+        if: env.SIGNED_BUILD == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -102,12 +166,27 @@ jobs:
           unzip -q "$RUNNER_TEMP/baseline.zip" -d ui-proof/upgrade-baseline
           (cd ui-proof/upgrade-baseline && sha256sum -c SHA256SUMS)
           bash .github/scripts/verify-apk-certificate.sh ui-proof/upgrade-baseline/app-debug.apk ui-proof/upgrade-baseline-certificate.txt
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Retrieve verified 0.4.4 upgrade baseline
+        if: env.RELEASE_045 == '1'
         env:
-          PREFERANS_PERMANENT_SIGNING: ${{ github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1' && '1' || '0' }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ui-proof/upgrade-044
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16566287722/zip" > "$RUNNER_TEMP/0.4.4.zip"
+          echo "95e053b9af3148cc1e2673eb9acf1c1e9ca2c60193eb8aab5dce2d43fdf0ded8  $RUNNER_TEMP/0.4.4.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/0.4.4.zip" -d ui-proof/upgrade-044
+          (cd ui-proof/upgrade-044 && sha256sum -c SHA256SUMS)
+          bash .github/scripts/verify-apk-certificate.sh ui-proof/upgrade-044/app-debug.apk ui-proof/upgrade-044-certificate.txt
+          bash .github/scripts/verify-apk-certificate.sh app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk ui-proof/instrumentation-certificate.txt
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: env.RELEASE_045 != '1'
+        env:
+          PREFERANS_PERMANENT_SIGNING: ${{ env.SIGNED_BUILD == 'true' && '1' || '0' }}
           PREFERANS_KEYSTORE: ${{ runner.temp }}/preferans-release.p12
-          ANDROID_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/integration/consolidated-rc1' && github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-          ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/integration/consolidated-rc1' && github.event_name == 'push' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
         with:
           api-level: 35
           arch: x86_64
@@ -115,6 +194,19 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash .github/scripts/android-ui-tests.sh
+      - name: Remove temporary signing key before release instrumentation
+        if: env.RELEASE_045 == '1'
+        run: rm -f "$RUNNER_TEMP/preferans-release.p12"
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: env.RELEASE_045 == '1'
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/scripts/android-045-emulator.sh
       - name: Remove temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/preferans-release.p12"
@@ -122,13 +214,17 @@ jobs:
         if: always()
         with:
           name: android-ui-test-results
+          retention-days: 7
+          if-no-files-found: ignore
           path: |
             test-evidence/
             ui-proof/
+            !ui-proof/upgrade-baseline/
+            !ui-proof/upgrade-044/
             endgame-validation.txt
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1' && 'preferans-lab-permanent-signed-experimental-apk' || 'preferans-lab-debug-apk' }}
+          name: ${{ env.RELEASE_045 == '1' && 'Preferans-Lab-0.4.5-signed-APK' || (env.SIGNED_BUILD == 'true' && 'preferans-lab-permanent-signed-experimental-apk' || 'preferans-lab-debug-apk') }}
           path: verified-apk/
           if-no-files-found: error
