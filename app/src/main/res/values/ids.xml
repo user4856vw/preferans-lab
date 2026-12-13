@@ -12,4 +12,5 @@
     <item type="id" name="settings_open_misere"/>
     <item type="id" name="settings_reveal_profile"/>
     <item type="id" name="settings_reveal_unplayed"/>
+    <item type="id" name="portable_filename"/>
 </resources>

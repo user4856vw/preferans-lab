@@ -235,7 +235,7 @@ public final class DealArchiveActivity extends Activity {
         EditText name = new EditText(this);
         name.setSingleLine();
         name.setContentDescription(tr("file_name", "Имя файла"));
-        name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(84)});
+        name.setId(R.id.portable_filename);
         // Archive titles are not filesystem names. Leave the suggested name editable.
         name.setText(title == null ? "Preferans Lab" : title.replace('/', '−').replace('\\', '−'));
         name.selectAll();
@@ -247,8 +247,12 @@ public final class DealArchiveActivity extends Activity {
         Consumer<Uri> next = target -> {
             try {
                 pendingName = PortableStorage.filename(name.getText().toString());
+            } catch (PortableStorage.FilenameTooLong tooLong) {
+                name.setError(String.format(tr("file_name_too_long", "Укоротите имя. Лимит с расширением .json — %d."),
+                        PortableStorage.MAX_FILENAME_LENGTH));
+                return;
             } catch (IOException invalid) {
-                name.setError(tr("invalid_file_name", "Укажите имя файла без разделителей пути."));
+                name.setError(tr("invalid_file_name", "Укажите имя без разделителей пути и служебных символов. Не начинайте имя с точки."));
                 return;
             }
             pendingFile = bytes;
@@ -312,7 +316,9 @@ public final class DealArchiveActivity extends Activity {
             if (failure instanceof SecurityException) storage.forget(directory);
             String reason = failure instanceof PortableStorage.NameConflict ?
                     tr("file_exists", "Файл с таким именем уже существует. Выберите другое имя.") :
-                    tr("export_location_failed", "Запись недоступна. Выберите другую папку с доступом на запись.");
+                    failure instanceof PortableStorage.UnconfirmedPublication ?
+                        tr("export_unconfirmed", "Не удалось подтвердить публикацию. Проверьте содержимое папки перед повтором.") :
+                        tr("export_location_failed", "Запись недоступна. Выберите другую папку с доступом на запись.");
             new AlertDialog.Builder(this).setMessage(reason).setNegativeButton(tr("cancel", "Отмена"), null)
                     .setPositiveButton(tr("retry_export_location", "Выбрать имя и папку"), (d, w) -> showFilename(file, name)).show();
         });
