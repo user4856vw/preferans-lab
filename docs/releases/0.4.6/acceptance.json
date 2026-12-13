@@ -1,0 +1,438 @@
+{
+  "schema_version": 1,
+  "starting_commit": "c4914adc129b7557c0fe7560dffd2a5c4e7ae522",
+  "starting_tree": "56ce5536b3efd867e6ff5f9242695479e6f55bd8",
+  "specification": "docs/releases/0.4.6-engineering-specification.md",
+  "tracking_issue": "https://github.com/user4856vw/preferans-lab/issues/4",
+  "implementation_branch": "engineering/0.4.6-implementation",
+  "statuses": [
+    "pending",
+    "implemented",
+    "tested",
+    "independently_accepted",
+    "failed",
+    "blocked"
+  ],
+  "stages": {
+    "I": {
+      "independent_acceptance": "pending",
+      "accepted_commit": null,
+      "evidence": null
+    },
+    "II": {
+      "independent_acceptance": "pending",
+      "accepted_commit": null,
+      "evidence": null
+    },
+    "III": {
+      "independent_acceptance": "pending",
+      "accepted_commit": null,
+      "evidence": null
+    },
+    "IV": {
+      "independent_acceptance": "pending",
+      "accepted_commit": null,
+      "evidence": null
+    }
+  },
+  "work_packages": {
+    "WP0": {
+      "stage": "I",
+      "title": "Baseline inventory and qualification",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "BASE-ANCESTRY": {
+          "description": "Verify the pinned specification, delivered 0.4.5 source and evidence ancestry.",
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "evidence": [
+            "stage-i/BASELINE.md"
+          ]
+        },
+        "BASE-INVENTORY": {
+          "description": "Seal the tracked source, regression and literature inventories.",
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "evidence": [
+            "stage-i/BASELINE.md"
+          ]
+        },
+        "BASE-REPLAY": {
+          "description": "Repeat and preserve the local baseline execution, including the inherited guards.",
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "evidence": [
+            "stage-i/BASELINE.md"
+          ]
+        },
+        "BASE-GATES": {
+          "description": "Identify unresolved baseline defects, environments and independent gates.",
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "evidence": [
+            "stage-i/BASELINE.md"
+          ]
+        }
+      }
+    },
+    "WP1": {
+      "stage": "I",
+      "title": "Persistence, fair play and usability",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "UX-001": {
+          "description": "Expose archive save and load with exact private and portable storage locations.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-002": {
+          "description": "Select authorized directories and filenames via SAF with cancellation, collisions and revoked permissions handled.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-003": {
+          "description": "Validate bounded versioned portable files, recover writes, round-trip deal and variation data, and isolate the competitive checkpoint.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-004": {
+          "description": "Open archive replay in the graphical training table, with immutable origin and separate variations.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-005": {
+          "description": "Expose the shared persistent settings editor from Home and the table.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-006": {
+          "description": "Save and cancel safely with and without a live session. Apply presentation settings immediately and defer visibility changes.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-007": {
+          "description": "Keep manual resume, one autonomous action, continuous Auto, stop and replay as separate controls.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "UX-008": {
+          "description": "Preserve the unwhisted-deal reveal default and new-deal behavior, saved preferences and sessions.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "G-AUTO-SPEED": {
+          "description": "Keep bounded custom timing, trick pauses and fair recommendation display without changing decisions or leaving stale work.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "ISSUE-3-1": {
+          "description": "Save Home settings on a fresh install and start a game with them.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "ISSUE-3-2": {
+          "description": "Share settings across both entry points and process restart with an existing session.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "ISSUE-3-3": {
+          "description": "Cancel from both entry points without modifying preferences or gameplay.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "ISSUE-3-4": {
+          "description": "Check enabled and disabled disclosure on a following unwhisted deal with unchanged score.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "ISSUE-3-5": {
+          "description": "Check active-deal deferral and responsive settings in both orientations.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "ISSUE-3-6": {
+          "description": "Verify signed in-place upgrade of preferences and genuine saved sessions.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP2": {
+      "stage": "II",
+      "title": "Unified graphical training table",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "TRAIN-SOURCE": {
+          "description": "Present random, saved, edited, literature and experiment positions in one table.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "TRAIN-SETUP": {
+          "description": "Support legal source, visibility, start, perspective and contract combinations with incompatibility explanations.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "TRAIN-IDENTITY": {
+          "description": "Hide fresh blind seeds, distinguish generated and reconstructed positions, and preserve hindsight and original information sets.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "TRAIN-NAVIGATION": {
+          "description": "Share import, export, resume, replay, solver, rotation and accessibility behavior across positions.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP3": {
+      "stage": "II",
+      "title": "Editor, branches and analysis",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "EDITOR-LEGALITY": {
+          "description": "Validate full deals and legal intermediate positions for one to ten cards per hand.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "EDITOR-BRANCHES": {
+          "description": "Preserve the original and immutable parents while saving navigable alternatives.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "EDITOR-INFORMATION": {
+          "description": "Project actor-local and hindsight information independently of the actual concealed world.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "EDITOR-ANALYSIS": {
+          "description": "Evaluate every legal action with appropriate solver, denominator, uncertainty, time bounds and cancellation.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP4": {
+      "stage": "II",
+      "title": "Legacy parity and corpus",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "G-LEGACY-PARITY": {
+          "description": "Trace every legacy control, statistics source, native/JNI entry and recorded result to the intended destination with side-by-side equivalence.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "LITERATURE-CORPUS": {
+          "description": "Reconcile validated fixture identifiers, provenance, source inputs and expected results across branches.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "GLOSSARY-COLLECTIONS": {
+          "description": "Open educational examples and user collections through the same graphical table with provenance intact.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP5": {
+      "stage": "III",
+      "title": "Policy registry and protocol",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "POLICY-IDENTITY": {
+          "description": "Use versioned selectable Voting and Expected tricks policies with independent opponent configuration and legacy parity.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "POLICY-FAIRNESS": {
+          "description": "Use legal common samples and deterministic tie handling with isolated deal, scheduling and decision random streams.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP6": {
+      "stage": "III",
+      "title": "Paired experiments",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "G-PAIRED-EXPERIMENT": {
+          "description": "Run A and B against fixed opponents on paired deals and balanced seats with bounded configurable GUI execution.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "PAIR-METRICS": {
+          "description": "Report signed utility, comparisons, deal-cluster uncertainty, provenance, failures and limitations.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "PAIR-ARCHIVE": {
+          "description": "Export, retain and inspect exact paired replays and divergences with cancellation and legacy parity.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP7": {
+      "stage": "III",
+      "title": "Sampling budget",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "G-SAMPLING-BUDGET": {
+          "description": "Enumerate or sample distinct ranks up to K uniformly and share the worlds across moves.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "SAMPLING-COMPATIBILITY": {
+          "description": "Keep the versioned legacy with-replacement runs and validate ranks, totals, performance and cancellation.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP8": {
+      "stage": "IV",
+      "title": "Automatic experiments and archive",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "BATCH-EXECUTION": {
+          "description": "Run bounded configurable experiments with resource protection, pauses, resume and stop.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "BATCH-PERSISTENCE": {
+          "description": "Keep atomic manifests, exact action histories, actor-local evidence and partial outcomes without competitive contamination.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "BATCH-ARCHIVE": {
+          "description": "Browse, filter, export and replay stored completed deals without recomputation.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP9": {
+      "stage": "IV",
+      "title": "Deal triage",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "G-DEAL-TRIAGE": {
+          "description": "Retain categorized predecision diagnostics, transparent ranking, bounded deeper re-analysis and engine errors.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "TRIAGE-INTERPRETATION": {
+          "description": "Make model uncertainty, signed regret, disagreement, grouping and unavailable evidence visible without spurious conclusions.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "TRIAGE-REPLAY": {
+          "description": "Open exact decisions, original replay and alternatives, and promote only independently validated regressions.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP10": {
+      "stage": "IV",
+      "title": "Presentation, statistics and migration",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "DESIGN-ACCESSIBILITY": {
+          "description": "Use shared localized styling appropriate to orientation, form factor and large font.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "STATS-EXPORT": {
+          "description": "Unify user and historical statistics with independent experiment records and versioned export.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "DATA-MIGRATION": {
+          "description": "Migrate stored records atomically and idempotently and prove data and replay parity.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "WP11": {
+      "stage": "IV",
+      "title": "Independent acceptance and release",
+      "status": "pending",
+      "independent_acceptance": "pending",
+      "requirements": {
+        "P0-RELEASE": {
+          "description": "Retain package ID, signer, ABIs and API range, and deliver version 0.4.6 with higher versionCode after authorized exact-byte upgrade verification.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "RELEASE-MIGRATION": {
+          "description": "Verify signed 0.4.5 in-place upgrades for genuine positions and all persistent data, including exactly-once settlement.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        },
+        "RELEASE-ACCEPTANCE": {
+          "description": "Complete independent acceptance, unchanged REL/FI and migration gates, external supervision, and explicit release authorization.",
+          "status": "pending",
+          "independent_acceptance": "pending",
+          "evidence": []
+        }
+      }
+    }
+  }
+}
