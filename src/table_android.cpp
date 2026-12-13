@@ -1,6 +1,7 @@
 #include "table_game.hpp"
 #include "deal_review.hpp"
 #include "training.hpp"
+#include "competitive.hpp"
 #include <jni.h>
 #include <sstream>
 using namespace pref;
@@ -57,4 +58,64 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_trainin
 
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_openTrainingState(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jint mode,jlong discarded,jintArray path,jint samples,jint action){
     return state_impl(env,seed,analysis,leader,mode,discarded,path,samples,false,action,false,true);
+}
+
+// Explicit archived distributions are accepted only by the training viewer.
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_DealArchive_replay(
+    JNIEnv* env,jclass,jlongArray hands,jintArray two,jint leader,jint declarer,
+    jint mode,jint profile,jintArray history){
+    try{
+        if(!hands||env->GetArrayLength(hands)!=3||!two||env->GetArrayLength(two)!=2||
+           !history||env->GetArrayLength(history)>30||leader<0||leader>=3||
+           profile<0||profile>2||mode< -1||mode>5||
+           (mode<0?declarer!=-1:(declarer<0||declarer>=3)))
+            throw std::invalid_argument("invalid archived position");
+        std::array<jlong,3> raw{};
+        std::array<jint,2> talon{};
+        env->GetLongArrayRegion(hands,0,3,raw.data());
+        env->GetIntArrayRegion(two,0,2,talon.data());
+        if(talon[0]<0||talon[0]>=32||talon[1]<0||talon[1]>=32||talon[0]==talon[1])
+            throw std::invalid_argument("invalid archived talon");
+        TableDeal d;d.leader=leader;d.talon=bit(talon[0])|bit(talon[1]);
+        d.own_order.resize(10);
+        d.own_order.insert(d.own_order.end(),talon.begin(),talon.end());
+        Mask seen=0;
+        for(int i=0;i<3;++i){
+            if(raw[i]<0||std::uint64_t(raw[i])>~Mask{0})throw std::invalid_argument("invalid archived hand");
+            d.hands[i]=Mask(raw[i]);
+            if(std::popcount(d.hands[i])!=10||(seen&d.hands[i]))throw std::invalid_argument("invalid archived deck");
+            seen|=d.hands[i];
+        }
+        std::vector<jint> moves(env->GetArrayLength(history));
+        if(!moves.empty())env->GetIntArrayRegion(history,0,moves.size(),moves.data());
+        Position p;
+        std::array<int,3> tricks{};
+        std::vector<int> actors;
+        Mask available=0;
+        if(mode<0){
+            if(seen&d.talon)throw std::invalid_argument("invalid archived raspas deck");
+            auto r=competitive::raspas(d,static_cast<competitive::Convention>(profile));
+            for(int card:moves){actors.push_back(r.p.next());competitive::play_raspas(r,card);}
+            p=r.p;tricks=r.tricks;available=competitive::legal_raspas(r);
+        }else{
+            p.hand=d.hands;p.leader=leader;p.declarer=declarer;
+            p.trump=std::min(mode,no_trump);p.misere=mode==5;validate(p);
+            for(int card:moves){
+                if(card<0||card>=32)throw std::invalid_argument("invalid archived card");
+                actors.push_back(p.next());bool completes=p.table.size()==2;
+                p=play(p,card).first;
+                if(completes)++tricks[p.leader];
+            }
+            available=legal(p);
+        }
+        std::ostringstream out;
+        out<<"{\"next\":"<<p.next()<<",\"legal\":"<<available<<",\"hands\":["
+           <<p.hand[0]<<','<<p.hand[1]<<','<<p.hand[2]<<"],\"tricks\":["
+           <<tricks[0]<<','<<tricks[1]<<','<<tricks[2]<<"],\"table\":";
+        arr(out,p.table);out<<",\"actors\":";arr(out,actors);out<<'}';
+        return env->NewStringUTF(out.str().c_str());
+    }catch(const std::exception& e){
+        if(auto cls=env->FindClass("java/lang/IllegalArgumentException"))env->ThrowNew(cls,e.what());
+        return nullptr;
+    }
 }

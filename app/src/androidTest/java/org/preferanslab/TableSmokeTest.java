@@ -177,7 +177,7 @@ public class TableSmokeTest {
             for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))if(a instanceof HomeActivity)home=(HomeActivity)a;
             assertNotNull("No resumed home",home);
             List<Button> buttons=new ArrayList<>();collectButtons(home.getWindow().getDecorView(),buttons);
-            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Статистика","Лаборатория","Настройки"));
+            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Архив раздач","Статистика","Лаборатория","Настройки"));
             Set<String> actual=new HashSet<>();for(Button b:buttons)actual.add(b.getText().toString());
             assertEquals("All menu actions",expected,actual);assertEquals(expected.size(),buttons.size());
             for(Button b:buttons)assertTextFits(b);

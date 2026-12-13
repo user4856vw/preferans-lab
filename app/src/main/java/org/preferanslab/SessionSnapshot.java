@@ -98,7 +98,9 @@ final class SessionSnapshot {
             Set<String> reduced = new HashSet<>(early);
             reduced.remove("adviceLog");
             reduced.remove("initialMountain");
-            expect(actual.equals(names(V1)) || actual.equals(names(BASE))
+            // The 0.4.5 development branch briefly wrote the full schema plus a pause bit as v1.
+            boolean developmentPause = actual.equals(names(V2));
+            expect(developmentPause || actual.equals(names(V1)) || actual.equals(names(BASE))
                 || actual.equals(early) || actual.equals(reduced), "invalid version 1 session fields");
             if (!j.has("modernBotPolicy")) j.put("modernBotPolicy", false);
             if (!j.has("profile")) j.put("profile", 0);
@@ -107,8 +109,8 @@ final class SessionSnapshot {
             if (!j.has("revealUnplayed")) j.put("revealUnplayed", false);
             if (!j.has("adviceLog")) j.put("adviceLog", new JSONArray());
             if (!j.has("adviceLogTruncated")) j.put("adviceLogTruncated", false);
-            // v1 has no pause bit. Any unfinished deal with auto history is recovered paused.
-            j.put("paused", bool(j, "autoUsed") && !bool(j, "recorded"));
+            // Signed v1 predecessors have no pause bit. They recover auto history paused.
+            if (!developmentPause) j.put("paused", bool(j, "autoUsed") && !bool(j, "recorded"));
             j.put("version", VERSION);
         }
         expect(keys(j).equals(names(V2)), "invalid version 2 session fields");

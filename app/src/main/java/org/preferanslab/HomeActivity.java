@@ -53,6 +53,7 @@ public final class HomeActivity extends Activity {
         TextView sub=new TextView(this);sub.setText(tr("app_subtitle","Розыгрыш · Анализ · Тренировка"));sub.setTextColor(0xffb6c4d2);sub.setTextSize(15);l.addView(sub);
         add(l,tr("play_table","Игровой стол"),()->new AlertDialog.Builder(this).setTitle(tr("choose_profile","Конвенция")).setItems(new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")},(d,i)->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true).putExtra("profile",i))).show());
         add(l,tr("practice_table","Учебный стол"),this::practiceMenu);
+        add(l,tr("archive","Архив раздач"),()->startActivity(new Intent(this,DealArchiveActivity.class)));
         add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
         add(l,tr("laboratory","Лаборатория"),this::laboratory);
         add(l,tr("settings","Настройки"),()->new AlertDialog.Builder(this).setTitle(tr("settings","Настройки"))

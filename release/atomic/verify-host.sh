@@ -37,10 +37,14 @@ import re
 import sys
 out = Path(sys.argv[1])
 groups = {
-  "robolectric": [Path("tests/host-verification/LocalTableVerification.java")],
   "jvm": sorted(Path("app/src/test/java").rglob("*Test.java")),
 }
-tests={}
+robo = (out / "robolectric.log").read_text()
+cases = [name.removeprefix("org.preferanslab.") for name in re.findall(
+    r"^HOST_TEST ([\w.]+#\w+)$", robo, re.M)]
+match = re.search(r"OK \((\d+) tests?\)", robo)
+assert match and len(cases) == len(set(cases)) == int(match[1]) and cases
+tests={"robolectric": cases}
 for label, files in groups.items():
     tests[label] = [f"{file.stem}#{name}" for file in files for name in
                     re.findall(r"@Test\s+public\s+void\s+(\w+)", file.read_text())]

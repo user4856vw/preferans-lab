@@ -1,4 +1,5 @@
 package org.preferanslab;
+import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -26,5 +27,59 @@ public class ArchiveBoundaryVerification extends LocalTableVerification {
         t=open(true,false);
         assertTrue(t.sessionReady);assertTrue(t.paused);assertFalse(t.auto);
         assertEquals(1,t.phase());
+    }
+
+    @Test public void completedArchiveAndSharedReplayAreIsolatedAcrossRestart() throws Exception {
+        reset();TableActivity t=open(true,false);
+        prefs(TableActivity.COMPLETED_ARCHIVE).edit().clear().commit();
+        t.paused=true;t.leader=0;t.auction.clear();
+        t.auction.addAll(java.util.Arrays.asList(-1,-1,-1));t.load();
+        while(!t.done())t.append(t.read(2).getInt("recommendation"));
+        assertTrue(t.finishedRecorded);assertEquals(30,t.path.size());
+        String pool=prefs(TableActivity.SESSION).getString("state",null);
+        java.util.Map<String,?> stats=prefs("competitive_rounds_v1").getAll();
+        assertFalse(stats.isEmpty());
+        t.saveCompletedDeal();
+        DealArchive archive=new DealArchive(t);
+        DealArchive.Entry entry=archive.list().get(0);
+        JSONObject share=DealExport.fixture(t);
+        String imported=archive.importCompleted(share);
+        archive.rename(entry.id,"Архивная раздача");
+        close();
+        t=open(true,false);
+        archive=new DealArchive(t);
+        assertEquals("Архивная раздача",archive.read(entry.id).title);
+        assertEquals(2,archive.list().size());
+        for(String id:new String[]{entry.id,imported}){
+            DealArchive.Replay replay=DealArchive.Replay.fromEntry(archive.read(id));
+            assertEquals(30,replay.recorded.length);
+            assertEquals(0,replay.terminal.getLong("legal"));
+            assertEquals(t.model.getJSONArray("tricks").toString(), replay.terminal.getJSONArray("tricks").toString());
+            JSONObject initial=replay.at(new int[0]);
+            int card=Long.numberOfTrailingZeros(initial.getLong("legal"));
+            assertTrue(card<32);
+            assertNotEquals(initial.getString("hands"), replay.at(new int[]{card}).getString("hands"));
+            assertEquals(initial.toString(),replay.at(new int[0]).toString());
+            try{replay.at(new int[]{card,card});fail("duplicate card accepted in training");}
+            catch(IllegalArgumentException expected){}
+        }
+        JSONObject partial=new JSONObject(share.toString());
+        partial.getJSONArray("play").remove(29);
+        try{archive.importCompleted(partial);fail("unfinished share accepted");}
+        catch(org.json.JSONException expected){}
+        archive.delete(entry.id);
+        assertEquals(1,new DealArchive(t).list().size());
+        assertEquals(pool,prefs(TableActivity.SESSION).getString("state",null));
+        assertEquals(stats,prefs("competitive_rounds_v1").getAll());
+    }
+
+    @Test public void approvedTerminationClearsOnlyTheCurrentSession() {
+        reset();TableActivity t=open(true,false);pickup(t);
+        t.endPool();
+        assertTrue(t.isFinishing());
+        assertFalse(prefs(TableActivity.SESSION).contains("state"));
+        close();
+        t=open(true,false);
+        assertTrue(t.sessionReady);assertTrue(t.auction.isEmpty());assertEquals(1,t.dealNumber);
     }
 }

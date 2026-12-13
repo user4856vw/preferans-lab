@@ -37,7 +37,11 @@ assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("ap
 assert len(previous) == 27 and len(plan) == len(previous) + 5
 groups = json.loads((out / "test-inventory.json").read_text())
 host = sorted(test for group in groups.values() for test in group)
-assert len(host) == 26 and any("pausedAutoRestore" in test for test in host)
+old_host = json.loads((Path("release/atomic/migration/evidence/migration-local/test-inventory.json")).read_text())
+assert len({test for group in old_host.values() for test in group}) == 26
+assert {test for group in old_host.values() for test in group} <= set(host)
+for suite in ("ArchiveBoundaryVerification", "AutoAcknowledgementVerification"):
+    assert any(test.startswith(suite + "#") for test in host), f"Registered host suite failed to run: {suite}"
 def names(log):
     return re.findall(r"^(test_\w+)\s+\([^)]+\) \.\.\. ok$", (out / log).read_text(), re.M)
 checks = {"migration-comparator": names("comparator.log"), "migration-host": host,
