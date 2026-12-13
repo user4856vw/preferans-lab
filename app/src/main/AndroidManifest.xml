@@ -7,7 +7,7 @@
         <activity android:name=".TrainingActivity" android:exported="false" android:configChanges="orientation|screenSize" />
 
         <activity android:name=".TableActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
-        <activity android:name=".DealArchiveActivity" android:exported="false" />
+        <activity android:name=".DealArchiveActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity android:name=".AboutActivity" android:exported="false" />
         <activity android:name=".EngineDiagnosticsActivity" android:exported="false" />
         <activity android:name=".WordsActivity" android:exported="false" />

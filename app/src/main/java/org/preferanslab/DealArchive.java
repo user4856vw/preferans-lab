@@ -28,6 +28,8 @@ final class DealArchive {
     static final class Entry {
         final String id, title, contract;
         final JSONObject data;
+        final int[] variation;
+        final int number;
 
         Entry(String id, JSONObject data) throws JSONException {
             if (integer(data, "archiveVersion") != 1 || !flag(data, "completed"))
@@ -38,10 +40,12 @@ final class DealArchive {
             JSONObject fixture = data.optJSONObject("fixture");
             if ((table == null) == (fixture == null) || (table != null && !flag(table, "recorded")))
                 throw new JSONException("archive entry has no completed deal");
-            int number = integer(table != null ? table : fixture, table != null ? "number" : "dealNumber");
+            number = integer(table != null ? table : fixture, table != null ? "number" : "dealNumber");
             if (number < 1) throw new JSONException("invalid deal number");
             title = data.optString("title", "Раздача " + number);
             contract = data.optString("contract", fixture == null ? "" : fixture.optString("contract"));
+            variation = data.has("variation") ? integers(data.getJSONArray("variation"), 30) : null;
+            if (variation != null && fixture == null) throw new JSONException("variation requires a portable original");
         }
     }
 
@@ -76,9 +80,14 @@ final class DealArchive {
     }
 
     String importCompleted(JSONObject shared) throws JSONException {
-        Replay.fromShared(shared);
-        return write(UUID.randomUUID().toString(), new JSONObject().put("archiveVersion", 1)
-                .put("completed", true).put("fixture", shared).put("savedAt", System.currentTimeMillis()));
+        return importPortable(PortableDeal.completed(shared));
+    }
+
+    String importPortable(PortableDeal file) throws JSONException {
+        JSONObject entry = new JSONObject().put("archiveVersion", 1).put("completed", true)
+                .put("fixture", file.fixture).put("title", file.title).put("savedAt", System.currentTimeMillis());
+        if (file.variation != null) entry.put("variation", new JSONArray(file.variation));
+        return write(UUID.randomUUID().toString(), entry);
     }
 
     void rename(String id, String title) throws JSONException {
@@ -104,7 +113,7 @@ final class DealArchive {
         return (Boolean) value;
     }
 
-    private static int integer(JSONObject data, String field) throws JSONException {
+    static int integer(JSONObject data, String field) throws JSONException {
         return Math.toIntExact(integral(data.get(field)));
     }
 
@@ -114,7 +123,7 @@ final class DealArchive {
         return ((Number) value).longValue();
     }
 
-    private static int[] integers(JSONArray array, int max) throws JSONException {
+    static int[] integers(JSONArray array, int max) throws JSONException {
         if (array.length() > max) throw new JSONException("archive list exceeds limit");
         int[] values = new int[array.length()];
         for (int i = 0; i < values.length; i++) values[i] = Math.toIntExact(integral(array.get(i)));
@@ -146,6 +155,7 @@ final class DealArchive {
         final int first, declarer, mode, profile;
         final long discard;
         final boolean unplayed;
+        final JSONObject distribution;
         final JSONObject terminal;
 
         Replay(JSONObject distribution, int first, int declarer, int mode, int profile, int[] recorded)
@@ -155,6 +165,7 @@ final class DealArchive {
             this.mode = mode;
             this.profile = profile;
             this.recorded = recorded;
+            this.distribution = distribution;
             unplayed = flag(distribution, "unplayed");
             if (mode < -1 || mode > 5 || first < 0 || first > 2 || profile < 0 || profile > 2 ||
                     (mode == -1 ? declarer != -1 : declarer < 0 || declarer > 2) ||
@@ -181,7 +192,11 @@ final class DealArchive {
         }
 
         JSONObject at(int[] path) throws JSONException {
-            return new JSONObject(replay(playing, talon, first, declarer, mode, profile, path));
+            return at(path, false);
+        }
+
+        JSONObject at(int[] path, boolean advise) throws JSONException {
+            return new JSONObject(replay(playing, talon, first, declarer, mode, profile, discard, path, advise));
         }
 
         static Replay fromShared(JSONObject shared) throws JSONException {
@@ -251,6 +266,54 @@ final class DealArchive {
         }
     }
 
+    // Historical archives store a private snapshot. Project only the closed
+    // result and permitted revealed distribution, never serialize that snapshot.
+    static JSONObject portableFixture(Entry entry) throws JSONException {
+        JSONObject stored = entry.data.optJSONObject("fixture");
+        if (stored == null) stored = entry.data.optJSONObject("portable");
+        if (stored != null) return stored;
+        Replay replay = Replay.fromEntry(entry);
+        if (replay == null) throw new JSONException("this deal was saved without disclosure");
+        JSONObject snapshot = entry.data.getJSONObject("snapshot");
+        boolean withAuction = flag(entry.data, "withAuction");
+        JSONObject fixture = new JSONObject().put("schema", DealExport.SCHEMA)
+                .put("sourceRevision", entry.data.optString("sourceRevision")).put("dealNumber", integer(snapshot, "number"))
+                .put("profileId", replay.profile).put("contract", entry.contract).put("competitive", flag(entry.data, "competitiveOrigin"))
+                .put("revealUnplayed", snapshot.optBoolean("revealUnplayed")).put("unplayed", replay.unplayed)
+                .put("firstHand", replay.first).put("secondHand", (replay.first + 1) % 3).put("thirdHand", (replay.first + 2) % 3)
+                .put("declarer", replay.declarer).put("trumpMode", replay.mode).put("level", integer(entry.data, "level"))
+                .put("raspas", replay.mode == -1).put("auctionMode", withAuction)
+                .put("originalHands", replay.distribution.getJSONArray("original")).put("playingHands", replay.distribution.getJSONArray("after"))
+                .put("discard", replay.discard).put("talon", replay.distribution.getLong("talon")).put("talonOrder", new JSONArray(replay.talon))
+                .put("raspasStreak", snapshot.getInt("streak")).put("initialMountain", snapshot.getJSONArray("initialMountain"))
+                .put("openMisere", flag(snapshot, "open")).put("fullOpenTraining", flag(entry.data, "fullOpen"))
+                .put("usedHint", flag(snapshot, "hint")).put("usedAuto", flag(snapshot, "autoUsed"))
+                .put("tricks", replay.terminal.getJSONArray("tricks"));
+        if (withAuction) fixture.put("opponentContractPolicy", TableActivity.snapshotPolicy(snapshot)
+                ? "pickup-risk-first-v1" : "legacy-auction-floor-v1");
+        JSONObject round = snapshot.getJSONArray("rounds").optJSONObject(integer(snapshot, "number") - 1);
+        // Earlier training entries have no competitive settlement. Only copy
+        // terminal public values from a competitive record, never its seed ID.
+        if (round != null) fixture.put("settlement", round.getJSONObject("settlement"))
+                .put("finalBid", round.optInt("bid", -1)).put("whistMask", round.optInt("whistMask"));
+        JSONArray auction = new JSONArray(), defence = new JSONArray(), play = new JSONArray();
+        int actor = replay.first, passed = 0;
+        for (int bid : integers(snapshot.getJSONArray("auction"), 60)) {
+            auction.put(new JSONObject().put("seat", actor).put("bid", bid));
+            if (bid < 0) passed |= 1 << actor;
+            if (passed != 7) do { actor = (actor + 1) % 3; } while ((passed & (1 << actor)) != 0);
+        }
+        int[] whists = integers(snapshot.getJSONArray("defence"), 2);
+        for (int i = 0; i < whists.length; i++) defence.put(new JSONObject()
+                .put("seat", (replay.declarer + 1 + i) % 3).put("whist", whists[i] == 1));
+        JSONArray actors = replay.terminal.getJSONArray("actors");
+        for (int i = 0; i < replay.recorded.length; i++) play.put(new JSONObject().put("card", replay.recorded[i])
+                .put("seat", actors.getInt(i)).put("trick", i / 3 + 1).put("position", i % 3));
+        return fixture.put("auction", auction).put("defence", defence).put("play", play)
+                .put("recommendations", snapshot.optJSONArray("adviceLog"))
+                .put("recommendationsTruncated", snapshot.optBoolean("adviceLogTruncated"));
+    }
+
     private static native String replay(long[] hands, int[] talon, int leader, int declarer, int mode,
-                                        int profile, int[] history);
+                                        int profile, long discard, int[] history, boolean advise);
 }

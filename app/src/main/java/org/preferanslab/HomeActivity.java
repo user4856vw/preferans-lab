@@ -9,6 +9,7 @@ import android.view.Gravity;
 import android.widget.*;
 public final class HomeActivity extends Activity {
     static final String PREVIEW_NOTE=BuildConfig.VERSION_NAME+" · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке.";
+    private AlertDialog settingsDialog;
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     String tr(String k,String d){return getSharedPreferences("words",0).getString(k,d);}
     void add(LinearLayout l,String text,Runnable action){
@@ -40,6 +41,15 @@ public final class HomeActivity extends Activity {
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==1&&result==RESULT_OK)recreate();}
+    void settings(){
+        if(settingsDialog!=null&&settingsDialog.isShowing())return;
+        settingsDialog=TableSettingsDialog.show(this,0,()->{});
+        settingsDialog.setOnDismissListener(d->settingsDialog=null);
+    }
+    @Override protected void onDestroy(){
+        if(settingsDialog!=null)settingsDialog.dismiss();
+        super.onDestroy();
+    }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(0xff111e30);
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(24),dp(32),dp(24),dp(24));l.setGravity(Gravity.CENTER_HORIZONTAL);sc.addView(l);setContentView(sc);
@@ -56,11 +66,8 @@ public final class HomeActivity extends Activity {
         add(l,tr("archive","Архив раздач"),()->startActivity(new Intent(this,DealArchiveActivity.class)));
         add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
         add(l,tr("laboratory","Лаборатория"),this::laboratory);
-        add(l,tr("settings","Настройки"),()->new AlertDialog.Builder(this).setTitle(tr("settings","Настройки"))
-            .setItems(new String[]{tr("words","Язык и термины"),tr("about","О программе")},(d,i)->{
-                if(i==0)startActivityForResult(new Intent(this,WordsActivity.class),1);
-                else startActivity(new Intent(this,AboutActivity.class));
-            }).setNegativeButton(tr("cancel","Отмена"),null).show());
+        add(l,tr("settings","Настройки"),this::settings);
+        add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
         TextView note=new TextView(this);note.setText(tr("preview_note",PREVIEW_NOTE));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
     }
 }

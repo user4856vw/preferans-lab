@@ -53,19 +53,18 @@ public final class TableActivity extends Activity {
         return profileState(seed,analysis,leader,auction,discarded,declared,defence,path,samples,open,action,0,0,new int[3]);
     }
     int profile=0,streak=0,trickDelay=850,autoSpeed=1,customAutoDelay=0;
-    static final int MIN_AUTO_DELAY=500, MAX_AUTO_DELAY=10000;
-    static final int[] AUTO_STEP_MS={500,550,600},AUTO_TRICK_MS={500,850,1200};
-    int autoStepDelay(){return customAutoDelay==0?AUTO_STEP_MS[autoSpeed]:customAutoDelay;}
-    int autoTrickDelay(){return customAutoDelay==0?AUTO_TRICK_MS[autoSpeed]:customAutoDelay;}
-    void readAutoTiming(SharedPreferences prefs){
-        autoSpeed=Math.max(0,Math.min(AUTO_STEP_MS.length-1,prefs.getInt("auto_speed",1)));
-        int delay=prefs.getInt("auto_delay_ms",0);
-        customAutoDelay=delay>=MIN_AUTO_DELAY&&delay<=MAX_AUTO_DELAY?delay:0;
-    }
+    int autoStepDelay(){return customAutoDelay==0?TableSettings.AUTO_STEP_MS[autoSpeed]:customAutoDelay;}
+    int autoTrickDelay(){return customAutoDelay==0?TableSettings.AUTO_TRICK_MS[autoSpeed]:customAutoDelay;}
     int[] initialMountain=new int[3];
     String profileName(){return new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")}[profile];}
     String sessionName(){return profile==0?SESSION:SESSION+"_"+profile;}
     static final String OPEN_TRAINING="full_open_training";
+    static final String ARCHIVE_ID="training_archive_id";
+    private String archiveId;
+    private DealArchive.Entry archiveEntry;
+    private DealArchive.Replay archiveReplay;
+    private TextView archiveLabel;
+    private Button archiveBack,archiveForward,archiveChoose;
     boolean competitive=true,practiceAuction=false,fullOpenTraining=false,practiceRaspasStart=false;
     boolean openTraining(){return !competitive&&fullOpenTraining;}
     boolean auctionMode(){return competitive||practiceAuction;}
@@ -105,7 +104,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
+    String decisionKey(){return archiveId!=null?archiveId+":"+path:seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -156,9 +155,6 @@ public final class TableActivity extends Activity {
     static final int ADVICE_OFF=0,ADVICE_ACTION=1,ADVICE_FULL=2;
     static final String AUTO_ADVICE_MODE="auto_advice_mode";
     int autoAdviceMode=ADVICE_FULL;
-    void readAutoAdvicePreference(SharedPreferences prefs){
-        autoAdviceMode=Math.max(ADVICE_OFF,Math.min(ADVICE_FULL,prefs.getInt(AUTO_ADVICE_MODE,ADVICE_FULL)));
-    }
     boolean adviceWanted(){return auto?autoAdviceMode!=ADVICE_OFF:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
     void refreshAdvice(){
         if(awaitingResume)return;
@@ -226,7 +222,7 @@ public final class TableActivity extends Activity {
         nextButton=actionButton("forward","▶",this::forward);
         nextButton.setContentDescription(tr("step_forward","Вперёд"));
         nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));
-        Button resume=actionButton("resume","▷",this::resumePlay);
+        Button resume=actionButton("resume",tr("resume","Продолжить"),this::resumePlay);
         resume.setContentDescription(tr("resume","Продолжить"));
         resume.setEnabled(!busy&&!auto&&(paused||awaitingResume)&&!done());
         if(replayActions==null){
@@ -240,7 +236,7 @@ public final class TableActivity extends Activity {
         if(!competitive||paused||awaitingResume)addAction(replayActions);
     }
     void switchMode(boolean targetCompetitive){
-        if(targetCompetitive==competitive)return;
+        if(archiveId!=null||targetCompetitive==competitive)return;
         // A mode change is a navigation operation, not a rule mutation.
         // Leave the previous activity alive, preserving its deal and variations.
         if(getIntent().getBooleanExtra("return_to_other_mode",false)){finish();return;}
@@ -249,6 +245,7 @@ public final class TableActivity extends Activity {
         }else openOtherMode(false,profile);
     }
     void openOtherMode(boolean play,int convention){
+        if(archiveId!=null)return;
         saveSession();startActivity(new Intent(this,TableActivity.class).putExtra("competitive",play).putExtra("profile",convention).putExtra("return_to_other_mode",true));
     }
     void showStats(){
@@ -276,7 +273,7 @@ public final class TableActivity extends Activity {
         catch(JSONException e){android.util.Log.e("PreferansLab","Advice audit record failed",e);}
     }
     boolean completeShareAllowed(){
-        return model!=null&&done()&&review.distribution!=null&&
+        return archiveId==null&&model!=null&&done()&&review.distribution!=null&&
             !(competitive&&model.optBoolean("unplayed")&&!revealUnplayed);
     }
     String shareText(){return shareText(false);}
@@ -326,11 +323,16 @@ public final class TableActivity extends Activity {
     }
     void sharePosition(){
         if(model==null)return;
+        if(archiveId!=null){saveArchiveLine(true);return;}
         if(!completeShareAllowed()){sendShare(SHARE_NORMAL);return;}
         new AlertDialog.Builder(this).setTitle(tr("share_deal","Поделиться раздачей"))
-            .setItems(new String[]{tr("share_normal","Запись раздачи"),tr("share_diagnostic","Диагностический отчёт")},(d,which)->{
+            .setItems(new String[]{tr("share_normal","Запись раздачи"),tr("share_diagnostic","Диагностический отчёт"),
+                tr("export_file","Сохранить в файл…")},(d,which)->{
                 if(which==0)sendShare(SHARE_NORMAL);
-                else new AlertDialog.Builder(this).setTitle(tr("share_diagnostic","Диагностический отчёт"))
+                else if(which==2){
+                    try{exportPortable(PortableDeal.completed(DealExport.fixture(this)));}
+                    catch(Exception failure){archiveSaveError();}
+                }else new AlertDialog.Builder(this).setTitle(tr("share_diagnostic","Диагностический отчёт"))
                     .setItems(new String[]{tr("share_diagnostic_text","Текст с диагностикой"),tr("share_json","JSON-файл")},(x,format)->sendShare(format==0?SHARE_DIAGNOSTIC:SHARE_JSON))
                     .setNegativeButton(tr("cancel","Отмена"),null).show();
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
@@ -341,7 +343,7 @@ public final class TableActivity extends Activity {
         if(value)schedule();else pickup.refresh();
     }
     void updateAnalysisPanel(){
-        boolean showAuto=auto&&autoAdviceMode!=ADVICE_OFF;
+        boolean showAuto=autoAdviceMode!=ADVICE_OFF&&(auto||paused&&recentAutoNotice());
         // Keep the stop control reachable while the recommendation is visible.
         side.setVisibility(pinAnalysis||showAuto?View.VISIBLE:View.GONE);
         unpinAnalysis.setVisibility(showAuto?View.INVISIBLE:View.VISIBLE);
@@ -382,6 +384,7 @@ public final class TableActivity extends Activity {
         load();
     }
     String trainingInstructions(){
+        if(archiveId!=null)return tr("archive_train_help","Это учебный повтор уже раскрытого расклада. Стрелки проходят по записанным ходам. Вариант сохраняется отдельно от оригинала и не влияет на пулю.");
         String cards=openTraining()
             ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
             :tr("training_closed_help","Закрытые карты. Чужие карты открываются по правилам контракта.");
@@ -500,18 +503,17 @@ public final class TableActivity extends Activity {
         }
     }
     LinearLayout vertical(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
-    void readCardAppearance(android.content.SharedPreferences p){
-        String o=p.getString("suits","0123");
-        if(o.matches("[0-3]{4}")&&o.chars().distinct().count()==4)
-            for(int i=0;i<4;i++)order[i]=o.charAt(i)-'0';
-        grouped=p.getBoolean("grouped",true);
-        rankMode=Math.max(0,Math.min(2,p.getInt("rankMode",p.getBoolean("ascending",false)?1:0)));
-        four=p.getBoolean("four",true);
+    private void readSettings(TableSettings settings){
+        for(int i=0;i<order.length;i++)order[i]=settings.suits.charAt(i)-'0';
+        grouped=settings.grouped;rankMode=settings.rankMode;four=settings.four;felt=settings.felt;
+        samples=settings.samples;trickDelay=settings.trickDelay;autoSpeed=settings.autoSpeed;customAutoDelay=settings.customAutoDelay;
+        autoForced=settings.autoForced;autoEquivalent=settings.autoEquivalent;autoAdviceMode=settings.adviceMode;pinAnalysis=settings.pinAnalysis;
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
-        competitive=getIntent().getBooleanExtra("competitive",true);
-        fullOpenTraining=!competitive&&getIntent().getBooleanExtra(OPEN_TRAINING,false);
+        archiveId=getIntent().getStringExtra(ARCHIVE_ID);
+        competitive=archiveId==null&&getIntent().getBooleanExtra("competitive",true);
+        fullOpenTraining=archiveId!=null||!competitive&&getIntent().getBooleanExtra(OPEN_TRAINING,false);
         profile=Math.max(0,Math.min(2,getIntent().getIntExtra("profile",0)));
         getWindow().getDecorView();
         if(Build.VERSION.SDK_INT>=30){
@@ -522,9 +524,8 @@ public final class TableActivity extends Activity {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        android.content.SharedPreferences p=getSharedPreferences("table",0);
-        readCardAppearance(p);felt=p.getInt("felt",felt);open=p.getBoolean("open",true);samples=p.getInt("samples",32);trickDelay=p.getInt("trickDelay",850);readAutoTiming(p);
-        sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));pinAnalysis=p.getBoolean("pin_analysis",false);
+        readSettings(new TableSettings(this));
+        sideWidth=Math.max(164,Math.min(236,getResources().getConfiguration().screenWidthDp/3));
         LinearLayout root=vertical();tableRoot=root;root.setBackgroundColor(NAVY);root.setPadding(dp(8),dp(8),dp(8),dp(8));setContentView(root);
         if(Build.VERSION.SDK_INT>=30){
             root.setOnApplyWindowInsetsListener((v,insets)->{
@@ -543,8 +544,17 @@ public final class TableActivity extends Activity {
                 if(competitive)showLedger();
                 else new AlertDialog.Builder(this).setTitle(tr("pool_table","Пуля · гора · висты")).setMessage(tr("practice_no_pool","Учебные раздачи не входят в игровую пулю. Переключитесь в режим игры для просмотра записи.")).setPositiveButton(tr("close","Закрыть"),null).show();
             },this::showStats,this::sharePosition,this::settings);
+        if(archiveId!=null){
+            tableHeader.play.setVisibility(View.GONE);
+            tableHeader.home.setText(tr("back_to_deal","К просмотру раздачи"));
+        }
         tableBar=tableHeader.tableBar;toolRow=tableHeader.toolRow;heading=tableHeader.heading;
         root.addView(tableHeader,new LinearLayout.LayoutParams(-1,-2));
+        if(archiveId!=null){
+            archiveLabel=label(tr("archive_hindsight","Повтор · карты уже раскрыты"),13,GOLD);
+            archiveLabel.setGravity(Gravity.CENTER);
+            root.addView(archiveLabel,new LinearLayout.LayoutParams(-1,-2));
+        }
         LinearLayout content=new LinearLayout(this);tableContent=content;root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout left=vertical();tableLeft=left;left.setPadding(dp(6),0,dp(6),0);content.addView(left,new LinearLayout.LayoutParams(0,-1,1));
         board=new Board();left.addView(board,new LinearLayout.LayoutParams(-1,0,1));
@@ -554,6 +564,7 @@ public final class TableActivity extends Activity {
         controls.addView(status,new LinearLayout.LayoutParams(0,-1,1));
         actions=new LinearLayout(this);controls.addView(actions,new LinearLayout.LayoutParams(0,-1,1.5f));
         hand=new HandStrip();left.addView(hand,new LinearLayout.LayoutParams(-1,dp(88)));
+        if(archiveId!=null)addArchiveNavigation(left);
         side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));content.addView(side,new LinearLayout.LayoutParams(dp(sideWidth),-1));
         LinearLayout panelHeader=new LinearLayout(this);panelHeader.setGravity(Gravity.CENTER_VERTICAL);side.addView(panelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
         TextView title=label(tr("kibitzer","Подсказчик"),16,GOLD);title.setTypeface(Typeface.SERIF,Typeface.BOLD);panelHeader.addView(title,new LinearLayout.LayoutParams(0,-1,1));
@@ -575,15 +586,124 @@ public final class TableActivity extends Activity {
         });
         updateAnalysisPanel();
         applyResponsiveLayout();
-        if(!competitive||!restoreSession())fresh(false);
+        if(archiveId!=null)restoreArchive(b);
+        else if(!competitive||!restoreSession())fresh(false);
     }
+
+    private void addArchiveNavigation(LinearLayout parent){
+        LinearLayout row=new LinearLayout(this);
+        archiveBack=button(tr("archive_step_back","Назад на ход"),this::rewind);
+        archiveForward=button(tr("archive_step_forward","Вперёд на ход"),this::forward);
+        archiveChoose=button(tr("choose_move","Выбрать ход"),this::chooseArchiveCard);
+        for(Button control:new Button[]{archiveBack,archiveForward,archiveChoose}){
+            control.setMinHeight(dp(44));control.setMinimumHeight(dp(44));
+            row.addView(control,new LinearLayout.LayoutParams(0,-2,1));
+        }
+        parent.addView(row,new LinearLayout.LayoutParams(-1,-2));
+    }
+
+    private void restoreArchive(Bundle state){
+        try{
+            archiveEntry=new DealArchive(this).read(archiveId);
+            archiveReplay=DealArchive.Replay.fromEntry(archiveEntry);
+            if(archiveReplay==null)throw new JSONException("archive distribution is closed");
+            profile=archiveReplay.profile;leader=archiveReplay.first;mode=archiveReplay.mode;discard=archiveReplay.discard;
+            dealNumber=archiveEntry.number;
+            paused=true;usedReplay=true;
+            rememberArchiveLine(archiveReplay.recorded);
+            int[] restored=state==null?null:state.getIntArray("archive_line");
+            if(restored==null)restored=archiveEntry.variation;
+            if(restored==null)restored=new int[0];
+            model=archiveReplay.at(restored);
+            rememberArchiveLine(restored);
+            for(int card:restored)path.add(card);
+            sessionReady=true;render();
+        }catch(JSONException|IllegalArgumentException|ArithmeticException e){
+            Toast.makeText(this,tr("archive_unreadable","Не удалось прочитать раздачу."),Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    private void rememberArchiveLine(int[] line){
+        ArrayList<Integer> prefix=new ArrayList<>();
+        for(int card:line){branches.computeIfAbsent(prefix.toString(),key->new LinkedHashSet<>()).add(card);prefix.add(card);}
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(archiveReplay!=null)state.putIntArray("archive_line",moves());
+    }
+
+    private void renderArchive(){
+        if(done()){auto=false;hold=false;}
+        heading.setText(tr("archive_training","Тренировка · открытые карты"));
+        archiveLabel.setText(tr("archive_hindsight","Повтор · карты уже раскрыты")+" · "+contract()+" · "+archiveEntry.title);
+        desiredActions.clear();
+        long legal=model.optLong("legal");
+        renderHand(sorted(model.optLong("own"),null),legal,false,next()==0&&!done()&&!hold);
+        board.invalidate();
+        status.setText(tr("move_number","Ход")+" "+path.size()+"/30");
+        detail.setText((done()?tr("deal_result","Результат раздачи"):tr("next_player","Сейчас ходит")+" · "+player(next()))+"\n"+
+            tr("tricks","Взятки")+" · "+triple(model.optJSONArray("tricks")));
+        if(busy)archiveLabel.append(" · "+tr("thinking","Расчёт хода…"));
+        else if(auto)archiveLabel.append(" · "+tr("auto_running","Авто выполняется"));
+        else if(paused&&!done())archiveLabel.append(" · "+tr("auto_paused","Пауза"));
+        archiveBack.setEnabled(!auto&&!busy&&!path.isEmpty());
+        archiveForward.setEnabled(!auto&&!busy&&branches.containsKey(path.toString()));
+        archiveChoose.setEnabled(!auto&&!busy&&!hold&&legal!=0);
+        if(paused&&!done()&&!busy&&!auto)addButton("archive_resume",tr("resume","Продолжить"),this::resumePlay);
+        if(!auto&&!busy)addButton("archive_save",tr("save_variation","Сохранить вариант"),()->saveArchiveLine(false));
+        renderAutoActions();finishActions();updateAnalysisPanel();
+        trainingHelp.setText(trainingInstructions());
+        if(currentAutoDecision()&&adviceWanted())presentAutoDecision();
+        else if(autoAdviceMode!=ADVICE_OFF&&(auto||paused)&&recentAutoNotice())detail.setText(SuitGlyph.text(autoNotice));
+        else if(currentAdvice()&&adviceWanted())presentAdvice();
+    }
+
+    private void chooseArchiveCard(){
+        if(archiveReplay==null||busy||auto||done())return;
+        ArrayList<Integer> cards=sorted(model.optLong("legal"),null);
+        String key=decisionKey();
+        new AlertDialog.Builder(this).setTitle(player(next())+" · "+tr("choose_move","Выбрать ход"))
+            .setItems(cards.stream().map(this::cardName).toArray(String[]::new),(d,i)->{
+                if(key.equals(decisionKey()))playArchiveCard(cards.get(i));
+            }).setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
+
+    private void playArchiveCard(int card){
+        if(busy||auto||hold||done()||(model.optLong("legal")&(1L<<card))==0)return;
+        cancelDecisions();paused=true;awaitingResume=false;append(card);
+    }
+
+    private void saveArchiveLine(boolean file){
+        if(archiveEntry==null||busy||auto)return;
+        try{
+            PortableDeal variation=PortableDeal.variation(archiveEntry,moves());
+            if(file)exportPortable(variation);
+            else{
+                new DealArchive(this).importPortable(variation);
+                Toast.makeText(this,tr("variation_saved","Вариант сохранён в архиве"),Toast.LENGTH_SHORT).show();
+            }
+        }catch(Exception e){archiveSaveError();}
+    }
+
+    private void exportPortable(PortableDeal file)throws java.io.IOException,JSONException{
+        startActivity(new Intent(this,DealArchiveActivity.class).putExtra(DealArchiveActivity.EXPORT_PAYLOAD,file.encode())
+            .putExtra(DealArchiveActivity.EXPORT_TITLE,file.title));
+    }
+
+    private void archiveSaveError(){
+        Toast.makeText(this,tr("archive_export_failed","Не удалось подготовить файл раздачи."),Toast.LENGTH_LONG).show();
+    }
+
     void fresh(boolean rotate){
+        if(archiveId!=null)return;
         sessionReady=true;awaitingResume=false;
         modernBotPolicy=true;
-        autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
-        autoEquivalent=getSharedPreferences("table",0).getBoolean("auto_equivalent",false);
-        readAutoAdvicePreference(getSharedPreferences("table",0));
-        revealUnplayed=getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false);
+        TableSettings settings=new TableSettings(this);
+        readSettings(settings);
+        open=settings.openMisere;
+        revealUnplayed=settings.revealUnplayed[profile];
         cancelDecisions();auto=false;paused=false;hold=false;finishedRecorded=false;usedAuto=false;usedHint=false;usedReplay=false;if(rotate)leader=(leader+1)%3;else if(competitive&&dealNumber==0)leader=rng.nextInt(3);
         if(rotate&&model!=null&&done()){
             if(raspas())streak=Math.min(2,streak+1);
@@ -597,8 +717,8 @@ public final class TableActivity extends Activity {
     int[] ints(ArrayList<Integer> a){return a.stream().mapToInt(Integer::intValue).toArray();}
     int[] moves(){return ints(path);}
     int phase(){return model==null?0:model.optInt("phase");}
-    boolean raspas(){return auctionMode()&&model!=null&&model.optBoolean("raspas");}
-    int declarer(){return auctionMode()&&model!=null?model.optInt("declarer",-1):0;}
+    boolean raspas(){return archiveReplay!=null?archiveReplay.mode==-1:auctionMode()&&model!=null&&model.optBoolean("raspas");}
+    int declarer(){return archiveReplay!=null?archiveReplay.declarer:auctionMode()&&model!=null?model.optInt("declarer",-1):0;}
     int handPosition(int seat){if(seat<0||seat>=3)throw new IllegalArgumentException("seat");return (seat-leader+3)%3+1;}
     String handPositionLabel(int seat){return handPosition(seat)+"-я рука";}
     String player(int i){return i==0?tr("you","Вы"):tr("opponent","Соперник")+" "+i;}
@@ -612,8 +732,8 @@ public final class TableActivity extends Activity {
     JSONObject read(int action)throws JSONException{return new PositionInput(this).read(action,null);}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
-    boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
-    boolean selecting(){return auctionMode()?phase()==1:mode>=0&&!playing();}
+    boolean playing(){return archiveReplay!=null||(auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2);}
+    boolean selecting(){return archiveId==null&&(auctionMode()?phase()==1:mode>=0&&!playing());}
     void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;awaitingResume=false;paused=false;auction.add(b);load();}
     void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;awaitingResume=false;paused=false;defence.add(b);load();}
     void declareContract(int bid){
@@ -645,18 +765,20 @@ public final class TableActivity extends Activity {
     // Archive storage is deliberately disjoint from competitive recovery.
     static final String COMPLETED_ARCHIVE=DealArchive.STORE;
     JSONObject completedArchiveEntry() throws JSONException {
-        if(!sessionReady||!done()||!finishedRecorded)
+        if(archiveId!=null||!sessionReady||!done()||!finishedRecorded)
             throw new IllegalStateException("Only completed deals can be archived");
-        return new JSONObject().put("archiveVersion",1).put("completed",true)
+        JSONObject entry=new JSONObject().put("archiveVersion",1).put("completed",true)
             .put("competitiveOrigin",competitive).put("withAuction",auctionMode())
             .put("fullOpen",openTraining()).put("mode",mode).put("level",level).put("contract",contract())
             .put("sourceRevision",BuildConfig.SOURCE_REVISION)
             .put("snapshot",snapshot());
+        if(completeShareAllowed())entry.put("portable",DealExport.fixture(this));
+        return entry;
     }
     void saveCompletedDeal(){
         try{
             new DealArchive(this).save(completedArchiveEntry());
-            Toast.makeText(this,tr("archive_saved","Раздача сохранена"),Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,tr("archive_saved","Раздача сохранена")+" · "+tr("archive","Архив раздач"),Toast.LENGTH_SHORT).show();
         }catch(Exception e){
             android.util.Log.e("PreferansLab","Completed deal archive failed",e);
             Toast.makeText(this,tr("archive_failed","Не удалось сохранить завершённую раздачу"),Toast.LENGTH_LONG).show();
@@ -790,7 +912,7 @@ public final class TableActivity extends Activity {
     }
     String triple(JSONArray a){return a==null?"—":a.optInt(0)+" / "+a.optInt(1)+" / "+a.optInt(2);}
     void recordCompetitive(){
-        if(finishedRecorded)return;
+        if(!competitive||finishedRecorded)return;
         JSONObject l=model.optJSONObject("settlement");if(l==null)return;
         JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain"),w=l.optJSONArray("whists");
         if(p==null||m==null||w==null)return;
@@ -807,7 +929,7 @@ public final class TableActivity extends Activity {
     boolean done(){return model!=null&&model.optBoolean("done");}
     int next(){return model.optInt("next",0);}
     String cardName(int c){return ranks[c%8]+suits[c/8];}
-    String contract(){if(auctionMode()){if(model==null)return tr("auction","Торговля");if(raspas())return tr("raspas","Распасовка");if(phase()==0)return tr("auction","Торговля")+" · "+bidName(model.optInt("bid",-1));return bidName(model.optInt("bid",-1));}return mode<0?tr("choose","Выбор контракта"):mode==5?tr("misere","Мизер"):level+" "+(mode==4?tr("nt","без козыря"):suits[mode]);}
+    String contract(){if(archiveEntry!=null)return archiveEntry.contract;if(auctionMode()){if(model==null)return tr("auction","Торговля");if(raspas())return tr("raspas","Распасовка");if(phase()==0)return tr("auction","Торговля")+" · "+bidName(model.optInt("bid",-1));return bidName(model.optInt("bid",-1));}return mode<0?tr("choose","Выбор контракта"):mode==5?tr("misere","Мизер"):level+" "+(mode==4?tr("nt","без козыря"):suits[mode]);}
     int ink(int c){return SuitGlyph.ink(c/8,four);}
     ArrayList<Integer> sorted(long mask,JSONArray source){
         ArrayList<Integer> a=new ArrayList<>();
@@ -817,6 +939,7 @@ public final class TableActivity extends Activity {
     }
     void render(){
         if(model==null)return;
+        if(archiveReplay!=null){renderArchive();return;}
         String context=competitive?profileName():openTraining()?tr("practice_open_short","Открытые карты"):tr("practice_closed_short","Закрытые карты");
         heading.setText(context+" · "+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
         desiredActions.clear();
@@ -893,21 +1016,28 @@ public final class TableActivity extends Activity {
             renderReplayActions();
             addButton("history",tr("history","История ходов"),this::history);
         }
-        if(turn()!=null){
-            addButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleAuto);
-            if(!auto&&!busy)addButton("auto_step",tr("auto_step","Шаг"),()->requestAuto(true));
-            if(auto)status.append("\n"+(singleAutoStep?tr("auto_step_state","Авто · один ход"):tr("auto_running","Авто выполняется")));
-            else if(paused||awaitingResume)status.append("\n"+tr("auto_paused","Пауза"));
-            if((paused||awaitingResume)&&!auto&&!playing())
-                addButton("resume_preparation",tr("resume","Продолжить"),this::resumePlay);
-        }
+        renderAutoActions();
         finishActions();
         updateReview();
         updateAnalysisPanel();
         if(trainingHelp!=null)trainingHelp.setText(trainingInstructions());
         if(hintTrainingHelp!=null)hintTrainingHelp.setText(trainingInstructions());
         if(currentAutoDecision()&&adviceWanted())presentAutoDecision();
+        else if(autoAdviceMode!=ADVICE_OFF&&(auto||paused)&&recentAutoNotice())detail.setText(SuitGlyph.text(autoNotice));
         pickup.refresh();
+    }
+    private void renderAutoActions(){
+        if(turn()!=null){
+            addButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleAuto);
+            if(!auto&&!busy)addButton("auto_step",tr("auto_step","Автошаг"),()->requestAuto(true));
+            if(archiveId==null){
+                if(busy)status.setText(tr("thinking","Расчёт хода…"));
+                if(auto)status.append("\n"+(singleAutoStep?tr("auto_step_state","Авто · один ход"):tr("auto_running","Авто выполняется")));
+                else if(paused||awaitingResume)status.append("\n"+tr("auto_paused","Пауза"));
+            }
+            if((paused||awaitingResume)&&!auto&&!playing())
+                addButton("resume_preparation",tr("resume","Продолжить"),this::resumePlay);
+        }
     }
     String names(long mask){StringBuilder b=new StringBuilder();for(int c:sorted(mask,null))b.append(cardName(c)).append(" ");return b.toString();}
     private Button contractCell(String name,int color,Runnable action){
@@ -960,6 +1090,7 @@ public final class TableActivity extends Activity {
         if(dialog.getWindow()!=null)dialog.getWindow().setLayout(dialogWidth,-2);
     }
     void tap(int c){
+        if(archiveReplay!=null){if(next()==0)playArchiveCard(c);return;}
         if(busy||auto||c<0||c>=32||model==null||done()||(model.optLong("own")&(1L<<c))==0)return;
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
@@ -998,11 +1129,13 @@ public final class TableActivity extends Activity {
     // Snapshot the input on the UI thread, then validate the candidate state
     // through the normal replay entry point before publishing a move.
     private static final class PositionInput {
+        final DealArchive.Replay archive;
         final long seed,analysis,discard;
         final int leader,mode,samples,declared,profile,streak;
         final int[] auction,defence,path,mountain;
         final boolean withAuction,fullOpen,openMisere,modernPolicy;
         PositionInput(TableActivity table){
+            archive=table.archiveReplay;
             seed=table.seed;analysis=table.analysis;discard=table.discard;
             leader=table.leader;mode=table.mode;samples=table.samples;declared=table.declared;
             profile=table.profile;streak=table.streak;mountain=table.initialMountain.clone();
@@ -1025,6 +1158,7 @@ public final class TableActivity extends Activity {
                 case WHIST:whists=plus(whists,decision.choice);break;
                 case CARD:history=plus(history,decision.choice);break;
             }
+            if(archive!=null)return archive.at(history,action!=0);
             if(withAuction){
                 return new JSONObject(fullOpen
                     ?openTrainingAuctionState(seed,analysis,leader,bids,dead,bid,whists,history,samples,action,profile,streak,mountain)
@@ -1046,6 +1180,7 @@ public final class TableActivity extends Activity {
 
     private Decision autoDecision;
     private String autoDecisionKey="";
+    private String autoNotice="",autoNoticeKey="";
     private Future<?> decisionWork;
     private AtomicBoolean decisionCancellation;
 
@@ -1054,7 +1189,7 @@ public final class TableActivity extends Activity {
         if(decisionCancellation!=null)decisionCancellation.set(true);
         if(decisionWork!=null)decisionWork.cancel(false);
         decisionWork=null;decisionCancellation=null;
-        autoDecision=null;autoDecisionKey="";busy=false;singleAutoStep=false;trickPause=null;
+        autoDecision=null;autoDecisionKey="";autoNotice="";autoNoticeKey="";busy=false;singleAutoStep=false;trickPause=null;
         pickup.invalidate();
     }
 
@@ -1068,6 +1203,7 @@ public final class TableActivity extends Activity {
     private void commitDecision(Decision decision,JSONObject nextModel){
         boolean localStep=singleAutoStep;
         boolean continuePickup=auto&&!localStep&&decision.turn==Turn.DISCARD&&auctionMode();
+        String announcement=auto?automatedAction(next(),decision):"";
         autoDecision=null;autoDecisionKey="";
         switch(decision.turn){
             case BID:auction.add(decision.choice);break;
@@ -1080,6 +1216,7 @@ public final class TableActivity extends Activity {
                 path.add(decision.choice);break;
         }
         model=nextModel;syncModel();
+        autoNotice=announcement;autoNoticeKey=decisionKey();
         if(continuePickup){
             // Carry the evaluated bid forward with the same discard and
             // evidence. A narrower second search can produce a different bid.
@@ -1096,12 +1233,27 @@ public final class TableActivity extends Activity {
         }else schedule();
     }
 
+    private boolean recentAutoNotice(){return !autoNotice.isEmpty()&&autoNoticeKey.equals(decisionKey());}
+
+    // Opponent advice never previews a concealed choice. Only announce an
+    // already committed action, and announce a discard without its cards.
+    private String automatedAction(int actor,Decision decision){
+        String action;
+        switch(decision.turn){
+            case BID: case DECLARE: action=bidName(decision.choice);break;
+            case WHIST: action=decision.choice==1?tr("whist","Вист"):tr("pass","Пас");break;
+            case DISCARD: action=tr("auto_discard_done","Снос подтверждён");break;
+            default: action=cardName(decision.choice);
+        }
+        return player(actor)+" · "+action;
+    }
+
     private void scheduleTrickPause(){
         if(trickPause!=null)handler.removeCallbacks(trickPause);
         int generation=epoch;
         trickPause=()->{
             trickPause=null;
-            if(generation!=epoch||!hold||!foreground||paused||isFinishing())return;
+            if(generation!=epoch||!hold||!foreground||paused||isFinishing()||settingsShowing())return;
             hold=false;render();schedule();
         };
         handler.postDelayed(trickPause,auto?autoTrickDelay():trickDelay);
@@ -1133,7 +1285,7 @@ public final class TableActivity extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.addView(content);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("auto","Авто")).setView(scroll)
             .setNegativeButton(tr("cancel","Отмена"),null)
-            .setPositiveButton(oneStep?tr("auto_step","Шаг"):tr("auto","Авто"),null).show();
+            .setPositiveButton(oneStep?tr("auto_step","Автошаг"):tr("auto","Авто"),null).show();
         autoWarning=dialog;
         dialog.setOnDismissListener(d->{if(autoWarning==dialog)autoWarning=null;schedule();});
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->dialog.dismiss());
@@ -1416,102 +1568,24 @@ public final class TableActivity extends Activity {
     void history(){StringBuilder s=new StringBuilder();if(auctionMode()&&!auction.isEmpty()){s.append(tr("auction","Торговля")).append(": ");for(int b:auction)s.append(bidName(b)).append(" · ");s.append("\n\n");}for(int i=0;i<path.size();i++){if(i%3==0)s.append(i/3+1).append(". ");s.append(cardName(path.get(i))).append(" ");if(i%3==2)s.append('\n');}new AlertDialog.Builder(this).setTitle(tr("history","История ходов")).setMessage(s.toString()).setPositiveButton(tr("close","Закрыть"),null).show();}
     AlertDialog settingsDialog;
     void settings(){
-        if(busy||(settingsDialog!=null&&settingsDialog.isShowing()))return;
-        LinearLayout l=vertical();l.setPadding(dp(14),dp(5),dp(14),dp(5));CheckBox grouping=new CheckBox(this);grouping.setText(tr("group","Группировать масти"));grouping.setChecked(grouped);l.addView(grouping);
-        Spinner rank=new Spinner(this);rank.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("descending","От туза к семёрке"),tr("ascending","От семёрки к тузу"),tr("dealt","Как сданы")}));rank.setSelection(rankMode);l.addView(rank);
-        CheckBox colors=new CheckBox(this);colors.setText(tr("four","Четыре цвета мастей"));colors.setChecked(four);l.addView(colors);
-        CheckBox expose=new CheckBox(this);expose.setText(tr("open_defence","Мизер: открытые карты вистующих"));expose.setChecked(open);expose.setEnabled(auctionMode()?phase()==0&&auction.isEmpty():mode<0);l.addView(expose);
-        CheckBox forced=new CheckBox(this);
-        forced.setText("Автоматически выполнять обязательные ходы");
-        forced.setChecked(autoForced);l.addView(forced);
-        CheckBox equivalent=new CheckBox(this);equivalent.setId(R.id.settings_equivalent);
-        equivalent.setText(tr("auto_equivalent","Автоматически выбирать случайную карту из равноценных"));equivalent.setChecked(autoEquivalent);l.addView(equivalent);
-        l.addView(label(tr("auto_advice","Подсказчик в режиме «Авто»"),13,0xff29384b));
-        Spinner autoAdvice=new Spinner(this);autoAdvice.setId(R.id.settings_auto_advice);
-        autoAdvice.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{
-            tr("auto_advice_off","Не показывать"),tr("auto_advice_action","Показывать рекомендуемое действие"),
-            tr("auto_advice_full","Показывать рекомендацию с обоснованием")}));
-        autoAdvice.setSelection(autoAdviceMode);l.addView(autoAdvice);
-        CheckBox showAutoWarning=new CheckBox(this);
-        showAutoWarning.setText(tr("show_auto_warning","Показывать предупреждение перед режимом «Авто»"));
-        showAutoWarning.setChecked(!getSharedPreferences("table",0).getBoolean(AUTO_ACK,false));
-        l.addView(showAutoWarning);
-        CheckBox reveal=new CheckBox(this);
-        reveal.setText("Показывать расклад без виста (со следующей раздачи)");
-        reveal.setChecked(getSharedPreferences("table",0).getBoolean("reveal_unplayed_"+profile,false));
-        reveal.setVisibility(competitive?View.VISIBLE:View.GONE);l.addView(reveal);
-
-        ArrayList<String> permutations=new ArrayList<>();ArrayList<String> ids=new ArrayList<>();for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++)for(int d=0;d<4;d++)if(a!=b&&a!=c&&a!=d&&b!=c&&b!=d&&c!=d){permutations.add(suits[a]+" "+suits[b]+" "+suits[c]+" "+suits[d]);ids.add(""+a+b+c+d);}
-        Spinner suit=new Spinner(this);suit.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,permutations));suit.setSelection(ids.indexOf(""+order[0]+order[1]+order[2]+order[3]));l.addView(suit);
-        l.addView(label(tr("analysis_depth","Глубина анализа"),14,0xff29384b));
-        Spinner budget=new Spinner(this,Spinner.MODE_DIALOG);budget.setId(R.id.settings_budget);budget.setPrompt(tr("analysis_depth","Глубина анализа"));
-        budget.setContentDescription(tr("analysis_depth","Глубина анализа"));
-        budget.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,AnalysisBudget.labels(true)));
-        budget.setSelection(AnalysisBudget.index(samples));l.addView(budget);
-        TextView budgetExplanation=label(AnalysisBudget.explanation(AnalysisBudget.index(samples),true,false),12,0xff52647a);
-        l.addView(budgetExplanation);
-        budget.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
-            public void onNothingSelected(AdapterView<?> parent){}
-            public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
-                budgetExplanation.setText(AnalysisBudget.explanation(pos,true,false));
-            }
+        if(busy||settingsShowing())return;
+        AlertDialog dialog=TableSettingsDialog.show(this,profile,()->{
+            readSettings(new TableSettings(this));
+            // Render preferences against the existing model. Do not reload, settle,
+            // or write its snapshot here. Deal rules stay pinned until fresh().
+            if(sessionReady&&model!=null)render();
         });
-        l.addView(label(tr("analysis_depth_note","Для выборочного анализа ходов; в небольших позициях возможен полный перебор. Торговля и распасовка пока используют отдельные алгоритмы."),12,0xff52647a));
-        l.addView(label(tr("trick_delay","Пауза после взятки"),13,0xff29384b));Spinner delay=new Spinner(this);delay.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("speed_fast","Быстро · 350 мс"),tr("speed_normal","Обычно · 850 мс"),tr("speed_slow","Медленно · 1500 мс")}));delay.setSelection(trickDelay==350?0:trickDelay==1500?2:1);l.addView(delay);
-        l.addView(label(tr("auto_speed","Скорость автоматической игры"),13,0xff29384b));
-        Spinner speed=new Spinner(this,Spinner.MODE_DIALOG);speed.setId(R.id.settings_speed);speed.setPrompt(tr("auto_speed","Скорость автоматической игры"));speed.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("auto_fast","Быстро"),tr("auto_normal","Обычно"),tr("auto_slow","Медленно")}));speed.setSelection(autoSpeed);l.addView(speed);
-        CheckBox useCustomTiming=new CheckBox(this);
-        useCustomTiming.setText(tr("auto_custom_delay","Задать интервал авто"));
-        useCustomTiming.setChecked(customAutoDelay!=0);l.addView(useCustomTiming);
-        TextView interval=label("",14,0xff29384b);l.addView(interval);
-        SeekBar customTiming=new SeekBar(this);
-        customTiming.setContentDescription(tr("auto_custom_delay","Задать интервал авто"));
-        customTiming.setMax((MAX_AUTO_DELAY-MIN_AUTO_DELAY)/500);
-        customTiming.setProgress(Math.round((autoStepDelay()-MIN_AUTO_DELAY)/500f));l.addView(customTiming);
-        Runnable showTiming=()->{
-            int visibility=useCustomTiming.isChecked()?View.VISIBLE:View.GONE;
-            interval.setVisibility(visibility);customTiming.setVisibility(visibility);
-            interval.setText(String.format(Locale.getDefault(),"%.1f %s",0.5+customTiming.getProgress()*0.5,tr("seconds_abbr","с")));
-        };
-        useCustomTiming.setOnCheckedChangeListener((view,checked)->showTiming.run());
-        customTiming.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar bar,int progress,boolean user){showTiming.run();}
-            public void onStartTrackingTouch(SeekBar bar){}
-            public void onStopTrackingTouch(SeekBar bar){}
-        });
-        showTiming.run();
-        l.addView(label(tr("table_skin","Оформление стола"),13,0xff29384b));Spinner surface=new Spinner(this,Spinner.MODE_DIALOG);surface.setId(R.id.settings_surface);surface.setPrompt(tr("table_skin","Оформление стола"));surface.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{tr("green","Зелёный"),tr("blue","Синий"),tr("wine","Бордовый")}));int[] palette={0xff164936,0xff22465f,0xff633641};surface.setSelection(felt==palette[1]?1:felt==palette[2]?2:0);l.addView(surface);
-        TextView buildIdentity=label("Preferans Lab "+BuildConfig.VERSION_NAME+"\nRevision: "+BuildConfig.SOURCE_REVISION,12,0xff52647a);
-        buildIdentity.setId(R.id.settings_build_identity);buildIdentity.setTextIsSelectable(true);l.addView(buildIdentity);
-        ScrollView scroll=new ScrollView(this);scroll.setId(R.id.settings_scroll);scroll.addView(l);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("settings","Настройки")).setView(scroll).setPositiveButton(tr("save","Сохранить"),(d,w)->{
-            int previousTrickDelay=autoTrickDelay();
-            grouped=grouping.isChecked();rankMode=rank.getSelectedItemPosition();four=colors.isChecked();open=expose.isChecked();String id=ids.get(suit.getSelectedItemPosition());for(int i=0;i<4;i++)order[i]=id.charAt(i)-'0';samples=AnalysisBudget.count(budget.getSelectedItemPosition());felt=palette[surface.getSelectedItemPosition()];trickDelay=new int[]{350,850,1500}[delay.getSelectedItemPosition()];autoSpeed=speed.getSelectedItemPosition();
-            customAutoDelay=useCustomTiming.isChecked()?MIN_AUTO_DELAY+500*customTiming.getProgress():0;
-            getSharedPreferences("table",0).edit().putBoolean("grouped",grouped).putInt("rankMode",rankMode).putBoolean("four",four).putBoolean("open",open).putString("suits",id).putInt("samples",samples).putInt("felt",felt).putInt("trickDelay",trickDelay).putInt("auto_speed",autoSpeed).putInt("auto_delay_ms",customAutoDelay).apply();
-            autoAdviceMode=autoAdvice.getSelectedItemPosition();autoForced=forced.isChecked();autoEquivalent=equivalent.isChecked();
-            getSharedPreferences("table",0).edit().putInt(AUTO_ADVICE_MODE,autoAdviceMode)
-                .putBoolean("auto_forced",autoForced).putBoolean("auto_equivalent",autoEquivalent)
-                .putBoolean(AUTO_ACK,!showAutoWarning.isChecked()).apply();
-            if(competitive)getSharedPreferences("table",0).edit().putBoolean("reveal_unplayed_"+profile,reveal.isChecked()).apply();
-            android.util.Log.i("PreferansLab","Table settings saved: samples="+samples+", autoSpeed="+autoSpeed+", felt="+Integer.toHexString(felt));
-            load();
-            if(auto&&hold&&previousTrickDelay!=autoTrickDelay())scheduleTrickPause();
-        }).setNegativeButton(tr("cancel","Отмена"),null).create();
         settingsDialog=dialog;
-        dialog.setOnDismissListener(d->{if(settingsDialog==dialog)settingsDialog=null;schedule();});
-        dialog.show();
+        dialog.setOnDismissListener(d->{
+            if(settingsDialog!=dialog)return;
+            settingsDialog=null;
+            if(hold)scheduleTrickPause();
+            else schedule();
+        });
     }
     @Override protected void onResume(){
         super.onResume();foreground=true;
-        // The other mode may have changed shared appearance or speed settings.
-        android.content.SharedPreferences prefs=getSharedPreferences("table",0);
-        readCardAppearance(prefs);
-        autoForced=prefs.getBoolean("auto_forced",true);
-        autoEquivalent=prefs.getBoolean("auto_equivalent",false);
-        readAutoAdvicePreference(prefs);
-        samples=prefs.getInt("samples",samples);felt=prefs.getInt("felt",felt);readAutoTiming(prefs);
-        trickDelay=prefs.getInt("trickDelay",trickDelay);pinAnalysis=prefs.getBoolean("pin_analysis",false);
+        readSettings(new TableSettings(this));
         if(side!=null)updateAnalysisPanel();
         if(sessionReady&&model!=null)render();schedule();
     }

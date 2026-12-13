@@ -3,44 +3,46 @@ package org.preferanslab;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputFilter;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import org.json.JSONArray;
 import org.json.JSONException;
-import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
-/** Completed-deal catalogue and explicit open-card training. */
+/** Private catalogue, read-only inspection, and the portable file picker. */
 public final class DealArchiveActivity extends Activity {
     private static final int IMPORT = 1;
-    private static final int MAX_SHARE_BYTES = 256 * 1024;
+    private static final int DIRECTORY = 2;
+    static final String EXPORT_PAYLOAD = "portable_export_payload";
+    static final String EXPORT_TITLE = "portable_export_title";
     private static final String[] SUITS = {"♠", "♥", "♦", "♣"};
     private static final String[] RANKS = {"A", "K", "Q", "J", "10", "9", "8", "7"};
     private DealArchive archive;
     private LinearLayout body;
     private ScrollView scroll;
     private String selected;
-    private boolean training;
     private DealArchive.Replay replay;
-    private final ArrayList<Integer> variation = new ArrayList<>();
-    private int cursor;
+    private PortableStorage storage;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private byte[] pendingFile;
+    private String pendingName;
+    private boolean working;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         archive = new DealArchive(this);
+        storage = new PortableStorage(this);
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(TableActivity.NAVY);
         scroll.setFillViewport(true);
@@ -56,27 +58,25 @@ public final class DealArchiveActivity extends Activity {
         body.setPadding(padding, padding, padding, padding);
         scroll.addView(body);
         setContentView(scroll);
-        if (state != null && state.getString("entry") != null) {
+        if (state != null) {
             selected = state.getString("entry");
-            training = state.getBoolean("training");
-            ArrayList<Integer> moves = state.getIntegerArrayList("variation");
-            if (moves != null) variation.addAll(moves);
-            cursor = state.getInt("cursor");
-            showEntry();
-        } else catalogue();
+            pendingFile = state.getByteArray("pendingFile");
+            pendingName = state.getString("pendingName");
+        }
+        if (selected == null) catalogue(); else showEntry();
+        if (state == null && getIntent().hasExtra(EXPORT_PAYLOAD))
+            showFilename(getIntent().getByteArrayExtra(EXPORT_PAYLOAD), getIntent().getStringExtra(EXPORT_TITLE));
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putString("entry", selected);
-        state.putBoolean("training", training);
-        state.putIntegerArrayList("variation", new ArrayList<>(variation));
-        state.putInt("cursor", cursor);
+        state.putByteArray("pendingFile", pendingFile);
+        state.putString("pendingName", pendingName);
     }
 
     @Override public void onBackPressed() {
         if (selected == null) super.onBackPressed();
-        else if (training) leaveTraining();
         else catalogue();
     }
 
@@ -102,24 +102,22 @@ public final class DealArchiveActivity extends Activity {
 
     private void catalogue() {
         selected = null;
-        training = false;
         replay = null;
         body.removeAllViews();
         label(tr("archive", "Архив раздач"), 24);
+        label(tr("archive_location", "На этом устройстве · Архив приложения"), 16);
         button(tr("import_deal", "Загрузить файл раздачи"), this::pickFile);
+        label(tr("archive_import_note", "Файлы открываются только в Учебном столе. Текущая пуля хранится отдельно в приложении."), 14);
         List<DealArchive.Entry> entries = archive.list();
         if (entries.isEmpty()) label(tr("archive_empty", "Сохранённых раздач пока нет."), 16);
         for (DealArchive.Entry entry : entries)
-            button(entry.title + (entry.contract.isEmpty() ? "" : " · " + entry.contract), () -> open(entry.id, false));
+            button(entry.title + (entry.contract.isEmpty() ? "" : " · " + entry.contract), () -> open(entry.id));
         button(tr("menu", "Меню"), this::finish);
         scroll.scrollTo(0, 0);
     }
 
-    private void open(String id, boolean asTraining) {
+    private void open(String id) {
         selected = id;
-        training = asTraining;
-        variation.clear();
-        cursor = 0;
         replay = null;
         showEntry();
         scroll.scrollTo(0, 0);
@@ -131,20 +129,17 @@ public final class DealArchiveActivity extends Activity {
             if (replay == null) replay = DealArchive.Replay.fromEntry(entry);
             body.removeAllViews();
             label(entry.title + (entry.contract.isEmpty() ? "" : " · " + entry.contract), 24);
-            if (training && replay != null) {
-                showTraining();
-                return;
-            }
-            training = false;
             label(tr("archive_inspection", "Просмотр завершённой раздачи"), 16);
-            if (replay != null)
-                button(tr("archive_train", "Тренировка по раздаче"), () -> open(entry.id, true));
+            if (replay != null) {
+                button(tr("archive_train", "Тренировка по раздаче"), () -> startTraining(entry.id));
+                button(tr("export_file", "Сохранить в файл…"), () -> export(entry));
+            }
             button(tr("rename_deal", "Переименовать раздачу"), () -> rename(entry));
             button(tr("delete_deal", "Удалить раздачу"), () -> confirmDelete(entry));
             if (replay == null) {
                 label(tr("archive_unrevealed", "Раздача завершена без розыгрыша. Расклад закрыт настройками игры."), 16);
             } else {
-                hands(replay.original, null);
+                hands(replay.original);
                 label(tr("talon", "Прикуп") + " · " + card(replay.talon[0]) + " " + card(replay.talon[1]), 16);
                 if (replay.discard != 0) label(tr("discard", "Снос") + " · " + cards(replay.discard), 16);
                 if (replay.unplayed) label(tr("unplayed_deal", "Контракт не разыгрывался."), 16);
@@ -155,8 +150,6 @@ public final class DealArchiveActivity extends Activity {
                                 + " " + card(replay.recorded[i + 2]), 16);
                 }
             }
-            button(tr("rename_deal", "Переименовать раздачу"), () -> rename(entry));
-            button(tr("delete_deal", "Удалить раздачу"), () -> confirmDelete(entry));
             button(tr("back_to_archive", "К списку раздач"), this::catalogue);
         } catch (JSONException | IllegalArgumentException | ArithmeticException e) {
             error(tr("archive_unreadable", "Не удалось прочитать раздачу."));
@@ -164,55 +157,16 @@ public final class DealArchiveActivity extends Activity {
         }
     }
 
-    private void showTraining() throws JSONException {
-        label(tr("archive_training", "Тренировка · открытые карты"), 16);
-        JSONObject position = replay.at(variation.subList(0, cursor).stream().mapToInt(Integer::intValue).toArray());
-        long legal = position.getLong("legal");
-        int next = position.getInt("next");
-        label(tr("move_number", "Ход") + " " + cursor + "/30", 16);
-        int forward = cursor < variation.size() ? variation.get(cursor) : recordedNext();
-        if (cursor > 0) button(tr("step_back", "Назад на ход"), () -> { cursor--; showEntry(); });
-        if (forward >= 0) button(tr("step_forward", "Вперёд на ход") + " · " + card(forward), () -> move(forward));
-        if (cursor > 0) button(tr("start_replay", "К началу розыгрыша"), () -> { cursor = 0; showEntry(); });
-        label(legal == 0 ? tr("deal_result", "Результат раздачи") : tr("next_player", "Сейчас ходит") + " · " + seat(next), 16);
-        JSONArray table = position.getJSONArray("table"), tricks = position.getJSONArray("tricks");
-        StringBuilder last = new StringBuilder();
-        for (int i = 0; i < table.length(); i++) last.append(card(table.getInt(i))).append(' ');
-        label(tr("tricks", "Взятки") + " · " + tricks.getInt(0) + " / " + tricks.getInt(1) + " / " + tricks.getInt(2), 16);
-        if (last.length() != 0) label(tr("on_table", "На столе") + " · " + last, 16);
-        hands(null, position.getJSONArray("hands"));
-        for (int i = 0; i < 32; i++) {
-            if ((legal & (1L << i)) == 0) continue;
-            final int choice = i;
-            button(tr("play_card", "Сыграть") + " " + card(choice), () -> move(choice));
-        }
-        button(tr("back_to_deal", "К просмотру раздачи"), this::leaveTraining);
-        button(tr("back_to_archive", "К списку раздач"), this::catalogue);
+    private void startTraining(String id) {
+        startActivity(new Intent(this, TableActivity.class).putExtra(TableActivity.ARCHIVE_ID, id));
     }
 
-    private int recordedNext() {
-        if (cursor >= replay.recorded.length) return -1;
-        for (int i = 0; i < cursor; i++) if (variation.get(i) != replay.recorded[i]) return -1;
-        return replay.recorded[cursor];
-    }
-
-    private void move(int card) {
-        if (cursor >= variation.size() || variation.get(cursor) != card) {
-            variation.subList(cursor, variation.size()).clear();
-            variation.add(card);
-        }
-        cursor++;
-        showEntry();
-    }
-
-    private void leaveTraining() { open(selected, false); }
-
-    private void hands(long[] original, JSONArray position) throws JSONException {
+    private void hands(long[] original) {
         for (int seat = 0; seat < 3; seat++) {
             int order = (seat - replay.first + 3) % 3 + 1;
             String declarer = seat == replay.declarer ? " · " + tr("declarer_short", "Играет") : "";
             label(seat(seat) + " · " + order + "-я рука" + declarer, 16);
-            label(cards(original == null ? position.getLong(seat) : original[seat]), 18);
+            label(cards(original[seat]), 18);
         }
     }
 
@@ -266,28 +220,126 @@ public final class DealArchiveActivity extends Activity {
                 }).show();
     }
 
+    private void export(DealArchive.Entry entry) {
+        try {
+            PortableDeal file = PortableDeal.original(entry);
+            showFilename(file.encode(), file.title);
+        } catch (IOException | JSONException | IllegalArgumentException | ArithmeticException e) {
+            error(tr("archive_export_failed", "Не удалось подготовить файл раздачи."));
+        }
+    }
+
+    private void showFilename(byte[] bytes, String title) {
+        if (working || bytes == null || bytes.length > PortableDeal.MAX_BYTES) return;
+        Uri directory = storage.remembered();
+        EditText name = new EditText(this);
+        name.setSingleLine();
+        name.setContentDescription(tr("file_name", "Имя файла"));
+        name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(84)});
+        // Archive titles are not filesystem names. Leave the suggested name editable.
+        name.setText(title == null ? "Preferans Lab" : title.replace('/', '−').replace('\\', '−'));
+        name.selectAll();
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(tr("export_file", "Сохранить в файл…"))
+                .setMessage(directory == null ? tr("select_export_folder", "Укажите имя файла, затем выберите папку.") : directory.toString())
+                .setView(name).setPositiveButton(directory == null ? tr("choose_folder", "Выбрать папку") : tr("save", "Сохранить"), null)
+                .setNeutralButton(directory == null ? null : tr("choose_other_folder", "Другая папка"), null)
+                .setNegativeButton(tr("cancel", "Отмена"), null).show();
+        Consumer<Uri> next = target -> {
+            try {
+                pendingName = PortableStorage.filename(name.getText().toString());
+            } catch (IOException invalid) {
+                name.setError(tr("invalid_file_name", "Укажите имя файла без разделителей пути."));
+                return;
+            }
+            pendingFile = bytes;
+            dialog.dismiss();
+            if (target == null) pickDirectory(); else writeFile(target, 0);
+        };
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> next.accept(directory));
+        if (directory != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> next.accept(null));
+    }
+
     private void pickFile() {
-        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
-                .addCategory(Intent.CATEGORY_OPENABLE);
-        startActivityForResult(picker, IMPORT);
+        launchPicker(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), IMPORT);
+    }
+
+    private void pickDirectory() {
+        launchPicker(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION), DIRECTORY);
+    }
+
+    private void launchPicker(Intent picker, int request) {
+        if (working) return;
+        try { startActivityForResult(picker, request); }
+        catch (android.content.ActivityNotFoundException e) {
+            pendingFile = null;
+            pendingName = null;
+            error(tr("storage_unavailable", "Системный выбор файлов недоступен. Архив приложения остаётся доступен."));
+        }
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request != IMPORT || result != RESULT_OK || data == null || data.getData() == null) return;
-        try (InputStream input = getContentResolver().openInputStream(data.getData())) {
-            if (input == null) throw new IOException("missing file");
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = input.read(buffer)) != -1) {
-                if (bytes.size() + count > MAX_SHARE_BYTES) throw new IOException("share exceeds size limit");
-                bytes.write(buffer, 0, count);
-            }
-            open(archive.importCompleted(new JSONObject(new String(bytes.toByteArray(), StandardCharsets.UTF_8))), true);
-        } catch (IOException | JSONException | IllegalArgumentException | IllegalStateException | ArithmeticException e) {
-            error(tr("archive_import_failed", "Не удалось загрузить файл раздачи."));
+        if (request != IMPORT && request != DIRECTORY) return;
+        if (result != RESULT_OK || data == null || data.getData() == null) {
+            pendingFile = null;
+            pendingName = null;
+            return;
         }
+        Uri uri = data.getData();
+        if (request == IMPORT) {
+            run(() -> archive.importPortable(storage.importFile(uri)), id -> {
+                open(id);
+                startTraining(id);
+            }, ignored -> error(tr("archive_import_failed", "Не удалось загрузить файл раздачи.")));
+        } else writeFile(uri, data.getFlags());
+    }
+
+    private void writeFile(Uri directory, int flags) {
+        byte[] file = pendingFile;
+        String name = pendingName;
+        pendingFile = null;
+        pendingName = null;
+        if (file == null || name == null) return;
+        run(() -> {
+            String folder = storage.location(directory);
+            Uri saved = storage.publish(directory, name, file);
+            if (flags != 0) storage.remember(directory, flags);
+            return name + "\n" + folder + "\n" + saved;
+        }, location -> new AlertDialog.Builder(this).setTitle(tr("file_saved", "Файл сохранён"))
+                .setMessage(location).setPositiveButton(tr("close", "Закрыть"), null).show(), failure -> {
+            if (failure instanceof SecurityException) storage.forget(directory);
+            String reason = failure instanceof PortableStorage.NameConflict ?
+                    tr("file_exists", "Файл с таким именем уже существует. Выберите другое имя.") :
+                    tr("export_location_failed", "Запись недоступна. Выберите другую папку с доступом на запись.");
+            new AlertDialog.Builder(this).setMessage(reason).setNegativeButton(tr("cancel", "Отмена"), null)
+                    .setPositiveButton(tr("retry_export_location", "Выбрать имя и папку"), (d, w) -> showFilename(file, name)).show();
+        });
+    }
+
+    private <T> void run(java.util.concurrent.Callable<T> operation, Consumer<T> completed, Consumer<Exception> failed) {
+        if (working) return;
+        working = true;
+        worker.execute(() -> {
+            try {
+                T result = operation.call();
+                runOnUiThread(() -> {
+                    working = false;
+                    if (!isDestroyed() && !isFinishing()) completed.accept(result);
+                });
+            } catch (Exception failure) {
+                runOnUiThread(() -> {
+                    working = false;
+                    if (!isDestroyed() && !isFinishing()) failed.accept(failure);
+                });
+            }
+        });
+    }
+
+    @Override protected void onDestroy() {
+        worker.shutdown();
+        super.onDestroy();
     }
 
     private void error(String message) { Toast.makeText(this, message, Toast.LENGTH_LONG).show(); }

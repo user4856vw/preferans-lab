@@ -8,4 +8,8 @@
     <item type="id" name="settings_build_identity"/>
     <item type="id" name="settings_auto_advice"/>
     <item type="id" name="settings_equivalent"/>
+    <item type="id" name="settings_four"/>
+    <item type="id" name="settings_open_misere"/>
+    <item type="id" name="settings_reveal_profile"/>
+    <item type="id" name="settings_reveal_unplayed"/>
 </resources>

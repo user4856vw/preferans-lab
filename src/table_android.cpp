@@ -60,14 +60,14 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_openTra
     return state_impl(env,seed,analysis,leader,mode,discarded,path,samples,false,action,false,true);
 }
 
-// Explicit archived distributions are accepted only by the training viewer.
+// Explicit archived distributions are accepted only by open-card training.
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_DealArchive_replay(
     JNIEnv* env,jclass,jlongArray hands,jintArray two,jint leader,jint declarer,
-    jint mode,jint profile,jintArray history){
+    jint mode,jint profile,jlong discard,jintArray history,jboolean advise){
     try{
         if(!hands||env->GetArrayLength(hands)!=3||!two||env->GetArrayLength(two)!=2||
            !history||env->GetArrayLength(history)>30||leader<0||leader>=3||
-           profile<0||profile>2||mode< -1||mode>5||
+           profile<0||profile>2||mode< -1||mode>5||discard<0||std::uint64_t(discard)>~Mask{0}||
            (mode<0?declarer!=-1:(declarer<0||declarer>=3)))
             throw std::invalid_argument("invalid archived position");
         std::array<jlong,3> raw{};
@@ -90,29 +90,57 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_DealArchive_replay(
         if(!moves.empty())env->GetIntArrayRegion(history,0,moves.size(),moves.data());
         Position p;
         std::array<int,3> tricks{};
-        std::vector<int> actors;
+        std::vector<int> actors,last;
         Mask available=0;
+        int talon_card=-1,last_leader=-1,recommendation=-1;
+        WorldEstimate estimate;
         if(mode<0){
             if(seen&d.talon)throw std::invalid_argument("invalid archived raspas deck");
             auto r=competitive::raspas(d,static_cast<competitive::Convention>(profile));
             for(int card:moves){actors.push_back(r.p.next());competitive::play_raspas(r,card);}
             p=r.p;tricks=r.tricks;available=competitive::legal_raspas(r);
+            last=r.last;last_leader=r.last_leader;
+            const auto trick=moves.size()/3;
+            if(!competitive::rostov(r.convention)&&trick<r.talon.size())talon_card=r.talon[trick];
+            if(advise&&available)recommendation=competitive::raspas_bot(competitive::raspas_view(r));
         }else{
             p.hand=d.hands;p.leader=leader;p.declarer=declarer;
             p.trump=std::min(mode,no_trump);p.misere=mode==5;validate(p);
             for(int card:moves){
                 if(card<0||card>=32)throw std::invalid_argument("invalid archived card");
                 actors.push_back(p.next());bool completes=p.table.size()==2;
+                if(completes){last=p.table;last.push_back(card);last_leader=p.leader;}
                 p=play(p,card).first;
                 if(completes)++tricks[p.leader];
             }
             available=legal(p);
+            if(advise&&available){
+                if(std::has_single_bit(available))recommendation=std::countr_zero(available);
+                else{
+                    TableReplay position;position.p=p;position.tricks=tricks;
+                    auto info=open_training_information(position,Mask(discard));
+                    auto policy=p.misere&&p.next()==p.declarer?DecisionPolicy::Zero:DecisionPolicy::Vote;
+                    estimate=world_estimates(info,1,0,tricks[p.declarer],true);
+                    recommendation=select_move(info,estimate.estimates,policy,tricks[p.declarer]);
+                }
+            }
         }
         std::ostringstream out;
-        out<<"{\"next\":"<<p.next()<<",\"legal\":"<<available<<",\"hands\":["
+        out<<"{\"phase\":2,\"next\":"<<p.next()<<",\"leader\":"<<p.leader<<",\"legal\":"<<available
+           <<",\"done\":"<<(available?"false":"true")<<",\"own\":"<<p.hand[0]<<",\"hands\":["
            <<p.hand[0]<<','<<p.hand[1]<<','<<p.hand[2]<<"],\"tricks\":["
-           <<tricks[0]<<','<<tricks[1]<<','<<tricks[2]<<"],\"table\":";
-        arr(out,p.table);out<<",\"actors\":";arr(out,actors);out<<'}';
+           <<tricks[0]<<','<<tricks[1]<<','<<tricks[2]<<"],\"remaining\":["
+           <<std::popcount(p.hand[0])<<','<<std::popcount(p.hand[1])<<','<<std::popcount(p.hand[2])
+           <<"],\"talonCard\":"<<talon_card<<",\"lastLeader\":"<<last_leader<<",\"lastWinner\":"<<p.leader
+           <<",\"recommendation\":"<<recommendation<<",\"analysisCount\":"<<estimate.worlds
+           <<",\"analysisExact\":"<<(estimate.exact?"true":"false")<<",\"analysis\":[";
+        bool first=true;
+        for(auto result:estimate.estimates){
+            if(!first)out<<',';first=false;
+            out<<"{\"card\":"<<result.card<<",\"mean\":"<<result.mean<<",\"zero\":"<<result.zero<<",\"votes\":"<<result.votes<<'}';
+        }
+        out<<"],\"table\":";arr(out,p.table);out<<",\"last\":";arr(out,last);
+        out<<",\"actors\":";arr(out,actors);out<<'}';
         return env->NewStringUTF(out.str().c_str());
     }catch(const std::exception& e){
         if(auto cls=env->FindClass("java/lang/IllegalArgumentException"))env->ThrowNew(cls,e.what());
