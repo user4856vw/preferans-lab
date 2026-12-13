@@ -131,13 +131,13 @@ public final class DealArchiveActivity extends Activity {
             if (replay == null) replay = DealArchive.Replay.fromEntry(entry);
             body.removeAllViews();
             label(entry.title + (entry.contract.isEmpty() ? "" : " · " + entry.contract), 24);
-            if (training && replay != null && !replay.unplayed) {
+            if (training && replay != null) {
                 showTraining();
                 return;
             }
             training = false;
             label(tr("archive_inspection", "Просмотр завершённой раздачи"), 16);
-            if (replay != null && !replay.unplayed)
+            if (replay != null)
                 button(tr("archive_train", "Тренировка по раздаче"), () -> open(entry.id, true));
             button(tr("rename_deal", "Переименовать раздачу"), () -> rename(entry));
             button(tr("delete_deal", "Удалить раздачу"), () -> confirmDelete(entry));
@@ -169,7 +169,7 @@ public final class DealArchiveActivity extends Activity {
         JSONObject position = replay.at(variation.subList(0, cursor).stream().mapToInt(Integer::intValue).toArray());
         long legal = position.getLong("legal");
         int next = position.getInt("next");
-        label(tr("move_number", "Ход") + " " + cursor + "/" + replay.recorded.length, 16);
+        label(tr("move_number", "Ход") + " " + cursor + "/30", 16);
         int forward = cursor < variation.size() ? variation.get(cursor) : recordedNext();
         if (cursor > 0) button(tr("step_back", "Назад на ход"), () -> { cursor--; showEntry(); });
         if (forward >= 0) button(tr("step_forward", "Вперёд на ход") + " · " + card(forward), () -> move(forward));

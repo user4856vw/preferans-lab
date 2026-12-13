@@ -40,7 +40,9 @@ public class ArchiveBoundaryVerification extends LocalTableVerification {
         java.util.Map<String,?> stats=prefs("competitive_rounds_v1").getAll();
         assertFalse(stats.isEmpty());
         t.saveCompletedDeal();
+        t.saveCompletedDeal();
         DealArchive archive=new DealArchive(t);
+        assertEquals(1,archive.list().size());
         DealArchive.Entry entry=archive.list().get(0);
         JSONObject share=DealExport.fixture(t);
         String imported=archive.importCompleted(share);

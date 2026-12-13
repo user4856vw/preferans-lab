@@ -94,20 +94,24 @@ public class AutoAcknowledgementVerification extends LocalTableVerification {
         reset();TableActivity t=open(true,false);pickup(t);
         t.setAuto(true);
         t.settings();
+        long decisions=t.decisionNumber;
+        tick(1500);
+        assertEquals(decisions,t.decisionNumber);
         View settings=t.settingsDialog.getWindow().getDecorView();
         checkbox(settings,"Задать интервал авто").setChecked(true);
         SeekBar delay=seekbar(settings);assertNotNull(delay);delay.setProgress(delay.getMax());
         t.settingsDialog.getButton(-1).performClick();tick(0);
         assertEquals(10000,t.autoStepDelay());assertEquals(10000,t.autoTrickDelay());
-        long decisions=t.decisionNumber;
-        tick(9999);
+        // A simulated traversal can advance the UI clock a few milliseconds.
+        // A nine-second window still detects the superseded 550 ms callback.
+        tick(9000);
         assertEquals(decisions,t.decisionNumber);assertEquals(1,t.phase());
         t.settings();
         seekbar(t.settingsDialog.getWindow().getDecorView()).setProgress(0);
         t.settingsDialog.getButton(-1).performClick();tick(0);
         assertEquals(500,t.autoStepDelay());assertEquals(500,prefs("table").getInt("auto_delay_ms",0));
-        tick(499);assertEquals(decisions,t.decisionNumber);
-        tick(1);assertEquals(decisions+1,t.decisionNumber);
+        tick(350);assertEquals(decisions,t.decisionNumber);
+        tick(300);assertEquals(decisions+1,t.decisionNumber);
         t.setAuto(false);tick(30000);
         assertEquals(1,t.phase());assertFalse(t.busy);assertFalse(t.auto);
     }

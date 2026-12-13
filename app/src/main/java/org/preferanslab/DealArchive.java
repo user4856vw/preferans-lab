@@ -6,6 +6,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -66,13 +67,18 @@ final class DealArchive {
     }
 
     String save(JSONObject data) throws JSONException {
-        return write(UUID.randomUUID().toString(), new JSONObject(data.toString())
-                .put("savedAt", System.currentTimeMillis()));
+        JSONObject snapshot = data.getJSONObject("snapshot");
+        String identity = "deal:" + flag(data, "competitiveOrigin") + ":" + integer(snapshot, "profile")
+                + ":" + integral(snapshot.get("seed")) + ":" + integral(snapshot.get("analysis"));
+        String id = UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8)).toString();
+        if (preferences.contains(id)) return id;
+        return write(id, new JSONObject(data.toString()).put("savedAt", System.currentTimeMillis()));
     }
 
     String importCompleted(JSONObject shared) throws JSONException {
         Replay.fromShared(shared);
-        return save(new JSONObject().put("archiveVersion", 1).put("completed", true).put("fixture", shared));
+        return write(UUID.randomUUID().toString(), new JSONObject().put("archiveVersion", 1)
+                .put("completed", true).put("fixture", shared).put("savedAt", System.currentTimeMillis()));
     }
 
     void rename(String id, String title) throws JSONException {
