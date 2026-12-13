@@ -1,0 +1,951 @@
+{
+  "baseline_candidate": "fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76",
+  "baseline_evidence": "ecdb7f4d1928bb6b9ef1f56cab4a38574cc97c2f",
+  "candidate": {
+    "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+  },
+  "items": [
+    {
+      "actual_command": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/migration-audited-run/results"
+      ],
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Strict full schema and type-aware canonical comparison.",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "55195bd62693",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": [
+        {
+          "bytes": 2517,
+          "path": "migration-local/execution.json",
+          "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+        },
+        {
+          "bytes": 815,
+          "path": "migration-local/comparator.log",
+          "sha256": "fdb43e5aed01b9f2b16bebebf35531ace8dd8897b4e81269a70a1647da73033f"
+        },
+        {
+          "bytes": 302,
+          "path": "audited-counterexamples.log",
+          "sha256": "f99b7f1ddeadedd242de75ec6ad778b5412126ebe78deb9ce0a045b45bfe535c"
+        }
+      ],
+      "execution_result": "LOCALLY VERIFIED",
+      "id": "MIG-AUD-01",
+      "implementation": [
+        "tools/release_engineering/session_snapshot.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java",
+        "app/src/main/java/org/preferanslab/TableActivity.java"
+      ],
+      "limitations": [
+        "Independent verification is outstanding.",
+        "The genuine signed Android matrix has zero observed executions."
+      ],
+      "local_scope_exit_status": 0,
+      "test_ids": [
+        "test_every_mandatory_field_changed_and_removed",
+        "test_schema_matches_both_production_writers",
+        "test_strict_serialization_version_and_numeric_types"
+      ],
+      "tests": [
+        "tests/test_migration_snapshot.py"
+      ]
+    },
+    {
+      "actual_command": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/migration-audited-run/results"
+      ],
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Exact logical position before any explicit move.",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "55195bd62693",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": [
+        {
+          "bytes": 2517,
+          "path": "migration-local/execution.json",
+          "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+        },
+        {
+          "bytes": 815,
+          "path": "migration-local/comparator.log",
+          "sha256": "fdb43e5aed01b9f2b16bebebf35531ace8dd8897b4e81269a70a1647da73033f"
+        }
+      ],
+      "execution_result": "LOCALLY VERIFIED",
+      "id": "MIG-AUD-02",
+      "implementation": [
+        "tools/release_engineering/session_snapshot.py",
+        "app/src/main/java/org/preferanslab/TableActivity.java"
+      ],
+      "limitations": [
+        "Independent verification is outstanding.",
+        "The genuine signed Android matrix has zero observed executions."
+      ],
+      "local_scope_exit_status": 0,
+      "test_ids": [
+        "test_exact_histories_and_derived_actor_tricks"
+      ],
+      "tests": [
+        "tests/test_migration_snapshot.py",
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/migration-audited-run/results"
+      ],
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Production gameplay fixture generation for all seven phases.",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "55195bd62693",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": [
+        {
+          "bytes": 2517,
+          "path": "migration-local/execution.json",
+          "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+        },
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        },
+        {
+          "bytes": 326,
+          "path": "migration-abi-run/status.json",
+          "sha256": "90e33ca79ff4b965f7b213455d5a112525fcf7bb108fa0b31a0b51fbe5b9b86d"
+        }
+      ],
+      "execution_result": "LOCAL EVIDENCE VERIFIED, ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-AUD-03",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py"
+      ],
+      "limitations": [
+        "Independent verification is outstanding.",
+        "The genuine signed Android matrix has zero observed executions."
+      ],
+      "local_scope_exit_status": 0,
+      "test_ids": [
+        "MIG-01",
+        "MIG-02",
+        "MIG-03",
+        "MIG-04",
+        "MIG-05",
+        "MIG-06",
+        "MIG-07"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/migration-audited-run/results"
+      ],
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Genuine damaged, lost and interrupted persistence scenarios.",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "55195bd62693",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": [
+        {
+          "bytes": 2517,
+          "path": "migration-local/execution.json",
+          "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+        },
+        {
+          "bytes": 2047,
+          "path": "fault/results.json",
+          "sha256": "18fc6c1b051a6d0a4a82dacf69a345c9150ad3f4b571c3dc5e07489cfc9864dc"
+        },
+        {
+          "bytes": 61,
+          "path": "migration-local/robolectric.log",
+          "sha256": "7bc126a5e5cbe6a9a63cd9bf07cd9b590fa68d27afc1a8ee511601d4485b279c"
+        },
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        }
+      ],
+      "execution_result": "LOCAL EVIDENCE VERIFIED, ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-AUD-04",
+      "implementation": [
+        "tools/saved_session.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Independent verification is outstanding.",
+        "The genuine signed Android matrix has zero observed executions."
+      ],
+      "local_scope_exit_status": 0,
+      "test_ids": [
+        "MIG-08",
+        "MIG-09",
+        "MIG-10"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java",
+        "tests/test_atomic_release.py",
+        "tests/host-verification/LocalTableVerification.java"
+      ]
+    },
+    {
+      "actual_command": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/migration-audited-run/results"
+      ],
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Qualified bounded Android run with durable supervision and full instrumentation discovery.",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "55195bd62693",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": [
+        {
+          "bytes": 2517,
+          "path": "migration-local/execution.json",
+          "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+        },
+        {
+          "bytes": 2002,
+          "path": "qualification-final.log",
+          "sha256": "935be4f9d27aa2e26a8a86bf9f7234f692eac9d21d55fdefd6dd7c52d0d248c8"
+        },
+        {
+          "bytes": 553,
+          "path": "migration-local/supervision.log",
+          "sha256": "e67f2ae36fafbfe8a510a0a0a64fa01e3a14b0ec34f425f6f9681a36b5073bbf"
+        },
+        {
+          "bytes": 327,
+          "path": "supervised-status.json",
+          "sha256": "dbeb1f9a0c372c4865018f0dee691f0631d9fefb2f5044abe184988085ebe054"
+        }
+      ],
+      "execution_result": "LOCAL EVIDENCE VERIFIED, ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-AUD-05",
+      "implementation": [
+        ".github/workflows/atomic-verification.yml",
+        "tools/verify_process.py",
+        "tools/release_engineering/cli.py"
+      ],
+      "limitations": [
+        "Independent verification is outstanding.",
+        "The genuine signed Android matrix has zero observed executions."
+      ],
+      "local_scope_exit_status": 0,
+      "test_ids": [
+        "migration-instrumentation-discovery",
+        "migration-supervision-local"
+      ],
+      "tests": [
+        "tests/test_migration_supervision.py",
+        "tests/host-verification/MigrationDiscovery.java"
+      ]
+    },
+    {
+      "actual_command": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/migration-audited-run/results"
+      ],
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Persist paused automatic state across upgrade and restart with explicit action gates.",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "55195bd62693",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": [
+        {
+          "bytes": 2517,
+          "path": "migration-local/execution.json",
+          "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+        },
+        {
+          "bytes": 61,
+          "path": "migration-local/robolectric.log",
+          "sha256": "7bc126a5e5cbe6a9a63cd9bf07cd9b590fa68d27afc1a8ee511601d4485b279c"
+        },
+        {
+          "bytes": 1440,
+          "path": "migration-local/test-inventory.json",
+          "sha256": "11e1c1e96e96303f13365198e8a46c4bf30546acbf434f38a55165f97fdc6eb3"
+        },
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        }
+      ],
+      "execution_result": "LOCALLY VERIFIED",
+      "id": "MIG-AUD-06",
+      "implementation": [
+        "app/src/main/java/org/preferanslab/TableActivity.java",
+        "app/src/main/java/org/preferanslab/PickupAdvisor.java"
+      ],
+      "limitations": [
+        "Independent verification is outstanding.",
+        "The genuine signed Android matrix has zero observed executions."
+      ],
+      "local_scope_exit_status": 0,
+      "test_ids": [
+        "MIG-07",
+        "pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "test_versioned_pause_transition"
+      ],
+      "tests": [
+        "tests/host-verification/LocalTableVerification.java",
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Unfinished auction with public calls and a pending human turn.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-01",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "unfinished-auction",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Human talon pickup with one selected card and an unconfirmed discard.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-02",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "partial-discard",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Unfinished whisted ordinary contract after at least one completed trick.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-03",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "ordinary-contract",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Unfinished mis\u00e8re after at least one completed trick.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-04",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "misere",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Unfinished raspas after a genuine three-pass auction and at least one trick.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-05",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "raspas",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Completed played deal before the next deal, followed by one intentional next deal.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-06",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "completed-deal",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "An unfinished automatic deal stopped with the predecessor's public Stop control.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-07",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "paused-autoplay",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Malformed JSON, missing field, invalid type and inconsistent history in separate genuine fixtures.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-08",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "corrupt-session",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#rejectsDamagedPersistence",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Genuine saved session removed after package replacement, with release rejection.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-09",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "deleted-session",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeMissingSessionLaunch"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    },
+    {
+      "actual_command": null,
+      "actual_local_scope_command": [
+        "bash",
+        "release/atomic/migration/verify-local.sh"
+      ],
+      "android_execution_exit_status": null,
+      "android_scope_command": [
+        "python3",
+        "tools/saved_session.py"
+      ],
+      "candidate": {
+        "commit": "58aef23996daef8f74f25b81fdc39bcf6aaa930c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "58f603269812c91c740ffa528d0342709abf8aa7"
+      },
+      "description": "Committed checkpoint, process termination, SharedPreferences backup recovery and statistics repair.",
+      "environment": null,
+      "evidence": [
+        {
+          "bytes": 2022,
+          "path": "migration-local/discovery.txt",
+          "sha256": "59517e24ede82927f84c26a218239e86a362def828e82e554fc6984a7a7450e0"
+        },
+        {
+          "bytes": 520,
+          "path": "migration-local/fixture-seed-search.log",
+          "sha256": "80f0717891e800f49b11422bd8b3c6f82f4b7e8857810d0962871beab7c94d5f"
+        }
+      ],
+      "execution_result": "ANDROID EXECUTION OUTSTANDING",
+      "id": "MIG-10",
+      "implementation": [
+        "tools/saved_session.py",
+        "tools/release_engineering/migration_contract.py",
+        "app/src/main/java/org/preferanslab/SessionSnapshot.java"
+      ],
+      "limitations": [
+        "Local class discovery and bounded native fixture-seed selection are available.",
+        "A candidate-bound signed APK pair, compiled and signed test APK, and disposable Android runtime are required."
+      ],
+      "local_scope_exit_status": 0,
+      "phase": "interrupted-recovery",
+      "test_ids": [
+        "org.preferanslab.MigrationSessionTest#preparePosition",
+        "org.preferanslab.MigrationSessionTest#observeRestoredPosition",
+        "org.preferanslab.MigrationSessionTest#continueAndSettle"
+      ],
+      "tests": [
+        "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java"
+      ]
+    }
+  ],
+  "status": "ANDROID EXECUTION OUTSTANDING, INDEPENDENT VERIFICATION OUTSTANDING",
+  "version": 1
+}

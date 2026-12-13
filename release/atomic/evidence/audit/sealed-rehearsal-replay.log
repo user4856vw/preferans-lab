@@ -1,0 +1,9 @@
+Reopen the original terminal rehearsal and revalidate the sealed execution
+Command python3 tools/release_guard.py rehearse --workspace /workspace/work/release-sealed-evidence/rehearsal/controller
+2a783bab0d88a6ad16d51a881baf49ad1f9dc29a2f48e7ad18cb35b26ea2bc10  /workspace/work/release-sealed-evidence/rehearsal/controller/heartbeat.json
+2287d0e0c523407ba75eb342dae986a9 rehearsal success: /workspace/work/release-sealed-evidence/rehearsal/controller/checkpoint.json
+local-release-rehearsal: pass (7 observations)
+2a783bab0d88a6ad16d51a881baf49ad1f9dc29a2f48e7ad18cb35b26ea2bc10  /workspace/work/release-sealed-evidence/rehearsal/controller/heartbeat.json
+Command python3 tools/release_guard.py verify-record rehearsal --output /workspace/work/release-sealed-evidence/rehearsal
+rehearsal: revalidated 1 verification identifiers
+Reopened evidence verification exit 0

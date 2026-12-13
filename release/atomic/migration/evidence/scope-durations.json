@@ -1,0 +1,56 @@
+{
+  "fault": {
+    "command": [
+      "python3",
+      "tools/release_guard.py",
+      "faults"
+    ],
+    "elapsed": 6.459044543,
+    "exit": 0,
+    "id_count": 23,
+    "sha256": "4c5cf3e57a56e871dac9487b23818ef24c118c5ed66933fc34c4ac91e0ab601e"
+  },
+  "host-dependencies": {
+    "command": [
+      "python3",
+      "tools/release_guard.py",
+      "dependencies",
+      "host"
+    ],
+    "elapsed": 1.11982249,
+    "exit": 0,
+    "id_count": 1,
+    "sha256": "10463f371742929a41a6dde25138cff1a609516da6d94b63097e539c2cf4dcda"
+  },
+  "migration-local": {
+    "command": [
+      "bash",
+      "release/atomic/migration/verify-local.sh"
+    ],
+    "elapsed": 30.388397986,
+    "exit": 0,
+    "id_count": 4,
+    "sha256": "dbac8361601679818d8367ab1b37d48b15445e192ff8f1291fe0f7c4e4cee0e2"
+  },
+  "native": {
+    "command": [
+      "bash",
+      "release/atomic/verify-native.sh"
+    ],
+    "elapsed": 31.136489655,
+    "exit": 0,
+    "id_count": 1,
+    "sha256": "6365db8a2aefa22b7be0050041e425b2e69e73f40cdae57103632b51943e39e3"
+  },
+  "rehearsal": {
+    "command": [
+      "python3",
+      "tools/release_guard.py",
+      "rehearse"
+    ],
+    "elapsed": 0.623210614,
+    "exit": 0,
+    "id_count": 1,
+    "sha256": "ab5cc78bca57ec030dcbd141240783c8cd72026948c193d4fc5ce094ce6af038"
+  }
+}

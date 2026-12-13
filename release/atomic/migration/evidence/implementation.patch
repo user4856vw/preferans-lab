@@ -1,0 +1,2967 @@
+diff --git a/.github/scripts/verify-in-place-upgrade.sh b/.github/scripts/verify-in-place-upgrade.sh
+index 170a2b5a814cc6d9437c4523e90a025416009361..2cd28194d5894537b7c32ee676d5fcdfe15996c5 100755
+--- a/.github/scripts/verify-in-place-upgrade.sh
++++ b/.github/scripts/verify-in-place-upgrade.sh
+@@ -3,6 +3,8 @@ set -euo pipefail
+ pkg=org.preferanslab
+ old=ui-proof/upgrade-baseline/app-debug.apk
+ new=app/build/outputs/apk/debug/app-debug.apk
++code=$(awk '/^ *versionCode [0-9]+$/{print $2}' app/build.gradle)
++[[ "$code" =~ ^[0-9]+$ ]] && ((code > 10)) || exit 1
+ {
+   adb install "$old"
+   adb shell dumpsys package "$pkg" | grep -m1 'versionCode=10 '
+@@ -11,7 +13,7 @@ new=app/build/outputs/apk/debug/app-debug.apk
+   adb shell "run-as $pkg sh -c 'echo \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\" ?><map><int name=\\\"auto_advice_mode\\\" value=\\\"1\\\" /></map>\" > shared_prefs/table.xml'"
+   adb shell "run-as $pkg cat shared_prefs/table.xml" > ui-proof/upgrade-preferences-before.xml
+   adb install -r "$new"
+-  adb shell dumpsys package "$pkg" | grep -m1 'versionCode=11 '
++  adb shell dumpsys package "$pkg" | grep -m1 "versionCode=$code "
+   test "$(adb shell "run-as $pkg cat files-upgrade-sentinel" | tr -d '\r')" = upgrade-preservation-044
+   adb shell "run-as $pkg cat shared_prefs/table.xml" > ui-proof/upgrade-preferences-after.xml
+   cmp ui-proof/upgrade-preferences-before.xml ui-proof/upgrade-preferences-after.xml
+diff --git a/.github/workflows/atomic-verification.yml b/.github/workflows/atomic-verification.yml
+index 3a0e34f63b66e06ebfb5b568de59598bf3debb18..b57a455c8c636bd0f140faa483ca0c200f434314 100644
+--- a/.github/workflows/atomic-verification.yml
++++ b/.github/workflows/atomic-verification.yml
+@@ -20,8 +20,8 @@ concurrency:
+ jobs:
+   verify:
+     if: github.repository == 'user4856vw/preferans-lab' && vars.ATOMIC_CI_ENABLED == 'true' && vars.ATOMIC_CONTROLLER_SHA != ''
+-    runs-on: [self-hosted, atomic-release]
+-    timeout-minutes: 10
++    runs-on: ${{ fromJSON(inputs.scope == 'android-migration' && '["self-hosted","atomic-release","android-migration"]' || '["self-hosted","atomic-release"]') }}
++    timeout-minutes: ${{ inputs.scope == 'android-migration' && 105 || 10 }}
+     steps:
+       - name: Validate the independently configured controller revision
+         env:
+@@ -48,6 +48,8 @@ jobs:
+         run: |
+           set -euo pipefail
+           args=()
++          timeout=180
++          if [[ "$SCOPE" == android-migration ]]; then timeout=5400; fi
+           if [[ "$RETRY_OF" != 0 ]]; then args=(--retry-of "$RETRY_OF"); fi
+           python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-run --candidate "$CANDIDATE" --scope "$SCOPE" \
+-            --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" "${args[@]}"
++            --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" --timeout "$timeout" "${args[@]}"
+diff --git a/app/build.gradle b/app/build.gradle
+index 1b635ae2eddaf7609c672400130b1c15279ce5c6..cf19007b8eef90f9b49bb0ece613ba006b811a44 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -23,7 +23,7 @@ android {
+         testInstrumentationRunner 'org.preferanslab.ApkProofRunner'
+         minSdk 26
+         targetSdk 35
+-        versionCode 11
++        versionCode 12
+         versionName '0.4.4'
+         def revision = System.getenv('GITHUB_SHA') ?: 'local-unidentified'
+         if (!(revision == 'local-unidentified' || revision ==~ /[0-9a-f]{40}/)) revision = 'local-unidentified'
+diff --git a/app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java b/app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c75020454fe644c80ff29e3b33079657e908253
+--- /dev/null
++++ b/app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java
+@@ -0,0 +1,338 @@
++package org.preferanslab;
++
++import static org.junit.Assert.*;
++
++import android.app.Instrumentation;
++import android.content.Context;
++import android.content.Intent;
++import android.os.SystemClock;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.Button;
++import androidx.test.platform.app.InstrumentationRegistry;
++import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
++import androidx.test.runner.lifecycle.Stage;
++import androidx.test.uiautomator.By;
++import androidx.test.uiautomator.UiDevice;
++import androidx.test.uiautomator.UiObject2;
++import androidx.test.uiautomator.Until;
++import java.io.FileOutputStream;
++import java.lang.reflect.Field;
++import java.nio.charset.StandardCharsets;
++import java.security.SecureRandom;
++import java.util.ArrayList;
++import java.util.concurrent.Callable;
++import java.util.concurrent.FutureTask;
++import org.json.JSONArray;
++import org.json.JSONObject;
++import org.junit.Test;
++
++/** Candidate instrumentation also runs on the two pinned predecessors. Fixture writes are limited to settings and a seed source. */
++public final class MigrationSessionTest {
++    private static final String OBSERVATION = "release-migration-observation.json";
++    private static final long ANALYSIS_SEED = 173219747503L;
++    private static final long FIRST_SEED = 90100012003L;
++    private static final int[] EMPTY = new int[0];
++    private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
++    private final UiDevice device = UiDevice.getInstance(instrumentation);
++    private final Context target = instrumentation.getTargetContext();
++
++    private <T> T main(Callable<T> action) throws Exception {
++        FutureTask<T> task = new FutureTask<>(action);
++        instrumentation.runOnMainSync(task);
++        return task.get();
++    }
++
++    private static TableActivity table() {
++        for (android.app.Activity activity : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
++            if (activity instanceof TableActivity) return (TableActivity)activity;
++        throw new AssertionError("competitive table has not resumed");
++    }
++
++    private void click(String label) {
++        UiObject2 object = device.wait(Until.findObject(By.text(label)), 12000);
++        assertNotNull("Missing public control " + label, object);
++        assertTrue("Disabled public control " + label, object.isEnabled());
++        object.click();
++    }
++
++    private void open() {
++        Intent launch = target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
++        assertNotNull("Home entry point", launch);
++        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
++        target.startActivity(launch);
++        click("Игровой стол");
++        click("Сочи");
++    }
++
++    private int scenario() {
++        String name = InstrumentationRegistry.getArguments().getString("migration_case", "");
++        assertTrue("Expected an explicit migration scenario", name.matches("MIG-(0[1-9]|10)"));
++        return Integer.parseInt(name.substring(4));
++    }
++
++    private static JSONObject replay(long seed, int leader, ArrayList<Integer> bids, long discard, int declared,
++                                     ArrayList<Integer> whists, int action) throws Exception {
++        return new JSONObject(TableActivity.profileStateVersioned(seed, ANALYSIS_SEED, leader,
++            bids.stream().mapToInt(Integer::intValue).toArray(), discard, declared,
++            whists.stream().mapToInt(Integer::intValue).toArray(), EMPTY, 8, false, action, 0, 0, new int[3], true));
++    }
++
++    /** Read-only rules oracle selects a seed. All actual bids and moves still come from the UI or production bots. */
++    private static long selectSeed(int number, int leader, int opening) throws Exception {
++        if (number == 1) return FIRST_SEED;
++        for (long seed = FIRST_SEED; seed < FIRST_SEED + 256; seed++) {
++            ArrayList<Integer> bids = new ArrayList<>(), whists = new ArrayList<>();
++            JSONObject state = replay(seed, leader, bids, 0, -1, whists, 2);
++            for (int step = 0; state.getInt("phase") == 0 && step < 60; step++) {
++                int bid = state.getInt("next") == 0 ? (bids.isEmpty() ? opening : -1) : state.getInt("recommendation");
++                bids.add(bid);
++                state = replay(seed, leader, bids, 0, -1, whists, 2);
++            }
++            if (number == 5) {
++                if (state.optBoolean("raspas")) return seed;
++                continue;
++            }
++            if (state.getInt("phase") != 1 || state.getInt("bid") != opening) continue;
++            if (number == 2 || number == 4) return seed;
++            long hand = state.getLong("own"), first = Long.lowestOneBit(hand);
++            long discard = first | Long.lowestOneBit(hand & ~first);
++            state = replay(seed, leader, bids, discard, opening, whists, 2);
++            while (state.getInt("phase") == 4) {
++                whists.add(state.getInt("recommendation"));
++                state = replay(seed, leader, bids, discard, opening, whists, 2);
++            }
++            if (state.getInt("phase") == 2 && !state.optBoolean("done")) return seed;
++        }
++        throw new AssertionError("Bounded seed search found no playable fixture for scenario " + number);
++    }
++
++    private static final class FixtureRandom extends SecureRandom {
++        private final long seed;
++        private final int leader;
++        private int reads;
++        FixtureRandom(long seed, int leader) { this.seed = seed; this.leader = leader; }
++        @Override public int nextInt(int bound) { return bound == 3 ? leader : super.nextInt(bound); }
++        @Override public long nextLong() {
++            if (reads++ == 0) return seed;
++            if (reads == 2) return ANALYSIS_SEED;
++            return super.nextLong();
++        }
++    }
++
++    private void seedViaNewPool(long seed, int leader) throws Exception {
++        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 10000);
++        main(() -> {
++            Field rng = TableActivity.class.getDeclaredField("rng");
++            rng.setAccessible(true);
++            rng.set(table(), new FixtureRandom(seed, leader));
++            return null;
++        });
++        UiObject2 score = device.findObject(By.desc("Пуля · гора · висты"));
++        if (score != null) score.click();
++        else click("Пуля · гора · висты");
++        click("Новая пуля");
++        click("Новая пуля");
++        assertTrue("Production new-pool action used the fixture seed",
++            main(() -> table().seed == seed && table().analysis == ANALYSIS_SEED && table().leader == leader));
++    }
++
++    private static Button action(View view, String label) {
++        if (!view.isShown() || !view.isEnabled()) return null;
++        if (view instanceof Button && label.contentEquals(((Button)view).getText())) return (Button)view;
++        if (view instanceof ViewGroup) {
++            ViewGroup group = (ViewGroup)view;
++            for (int i = 0; i < group.getChildCount(); i++) {
++                Button found = action(group.getChildAt(i), label);
++                if (found != null) return found;
++            }
++        }
++        return null;
++    }
++
++    private static void press(TableActivity t, String label) {
++        Button button = action(t.actions, label);
++        assertNotNull("Expected current public action " + label, button);
++        assertTrue("Public action listener " + label, button.performClick());
++    }
++
++    private static void playCard(TableActivity t, long allowed) {
++        assertTrue("Current public card choice is nonempty", allowed != 0);
++        int card = Long.numberOfTrailingZeros(allowed);
++        for (int i = 0; i < t.hand.getChildCount(); i++) {
++            View view = t.hand.getChildAt(i);
++            if (view instanceof TableActivity.CardButton && ((TableActivity.CardButton)view).card == card) {
++                int length = t.path.size();
++                long selected = t.selected;
++                assertTrue(view.isShown() && view.isEnabled());
++                assertTrue(view.performClick());
++                assertTrue("Legal control committed progress", t.path.size() > length || t.selected != selected);
++                return;
++            }
++        }
++        fail("No visible legal player card");
++    }
++
++    private void autoplay() {
++        click("Авто");
++        UiObject2 confirm = device.wait(Until.findObject(By.res("android", "button1")), 10000);
++        assertNotNull("Autoplay confirmation", confirm);
++        assertEquals("Авто", confirm.getText());
++        confirm.click();
++    }
++
++    private boolean targetPhase(TableActivity t, int number) {
++        if (number == 1) return t.phase() == 0 && t.next() == 0 && !t.auction.isEmpty();
++        if (number == 2) return t.selecting() && t.declarer() == 0 && Long.bitCount(t.selected) == 1
++            && Long.bitCount(t.model.optLong("talon")) == 2;
++        if (number == 6) return t.done() && !t.model.optBoolean("unplayed") && t.finishedRecorded;
++        if (number == 7) return t.playing() && t.paused && !t.auto && t.usedAuto && !t.done() && t.path.size() >= 3;
++        return t.playing() && !t.done() && t.next() == 0 && !t.hold && t.path.size() >= 3 &&
++            (number == 4 ? t.mode == 5 : number == 5 ? t.raspas() : t.mode >= 0 && t.mode < 5 && !t.raspas());
++    }
++
++    @Test public void preparePosition() throws Exception {
++        int requested = scenario(), phase = requested >= 8 ? 3 : requested;
++        int leader = phase == 1 ? 1 : 0;
++        int bid = phase == 4 ? 15 : phase == 5 ? -1 : 0;
++        assertTrue(target.getSharedPreferences("table", 0).edit().putBoolean("open", false)
++            .putBoolean("auto_forced", false).putInt("samples", 8).putInt("auto_speed", 1)
++            .putInt("auto_advice_mode", 0).putInt("trickDelay", 250).commit());
++        long seed = selectSeed(phase, leader, bid);
++        open();
++        seedViaNewPool(seed, leader);
++        long deadline = SystemClock.elapsedRealtime() + 180000;
++        boolean autoStarted = false, explicitStop = false;
++        while (SystemClock.elapsedRealtime() < deadline) {
++            if (main(() -> targetPhase(table(), phase))) {
++                assertTrue("Paused fixture required the public Stop action", phase != 7 || explicitStop);
++                observe(true);
++                return;
++            }
++            if (phase == 7 && !autoStarted && main(() -> table().playing() && !table().busy && !table().done())) {
++                autoplay();
++                autoStarted = true;
++            }
++            if (autoStarted) {
++                explicitStop |= main(() -> {
++                    TableActivity t = table();
++                    if (!t.auto || t.path.size() < 3 || t.done()) return false;
++                    press(t, "Остановить авто");
++                    return true;
++                });
++            } else {
++                String choice = main(() -> drive(table(), bid));
++                if (choice != null) click(choice);
++            }
++            SystemClock.sleep(35);
++        }
++        fail("Actual application did not reach the requested fixture phase");
++    }
++
++    private static String drive(TableActivity t, int bid) {
++        if (t.busy || t.hold || t.done() || t.next() != 0) return null;
++        if (t.phase() == 0) {
++            if (!t.auction.isEmpty() || bid == -1) press(t, "Пас");
++            else { assertTrue(t.allowed(bid)); press(t, "Сделать заявку"); return t.bidName(bid); }
++        } else if (t.selecting()) {
++            if (Long.bitCount(t.selected) == 2) press(t, "Подтвердить снос");
++            else playCard(t, t.model.optLong("own") & ~t.selected);
++        } else if (t.phase() == 3) {
++            assertTrue(t.allowed(bid));
++            press(t, "Заказать контракт");
++            return t.bidName(bid);
++        } else if (t.phase() == 4) {
++            press(t, "Вист");
++        } else if (t.playing()) {
++            playCard(t, t.model.optLong("legal"));
++        }
++        return null;
++    }
++
++    @Test public void observeRestoredPosition() throws Exception {
++        open();
++        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 6000);
++        String committed = target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", null);
++        assertNotNull(committed);
++        observe(true);
++        // Long enough for normal bot and forced-play delays to have fired.
++        SystemClock.sleep(2300);
++        assertTrue("Restore must not commit an unsolicited event", committed.equals(
++            target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", null)));
++        observe(true);
++    }
++
++    @Test public void continueAndSettle() throws Exception {
++        open();
++        int number = scenario();
++        boolean wasComplete = main(() -> table().done());
++        if (wasComplete) click("Следующая раздача");
++        // MIG-07 specifically proves a new explicit action can reenable automatic play.
++        autoplay();
++        long deadline = SystemClock.elapsedRealtime() + 240000;
++        while (!main(() -> table().done() && table().finishedRecorded) && SystemClock.elapsedRealtime() < deadline)
++            SystemClock.sleep(50);
++        assertTrue("Intentional play must reach a genuine settled deal", main(() -> table().done()));
++        assertTrue(number != 7 || main(() -> table().usedAuto));
++        observe(false);
++    }
++
++    @Test public void observeMissingSessionLaunch() throws Exception {
++        open();
++        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 6000);
++        observe(false);
++    }
++
++    @Test public void rejectsDamagedPersistence() throws Exception {
++        open();
++        assertNotNull(device.wait(Until.findObject(By.text("Не удалось восстановить пулю")), 15000));
++        main(() -> {
++            TableActivity t = table();
++            assertFalse(t.sessionReady);
++            assertNull(t.model);
++            assertFalse(t.completeShareAllowed());
++            assertEquals("", t.shareText());
++            return null;
++        });
++        emit(new JSONObject().put("corruptionRejected", true).put("publicBoundary", true));
++    }
++
++    private void observe(boolean requireQuiescent) throws Exception {
++        JSONObject observation = main(() -> {
++            TableActivity t = table();
++            assertTrue(t.sessionReady && t.competitive);
++            assertNotNull(t.model);
++            if (requireQuiescent) assertFalse(t.auto);
++            JSONObject snapshot = t.snapshot();
++            // The producer reads actual production persistence, not a separately manufactured fixture.
++            JSONObject disk = new JSONObject(target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", ""));
++            assertTrue("Live session differs from its production persistence", snapshot.toString().equals(disk.toString()));
++            if (!t.done()) {
++                JSONArray hands = t.model.optJSONArray("hands");
++                assertTrue(hands == null || hands.isNull(1) && hands.isNull(2));
++                assertFalse(t.completeShareAllowed());
++                String share = t.shareText();
++                assertEquals(share, t.shareText(true));
++                assertFalse(share.contains("originalHands") || share.contains("preferans-lab-deal-v1")
++                    || share.contains(Long.toString(t.seed)) || share.contains(Long.toString(t.analysis)));
++                try { t.shareIntent(TableActivity.SHARE_JSON); fail("Unfinished deal was exportable"); }
++                catch (IllegalStateException expected) { /* Production prevents full export. */ }
++            }
++            JSONArray tricks = t.model.optJSONArray("tricks");
++            if (tricks == null) tricks = new JSONArray(new int[3]);
++            JSONObject position = new JSONObject().put("phase", t.phase()).put("actor", t.next())
++                .put("tricks", tricks).put("bid", t.model.optInt("bid", -1)).put("mode", t.mode)
++                .put("raspas", t.raspas()).put("done", t.done()).put("unplayed", t.model.optBoolean("unplayed"));
++            return new JSONObject().put("position", position).put("paused", t.paused)
++                .put("samples", t.samples).put("autoUsed", t.usedAuto).put("publicBoundary", true);
++        });
++        emit(observation);
++    }
++
++    private void emit(JSONObject value) throws Exception {
++        try (FileOutputStream stream = target.openFileOutput(OBSERVATION, Context.MODE_PRIVATE)) {
++            stream.write(value.toString().getBytes(StandardCharsets.UTF_8));
++            stream.getFD().sync();
++        }
++    }
++}
+diff --git a/app/src/androidTest/java/org/preferanslab/TableSmokeTest.java b/app/src/androidTest/java/org/preferanslab/TableSmokeTest.java
+index 41fb1de2d8397bcc5fc39a66c393eb277934a145..cb98a999309db4aa238c88886f9cd7a04b2e8414 100644
+--- a/app/src/androidTest/java/org/preferanslab/TableSmokeTest.java
++++ b/app/src/androidTest/java/org/preferanslab/TableSmokeTest.java
+@@ -2402,11 +2402,14 @@ public class TableSmokeTest {
+                 text("‹ Меню").click();text("Игровой стол");
+                 if(legacy){
+                     JSONObject old=new JSONObject(before);
++                    old.put("version",1);old.remove("paused");
+                     old.remove("modernBotPolicy");
+                     assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
+                 }
+                 text("Игровой стол").click();text("Сочи").click();text("Вист");
+-                assertSnapshotFields(new JSONObject(before),new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
++                JSONObject expected=new JSONObject(before);
++                if(legacy)expected.put("paused",expected.getBoolean("autoUsed")&&!expected.getBoolean("recorded"));
++                assertSnapshotFields(expected,new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
+                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                     TableActivity t=activeTable();assertEquals(expectedLeader,t.leader);assertEquals(4,t.phase());
+                     assertEquals(!legacy,t.modernBotPolicy);assertEquals(beforeModel[0],t.model.toString());
+@@ -2439,12 +2442,15 @@ public class TableSmokeTest {
+                     // the original activity has stopped saving.
+                     JSONObject old=new JSONObject(before);
+                     assertFalse(old.getBoolean("modernBotPolicy"));
++                    old.put("version",1);old.remove("paused");
+                     old.remove("modernBotPolicy");
+                     assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
+                 }
+                 text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
+                 JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
+-                assertSnapshotFields(new JSONObject(before),after);
++                JSONObject expected=new JSONObject(before);
++                if(legacy)expected.put("paused",expected.getBoolean("autoUsed")&&!expected.getBoolean("recorded"));
++                assertSnapshotFields(expected,after);
+                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                     TableActivity t=activeTable();assertEquals(expectedLeader,t.leader);assertTrue(t.done());
+                     assertEquals(!legacy,t.modernBotPolicy);
+diff --git a/app/src/main/java/org/preferanslab/PickupAdvisor.java b/app/src/main/java/org/preferanslab/PickupAdvisor.java
+index ea5c455d52459577947d834edcfed627f12dc222..4ced209b48add62f2cd8f087b0e7d3c98ac4af01 100644
+--- a/app/src/main/java/org/preferanslab/PickupAdvisor.java
++++ b/app/src/main/java/org/preferanslab/PickupAdvisor.java
+@@ -52,7 +52,7 @@ final class PickupAdvisor {
+         }
+     }
+     boolean applicable(){
+-        return table.model!=null&&(table.selecting()||
++        return !table.awaitingResume&&table.model!=null&&(table.selecting()||
+             table.auctionMode()&&table.phase()==3&&table.next()==0&&table.declarer()==0);
+     }
+     Request request(){
+diff --git a/app/src/main/java/org/preferanslab/SessionSnapshot.java b/app/src/main/java/org/preferanslab/SessionSnapshot.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d3163d4d3aab295f39d32ab00c38b73452bcf20
+--- /dev/null
++++ b/app/src/main/java/org/preferanslab/SessionSnapshot.java
+@@ -0,0 +1,338 @@
++package org.preferanslab;
++
++import android.util.JsonReader;
++import android.util.JsonToken;
++import android.util.Xml;
++import java.io.File;
++import java.io.FileInputStream;
++import org.xmlpull.v1.XmlPullParser;
++import java.io.IOException;
++import java.io.StringReader;
++import java.util.Arrays;
++import java.util.HashSet;
++import java.util.Iterator;
++import java.util.Set;
++import org.json.JSONArray;
++import org.json.JSONException;
++import org.json.JSONObject;
++
++/** The persisted competitive session formats. Validation runs before rendering or writing. */
++final class SessionSnapshot {
++    static final int VERSION = 2;
++    private static final String BASE =
++        "version seed analysis leader number declared discard selected open recorded hint autoUsed auction defence path pool mountain rounds whists";
++    private static final String ADDITIONS =
++        "modernBotPolicy profile streak initialMountain revealUnplayed adviceLog adviceLogTruncated";
++    private static final String V1 = BASE + " " + ADDITIONS;
++    private static final String V2 = V1 + " paused";
++    private static final String ROUND = "number contract settlement";
++    private static final String ROUND_WITH_STATS = ROUND + " id profile bid declarer tricks unplayed whistMask category";
++    private static final String ADVICE =
++        "kind phase seat auctionPrefix defencePrefix playPrefix selected confirmedDiscard declared samples openMisere payload";
++    private static final long MASK = 0xffffffffL;
++
++    private SessionSnapshot() {}
++
++    static boolean emptyPreferences(File path) throws Exception {
++        try (FileInputStream stream = new FileInputStream(path)) {
++            XmlPullParser xml = Xml.newPullParser();
++            xml.setInput(stream, "UTF-8");
++            return xml.nextTag() == XmlPullParser.START_TAG && "map".equals(xml.getName())
++                && xml.nextTag() == XmlPullParser.END_TAG && xml.next() == XmlPullParser.END_DOCUMENT;
++        }
++    }
++
++    static JSONObject read(String raw, int profile) throws IOException, JSONException {
++        try (JsonReader reader = new JsonReader(new StringReader(raw))) {
++            Object value = readValue(reader, 0);
++            expect(value instanceof JSONObject && reader.peek() == JsonToken.END_DOCUMENT, "invalid session JSON");
++            return normalize((JSONObject)value, profile);
++        }
++    }
++
++    // JsonReader rejects non-JSON input. Keep integer representation and reject duplicate members.
++    private static Object readValue(JsonReader reader, int depth) throws IOException, JSONException {
++        expect(depth < 40, "session JSON is nested too deeply");
++        switch (reader.peek()) {
++            case BEGIN_OBJECT:
++                JSONObject object = new JSONObject();
++                reader.beginObject();
++                while (reader.hasNext()) {
++                    String key = reader.nextName();
++                    expect(!object.has(key), "duplicate session field");
++                    object.put(key, readValue(reader, depth + 1));
++                }
++                reader.endObject();
++                return object;
++            case BEGIN_ARRAY:
++                JSONArray array = new JSONArray();
++                reader.beginArray();
++                while (reader.hasNext()) array.put(readValue(reader, depth + 1));
++                reader.endArray();
++                return array;
++            case STRING: return reader.nextString();
++            case NUMBER:
++                String number = reader.nextString();
++                try {
++                    if (number.matches("-?(0|[1-9][0-9]*)")) return Long.valueOf(number);
++                    double decimal = Double.parseDouble(number);
++                    expect(Double.isFinite(decimal), "non-finite session number");
++                    return decimal;
++                } catch (NumberFormatException e) {
++                    throw new JSONException("session number out of range");
++                }
++            case BOOLEAN: return reader.nextBoolean();
++            case NULL: reader.nextNull(); return JSONObject.NULL;
++            default: throw new JSONException("invalid session JSON value");
++        }
++    }
++
++    private static JSONObject normalize(JSONObject j, int profile) throws JSONException {
++        long version = integer(j.get("version"), 1, VERSION);
++        if (version == 1) {
++            Set<String> actual = keys(j);
++            // Oldest pool schema and the documented pre-policy recovery fixtures.
++            // Authenticated release predecessors always write the complete v1 schema.
++            Set<String> early = names(V1);
++            early.remove("modernBotPolicy");
++            Set<String> reduced = new HashSet<>(early);
++            reduced.remove("adviceLog");
++            reduced.remove("initialMountain");
++            expect(actual.equals(names(V1)) || actual.equals(names(BASE))
++                || actual.equals(early) || actual.equals(reduced), "invalid version 1 session fields");
++            if (!j.has("modernBotPolicy")) j.put("modernBotPolicy", false);
++            if (!j.has("profile")) j.put("profile", 0);
++            if (!j.has("streak")) j.put("streak", 0);
++            if (!j.has("initialMountain")) j.put("initialMountain", new JSONArray(new int[3]));
++            if (!j.has("revealUnplayed")) j.put("revealUnplayed", false);
++            if (!j.has("adviceLog")) j.put("adviceLog", new JSONArray());
++            if (!j.has("adviceLogTruncated")) j.put("adviceLogTruncated", false);
++            // v1 has no pause bit. Any unfinished deal with auto history is recovered paused.
++            j.put("paused", bool(j, "autoUsed") && !bool(j, "recorded"));
++            j.put("version", VERSION);
++        }
++        expect(keys(j).equals(names(V2)), "invalid version 2 session fields");
++        expect(integer(j.get("profile"), 0, 2) == profile, "session convention mismatch");
++        integer(j.get("leader"), 0, 2);
++        integer(j.get("streak"), 0, 2);
++        long number = integer(j.get("number"), 1, Integer.MAX_VALUE);
++        integer(j.get("seed"), Long.MIN_VALUE, Long.MAX_VALUE);
++        integer(j.get("analysis"), Long.MIN_VALUE, Long.MAX_VALUE);
++        integer(j.get("declared"), -1, 25);
++        mask(j.get("discard"));
++        mask(j.get("selected"));
++        for (String key : new String[]{"open", "modernBotPolicy", "revealUnplayed", "recorded", "hint",
++                                      "autoUsed", "adviceLogTruncated", "paused"}) bool(j, key);
++        array(j.getJSONArray("auction"), 0, 60, -1, 25);
++        array(j.getJSONArray("defence"), 0, 2, 0, 1);
++        cards(j.getJSONArray("path"));
++        vector(j.getJSONArray("initialMountain"));
++        totals(j);
++        JSONArray rounds = j.getJSONArray("rounds");
++        expect(rounds.length() == number - (bool(j, "recorded") ? 0 : 1), "ledger history count mismatch");
++        validateLedger(j, rounds, profile);
++        JSONArray log = j.getJSONArray("adviceLog");
++        expect(log.length() <= 256, "advice log is too long");
++        for (int i = 0; i < log.length(); i++) advice(log.getJSONObject(i));
++        return j;
++    }
++
++    private static void advice(JSONObject entry) throws JSONException {
++        expect(keys(entry).equals(names(ADVICE)), "invalid advice entry fields");
++        String kind = text(entry, "kind");
++        integer(entry.get("phase"), 0, 5);
++        integer(entry.get("seat"), 0, 0);
++        integer(entry.get("declared"), -1, 25);
++        integer(entry.get("samples"), 1, 512);
++        mask(entry.get("selected"));
++        mask(entry.get("confirmedDiscard"));
++        bool(entry, "openMisere");
++        array(entry.getJSONArray("auctionPrefix"), 0, 60, -1, 25);
++        array(entry.getJSONArray("defencePrefix"), 0, 2, 0, 1);
++        cards(entry.getJSONArray("playPrefix"));
++        JSONObject payload = entry.getJSONObject("payload");
++        switch (kind) {
++            case "card":
++            case "auction":
++            case "whist":
++            case "automatic-forced":
++            case "automatic-equivalent":
++            case "auto-auction":
++            case "auto-whist":
++                expect(keys(payload).equals(names("recommendation explanation")), "invalid advice payload fields");
++                integer(payload.get("recommendation"), -2, 31);
++                text(payload, "explanation");
++                break;
++            case "card-estimates":
++                expect(keys(payload).equals(names("recommendation worlds exact estimates")), "invalid card advice fields");
++                integer(payload.get("recommendation"), 0, 31);
++                count(payload.get("worlds"));
++                bool(payload, "exact");
++                JSONArray estimates = payload.getJSONArray("estimates");
++                expect(estimates.length() <= 32, "invalid card estimate count");
++                for (int i = 0; i < estimates.length(); i++) {
++                    JSONObject row = estimates.getJSONObject(i);
++                    expect(keys(row).equals(names("card mean zero votes")), "invalid card estimate fields");
++                    integer(row.get("card"), 0, 31);
++                    Object mean = row.get("mean");
++                    expect(mean instanceof Number && ((Number)mean).doubleValue() >= 0
++                        && ((Number)mean).doubleValue() <= 10, "invalid expected trick count");
++                    count(row.get("zero"));
++                    count(row.get("votes"));
++                }
++                break;
++            case "auto-discard":
++            case "auto-declaration":
++                expect(keys(payload).equals(names("recommendedDiscard recommendedBid worlds successes")),
++                    "invalid automatic discard advice fields");
++                recommended(payload);
++                count(payload.get("worlds"));
++                count(payload.get("successes"));
++                break;
++            case "pickup":
++            case "declaration":
++                expect(keys(payload).equals(names("recommendedDiscard recommendedBid required allowedBidMask twelve result")),
++                    "invalid pickup advice fields");
++                recommended(payload);
++                mask(payload.get("required"));
++                integer(payload.get("allowedBidMask"), 0, MASK);
++                integer(payload.get("twelve"), 0, MASK);
++                pickupResult(payload.getJSONObject("result"));
++                break;
++            default: throw new JSONException("unknown advice kind");
++        }
++    }
++
++    private static void recommended(JSONObject row) throws JSONException {
++        expect(Long.bitCount(integer(row.get("recommendedDiscard"), 0, MASK)) == 2, "invalid recommended discard");
++        integer(row.get("recommendedBid"), 0, 25);
++    }
++
++    private static void count(Object value) throws JSONException {
++        integer(value, 0, Long.MAX_VALUE);
++    }
++
++    private static void pickupResult(JSONObject result) throws JSONException {
++        expect(keys(result).equals(names("worlds legalDiscards recommendedDiscard recommendedBid successes candidateKeys ddRequests rows")),
++            "invalid pickup result fields");
++        recommended(result);
++        for (String key : new String[]{"worlds", "legalDiscards", "successes", "candidateKeys", "ddRequests"}) count(result.get(key));
++        JSONArray rows = result.getJSONArray("rows");
++        for (int i = 0; i < rows.length(); i++) {
++            JSONObject row = rows.getJSONObject(i);
++            expect(keys(row).equals(names("mode discard histogram")), "invalid pickup estimate fields");
++            integer(row.get("mode"), 0, 5);
++            expect(Long.bitCount(integer(row.get("discard"), 0, MASK)) == 2, "invalid pickup estimate discard");
++            array(row.getJSONArray("histogram"), 11, 11, 0, Integer.MAX_VALUE);
++        }
++    }
++
++    private static void validateLedger(JSONObject j, JSONArray rounds, int profile) throws JSONException {
++        long[][] sum = new long[5][3];
++        Set<String> ids = new HashSet<>();
++        for (int r = 0; r < rounds.length(); r++) {
++            JSONObject row = rounds.getJSONObject(r);
++            Set<String> fields = keys(row);
++            expect(fields.equals(names(ROUND)) || fields.equals(names(ROUND_WITH_STATS)), "invalid round fields");
++            integer(row.get("number"), r + 1, r + 1);
++            text(row, "contract");
++            if (row.has("id")) {
++                String id = text(row, "id");
++                expect(id.matches("[0-9a-f]{1,16}:[0-9a-f]{1,16}") && ids.add(id), "invalid or repeated deal identity");
++                integer(row.get("profile"), profile, profile);
++                integer(row.get("bid"), -1, 25);
++                integer(row.get("declarer"), -1, 2);
++                integer(row.get("whistMask"), 0, 7);
++                expect(Arrays.asList("auto", "manual", "assisted").contains(text(row, "category")), "invalid statistics category");
++                boolean skipped = bool(row, "unplayed");
++                JSONArray tricks = row.getJSONArray("tricks");
++                array(tricks, 3, 3, 0, 10);
++                expect(tricks.getInt(0) + tricks.getInt(1) + tricks.getInt(2) == (skipped ? 0 : 10),
++                    "invalid completed trick counts");
++            }
++            JSONObject settlement = row.getJSONObject("settlement");
++            expect(keys(settlement).equals(names("pool mountain whists")), "invalid settlement fields");
++            JSONArray[] lines = totals(settlement);
++            for (int i = 0; i < sum.length; i++) {
++                for (int p = 0; p < 3; p++) sum[i][p] += lines[i].getLong(p);
++            }
++        }
++        JSONArray[] stored = totals(j);
++        for (int i = 0; i < sum.length; i++) {
++            for (int p = 0; p < 3; p++) expect(sum[i][p] == stored[i].getLong(p), "inconsistent cumulative score");
++        }
++    }
++
++    static boolean sameSettlement(JSONObject stored, JSONObject replayed) throws JSONException {
++        JSONArray[] first = totals(stored), second = totals(replayed);
++        for (int i = 0; i < first.length; i++) {
++            for (int seat = 0; seat < 3; seat++) if (first[i].getInt(seat) != second[i].getInt(seat)) return false;
++        }
++        return true;
++    }
++
++    private static JSONArray[] totals(JSONObject j) throws JSONException {
++        JSONArray whists = j.getJSONArray("whists");
++        expect(whists.length() == 3, "invalid whist matrix");
++        JSONArray[] lines = {j.getJSONArray("pool"), j.getJSONArray("mountain"),
++            whists.getJSONArray(0), whists.getJSONArray(1), whists.getJSONArray(2)};
++        for (JSONArray line : lines) vector(line);
++        return lines;
++    }
++
++    private static void vector(JSONArray values) throws JSONException {
++        array(values, 3, 3, 0, Integer.MAX_VALUE);
++    }
++
++    private static void cards(JSONArray values) throws JSONException {
++        array(values, 0, 30, 0, 31);
++        long seen = 0;
++        for (int i = 0; i < values.length(); i++) {
++            long bit = 1L << values.getInt(i);
++            expect((seen & bit) == 0, "repeated card in play history");
++            seen |= bit;
++        }
++    }
++
++    private static void array(JSONArray values, int min, int max, int lo, int hi) throws JSONException {
++        expect(values.length() >= min && values.length() <= max, "invalid session array length");
++        for (int i = 0; i < values.length(); i++) integer(values.get(i), lo, hi);
++    }
++
++    private static void mask(Object value) throws JSONException {
++        expect(Long.bitCount(integer(value, 0, MASK)) <= 2, "invalid card mask");
++    }
++
++    private static long integer(Object value, long min, long max) throws JSONException {
++        expect(value instanceof Integer || value instanceof Long, "expected session integer");
++        long n = ((Number)value).longValue();
++        expect(n >= min && n <= max, "session integer out of range");
++        return n;
++    }
++
++    private static boolean bool(JSONObject object, String key) throws JSONException {
++        Object value = object.get(key);
++        expect(value instanceof Boolean, "expected session boolean");
++        return (Boolean)value;
++    }
++
++    private static String text(JSONObject object, String key) throws JSONException {
++        Object value = object.get(key);
++        expect(value instanceof String && !((String)value).isEmpty(), "expected session text");
++        return (String)value;
++    }
++
++    private static Set<String> keys(JSONObject object) {
++        Set<String> result = new HashSet<>();
++        for (Iterator<String> it = object.keys(); it.hasNext();) result.add(it.next());
++        return result;
++    }
++
++    private static Set<String> names(String fields) {
++        return new HashSet<>(Arrays.asList(fields.split(" ")));
++    }
++
++    private static void expect(boolean good, String message) throws JSONException {
++        if (!good) throw new JSONException(message);
++    }
++}
+diff --git a/app/src/main/java/org/preferanslab/TableActivity.java b/app/src/main/java/org/preferanslab/TableActivity.java
+index a63c20dffaa339ae4b1cb7797068f2b17960c7a4..a4fe82afde8de4291945e5d63cfe304c468078e3 100644
+--- a/app/src/main/java/org/preferanslab/TableActivity.java
++++ b/app/src/main/java/org/preferanslab/TableActivity.java
+@@ -67,7 +67,7 @@ public final class TableActivity extends Activity {
+     final int[] pool=new int[3],mountain=new int[3];
+     final int[][] whists=new int[3][3];
+     JSONArray rounds=new JSONArray();
+-    boolean sessionReady=false,foreground=false;
++    boolean sessionReady=false,foreground=false,awaitingResume=false;
+     TextView scorePreview;
+     static final int[] BID_SUITS={0,3,2,1,4};
+     static final int NAVY=0xff111e30,PANEL=0xff1d2c40,GOLD=0xffd9b477,IVORY=0xfffaf4e5,MUTED=0xffaebccc;
+@@ -151,6 +151,7 @@ public final class TableActivity extends Activity {
+     }
+     boolean adviceWanted(){return auto?autoAdviceMode!=ADVICE_OFF:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
+     void refreshAdvice(){
++        if(awaitingResume)return;
+         pickup.refresh();
+         if(!foreground||!sessionReady||model==null||auto||!adviceWanted()||pickup.applicable())return;
+         if(!humanDecision()){
+@@ -215,9 +216,9 @@ public final class TableActivity extends Activity {
+         nextButton=actionButton("forward","▶",this::forward);
+         nextButton.setContentDescription(tr("step_forward","Вперёд"));
+         nextButton.setEnabled(!competitive&&!busy&&!auto&&branches.containsKey(path.toString()));
+-        Button resume=actionButton("resume","▷",()->{paused=false;hold=false;render();schedule();});
++        Button resume=actionButton("resume","▷",this::resumePlay);
+         resume.setContentDescription(tr("resume","Продолжить"));
+-        resume.setEnabled(!busy&&!auto&&paused&&!done());
++        resume.setEnabled(!busy&&!auto&&(paused||awaitingResume)&&!done());
+         if(replayActions==null){
+             replayActions=new LinearLayout(this);
+             if(!competitive){
+@@ -226,7 +227,7 @@ public final class TableActivity extends Activity {
+             }
+             replayActions.addView(resume,new LinearLayout.LayoutParams(0,-1,1));
+         }
+-        if(!competitive||paused)addAction(replayActions);
++        if(!competitive||paused||awaitingResume)addAction(replayActions);
+     }
+     void switchMode(boolean targetCompetitive){
+         if(targetCompetitive==competitive)return;
+@@ -567,7 +568,7 @@ public final class TableActivity extends Activity {
+         if(!competitive||!restoreSession())fresh(false);
+     }
+     void fresh(boolean rotate){
+-        sessionReady=true;
++        sessionReady=true;awaitingResume=false;
+         modernBotPolicy=true;
+         autoForced=getSharedPreferences("table",0).getBoolean("auto_forced",true);
+         autoEquivalent=getSharedPreferences("table",0).getBoolean("auto_equivalent",false);
+@@ -599,18 +600,18 @@ public final class TableActivity extends Activity {
+     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
+     boolean playing(){return auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2;}
+     boolean selecting(){return auctionMode()?phase()==1:mode>=0&&!playing();}
+-    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;paused=false;auction.add(b);load();}
+-    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;paused=false;defence.add(b);load();}
++    void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;awaitingResume=false;paused=false;auction.add(b);load();}
++    void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;awaitingResume=false;paused=false;defence.add(b);load();}
+     void declareContract(int bid){
+         if(!auctionMode()||busy||auto||next()!=0||phase()!=3||!allowed(bid))return;
+-        paused=false;declared=bid;load();
++        awaitingResume=false;paused=false;declared=bid;load();
+     }
+     static final String SESSION="competitive_session";
+     JSONObject snapshot() throws JSONException {
+         JSONObject j=new JSONObject();
+-        j.put("version",1).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
++        j.put("version",SessionSnapshot.VERSION).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
+          .put("number",dealNumber).put("declared",declared).put("discard",discard).put("selected",selected)
+-         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
++         .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("paused",paused).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
+          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
+          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
+         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
+@@ -621,6 +622,9 @@ public final class TableActivity extends Activity {
+             // One transaction: history and ledger cannot be persisted separately.
+             if(!getSharedPreferences(sessionName(),0).edit().putString("state",snapshot().toString()).commit())
+                 throw new IllegalStateException("commit failed");
++            // The score and history are the authority. Rebuild the derived
++            // statistics only after the committed snapshot exists.
++            if(finishedRecorded&&rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));
+         }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
+             status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
+     }
+@@ -641,9 +645,15 @@ public final class TableActivity extends Activity {
+         return (Boolean)flag;
+     }
+     boolean restoreSession(){
+-        String raw=getSharedPreferences(sessionName(),0).getString("state",null);if(raw==null)return false;
+         try{
+-            JSONObject j=new JSONObject(raw);if(j.getInt("version")!=1||j.optInt("profile",0)!=profile)throw new JSONException("unknown snapshot version or convention");
++            String raw=getSharedPreferences(sessionName(),0).getString("state",null);
++            if(raw==null){
++                java.io.File file=new java.io.File(getApplicationInfo().dataDir,"shared_prefs/"+sessionName()+".xml");
++                if(new java.io.File(file.getPath()+".bak").exists()||(file.exists()&&!SessionSnapshot.emptyPreferences(file)))
++                    throw new JSONException("missing session record");
++                return false;
++            }
++            JSONObject j=SessionSnapshot.read(raw,profile);
+             modernBotPolicy=snapshotPolicy(j);
+             streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
+             if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
+@@ -660,17 +670,33 @@ public final class TableActivity extends Activity {
+             JSONArray w=j.getJSONArray("whists");if(w.length()!=3)throw new JSONException("invalid whists");for(int i=0;i<3;i++)readTotals(w.getJSONArray(i),whists[i]);
+             rounds=j.getJSONArray("rounds");
+             model=read(0);syncModel();
+-            if(finishedRecorded&&!done())throw new JSONException("ledger marked settled before completion");
++            if(finishedRecorded!=done())throw new JSONException("ledger completion differs from the replayed game");
++            if(finishedRecorded){
++                JSONObject last=rounds.getJSONObject(rounds.length()-1);
++                if(last.has("id")&&(!last.getString("id").equals(Long.toHexString(seed)+":"+Long.toHexString(analysis))
++                   ||last.getInt("bid")!=model.optInt("bid",-1)||last.getInt("declarer")!=declarer()
++                   ||last.getBoolean("unplayed")!=model.optBoolean("unplayed")
++                   ||last.getInt("whistMask")!=model.optInt("whistMask")
++                   ||!last.getJSONArray("tricks").toString().equals(model.getJSONArray("tricks").toString())
++                   ||!SessionSnapshot.sameSettlement(last.getJSONObject("settlement"),model.getJSONObject("settlement"))))
++                    throw new JSONException("ledger differs from the replayed game");
++            }
+             if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
+             if((selected&~model.optLong("own"))!=0||(!selecting()&&selected!=0))throw new JSONException("invalid selection");
+-            sessionReady=true;auto=false;paused=false;hold=false;render();saveSession();return true;
++            cancelDecisions();
++            paused=j.getBoolean("paused");
++            // Legacy and current unfinished sessions open at the committed position.
++            // Rebuilding the UI never queues autoplay, bot turns or analysis.
++            awaitingResume=!done();
++            sessionReady=true;auto=false;hold=false;render();saveSession();return true;
+         }catch(Exception e){
+             // Preserve the saved evidence, never replace an unreadable pool silently.
+-            sessionReady=false;android.util.Log.e("PreferansLab","Restore failed",e);
++            cancelDecisions();sessionReady=false;awaitingResume=false;auto=false;model=null;
++            android.util.Log.w("PreferansLab","Competitive session restoration rejected");
+             new AlertDialog.Builder(this).setTitle(tr("restore_failed","Не удалось восстановить пулю"))
+-                .setMessage(tr("restore_note","Запись сохранена. Можно вернуться в меню или начать новую пулю.")+"\n"+e.getMessage())
++                .setMessage(tr("restore_note","Запись сохранена. Можно вернуться в меню или начать новую пулю."))
+                 .setNegativeButton(tr("menu","Меню"),(d,w)->finish())
+-                .setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->resetPool()).setCancelable(false).show();
++                .setPositiveButton(tr("new_pool","Новая пуля"),(d,w)->confirmNewPool()).setCancelable(false).show();
+             return true;
+         }
+     }
+@@ -712,7 +738,8 @@ public final class TableActivity extends Activity {
+     }
+     String triple(JSONArray a){return a==null?"—":a.optInt(0)+" / "+a.optInt(1)+" / "+a.optInt(2);}
+     void recordCompetitive(){
+-        if(finishedRecorded){if(rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));return;}JSONObject l=model.optJSONObject("settlement");if(l==null)return;
++        if(finishedRecorded)return;
++        JSONObject l=model.optJSONObject("settlement");if(l==null)return;
+         JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain"),w=l.optJSONArray("whists");
+         if(p==null||m==null||w==null)return;
+         try{
+@@ -723,7 +750,6 @@ public final class TableActivity extends Activity {
+             for(int i=0;i<3;i++){pool[i]+=p.getInt(i);mountain[i]+=m.getInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.getJSONArray(i).getInt(j);}
+             rounds.put(row);finishedRecorded=true;
+             saveSession();
+-            LabStats.recordRound(this,row);
+         }catch(JSONException ex){throw new IllegalStateException(ex);}
+     }
+     boolean done(){return model!=null&&model.optBoolean("done");}
+@@ -789,7 +815,7 @@ public final class TableActivity extends Activity {
+         }else if(selecting()){
+             status.setText(tr("discard_prompt","Выберите две карты в снос")+" ("+Long.bitCount(selected)+"/2)");
+             detail.setText(tr("talon","Прикуп")+": "+names(model.optLong("talon"))+"\n"+tr("discard","Снос")+": "+names(selected));
+-            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){paused=false;discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
++            Button confirm=actionButton("confirm_discard",tr("confirm_discard","Подтвердить снос"),()->{if(selecting()&&!busy&&!auto&&Long.bitCount(selected)==2){awaitingResume=false;paused=false;discard=selected;selected=0;detail.setText("");load();}});confirm.setEnabled(!busy&&!auto&&Long.bitCount(selected)==2);addAction(confirm);
+         }else{
+             if(done()){
+                 int n=model.optJSONArray("tricks").optInt(0);
+@@ -815,7 +841,8 @@ public final class TableActivity extends Activity {
+         }
+         if(turn()!=null){
+             addButton("auto",auto?tr("stop","Остановить авто"):tr("auto","Авто"),this::toggleAuto);
+-            if(paused&&!auto&&!playing())addButton("resume_preparation",tr("resume","Продолжить"),()->{paused=false;render();schedule();});
++            if((paused||awaitingResume)&&!auto&&!playing())
++                addButton("resume_preparation",tr("resume","Продолжить"),this::resumePlay);
+         }
+         finishActions();
+         updateReview();
+@@ -880,7 +907,7 @@ public final class TableActivity extends Activity {
+         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
+         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
+             // A new human move after rewinding explicitly resumes normal play.
+-            if(paused){paused=false;cancelDecisions();}
++            if(paused||awaitingResume){awaitingResume=false;paused=false;cancelDecisions();}
+             int chosen=equivalentManualCard(c);
+             if(chosen>=0&&chosen!=c)logSimpleAdvice("automatic-equivalent",chosen,"Seeded selection within tapped card equivalence class; tapped="+c);
+             append(chosen>=0?chosen:c);
+@@ -1012,6 +1039,12 @@ public final class TableActivity extends Activity {
+         }else schedule();
+     }
+ 
++    void resumePlay(){
++        if(!foreground||!sessionReady||done())return;
++        cancelDecisions();awaitingResume=false;paused=false;hold=false;
++        render();saveSession();schedule();
++    }
++
+     void toggleAuto(){
+         if(!sessionReady||turn()==null)return;
+         if(auto||!competitive){setAuto(!auto);return;}
+@@ -1023,7 +1056,7 @@ public final class TableActivity extends Activity {
+ 
+     void setAuto(boolean start){
+         if(!foreground||!sessionReady||turn()==null||auto==start)return;
+-        cancelDecisions();hold=false;paused=!start;auto=start;
++        cancelDecisions();hold=false;awaitingResume=false;paused=!start;auto=start;
+         if(start){
+             if(hintDialog!=null)hintDialog.dismiss();
+             usedAuto=true;
+@@ -1040,7 +1073,7 @@ public final class TableActivity extends Activity {
+     }
+ 
+     private boolean atPosition(int generation,String key){
+-        return generation==epoch&&foreground&&sessionReady&&!isDestroyed()&&!isFinishing()&&key.equals(decisionKey());
++        return generation==epoch&&foreground&&sessionReady&&!awaitingResume&&!isDestroyed()&&!isFinishing()&&key.equals(decisionKey());
+     }
+ 
+     private void postAtPosition(int delay,Runnable action){
+@@ -1051,7 +1084,7 @@ public final class TableActivity extends Activity {
+     private boolean settingsShowing(){return settingsDialog!=null&&settingsDialog.isShowing();}
+ 
+     void schedule(){
+-        if(!foreground||!sessionReady||model==null||isDestroyed()||isFinishing())return;
++        if(!foreground||!sessionReady||awaitingResume||model==null||isDestroyed()||isFinishing())return;
+         if(!hold)handler.removeCallbacksAndMessages(null);
+         if(settingsShowing())return;
+         int equivalent=busy||paused?-1:equivalentManualCard();
+@@ -1158,7 +1191,7 @@ public final class TableActivity extends Activity {
+ 
+     void compute(int action){
+         Turn step=turn();
+-        if(step==null||busy||hold||!foreground||(action==1&&next()!=0)||autoResourcePaused())return;
++        if(step==null||busy||hold||!foreground||awaitingResume||(action==1&&next()!=0)||autoResourcePaused())return;
+         boolean autoplay=auto;
+         if(action==1&&step==Turn.CARD&&forcedHumanMove()){
+             if(autoplay){
+diff --git a/release/ENGINEERING.md b/release/ENGINEERING.md
+index 67ffc851150e0e94bfa67d376f1c494ee0268839..20d4ab6009fe5b94db74f31d3088f379de6329c9 100644
+--- a/release/ENGINEERING.md
++++ b/release/ENGINEERING.md
+@@ -94,3 +94,7 @@ Prepare an independent inventory outside the immutable source tree with the fixe
+       --workspace /external/release-execution
+ 
+ The release context maps root, trust, manifest, inventory, review and authorization to the approved resources. The independent acceptance result authorizes review of a later activation proposal. A separate operator decision is required to deploy a trusted caller, reserve equivalent authorized runners, provision separate watchdogs and start release operations. Roll back by disabling the later caller and its authorization, quarantining the unaccepted handoff, preserving all evidence and restoring the last independently approved workflow through a reviewed expected-head update. Retain the last authorized APK and checkpoint inventory for recovery. Keep product branches and published artifacts subject to their own authorization.
++
++## Supplemental Android migration acceptance
++
++The original pinned acceptance inventory remains mandatory. The additional migration contract requires all ten Android cases and an authenticated local migration regression and discovery scope. Real fixture execution, pre/postgame fingerprints, and exact installed bytes are mandatory for Android evidence. The legacy loss scope uses the validated result for MIG-09 from the single authorized matrix. [Environment, fixture boundaries, and bounded execution](atomic/migration/ANDROID-EXECUTION.md)
+diff --git a/release/atomic/migration/ANDROID-EXECUTION.md b/release/atomic/migration/ANDROID-EXECUTION.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e33c2bb083a4f28bebe0a797d1526f71010739cc
+--- /dev/null
++++ b/release/atomic/migration/ANDROID-EXECUTION.md
+@@ -0,0 +1,53 @@
++# Android migration execution plan
++
++## Qualification and cost
++
++The engineering branch preserves the original 12 REL and 16 FI requirements and adds the pinned migration inventory. The candidate uses application ID org.preferanslab and versionCode 12 so the permanent-signed versionCode 10 and 11 predecessors both qualify for an in-place upgrade. Existing human-facing version 0.4.4 is retained for this engineering candidate. The migration scope consumes already authorized and signed APKs plus a candidate-bound instrumentation APK. It neither compiles APKs during instrumentation nor holds signing credentials.
++
++| Component | Required Android runner configuration | Local observation |
++| --- | --- | --- |
++| Java | JDK 17 for Gradle 8.9 and Android Gradle Plugin 8.7.3. Host JNI replay uses JDK 21. | OpenJDK 21.0.13+9 compiled the actual Java candidate and existing instrumentation with the pinned Android API 35 host jars. |
++| SDK | Android API 35, API-35 x86_64 Google APIs image, build-tools 35.0.0, NDK 27.2.12479018 and CMake 3.22.1 for the authorized builder. | Build-tools 35.0.0 provided apksigner and aapt for public archive checks. Full SDK, SDK manager and NDK were unavailable here. |
++| Emulator and ADB | API 35, accelerated KVM, reserved disposable emulator with a named clean snapshot. Pin and record installed versions. Reviewed Google repository references are emulator 37.4.3, platform-tools 37.0.4 and command-line tools 24.0. | No emulator, Android device or /dev/kvm was available. Platform-tools 37.0.4 was downloaded and checksum checked. The initial local ADB server failed to create its read-only home configuration directory. |
++| Offline dependency supply | Preverified Gradle artifacts, SDK and NDK inputs and emulator image. Use contract android-dependencies strict offline verification, then an already authorized builder supplies APKs. | All 54 archived host artifacts were available and revalidated. Their inventory and transfer remain byte-for-byte compatible. Gradle and the Android cache were unavailable. |
++| Host provision | Dedicated x86_64 Linux runner with KVM, at least 4 vCPU, 12 GiB RAM and 30 GiB free disk for one emulator and signed inputs. Budget about 16 GiB RAM and 40 GiB free if compiling native Android and instrumented APK inputs on the same host separately. | The local container had a two-CPU quota and 8 GiB cgroup memory limit. GitHub's runner inventory endpoint returned HTTP 403 Resource not accessible by integration. Dedicated runner availability is unconfirmed. |
++
++The historical Android job ran for roughly 14 minutes. Toolchain setup and candidate/instrumentation preparation included a 63-second prebuilt-APK step and roughly 11 minutes 33 seconds in the emulator job step. Those times apply to a previous run on a different runner. The proposed job uses one serial emulator, four corruption sub-fixtures and thirteen total predecessor installs. Estimate 45–80 self-hosted runner minutes for the matrix. The controller limits the process to 90 minutes and GitHub limits the enclosing Android job to 105 minutes. Existing inexpensive scopes keep their 10-minute job limit. The reusable workflow targets only self-hosted runners, so projected GitHub-hosted runner consumption is zero. Self-hosted compute, storage and organizational billing terms require confirmation by the executor. Existing package builds are reused across every fixture.
++
++## Provisioned inputs
++
++The independently approved controller and its public trust policy are outside candidate control. The signed grants bind the exact commit and tree, operation, duration and replay budget. The instrumenter runs only on a runner labeled self-hosted, atomic-release, android-migration, with a reserved disposable emulator and a clean snapshot. Verify the label by observing an actual online runner or reserving a separate independently managed device host. An observed job from a different historical GitHub-hosted runner does not qualify this configuration.
++
++The external scope context includes root, trust, authorization, manifest, apk_sha256, instrumentation_apk, instrumentation_manifest, isolated_fixture, serial, clean_emulator_snapshot, budget_root, baseline_apk and pause_predecessor_apk. Builder attestation binds the separate test APK's identity to the immutable source. The target and test package need the same established signing certificate. ADB must have run-as access to the disposable enrolled APK packages. Independently validate APK manifests and installed bytes.
++
++- Code 10 predecessor, 0.4.3, artifact 16493277044 from run 48726880469. APK SHA-256 8366f8c133fc08748f39a022684f380e13257c6f55e33bdce68e34051e7cddbf.
++- Code 11 predecessor, 0.4.4, artifact 16566287722 from run 48862409033. APK SHA-256 8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71. This predecessor provides the genuine Stop-to-pause behavior for MIG-07. The older code-10 Stop action did not set paused.
++- Expected certificate AC:5C:F8:EC:DF:5E:60:78:E1:C3:62:87:39:F2:26:8A:59:D4:47:29:82:35:E9:C4:10:20:0F:A3:2B:C0:DB:E0.
++
++Provide one isolated AVD and a clean snapshot without either target or instrumentation package. Configure Russian UI labels, disable first-use immersive education and reserve the emulator serial. Scope-specific controls supply deterministic RNG seeds through the test process and controls, without modifying gameplay history. No private hands or raw session preferences enter the evidence package.
++
++## Authorized execution
++
++A later independent executor can validate with the authenticated context on a local Android host first. Use a separate process workspace and retain the same one if the observing command times out.
++
++    python3 tools/verify_process.py start "$STATE/supervisor" --timeout 5500 -- \
++      python3 tools/release_guard.py record android-migration \
++        --context "$CONTEXT" --output "$STATE/evidence/android-migration" --timeout 5400
++    python3 tools/verify_process.py status "$STATE/supervisor"
++    python3 tools/verify_process.py wait "$STATE/supervisor" --seconds 45
++
++The GitHub reusable workflow prepares the same command with candidate and scope, and uses an independently pinned controller checkout. It requires an authorized caller and an enabled repository variable, plus signed remote_ci and device_verify grants. It has no direct schedule, push, dispatch or caller. The intended runner command uses the following arguments inside that future authorized job.
++
++    python3 "$APPROVED_CONTROLLER/tools/release_guard.py" ci-run \
++      --candidate "$CANDIDATE_COMMIT" --scope android-migration \
++      --workspace "$ATOMIC_CI_STATE" --context "$ATOMIC_CI_CONTEXT" --timeout 5400
++
++Candidate and scope concurrency plus durable claims prevent equivalent remote work from running twice. An observer checks the registered process identity, status, stdout, stderr and result artifacts before any retry. Exit 2 from the observer's wait means its observation window ended while the existing run remained unresolved. Process deadline exit 124 is durably recorded apart from worker failure. A failed or interrupted CI claim requires independent terminal observation and explicit retry approval. Partial Android rows remain in the failed scope directory. Reopen the current state before replacement. The signed Android matrix can be reused by the original FI-14 scope through the retained MIG-09 evidence, without reinstalling anything again.
++
++## Fixture and recovery boundaries
++
++The compiled test-only instrumenter uses production controls to create auctions, select a single talon discard, choose ordinary or misère contracts, play a passout and settle a deal. A read-only native replay searches a bounded set of deterministic seeds for the desired branch. The actual fixture comes from the activity's production New pool action, public buttons and legal card taps. Fixture resets take place between scenarios. Predecessor and candidate are installed once per fixture with in-place replacement for the upgrade. The app snapshot is compared before any intentional resumption, alongside live actor, tricks and application observations. The completed-deal fixture verifies the next deal separately.
++
++The corruption variants mutate original on-device data in isolated fixtures, observe the production rejection dialog, check that corrupted bytes and statistics are preserved, and restore the preserved original for a positive control. A deleted save must fail comparison even when launch succeeds. For interruption, the test force-stops a demonstrated live app process after committed gameplay, then stages the actual Android SharedPreferences boundary with a valid original backup and a truncated primary. It also reproduces the durable state with committed settlement and a missing derived statistics file. Android recovers the backup and production code repairs the statistics keyed by the original deal. These are the boundaries that exist in the app. No separate schema-migration transaction is simulated or claimed.
++
++An actual Android matrix remains outstanding until authorized inputs and a capable runner or disposable local device host are available.
+diff --git a/release/atomic/migration/requirements-v1.json b/release/atomic/migration/requirements-v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4b476e2510a19258cac2e3f4ca3074fa7218f60
+--- /dev/null
++++ b/release/atomic/migration/requirements-v1.json
+@@ -0,0 +1,123 @@
++{
++  "cases": {
++    "MIG-01": {
++      "description": "Unfinished auction with public calls and a pending human turn.",
++      "phase": "unfinished-auction"
++    },
++    "MIG-02": {
++      "description": "Human talon pickup with one selected card and an unconfirmed discard.",
++      "phase": "partial-discard"
++    },
++    "MIG-03": {
++      "description": "Unfinished whisted ordinary contract after at least one completed trick.",
++      "phase": "ordinary-contract"
++    },
++    "MIG-04": {
++      "description": "Unfinished mis\u00e8re after at least one completed trick.",
++      "phase": "misere"
++    },
++    "MIG-05": {
++      "description": "Unfinished raspas after a genuine three-pass auction and at least one trick.",
++      "phase": "raspas"
++    },
++    "MIG-06": {
++      "description": "Completed played deal before the next deal, followed by one intentional next deal.",
++      "phase": "completed-deal"
++    },
++    "MIG-07": {
++      "description": "An unfinished automatic deal stopped with the predecessor's public Stop control.",
++      "phase": "paused-autoplay"
++    },
++    "MIG-08": {
++      "description": "Malformed JSON, missing field, invalid type and inconsistent history in separate genuine fixtures.",
++      "phase": "corrupt-session"
++    },
++    "MIG-09": {
++      "description": "Genuine saved session removed after package replacement, with release rejection.",
++      "phase": "deleted-session"
++    },
++    "MIG-10": {
++      "description": "Committed checkpoint, process termination, SharedPreferences backup recovery and statistics repair.",
++      "phase": "interrupted-recovery"
++    }
++  },
++  "findings": {
++    "MIG-AUD-01": {
++      "description": "Strict full schema and type-aware canonical comparison.",
++      "tests": [
++        "test_every_mandatory_field_changed_and_removed",
++        "test_schema_matches_both_production_writers",
++        "test_strict_serialization_version_and_numeric_types"
++      ]
++    },
++    "MIG-AUD-02": {
++      "description": "Exact logical position before any explicit move.",
++      "tests": [
++        "test_exact_histories_and_derived_actor_tricks"
++      ]
++    },
++    "MIG-AUD-03": {
++      "description": "Production gameplay fixture generation for all seven phases.",
++      "tests": [
++        "MIG-01",
++        "MIG-02",
++        "MIG-03",
++        "MIG-04",
++        "MIG-05",
++        "MIG-06",
++        "MIG-07"
++      ]
++    },
++    "MIG-AUD-04": {
++      "description": "Genuine damaged, lost and interrupted persistence scenarios.",
++      "tests": [
++        "MIG-08",
++        "MIG-09",
++        "MIG-10"
++      ]
++    },
++    "MIG-AUD-05": {
++      "description": "Qualified bounded Android run with durable supervision and full instrumentation discovery.",
++      "tests": [
++        "migration-instrumentation-discovery",
++        "migration-supervision-local"
++      ]
++    },
++    "MIG-AUD-06": {
++      "description": "Persist paused automatic state across upgrade and restart with explicit action gates.",
++      "tests": [
++        "MIG-07",
++        "pausedAutoRestoreIsQuiescentUntilIntentionalResume",
++        "test_versioned_pause_transition"
++      ]
++    }
++  },
++  "local_scope": {
++    "command": [
++      "bash",
++      "release/atomic/migration/verify-local.sh"
++    ],
++    "ids": [
++      "migration-comparator",
++      "migration-host",
++      "migration-instrumentation-discovery",
++      "migration-supervision-local"
++    ]
++  },
++  "sources": [
++    "app/src/main/java/org/preferanslab/SessionSnapshot.java",
++    "app/src/main/java/org/preferanslab/TableActivity.java",
++    "app/src/main/java/org/preferanslab/PickupAdvisor.java",
++    "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java",
++    "tests/test_migration_snapshot.py",
++    "tests/test_migration_supervision.py",
++    "tests/host-verification/MigrationDiscovery.java",
++    "tests/host-verification/LocalTableVerification.java",
++    ".github/workflows/atomic-verification.yml",
++    "tools/saved_session.py",
++    "tools/verify_process.py",
++    "release/atomic/verify-host.sh",
++    "release/atomic/migration/verify-local.sh"
++  ],
++  "version": 1
++}
+diff --git a/release/atomic/migration/verify-local.sh b/release/atomic/migration/verify-local.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..b49916373f110436de0be38ce685d3dccffa4328
+--- /dev/null
++++ b/release/atomic/migration/verify-local.sh
+@@ -0,0 +1,48 @@
++#!/usr/bin/env bash
++# The migration host scope includes the complete archived host regression harness.
++set -euo pipefail
++out="${ATOMIC_EVIDENCE_DIR:?Use release_guard.py record migration-local}"
++export PYTHONDONTWRITEBYTECODE=1
++python3 -m unittest discover -s tests -p test_migration_snapshot.py -v 2>&1 | tee "$out/comparator.log"
++python3 -m unittest discover -s tests -p test_migration_supervision.py -v 2>&1 | tee "$out/supervision.log"
++bash release/atomic/verify-host.sh "$out"
++python3 - "$out" <<'PY'
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++
++out = Path(sys.argv[1])
++baseline = "fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76"
++def discovered(source):
++    return set(re.findall(r"@Test\s+public\s+void\s+(\w+)", source))
++expected = set()
++previous = set()
++for path in Path("app/src/androidTest/java/org/preferanslab").glob("*Test.java"):
++    tests = discovered(path.read_text())
++    expected.update(f"org.preferanslab.{path.stem}#{i}" for i in tests)
++    if path.stem != "MigrationSessionTest":
++        old = subprocess.check_output(["git", "show", f"{baseline}:{path}"], text=True)
++        prior = discovered(old)
++        assert tests == prior, f"Existing tests changed in {path}"
++        previous.update(f"org.preferanslab.{path.stem}#{i}" for i in prior)
++plan = (out / "discovery.txt").read_text().splitlines()
++assert len(plan) == len(set(plan)), "Duplicate instrumentation identifiers"
++assert set(plan) == expected, f"Compiled discovery mismatch: missing {sorted(expected - set(plan))}, extra {sorted(set(plan) - expected)}"
++assert {line.split()[0] for line in (out / "fixture-seed-search.log").read_text().splitlines()} == {
++    f"MIG-{i:02}" for i in range(1,11)}
++assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("app/build.gradle").read_text()
++assert len(previous) == 27 and len(plan) == len(previous) + 5
++groups = json.loads((out / "test-inventory.json").read_text())
++host = sorted(test for group in groups.values() for test in group)
++assert len(host) == 26 and any("pausedAutoRestore" in test for test in host)
++def names(log):
++    return re.findall(r"^(test_\w+)\s+\([^)]+\) \.\.\. ok$", (out / log).read_text(), re.M)
++checks = {"migration-comparator": names("comparator.log"), "migration-host": host,
++          "migration-instrumentation-discovery": sorted(plan), "migration-supervision-local": names("supervision.log")}
++assert len(checks["migration-comparator"]) == 5 and len(checks["migration-supervision-local"]) == 3
++Path(os.environ["ATOMIC_REPORT_PATH"]).write_text(json.dumps({"version":1,"tests":{
++     key: {"status": "pass", "details": items} for key, items in checks.items()}},sort_keys=True)+"\n")
++PY
+diff --git a/release/atomic/verify-host.sh b/release/atomic/verify-host.sh
+index 3e581bbd0e0c7228bb23675e626b163bbad40916..97aa795fb5485e917a107bd12c4518baf319133e 100644
+--- a/release/atomic/verify-host.sh
++++ b/release/atomic/verify-host.sh
+@@ -17,6 +17,11 @@ c++ -std=c++20 -O3 -fPIC -shared -pthread -DCONSOLE -DFINAL_RELEASE \
+     src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp \
+     "$scratch/native/libpref.a" "$scratch/native/libupstream.a" -o "$scratch/libpreferans_jni.so"
+ bash tests/host-verification/compile-java.sh
++printf -v discovery_classpath '%s:' "$scratch/classes" "$deps"/downloads/*.jar
++java com.sun.tools.javac.Main -cp "${discovery_classpath%:}" -d "$scratch/classes" tests/host-verification/MigrationDiscovery.java
++java -cp "${discovery_classpath%:}" org.preferanslab.MigrationDiscovery     TableSmokeTest DeviceResourceTest EngineDiagnosticsTest MascotTest MigrationSessionTest > "$out/discovery.txt"
++java -Djava.library.path="$scratch" -cp "${discovery_classpath%:}" \
++    org.preferanslab.MigrationDiscovery --fixture-seeds > "$out/fixture-seed-search.log"
+ grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||
+     grep '^app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt"
+ bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"
+diff --git a/release/atomic/verify-local.sh b/release/atomic/verify-local.sh
+index 61a6d667ccae1b421890d55807108b4ba9761542..9cc5debfeb4359f10c6c016a605f360046c08bbe 100644
+--- a/release/atomic/verify-local.sh
++++ b/release/atomic/verify-local.sh
+@@ -26,8 +26,8 @@ run faults "${guard[@]}" record fault --output "$out/fault" || results=1
+ run native "${guard[@]}" record native --output "$out/native" || results=1
+ run rehearsal "${guard[@]}" record rehearsal --output "$out/rehearsal" || results=1
+ run dependencies "${guard[@]}" record host-dependencies --output "$out/host-dependencies" || results=1
+-run host bash release/atomic/verify-host.sh "$out/host" || results=1
+-for scope in fault native rehearsal host-dependencies; do
++run host "${guard[@]}" record migration-local --timeout 360 --output "$out/migration-local" || results=1
++for scope in fault native rehearsal host-dependencies migration-local; do
+     run "verify-$scope" "${guard[@]}" verify-record "$scope" --output "$out/$scope" || results=1
+ done
+ exit "$results"
+diff --git a/tests/host-verification/LocalTableVerification.java b/tests/host-verification/LocalTableVerification.java
+index 5f47c75c1f3a9b98d34e478e765cad8a488fb213..1447f9f922fecac894f344d9772a64060edf887a 100644
+--- a/tests/host-verification/LocalTableVerification.java
++++ b/tests/host-verification/LocalTableVerification.java
+@@ -309,6 +309,7 @@ public class LocalTableVerification {
+         reset();TableActivity t=open(true,false);
+         pickup(t);
+         JSONObject old=t.snapshot();
++        old.put("version",1);old.remove("paused");
+         old.remove("modernBotPolicy");old.remove("adviceLog");old.remove("initialMountain");
+         close();
+         prefs(TableActivity.SESSION).edit().putString("state",old.toString()).commit();
+@@ -319,4 +320,57 @@ public class LocalTableVerification {
+         assertEquals(1,restored.autoAdviceMode);assertTrue(restored.autoEquivalent);
+         assertEquals(old.getJSONArray("auction").toString(),new JSONArray(restored.auction).toString());
+     }
++
++    @Test public void pausedAutoRestoreIsQuiescentUntilIntentionalResume()throws Exception{
++        reset();
++        TableActivity original=open(true,false);
++        pickup(original);
++        original.load();
++        original.setAuto(true);
++        assertTrue(original.auto);
++        original.setAuto(false);
++        assertTrue(original.paused);
++        assertTrue(original.usedAuto);
++        String committed=prefs(TableActivity.SESSION).getString("state","");
++        close();
++        TableActivity restored=open(true,false);
++        assertTrue(restored.paused);
++        assertTrue(restored.awaitingResume);
++        assertFalse(restored.auto);
++        assertFalse(restored.busy);
++        assertTrue(restored.usedAuto);
++        tick(3000);
++        assertEquals(committed,prefs(TableActivity.SESSION).getString("state",""));
++        assertEquals(original.samples,restored.samples);
++        assertEquals(original.seed,restored.seed);
++        assertEquals(original.analysis,restored.analysis);
++        android.widget.Button resume=restored.actionCache.get("resume_preparation");
++        assertNotNull(resume);
++        assertTrue(resume.performClick());
++        assertFalse(restored.awaitingResume);
++        assertFalse(restored.paused);
++        assertFalse(restored.auto);
++        assertTrue(restored.usedAuto);
++    }
++
++    @Test public void corruptSessionPreservedWithoutFreshGame()throws Exception{
++        reset();
++        TableActivity initial=open(true,false);
++        pickup(initial);
++        String valid=initial.snapshot().toString();
++        close();
++        JSONObject wrong=new JSONObject(valid);
++        wrong.put("paused",1);
++        String[] cases={"{\"version\":2",wrong.toString(),valid.replaceFirst("\"version\":","\"version\":2,\"version\":")};
++        for(String bad:cases){
++            assertTrue(prefs(TableActivity.SESSION).edit().putString("state",bad).commit());
++            TableActivity rejected=open(true,false);
++            assertFalse(rejected.sessionReady);
++            assertNull(rejected.model);
++            tick(1000);
++            assertEquals(bad,prefs(TableActivity.SESSION).getString("state",""));
++            close();
++        }
++    }
++
+ }
+diff --git a/tests/host-verification/MigrationDiscovery.java b/tests/host-verification/MigrationDiscovery.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..546a37230aa08b1857b7809d2c84926735f090fe
+--- /dev/null
++++ b/tests/host-verification/MigrationDiscovery.java
+@@ -0,0 +1,45 @@
++package org.preferanslab;
++
++import java.lang.reflect.Method;
++import java.lang.reflect.Modifier;
++import org.junit.Ignore;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.junit.runners.model.FrameworkMethod;
++import org.junit.runners.model.TestClass;
++
++/** Inspect compiled JUnit methods and registration without booting Android or running an instrumentation test. */
++public final class MigrationDiscovery {
++    public static void main(String[] args) throws Exception {
++        if (args.length == 1 && args[0].equals("--fixture-seeds")) {
++            Method choose = MigrationSessionTest.class.getDeclaredMethod("selectSeed", int.class, int.class, int.class);
++            choose.setAccessible(true);
++            for (int n = 1; n <= 10; n++) {
++                int phase = n >= 8 ? 3 : n;
++                int bid = phase == 4 ? 15 : phase == 5 ? -1 : 0;
++                long seed = (Long)choose.invoke(null, phase, phase == 1 ? 1 : 0, bid);
++                if (seed < 90100012003L || seed >= 90100012259L) throw new AssertionError("Fixture seed search escaped its bound");
++                System.out.printf(java.util.Locale.ROOT, "MIG-%02d bounded rules-oracle fixture setup available%n", n);
++            }
++            return;
++        }
++        for (String name : args) {
++            Class<?> type = Class.forName("org.preferanslab." + name, false, MigrationDiscovery.class.getClassLoader());
++            RunWith runner = type.getAnnotation(RunWith.class);
++            if (!name.equals("MigrationSessionTest") &&
++                (runner == null || !runner.value().getName().equals("androidx.test.ext.junit.runners.AndroidJUnit4")))
++                throw new AssertionError("Existing Android runner registration changed: " + name);
++            if (type.isAnnotationPresent(Ignore.class)) throw new AssertionError("Ignored test class: " + name);
++            for (FrameworkMethod test : new TestClass(type).getAnnotatedMethods(Test.class)) {
++                Method method = test.getMethod();
++                if (method.isAnnotationPresent(Ignore.class) || method.getParameterCount() != 0 ||
++                    !Modifier.isPublic(method.getModifiers()) || Modifier.isStatic(method.getModifiers()) ||
++                    !method.getReturnType().equals(void.class))
++                    throw new AssertionError("Invalid compiled instrumentation test: " + method.getName());
++                System.out.println(type.getName() + "#" + method.getName());
++            }
++        }
++        if (!ApkProofRunner.class.getSuperclass().getName().equals("androidx.test.runner.AndroidJUnitRunner"))
++            throw new AssertionError("Unexpected instrumentation runner superclass");
++    }
++}
+diff --git a/tests/test_atomic_release.py b/tests/test_atomic_release.py
+index 9da821121d9cea97b8b74b3b8ea208b2796d4630..8e28b5e02f00734fbc8a1e9a64bb9f566da54960 100644
+--- a/tests/test_atomic_release.py
++++ b/tests/test_atomic_release.py
+@@ -21,7 +21,8 @@ from tools.release_engineering.dependencies import Cache
+ from tools.release_engineering.evidence import Repository, Trust, run_test, verify_execution
+ from tools.release_engineering.operations import Claims, qualify, update_engineering_ref
+ from tools.release_engineering.supervision import evaluate, process_start, process_status
+-from tools.saved_session import SessionLost, restore_check
++from tools.release_engineering.session_snapshot import expected_upgrade, restore_check
++from test_migration_snapshot import snapshot
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -385,11 +386,8 @@ class Faults(unittest.TestCase):
+ 
+     def test_FI_14(self):
+         ctrl, driver = self.controller()
+-        before = {"profile": 0, "leader": 1, "number": 2, "declared": 1, "auction": [1, -1, -1],
+-                  "defence": [0, 1], "pool": [2, 0, 0], "mountain": [0, 0, 0],
+-                  "whists": [[0] * 3 for _ in range(3)], "seed": 100, "analysis": 200,
+-                  "path": [4, 17, 18], "rounds": [{"number": 1}], "recorded": False}
+-        restore_check(before, deepcopy(before))
++        before = snapshot()
++        restore_check(before, expected_upgrade(before))
+         save = self.root / "migration-fixture.json"
+         write_json(save, before)
+         save.unlink()
+diff --git a/tests/test_migration_snapshot.py b/tests/test_migration_snapshot.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3eca3e5d756c9b72af1e1f32d805f553c51d4700
+--- /dev/null
++++ b/tests/test_migration_snapshot.py
+@@ -0,0 +1,120 @@
++"""Comparator schema and ordered replay regressions. These are local unit fixtures."""
++from copy import deepcopy
++from pathlib import Path
++import re
++import subprocess
++import unittest
++
++from tools.release_engineering.session_snapshot import (
++    SessionLost, V1_FIELDS, V2_FIELDS, expected_upgrade, parse, restore_check,
++)
++
++
++PREDECESSORS = ("3fe2880babf683851040d97530d87fca238b361f", "45a13e59ef95f81bd454591793e625fed57e1f34")
++SOURCE = "app/src/main/java/org/preferanslab/TableActivity.java"
++
++
++def snapshot():
++    return {
++        "version": 1, "modernBotPolicy": True, "profile": 0, "streak": 0,
++        "initialMountain": [0, 0, 0], "seed": 100, "analysis": 200, "leader": 1,
++        "number": 2, "declared": 1, "discard": 3, "selected": 0, "open": False,
++        "revealUnplayed": False, "recorded": False, "hint": True, "autoUsed": True,
++        "adviceLog": [{"kind": "card-estimates", "phase": 2, "seat": 0, "auctionPrefix": [1, -1, -1],
++                        "defencePrefix": [0, 1], "playPrefix": [4, 17], "selected": 0,
++                        "confirmedDiscard": 3, "declared": 1, "samples": 8, "openMisere": False,
++                        "payload": {"recommendation": 18, "worlds": 8, "exact": False,
++                                    "estimates": [{"card": 18, "mean": 1.5, "zero": 2, "votes": 3}]}}],
++        "adviceLogTruncated": False, "auction": [1, -1, -1], "defence": [0, 1], "path": [4, 17, 18],
++        "pool": [2, 0, 0], "mountain": [0, 0, 0], "whists": [[0] * 3 for _ in range(3)],
++        "rounds": [{"number": 1, "contract": "6 NT", "settlement": {
++            "pool": [2, 0, 0], "mountain": [0, 0, 0], "whists": [[0] * 3 for _ in range(3)]}}],
++    }
++
++
++def changed(value):
++    if type(value) is bool:
++        return not value
++    if isinstance(value, int):
++        return value + 1
++    if isinstance(value, list):
++        return [*value, 1]
++    raise AssertionError("unhandled mutation fixture")
++
++
++class MigrationSnapshotTest(unittest.TestCase):
++    def test_every_mandatory_field_changed_and_removed(self):
++        for version in (1, 2):
++            before = snapshot() if version == 1 else expected_upgrade(snapshot())
++            expected = expected_upgrade(before, version)
++            self.assertEqual(restore_check(before, expected, source_version=version), expected)
++            for key, value in expected.items():
++                with self.subTest(version=version, field=key, fault="change"):
++                    damaged = {**expected, key: changed(value)}
++                    with self.assertRaises(SessionLost):
++                        restore_check(before, damaged, source_version=version)
++                with self.subTest(version=version, field=key, fault="deletion"):
++                    damaged = {k: v for k, v in expected.items() if k != key}
++                    with self.assertRaises(SessionLost):
++                        restore_check(before, damaged, source_version=version)
++            for key in before:
++                with self.subTest(source_version=version, changed=key):
++                    with self.assertRaises(SessionLost):
++                        restore_check({**before, key: changed(before[key])}, expected, source_version=version)
++                with self.subTest(source_version=version, missing=key):
++                    with self.assertRaises(SessionLost):
++                        restore_check({k: v for k, v in before.items() if k != key}, expected,
++                                      source_version=version)
++
++    def test_strict_serialization_version_and_numeric_types(self):
++        for raw in ('{"version":2,"version":2}', '{"version":NaN}', '{"version":2} trailing', "{"):
++            with self.subTest(raw=raw), self.assertRaises(SessionLost):
++                parse(raw)
++        before = snapshot()
++        self.assertEqual(parse('{"version":2}'), {"version": 2})
++        for key, value in (("version", 3), ("seed", True), ("autoUsed", 1), ("selected", 1.0)):
++            with self.subTest(key=key), self.assertRaises(SessionLost):
++                restore_check(before, {**expected_upgrade(before), key: value})
++
++    def test_exact_histories_and_derived_actor_tricks(self):
++        before = snapshot()
++        observed = {"phase": 2, "actor": 1, "tricks": [1, 0, 0], "bid": 1,
++                    "mode": 1, "raspas": False, "done": False, "unplayed": False}
++        expected = expected_upgrade(before)
++        self.assertEqual(restore_check(before, dict(reversed(list(expected.items()))), before_position=observed,
++                                       after_position=deepcopy(observed)), expected)
++        for key, value in (("path", [4, 17, 18, 19]), ("path", [17, 4, 18]), ("auction", [1, -1, -1, 2]),
++                           ("defence", [1, 0]), ("discard", 12), ("number", 3),
++                           ("pool", [2, 1, 0]), ("hint", False), ("paused", False), ("autoUsed", False)):
++            with self.subTest(field=key), self.assertRaises(SessionLost):
++                restore_check(before, {**expected, key: value}, before_position=observed, after_position=observed)
++        for key, value in (("actor", 2), ("tricks", [0, 1, 0]), ("tricks", [True, 0, 0])):
++            with self.subTest(derived=key), self.assertRaises(SessionLost):
++                restore_check(before, expected, before_position=observed, after_position={**observed, key: value})
++        modified = deepcopy(expected)
++        modified["adviceLog"][0]["payload"]["exact"] = 0
++        with self.assertRaises(SessionLost):
++            restore_check(before, modified)
++
++    def test_versioned_pause_transition(self):
++        before = snapshot()
++        expected = expected_upgrade(before)
++        self.assertTrue(expected["paused"])
++        self.assertTrue(expected["autoUsed"])
++        self.assertFalse(expected_upgrade({**before, "autoUsed": False})["paused"])
++        self.assertEqual(restore_check(expected, expected, source_version=2), expected)
++        with self.assertRaises(SessionLost):
++            restore_check(before, before)
++
++    def test_schema_matches_both_production_writers(self):
++        sources = [(1, subprocess.check_output(["git", "show", f"{revision}:{SOURCE}"], text=True), V1_FIELDS)
++                   for revision in PREDECESSORS] + [(2, Path(SOURCE).read_text(), V2_FIELDS)]
++        for version, source, expected in sources:
++            writer = source.split("JSONObject snapshot()", 1)[1].split("void saveSession()", 1)[0]
++            self.assertEqual(set(re.findall(r'\.put\("(\w+)"', writer)), expected)
++            if version == 1:
++                self.assertIn('j.put("version",1)', writer)
++            else:
++                self.assertIn('j.put("version",SessionSnapshot.VERSION)', writer)
++                self.assertRegex(Path(SOURCE.replace("TableActivity", "SessionSnapshot")).read_text(),
++                                 r"static final int VERSION = 2;")
+diff --git a/tests/test_migration_supervision.py b/tests/test_migration_supervision.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..95d01897d38c0af721131c220719cad2832f3f44
+--- /dev/null
++++ b/tests/test_migration_supervision.py
+@@ -0,0 +1,56 @@
++"""Actual subprocess checks for observer timeout, deadline, and process failure."""
++import json
++from pathlib import Path
++import subprocess
++import sys
++from tempfile import TemporaryDirectory
++import unittest
++
++
++SCRIPT = Path("tools/verify_process.py").resolve()
++
++
++class MigrationSupervisionTest(unittest.TestCase):
++    def shell(self, action, root, *args):
++        return subprocess.run([sys.executable, str(SCRIPT), action, str(root), *args],
++                              capture_output=True, text=True, timeout=14, check=False)
++
++    def test_wait_timeout_preserves_and_recovers_single_process(self):
++        with TemporaryDirectory() as work:
++            root = Path(work)
++            cmd = ["--timeout", "8", "--", sys.executable, "-c",
++                   "import sys,time; print('started',flush=True); print('diagnostic',file=sys.stderr); time.sleep(2.5)"]
++            self.assertEqual(self.shell("start", root, *cmd).returncode, 0)
++            first = self.shell("wait", root, "--seconds", "1")
++            self.assertEqual(first.returncode, 2, first.stderr)
++            active = json.loads(first.stdout)
++            self.assertEqual(active["state"], "running")
++            self.assertTrue(active["supervisor_alive"] and active["process_alive"])
++            self.assertEqual(self.shell("start", root, *cmd).returncode, 0)
++            completed = self.shell("wait", root, "--seconds", "6")
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            self.assertEqual(json.loads(completed.stdout)["pid"], active["pid"])
++            self.assertEqual((root / "stdout.log").read_text().splitlines(), ["started"])
++            self.assertEqual((root / "stderr.log").read_text().splitlines(), ["diagnostic"])
++
++    def test_process_timeout_is_durable(self):
++        with TemporaryDirectory() as work:
++            root = Path(work)
++            self.assertEqual(self.shell("start", root, "--timeout", "1", "--",
++                                        sys.executable, "-c", "import time; time.sleep(30)").returncode, 0)
++            result = self.shell("wait", root, "--seconds", "5")
++            self.assertEqual(result.returncode, 124, result.stderr)
++            state = json.loads((root / "status.json").read_text())
++            self.assertEqual((state["state"], state["exit_status"], state["child_exit_status"]),
++                             ("process-timeout", 124, -9))
++
++    def test_process_failure_preserves_exit_and_streams(self):
++        with TemporaryDirectory() as work:
++            root = Path(work)
++            self.assertEqual(self.shell("start", root, "--timeout", "8", "--", sys.executable, "-c",
++                                        "import sys; print('out'); print('err',file=sys.stderr); sys.exit(9)").returncode, 0)
++            result = self.shell("wait", root, "--seconds", "5")
++            self.assertEqual(result.returncode, 9, result.stderr)
++            self.assertEqual(json.loads(result.stdout)["state"], "process-failed")
++            self.assertEqual((root / "stdout.log").read_text().strip(), "out")
++            self.assertEqual((root / "stderr.log").read_text().strip(), "err")
+diff --git a/tools/release_engineering/artifact.py b/tools/release_engineering/artifact.py
+index 1831ce1dea0d5e4dff75be5704470016bdb88e23..0f409dd355e354e3a2a226fe01c328d71755cd58 100644
+--- a/tools/release_engineering/artifact.py
++++ b/tools/release_engineering/artifact.py
+@@ -68,10 +68,17 @@ def verify_identity(actual, expected):
+     return actual
+ 
+ 
+-def pair(previous, current, expected=None):
+-    verify_identity(previous, {"sha256": BASELINE_APK_SHA256, "application_id": APPLICATION_ID,
+-                               "certificate": CERTIFICATE, "version_code": BASELINE_VERSION_CODE,
+-                               "version_name": "0.4.3"})
++PREDECESSORS = {
++    10: (BASELINE_APK_SHA256, "0.4.3"),
++    11: ("8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71", "0.4.4"),
++}
++
++
++def pair(previous, current, expected=None, *, predecessor_code=BASELINE_VERSION_CODE):
++    require(predecessor_code in PREDECESSORS, "unsupported predecessor APK")
++    checksum, version = PREDECESSORS[predecessor_code]
++    verify_identity(previous, {"sha256": checksum, "application_id": APPLICATION_ID, "certificate": CERTIFICATE,
++                               "version_code": predecessor_code, "version_name": version})
+     verify_identity(current, expected or {"application_id": APPLICATION_ID, "certificate": CERTIFICATE})
+     require(current["version_code"] > previous["version_code"], "APK versionCode did not increase")
+     return previous, current
+diff --git a/tools/release_engineering/cli.py b/tools/release_engineering/cli.py
+index 874b123525fb70a1d4e43bfb18f88645c13a64ff..2e298485d17f9226310ab43d10ede31d6239632c 100644
+--- a/tools/release_engineering/cli.py
++++ b/tools/release_engineering/cli.py
+@@ -120,27 +120,29 @@ def record(args):
+         require(args.context, "this scope requires a context and separate authorization")
+         context = read_json(args.context)
+         grant = authorized_release(candidate, context["authorization"], context["trust"])
+-        if args.scope in {"physical", "android", "android-migration", "android-migration-fault"}:
++        if args.scope in {"physical", "android", "android-migration"}:
+             operation = "device_verify"
+             required_tools.append("adb")
+         if args.scope == "github":
+             required_tools.append("curl")
+     if args.scope == "native":
+         required_tools.extend(("cmake", "ctest", "c++", "make"))
+-    if args.scope == "host-dependencies":
++    if args.scope in {"host-dependencies", "migration-local"}:
+         root = os.environ.get("HOST_VERIFICATION_DEPS_DIR")
+         require(root, "provide HOST_VERIFICATION_DEPS_DIR for offline host dependency verification")
+ 
+         def dependency_probe():
+             validate_cache(root, checksums(repository.path / "tests/host-verification/dependencies.sha256"))
+ 
++    if args.scope == "migration-local":
++        required_tools.extend(("cmake", "ctest", "c++", "make", "java", "openssl"))
+     qualify(repository, candidate, Path(args.output).resolve().parent, grant, operation=operation,
+-            tools=required_tools, min_free=(512 if args.scope in {"native", "android"} else 64) * 1024**2,
++            tools=required_tools, min_free=(512 if args.scope in {"native", "android", "migration-local"} else 64) * 1024**2,
+             dependencies=dependency_probe, seconds=args.timeout)
+     with lock(Path(args.output).parent / ("." + Path(args.output).name + ".record.lock"), nonblocking=True):
+         require(not Path(args.output).exists(), "result location already exists")
+         budget_root = context["budget_root"] if operation == "device_verify" or args.scope in {
+-            "github", "external-supervision", "signed-apk", "android-dependencies"} else Path(args.output).parent / ".budget"
++            "github", "external-supervision", "signed-apk", "android-dependencies", "android-migration-fault"} else Path(args.output).parent / ".budget"
+         require(not Path(budget_root).resolve().is_relative_to(repository.path), "budget audit must be external")
+         budget = reserve_operation(budget_root, grant, candidate, operation, args.timeout, str(Path(args.output).resolve()))
+         result = run_test(repository, candidate, args.scope, plan, expected, args.output, args.timeout,
+@@ -307,7 +309,7 @@ def push(args):
+ 
+ def ci_run(args):
+     repository, candidate = repository_and_candidate()
+-    require(candidate["commit"] == args.candidate and args.scope in {"fault", "native", "rehearsal"},
++    require(candidate["commit"] == args.candidate and args.scope in {"fault", "native", "rehearsal", "android-migration"},
+             "CI requested wrong candidate or unsupported verification scope")
+     workspace = Path(args.workspace).resolve()
+     require(not workspace.is_relative_to(repository.path), "CI claim storage must be external")
+@@ -315,7 +317,13 @@ def ci_run(args):
+     context = read_json(args.context)
+     trust = Trust(read_json(context["trust"]))
+     grant = authorized_release(candidate, context["authorization"], context["trust"])
++    is_migration = args.scope == "android-migration"
++    require(0 < args.timeout <= (5400 if is_migration else 540), "CI scope deadline exceeds the authorized bound")
+     authorized(grant, "remote_ci", args.timeout, {})
++    if is_migration:
++        authorized(grant, "device_verify", args.timeout, {})
++        qualify(repository, candidate, workspace, grant, operation="device_verify", seconds=args.timeout,
++                tools=("git", "python3", "openssl", "adb"), min_free=2 * 1024**3)
+     require(os.environ.get("RUNNER_ENVIRONMENT") == "self-hosted", "hosted remote CI requires separate integration")
+     owner = "/".join(os.environ.get(key, "") for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
+     require(all(token.isdigit() for token in owner.split("/")), "runner execution identity unavailable")
+@@ -326,6 +334,9 @@ def ci_run(args):
+         require(file_sha(root / "execution.json") == value, "cached CI execution digest mismatch")
+         verify_execution(root, read_json(root / "execution.json"), candidate, args.scope,
+                          contract.commands[args.scope], contract.scopes[args.scope])
++        if is_migration:
++            from .migration_contract import verify_matrix
++            verify_matrix(read_json(root / "migration-matrix.json"), candidate, context["apk_sha256"])
+ 
+     outcome, entry = claims.acquire(candidate, args.scope, owner, retry_of=args.retry_of,
+                                     validate_evidence=verify_existing)
+@@ -335,8 +346,13 @@ def ci_run(args):
+     run = workspace / "runs" / f"{entry['key']}-{entry['attempt']}"
+     budget = reserve_operation(workspace / "budgets", grant, candidate, "remote_ci", args.timeout,
+                                f"{entry['key']}/{entry['attempt']}")
++    if is_migration:
++        budget = {"remote_ci": budget, "device_verify": reserve_operation(
++            workspace / "budgets", grant, candidate, "device_verify", args.timeout,
++            f"{entry['key']}/{entry['attempt']}/device")}
+     result = run_test(repository, candidate, args.scope, contract.commands[args.scope],
+-                      contract.scopes[args.scope], run, args.timeout, budget=budget)
++                      contract.scopes[args.scope], run, args.timeout, budget=budget,
++                      context=args.context if is_migration else None)
+     evidence = file_sha(run / "execution.json")
+     target = workspace / "results" / evidence
+     target.parent.mkdir(parents=True, exist_ok=True)
+diff --git a/tools/release_engineering/contract.py b/tools/release_engineering/contract.py
+index 63735e7bdde7fca086b46ead8df4a093747bdcb2..982ed66121bc89bcdbe566408f8c00448f2b12de 100644
+--- a/tools/release_engineering/contract.py
++++ b/tools/release_engineering/contract.py
+@@ -1,8 +1,9 @@
+ """Frozen scope completeness and the independent, fail-closed acceptance gate."""
+ from pathlib import Path
+ 
+-from .common import canonical, digest, fields, file_sha, read_json, reference, require, sha
++from .common import canonical, digest, fields, file_sha, read_json, reference, require, sha, verified_file
+ from .evidence import verify_execution
++from .migration_contract import MIGRATION_FILE, requirements, verify_matrix
+ 
+ 
+ PIN = "6e494b2372daea923a687af256c9057324e9bab568b3443db4822831eab807f0"
+@@ -17,7 +18,9 @@ class Contract:
+         fields(document, "version requirements commands additional_checks", "normative acceptance contract")
+         require(type(document["version"]) is int and document["version"] == 1, "unsupported acceptance version")
+         self.items = self.index(document["requirements"])
++        self.migration = requirements(Path(path).parents[2] / MIGRATION_FILE)
+         self.commands = document["commands"]
++        self.commands["migration-local"] = self.migration["local_scope"]["command"]
+         self.scopes = {scope: set() for scope in self.commands}
+         for item in self.items.values():
+             fields(item, "id description implementation checks", "normative requirement")
+@@ -25,6 +28,7 @@ class Contract:
+                 self.scopes[scope].update(check["tests"])
+         for scope, ids in document["additional_checks"].items():
+             self.scopes[scope].update(ids)
++        self.scopes["migration-local"].update(self.migration["local_scope"]["ids"])
+         require(all(self.scopes.values()), "contract defines an empty verification scope")
+ 
+     @staticmethod
+@@ -61,7 +65,7 @@ class Contract:
+     def test_source_pins(self, repository, candidate):
+         sources = {check["reference"] for item in self.items.values() for check in item["checks"].values()}
+         sources.update(command[1] for command in self.commands.values())
+-        sources.update(("release/atomic/graph-v1.json",))
++        sources.update(("release/atomic/graph-v1.json", MIGRATION_FILE, *self.migration["sources"]))
+         library = repository.git("ls-tree", "-r", "--name-only", candidate["commit"], "--", "tools/release_engineering")
+         sources.update(library.decode().splitlines())
+         return {name: sha(repository.git("show", f"{candidate['commit']}:{name}")) for name in sorted(sources)}
+@@ -80,6 +84,15 @@ class Contract:
+                            "execution_sha256": file_sha(root / "execution.json"), "apk_sha256": apk_sha256},
+                 f"scope attestation differs from evidence or artifact: {scope}")
+         verify_execution(root, execution, candidate, scope, self.commands[scope], self.scopes[scope])
++        artifacts = {entry["path"]: entry for entry in execution["artifacts"]}
++        if scope == "android-migration":
++            require("migration-matrix.json" in artifacts, "genuine migration matrix evidence is missing")
++            verify_matrix(read_json(verified_file(root, artifacts["migration-matrix.json"])), candidate, apk_sha256)
++        if scope == "android-migration-fault":
++            require("linked-matrix.json" in artifacts, "genuine deleted-session case is missing its matrix")
++            original = self.verified_scope(evidence_root, candidate, "android-migration", trust, apk_sha256=apk_sha256)
++            require(read_json(verified_file(root, artifacts["linked-matrix.json"])) == original,
++                    "deleted-session evidence is unrelated to the independently verified matrix")
+         return reference(evidence_root, f"{scope}/attestation.json")
+ 
+     def accept(self, inventory, evidence_root, candidate, trust, review, apk_sha256):
+diff --git a/tools/release_engineering/controller.py b/tools/release_engineering/controller.py
+index dc04a345ca87407f150c7a6a38ed92834fee4cf8..98a4f73c36e8b26dfb21519078b967618aa5e8a2 100644
+--- a/tools/release_engineering/controller.py
++++ b/tools/release_engineering/controller.py
+@@ -147,7 +147,7 @@ class ReleaseInputs:
+             return impl
+         if stage == "readiness":
+             if self.release:
+-                return self.scopes("fault", "native", "host-dependencies", "android-dependencies")
++                return self.scopes("fault", "native", "host-dependencies", "migration-local", "android-dependencies")
+             self.repository.git("fsck", "--no-reflogs", self.candidate["commit"])
+             return {"git_fsck": 0, "source": self.candidate, "environment": environment()}
+         if stage == "build":
+@@ -187,7 +187,7 @@ class ReleaseInputs:
+             self.repository.verify_implementation(self.candidate, result, self.patch.read_bytes())
+         elif stage == "readiness":
+             if self.release:
+-                require(result == self.scopes("fault", "native", "host-dependencies", "android-dependencies"),
++                require(result == self.scopes("fault", "native", "host-dependencies", "migration-local", "android-dependencies"),
+                         "readiness evidence changed")
+             else:
+                 require(result["git_fsck"] == 0 and result["source"] == self.candidate, "invalid rehearsal verification")
+diff --git a/tools/release_engineering/evidence.py b/tools/release_engineering/evidence.py
+index 11535ddcdda55da9472d4b156c62791ea09d69a2..0572f7e457fdb0ec36014f0e40b27f95a9717dc4 100644
+--- a/tools/release_engineering/evidence.py
++++ b/tools/release_engineering/evidence.py
+@@ -11,6 +11,7 @@ import sys
+ import tempfile
+ import time
+ 
++from .supervision import process_start
+ from .common import (Rejected, atomic_write, canonical, checked, digest, fields, oid,
+                      read_json, reference, require, sha, verified_file, write_json)
+ 
+@@ -144,7 +145,7 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
+     argv = [sys.executable if command[0] == "python3" else command[0], *command[1:]]
+     env = {key: os.environ[key] for key in ("PATH", "JAVA_HOME", "ANDROID_HOME", "ANDROID_SDK_ROOT",
+            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+-           "SSL_CERT_FILE", "SSL_CERT_DIR", "HOST_VERIFICATION_DEPS_DIR", "GRADLE_USER_HOME")
++           "SSL_CERT_FILE", "SSL_CERT_DIR", "HOST_VERIFICATION_DEPS_DIR", "PREFERANS_JNI_HEADERS", "GRADLE_USER_HOME")
+            if key in os.environ}
+     env.update(PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8", TZ="UTC", ATOMIC_SCOPE=scope,
+                ATOMIC_REPORT_PATH=str(result_path), ATOMIC_EVIDENCE_DIR=str(output))
+@@ -160,14 +161,17 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
+     started_monotonic = time.monotonic_ns()
+     usage_before = resource.getrusage(resource.RUSAGE_CHILDREN)
+     identity = environment()
+-    with (output / "stdout.log").open("xb") as log:
++    with (output / "stdout.log").open("xb") as log, (output / "stderr.log").open("xb") as errors:
+         try:
+             process = subprocess.Popen(argv, cwd=repository.path, env=env,
+-                                       stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
++                                       stdout=log, stderr=errors, start_new_session=True)
+         except OSError as exc:
+             log.write(f"test process unavailable: {exc}\n".encode())
+             exit_code = 127
+         else:
++            process_id = {"pid": process.pid, "process_birth": process_start(process.pid),
++                          "started_ns": started, "timeout_seconds": timeout}
++            write_json(output / "process.json", {**process_id, "status": "running"})
+             try:
+                 exit_code = process.wait(timeout=timeout)
+             except subprocess.TimeoutExpired:
+@@ -176,8 +180,10 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
+                 except ProcessLookupError:
+                     pass
+                 process.wait()
+-                log.write(b"test execution exceeded its time budget\n")
++                errors.write(b"test execution exceeded its time budget\n")
+                 exit_code = 124
++            write_json(output / "process.json", {**process_id, "exit_status": exit_code,
++                "status": "process-timeout" if exit_code == 124 else "success" if exit_code == 0 else "process-failed"})
+     usage_after = resource.getrusage(resource.RUSAGE_CHILDREN)
+     result = {
+         "version": 1, "candidate": candidate, "scope": scope, "command": command, "argv": argv,
+diff --git a/tools/release_engineering/integrations.py b/tools/release_engineering/integrations.py
+index e2592a655958f767b110282a3e75bb6b6878cf97..8eb8982eb9994245f5311d214315904490c25edb 100644
+--- a/tools/release_engineering/integrations.py
++++ b/tools/release_engineering/integrations.py
+@@ -18,6 +18,7 @@ def inspect_apks(repository, candidate, context, *, historical=False):
+     old = apk_identity(context["baseline_apk"])
+     expected = expected_product(repository, candidate)
+     if historical:
++        expected = {**expected, "version_code": 11}
+         # Archive controls only. They are never evidence for a new immutable candidate.
+         new = apk_identity(context["candidate_apk"])
+     else:
+diff --git a/tools/release_engineering/migration_contract.py b/tools/release_engineering/migration_contract.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0bfaed6283327e918ae487cfb687efed248599f
+--- /dev/null
++++ b/tools/release_engineering/migration_contract.py
+@@ -0,0 +1,112 @@
++"""Additional migration acceptance obligations. The original atomic contract remains intact."""
++from pathlib import Path
++
++from .artifact import APPLICATION_ID, CERTIFICATE, PREDECESSORS
++from .common import digest, fields, file_sha, read_json, require
++from .session_snapshot import position
++
++MIGRATION_FILE = "release/atomic/migration/requirements-v1.json"
++MIGRATION_PIN = "732b4a01cfcd7f142c3c6d9dab635bf5c7973dd8974f52575b2e79674af8dd01"
++CASE_IDS = {f"MIG-{i:02}" for i in range(1, 11)}
++FINDING_IDS = {f"MIG-AUD-{i:02}" for i in range(1, 7)}
++CORRUPTIONS = ("malformed", "missing-field", "invalid-type", "inconsistent-history")
++PHASES = dict(zip(sorted(CASE_IDS), ("unfinished-auction", "partial-discard", "ordinary-contract",
++    "misere", "raspas", "completed-deal", "paused-autoplay", "corrupt-session", "deleted-session",
++    "interrupted-recovery"), strict=True))
++
++
++def requirements(path):
++    require(file_sha(path) == MIGRATION_PIN, "supplemental migration acceptance requirements changed")
++    document = read_json(path)
++    fields(document, "version cases findings local_scope sources", "migration contract")
++    require(document["version"] == 1 and document["cases"].keys() == CASE_IDS and
++            document["findings"].keys() == FINDING_IDS and
++            all(row["phase"] == PHASES[key] for key, row in document["cases"].items()),
++            "mandatory migration inventory is incomplete")
++    return document
++
++
++def verify_matrix(matrix, candidate, apk_sha256):
++    fields(matrix, "version candidate cases", "Android migration matrix")
++    require(type(matrix["version"]) is int and matrix["version"] == 1 and matrix["candidate"] == candidate,
++            "migration matrix is stale or unrelated")
++    require(isinstance(matrix["cases"], dict) and matrix["cases"].keys() == CASE_IDS,
++            "incomplete genuine Android migration matrix")
++    for case, results in matrix["cases"].items():
++        require(type(results) is list and len(results) == (4 if case == "MIG-08" else 1),
++                f"{case} missing required disposable fixture runs")
++        for index, row in enumerate(results):
++            verify_case(case, row, apk_sha256, index)
++    return matrix
++
++
++def verify_case(case, row, apk_sha256, index):
++    fields(row, "predecessor candidate_apk instrumentation_sha256 installed phase before_position after_position fixture_counts "
++                "public_boundary pause before_sha256 expected_sha256 after_sha256 fault settlement", case)
++    require(row["phase"] == PHASES[case] and row["public_boundary"] is True and
++            all(digest(row[key]) for key in ("before_sha256", "expected_sha256", "after_sha256",
++                                            "instrumentation_sha256")), f"{case} missing observed phase or hashes")
++    old, new = row["predecessor"], row["candidate_apk"]
++    apk_fields = "sha256 application_id version_code version_name certificate"
++    fields(old, apk_fields, "predecessor APK")
++    fields(new, apk_fields, "candidate APK")
++    code = 11 if case == "MIG-07" else 10
++    checksum, version = PREDECESSORS[code]
++    require(old == {"sha256": checksum, "application_id": APPLICATION_ID, "version_code": code,
++                    "version_name": version, "certificate": CERTIFICATE} and digest(apk_sha256) and
++            new["sha256"] == apk_sha256 and new["application_id"] == APPLICATION_ID and
++            type(new["version_code"]) is int and new["version_code"] > code and new["certificate"] == CERTIFICATE,
++            f"{case} APK identity does not match the candidate or signed predecessor")
++    require(row["installed"] == {"application_id": APPLICATION_ID, "version_code": new["version_code"],
++                                  "version_name": new["version_name"], "same_installation": True}
++            and row["installed"]["same_installation"] is True, f"{case} installation changed")
++    pause = row["pause"]
++    fields(pause, "before after auto_history_before auto_history_after samples_before samples_after", "pause observation")
++    require(all(type(pause[k]) is bool for k in ("before", "after", "auto_history_before", "auto_history_after"))
++            and pause["samples_before"] == pause["samples_after"] == 8,
++            f"{case} missing pause and solver budget observations")
++    if case == "MIG-07":
++        require(all(pause[k] is True for k in ("before", "after", "auto_history_before", "auto_history_after")),
++                "stopped predecessor automatic play did not remain paused after upgrade")
++    before, after = row["before_position"], row["after_position"]
++    position(before)
++    position(after)
++    counts = row["fixture_counts"]
++    fields(counts, "bids defence played selected", "fixture action counts")
++    require(all(type(counts[k]) is int and 0 <= counts[k] <= limit
++                for k, limit in (("bids", 60), ("defence", 2), ("played", 30), ("selected", 2))),
++            f"{case} invalid public fixture measurements")
++    if case == "MIG-01":
++        phase_ok = before["phase"] == 0 and before["actor"] == 0 and counts["bids"] > 0 and counts["played"] == 0
++    elif case == "MIG-02":
++        phase_ok = before["phase"] == 1 and before["actor"] == 0 and counts["selected"] == 1 and counts["played"] == 0
++    elif case == "MIG-06":
++        phase_ok = before["done"] and not before["unplayed"] and sum(before["tricks"]) == 10 and counts["played"] == 30
++    else:
++        phase_ok = before["phase"] == 2 and not before["done"] and 3 <= counts["played"] < 30 and sum(before["tricks"]) >= 1
++        if case == "MIG-04":
++            phase_ok = phase_ok and before["bid"] == 15
++        elif case == "MIG-05":
++            phase_ok = phase_ok and before["raspas"]
++        elif case != "MIG-07":
++            phase_ok = phase_ok and 0 <= before["bid"] <= 25 and before["bid"] != 15 and not before["raspas"]
++    require(phase_ok, f"{case} observed position differs from the required phase")
++    if case == "MIG-09":
++        require(row["expected_sha256"] != row["after_sha256"] and row["settlement"] is None and
++                row["fault"] == {"confirmed": True, "rejected": True, "replacement_launch_did_not_pass": True},
++                "genuine deletion did not block restoration")
++        return
++    require(row["expected_sha256"] == row["after_sha256"] and before == after,
++            f"{case} restored position changed before continuation")
++    settled = row["settlement"]
++    fields(settled, "deals statistics tricks unplayed exactly_once", "post-upgrade settlement")
++    require(settled["exactly_once"] is True and type(settled["deals"]) is int and settled["deals"] > 0
++            and settled["statistics"] == settled["deals"] and type(settled["unplayed"]) is bool
++            and settled["tricks"] == (0 if settled["unplayed"] else 10), f"{case} invalid exact settlement evidence")
++    expected = None
++    if case == "MIG-08":
++        expected = {"variant": CORRUPTIONS[index], "confirmed": True, "rejected": True, "original_recovered": True}
++    if case == "MIG-10":
++        expected = {"confirmed": True, "terminated": True, "partial_write_recovered": True,
++                    "statistics_repaired_once": True, "unfinished_public_boundary": True}
++    require(row["fault"] == expected, f"{case} missing actual fault or recovery observations")
+diff --git a/tools/release_engineering/session_snapshot.py b/tools/release_engineering/session_snapshot.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e17d7c6fb562653f376aa1dc44a14d9191f5ccb
+--- /dev/null
++++ b/tools/release_engineering/session_snapshot.py
+@@ -0,0 +1,243 @@
++"""Strict, typed comparison of the authenticated Android session schemas."""
++from copy import deepcopy
++import json
++import re
++
++from .common import Rejected, canonical, require, unique_object
++
++
++V1_FIELDS = frozenset("""
++version modernBotPolicy profile streak initialMountain seed analysis leader number declared
++discard selected open revealUnplayed recorded hint autoUsed adviceLog adviceLogTruncated
++auction defence path pool mountain rounds whists
++""".split())
++V2_FIELDS = V1_FIELDS | {"paused"}
++BOOL_FIELDS = frozenset("modernBotPolicy open revealUnplayed recorded hint autoUsed adviceLogTruncated".split())
++ROUND_FIELDS = frozenset("number contract settlement".split())
++ROUND_STATS = ROUND_FIELDS | frozenset("id profile bid declarer tricks unplayed whistMask category".split())
++ADVICE_FIELDS = frozenset("""
++kind phase seat auctionPrefix defencePrefix playPrefix selected confirmedDiscard declared samples openMisere payload
++""".split())
++POSITION_FIELDS = frozenset("phase actor tricks bid mode raspas done unplayed".split())
++
++
++class SessionLost(Rejected):
++    """The persisted or live restored position differs from its committed predecessor."""
++
++
++def parse(raw):
++    try:
++        return json.loads(raw, object_pairs_hook=unique_object, parse_constant=lambda _: require(False, "invalid number"))
++    except (ValueError, RecursionError, TypeError):
++        raise SessionLost("saved session is not strict JSON") from None
++
++
++def keyset(obj, expected, label):
++    require(type(obj) is dict and obj.keys() == expected, f"invalid {label} fields")
++
++
++def integer(number, low, high, label):
++    require(type(number) is int and low <= number <= high, f"invalid {label} integer")
++    return number
++
++
++def boolean(value, label):
++    require(type(value) is bool, f"invalid {label} boolean")
++
++
++def vector(value, length, low=0, high=2**31 - 1, *, minimum=None):
++    require(type(value) is list and (length if minimum is None else minimum) <= len(value) <= length,
++            "invalid snapshot array length")
++    return [integer(v, low, high, "array") for v in value]
++
++
++def score(payload):
++    whists = payload["whists"]
++    require(type(whists) is list and len(whists) == 3, "invalid whist matrix")
++    return [vector(payload["pool"], 3), vector(payload["mountain"], 3), *(vector(row, 3) for row in whists)]
++
++
++def cards(value):
++    sequence = vector(value, 30, 0, 31, minimum=0)
++    require(len(sequence) == len(set(sequence)), "repeated card in play history")
++
++
++def mask(value, label):
++    require(integer(value, 0, 2**32 - 1, label).bit_count() <= 2, f"invalid {label} card mask")
++
++
++def text(value, label):
++    require(type(value) is str and value, f"invalid {label} text")
++
++
++
++def count(value):
++    integer(value, 0, 2**63 - 1, "advice count")
++
++
++def recommended(value):
++    require(integer(value["recommendedDiscard"], 0, 2**32 - 1, "discard").bit_count() == 2,
++            "invalid recommended discard")
++    integer(value["recommendedBid"], 0, 25, "recommended bid")
++
++
++def payload_for(kind, value):
++    if kind in {"card", "auction", "whist", "automatic-forced", "automatic-equivalent", "auto-auction", "auto-whist"}:
++        keyset(value, {"recommendation", "explanation"}, kind)
++        integer(value["recommendation"], -2, 31, "recommendation")
++        text(value["explanation"], "explanation")
++    elif kind == "card-estimates":
++        keyset(value, {"recommendation", "worlds", "exact", "estimates"}, kind)
++        integer(value["recommendation"], 0, 31, "recommended card")
++        count(value["worlds"])
++        boolean(value["exact"], "exact")
++        estimates = value["estimates"]
++        require(type(estimates) is list and len(estimates) <= 32, "invalid card estimates")
++        for estimate in estimates:
++            keyset(estimate, {"card", "mean", "zero", "votes"}, "card estimate")
++            integer(estimate["card"], 0, 31, "card")
++            require(type(estimate["mean"]) in (int, float) and 0 <= estimate["mean"] <= 10, "invalid expected tricks")
++            count(estimate["zero"])
++            count(estimate["votes"])
++    elif kind in {"auto-discard", "auto-declaration"}:
++        keyset(value, {"recommendedDiscard", "recommendedBid", "worlds", "successes"}, kind)
++        recommended(value)
++        count(value["worlds"])
++        count(value["successes"])
++    elif kind in {"pickup", "declaration"}:
++        keyset(value, {"recommendedDiscard", "recommendedBid", "required", "allowedBidMask", "twelve", "result"}, kind)
++        recommended(value)
++        mask(value["required"], "required")
++        integer(value["allowedBidMask"], 0, 2**32 - 1, "allowed bid mask")
++        integer(value["twelve"], 0, 2**32 - 1, "talon pickup")
++        result = value["result"]
++        counters = {"worlds", "legalDiscards", "successes", "candidateKeys", "ddRequests"}
++        keyset(result, counters | {"recommendedDiscard", "recommendedBid", "rows"}, "pickup result")
++        recommended(result)
++        for key in counters:
++            count(result[key])
++        require(type(result["rows"]) is list, "invalid pickup estimates")
++        for row in result["rows"]:
++            keyset(row, {"mode", "discard", "histogram"}, "pickup estimate")
++            integer(row["mode"], 0, 5, "mode")
++            require(integer(row["discard"], 0, 2**32 - 1, "discard").bit_count() == 2, "invalid pickup discard")
++            vector(row["histogram"], 11)
++    else:
++        raise Rejected("unknown advice kind")
++
++
++def advice(entry):
++    keyset(entry, ADVICE_FIELDS, "advice")
++    text(entry["kind"], "advice kind")
++    integer(entry["phase"], 0, 5, "phase")
++    integer(entry["seat"], 0, 0, "observer")
++    integer(entry["declared"], -1, 25, "declaration")
++    integer(entry["samples"], 1, 512, "samples")
++    boolean(entry["openMisere"], "open misere")
++    mask(entry["selected"], "selected")
++    mask(entry["confirmedDiscard"], "discard")
++    vector(entry["auctionPrefix"], 60, -1, 25, minimum=0)
++    vector(entry["defencePrefix"], 2, 0, 1, minimum=0)
++    cards(entry["playPrefix"])
++    payload_for(entry["kind"], entry["payload"])
++
++
++def validate(snapshot, version):
++    require(version in (1, 2), "unsupported expected snapshot schema")
++    keyset(snapshot, V1_FIELDS if version == 1 else V2_FIELDS, f"snapshot v{version}")
++    integer(snapshot["version"], version, version, "snapshot version")
++    for field in BOOL_FIELDS | ({"paused"} if version == 2 else set()):
++        boolean(snapshot[field], field)
++    for field, low, high in (("seed", -2**63, 2**63 - 1), ("analysis", -2**63, 2**63 - 1),
++                             ("leader", 0, 2), ("profile", 0, 2), ("streak", 0, 2),
++                             ("number", 1, 2**31 - 1), ("declared", -1, 25)):
++        integer(snapshot[field], low, high, field)
++    for field in ("discard", "selected"):
++        mask(snapshot[field], field)
++    vector(snapshot["initialMountain"], 3)
++    vector(snapshot["auction"], 60, -1, 25, minimum=0)
++    vector(snapshot["defence"], 2, 0, 1, minimum=0)
++    cards(snapshot["path"])
++    rounds = snapshot["rounds"]
++    require(type(rounds) is list and len(rounds) == snapshot["number"] - (0 if snapshot["recorded"] else 1),
++            "invalid chronological round ledger")
++    identities = set()
++    cumulative = [[0] * 3 for _ in range(5)]
++    for number, row in enumerate(rounds, 1):
++        require(type(row) is dict and row.keys() in (ROUND_FIELDS, ROUND_STATS), "invalid round fields")
++        integer(row["number"], number, number, "round number")
++        text(row["contract"], "round contract")
++        if "id" in row:
++            text(row["id"], "round identity")
++            require(re.fullmatch(r"[a-f0-9]{1,16}:[a-f0-9]{1,16}", row["id"]) and row["id"] not in identities,
++                    "invalid or repeated round identity")
++            identities.add(row["id"])
++            integer(row["profile"], snapshot["profile"], snapshot["profile"], "round convention")
++            integer(row["bid"], -1, 25, "round bid")
++            integer(row["declarer"], -1, 2, "round declarer")
++            integer(row["whistMask"], 0, 7, "whist mask")
++            boolean(row["unplayed"], "unplayed")
++            require(row["category"] in ("auto", "manual", "assisted"), "invalid statistics category")
++            require(sum(vector(row["tricks"], 3, 0, 10)) == (0 if row["unplayed"] else 10),
++                    "invalid completed trick counts")
++        keyset(row["settlement"], {"pool", "mountain", "whists"}, "settlement")
++        cumulative = [[a + b for a, b in zip(x, y, strict=True)] for x, y in
++                      zip(cumulative, score(row["settlement"]), strict=True)]
++    require(cumulative == score(snapshot), "inconsistent cumulative score")
++    log = snapshot["adviceLog"]
++    require(type(log) is list and len(log) <= 256, "invalid advice history")
++    for event in log:
++        advice(event)
++
++
++def expected_upgrade(before, source_version=1):
++    """Supported signed predecessors use the full v1 writer. No missing fields are inferred."""
++    validate(before, source_version)
++    expected = deepcopy(before)
++    if source_version == 1:
++        expected["version"] = 2
++        expected["paused"] = before["autoUsed"] and not before["recorded"]
++    return expected
++
++
++def equal(left, right):
++    """Recursively compare JSON types and values. Object order is immaterial."""
++    if type(left) is not type(right):
++        return False
++    if type(left) is dict:
++        return left.keys() == right.keys() and all(equal(value, right[key]) for key, value in left.items())
++    if type(left) is list:
++        return len(left) == len(right) and all(equal(a, b) for a, b in zip(left, right))
++    return left == right
++
++
++def position(value):
++    keyset(value, POSITION_FIELDS, "replayed position")
++    for key, low, high in (("phase", 0, 5), ("actor", 0, 2), ("bid", -1, 25), ("mode", -1, 5)):
++        integer(value[key], low, high, key)
++    vector(value["tricks"], 3, 0, 10)
++    for key in ("raspas", "done", "unplayed"):
++        boolean(value[key], key)
++
++
++def restore_check(before, after, *, source_version=1, before_position=None, after_position=None):
++    try:
++        expected = expected_upgrade(before, source_version)
++        validate(after, 2)
++        for key, value in expected.items():
++            require(equal(value, after[key]), f"changed logical session field {key}")
++        if before_position is not None or after_position is not None:
++            position(before_position)
++            position(after_position)
++            for key, value in before_position.items():
++                require(equal(value, after_position[key]), f"changed replayed position field {key}")
++    except (Rejected, KeyError, TypeError, RecursionError) as error:
++        raise SessionLost(f"genuine competitive position did not restore: {error}") from None
++    return expected
++
++
++def fingerprint(snapshot, derived, nonce):
++    """An ephemeral key prevents recovery of private seed or hand data from evidence."""
++    import hashlib
++    import hmac
++    return hmac.new(nonce, canonical({"snapshot": snapshot, "position": derived}), hashlib.sha256).hexdigest()
+diff --git a/tools/saved_session.py b/tools/saved_session.py
+index ae3991ad783cdad9ab2c97f9f4704a413bccf74f..9a053ad89ce40af57439e4f2aff43f2146086ff8 100644
+--- a/tools/saved_session.py
++++ b/tools/saved_session.py
+@@ -1,7 +1,10 @@
+ #!/usr/bin/env python3
+ """Exercise the real competitive UI across an in-place Android package upgrade."""
+ import argparse
++from copy import deepcopy
+ import json
++import secrets
++import subprocess
+ from pathlib import Path
+ import re
+ import sys
+@@ -11,24 +14,26 @@ from xml.etree import ElementTree
+ sys.dont_write_bytecode = True
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ 
+-from tools.release_engineering.artifact import APPLICATION_ID, apk_identity, expected_product, pair
++from tools.release_engineering.artifact import (
++    APPLICATION_ID, CERTIFICATE, apk_identity, expected_product, pair, verify_identity, verify_manifest,
++)
+ from tools.release_engineering.checkpoint import authorized
+-from tools.release_engineering.common import Rejected, Unavailable, checked, require
+-from tools.release_engineering.evidence import Repository
++from tools.release_engineering.common import (
++    Rejected, Unavailable, checked, read_json, require, write_json,
++)
++from tools.release_engineering.evidence import Repository, Trust
++
++from tools.release_engineering.migration_contract import CORRUPTIONS, PHASES as SCENARIOS
++from tools.release_engineering.session_snapshot import (
++    SessionLost, equal, expected_upgrade, fingerprint, parse, restore_check, validate,
++)
+ 
+ SESSION = "shared_prefs/competitive_session.xml"
+ STATS = "shared_prefs/competitive_rounds_v1.xml"
+-PUBLIC = ("profile", "leader", "number", "declared", "auction", "defence", "pool", "mountain", "whists")
+-START = ("Игровой стол", "Game table", "Play table")
+-AUTO = ("Авто", "Auto")
+-STOP = ("Остановить авто", "Stop auto")
+-NEXT = ("Следующая раздача", "Next deal")
+-CLOSE = ("Закрыть", "Close")
+-SCORE = ("Пуля · гора · висты", "Pool · mountain · whists")
+-
+-
+-class SessionLost(Rejected):
+-    pass
++OBSERVATION = "files/release-migration-observation.json"
++TEST_CLASS = "org.preferanslab.MigrationSessionTest"
++TEST_PACKAGE = "org.preferanslab.test"
++RUNNER = TEST_PACKAGE + "/org.preferanslab.ApkProofRunner"
+ 
+ 
+ def wait_for(predicate, seconds, description):
+@@ -43,6 +48,7 @@ def wait_for(predicate, seconds, description):
+ 
+ class Android:
+     def __init__(self, serial):
++        self.serial = serial
+         require(isinstance(serial, str) and re.fullmatch(r"[a-zA-Z0-9._:-]+", serial), "a dedicated adb serial is required")
+         self.prefix = ["adb", "-s", serial]
+         if self.adb("get-state").strip() != "device":
+@@ -80,50 +86,28 @@ class Android:
+         require(uid and first, "missing installed application UID or creation time")
+         return uid[1], first[1]
+ 
+-    def hierarchy(self):
+-        target = "/data/local/tmp/preferans-atomic-window.xml"
+-        # UIAutomator exposes accessibility labels from public application views.
+-        self.shell("uiautomator", "dump", target, timeout=12)
+-        return ElementTree.fromstring(self.shell("cat", target))
+-
+-    def control(self, labels, *, resource=None, prefix=False):
+-        for node in self.hierarchy().iter("node"):
+-            if node.get("package") != APPLICATION_ID and node.get("package") != "android":
+-                continue
+-            if node.get("enabled") != "true" or (resource and node.get("resource-id") != resource):
+-                continue
+-            values = [node.get(key, "") for key in ("text", "content-desc")]
+-            matched = any(value.startswith(label) if prefix else value == label for label in labels for value in values)
+-            if matched:
+-                bounds = [int(value) for value in re.findall(r"\d+", node.get("bounds", ""))]
+-                if len(bounds) == 4 and bounds[0] < bounds[2] and bounds[1] < bounds[3]:
+-                    return (bounds[0] + bounds[2]) // 2, (bounds[1] + bounds[3]) // 2
+-        return None
+-
+-    def click(self, labels, **options):
+-        x, y = wait_for(lambda: self.control(labels, **options), 20, "public control " + "/".join(labels))
+-        self.shell("input", "tap", str(x), str(y))
+-
+-    def enter(self):
+-        self.shell("am", "start", "-W", "-n", f"{APPLICATION_ID}/.HomeActivity")
+-        self.click(START)
+-        self.click(("Сочи", "Sochi"))
+-        wait_for(lambda: self.control(SCORE), 20, "live competitive table")
+-
+-    def autoplay(self):
+-        self.click(AUTO)
+-        self.click(AUTO, resource="android:id/button1")
++    def exists(self, name):
++        return self.shell(f"run-as {APPLICATION_ID} test -f {name} && printf present || true") == "present"
++
++    def private_bytes(self, name):
++        return checked([*self.prefix, "exec-out", "run-as", APPLICATION_ID, "cat", name])
++
++    def write_fixture(self, name, data):
++        require(name in {SESSION, SESSION + ".bak"}, "fault injection may write only the disposable session")
++        result = subprocess.run([*self.prefix, "shell", "-T",
++                                 f"run-as {APPLICATION_ID} sh -c 'cat > {name}'"],
++                                input=data, capture_output=True, timeout=30, check=False)
++        require(result.returncode == 0 and self.private_bytes(name) == data, "fixture injection did not persist")
+ 
+     def preferences(self, name):
+-        listing = self.shell("run-as", APPLICATION_ID, "ls", "shared_prefs").splitlines()
+-        if Path(name).name not in listing:
++        if not self.exists(name):
+             return {}
+-        raw = self.shell("run-as", APPLICATION_ID, "cat", name)
+         try:
+-            return {element.get("name"): json.loads(element.text) for element in ElementTree.fromstring(raw)
++            return {element.get("name"): parse(element.text)
++                    for element in ElementTree.fromstring(self.private_bytes(name))
+                     if element.tag == "string" and element.text}
+-        except (ElementTree.ParseError, ValueError):
+-            raise Rejected("test-owned application preferences could not be decoded") from None
++        except ElementTree.ParseError:
++            raise Rejected("test-owned preference container could not be decoded") from None
+ 
+     def session(self):
+         return self.preferences(SESSION).get("state")
+@@ -136,120 +120,312 @@ class Android:
+         require(self.session() is None, "fault injection did not remove the genuine saved session")
+ 
+ 
+-def restore_check(before, after):
+-    if (after is None or any(after.get(key) != before[key] for key in PUBLIC + ("seed", "analysis"))
+-            or len(after["path"]) < len(before["path"]) or after["path"][:len(before["path"])] != before["path"]
+-            or after["rounds"] != before["rounds"] or after["recorded"]):
+-        raise SessionLost("genuine competitive position, public score or persisted history did not restore")
+-
+-
+ def verify_settlement(before, settled, previous_stats, stats):
++    validate(settled, 2)
+     require(settled["recorded"] and settled["number"] == before["number"] and
+-            settled["seed"] == before["seed"] and settled["path"][:len(before["path"])] == before["path"]
+-            and len(settled["path"]) == 30 and len(set(settled["path"])) == 30,
+-            "restored game did not legally reach the end of ten tricks")
+-    require(settled["rounds"][:-1] == before["rounds"] and len(settled["rounds"]) == len(before["rounds"]) + 1,
++            settled["seed"] == before["seed"] and settled["analysis"] == before["analysis"] and
++            settled["path"][:len(before["path"])] == before["path"] and
++            settled["auction"][:len(before["auction"])] == before["auction"] and
++            settled["defence"][:len(before["defence"])] == before["defence"],
++            "intentional continuation did not preserve the committed game prefix")
++    require(equal(settled["rounds"][:-1], before["rounds"]) and len(settled["rounds"]) == len(before["rounds"]) + 1,
+             "settlement ledger was lost, changed or duplicated")
+     row = settled["rounds"][-1]
+-    require(not row["unplayed"] and sum(row["tricks"]) == 10 and row["number"] == before["number"],
+-            "completed round lacks the expected tricks and deal number")
++    require((row["unplayed"] and not settled["path"] and not before["path"]) or
++            (not row["unplayed"] and len(settled["path"]) == 30 and sum(row["tricks"]) == 10),
++            "invalid continuation or played trick count")
+     key = f"{row['profile']}:{row['id']}"
+-    require(key not in previous_stats and stats == {**previous_stats, key: row},
++    require(key not in previous_stats and equal(stats, {**previous_stats, key: row}),
+             "settlement statistics were lost or duplicated")
+-    for score in ("pool", "mountain"):
+-        require(settled[score] == [x + y for x, y in zip(before[score], row["settlement"][score], strict=True)],
+-                f"settlement did not apply {score} exactly once")
+-    require(settled["whists"] == [[x + y for x, y in zip(line, delta, strict=True)] for line, delta in
+-                                zip(before["whists"], row["settlement"]["whists"], strict=True)],
+-            "settlement did not apply directed whists exactly once")
+-
+-
+-def migrate(old, new, serial, *, expected, inject=False, report=print):
+-    previous, current = pair(apk_identity(old), apk_identity(new), expected)
+-    device = Android(serial)
+-    require(not device.installed(), "migration requires a test-owned clean device without Preferans Lab installed")
+-    device.install(old)
+-    original_installation = device.package(previous)
+-    device.enter()
+-    device.autoplay()
+-    wait_for(lambda: (s := device.session()) and s["recorded"] and s, 180, "first genuine deal settlement")
+-    for _ in range(4):
+-        device.click(NEXT)
+-        device.autoplay()
+-        position = wait_for(lambda: (s := device.session()) and (s["recorded"] or len(s["path"]) >= 3) and s,
+-                            180, "meaningful unfinished play or normal early settlement")
+-        if not position["recorded"] and len(position["path"]) < 24:
+-            device.click(STOP)
+-            break
+-    else:
+-        raise Rejected("four genuine competitive deals did not yield an unfinished position")
+-    device.stop()
+-    before = device.session()
+-    statistics = device.stats()
+-    require(before is not None and not before["recorded"] and before["number"] >= 2
+-            and len(before["rounds"]) == len(statistics) == before["number"] - 1
+-            and 3 <= len(before["path"]) < 30, "failed to persist an unfinished real deal")
+-    report(f"old app {previous['version_name']} saved deal {before['number']} after {len(before['path'])} played cards")
+-    device.install(new, upgrade=True)
+-    require(device.package(current) == original_installation, "upgrade was not an in-place package replacement")
+-    if inject:
+-        device.remove_fixture_session()
+-        report("injected removal of the test-owned saved session after a verified in-place replacement")
++    # Full snapshot validation already ties all cumulative arrays to each chronological settlement.
++    return {"deals": len(settled["rounds"]), "statistics": len(stats), "tricks": sum(row["tricks"]),
++            "unplayed": row["unplayed"], "exactly_once": True}
++
++
++class MigrationMatrix:
++    def __init__(self, repository, candidate, context, output, trust):
++        self.candidate, self.context, self.output = candidate, context, output
++        require(context["isolated_fixture"] is True, "an independently reserved disposable emulator is required")
++        self.device = Android(context["serial"])
++        require(re.fullmatch(r"emulator-\d+", self.device.serial)
++                and self.device.shell("getprop", "ro.kernel.qemu").strip() == "1",
++                "migration faults require a disposable Android emulator")
++        self.snapshot = context["clean_emulator_snapshot"]
++        require(re.fullmatch(r"[a-zA-Z0-9._-]+", self.snapshot), "invalid clean fixture snapshot")
++        self.new, self.apk = verify_manifest(repository, candidate, context["root"], read_json(context["manifest"]), trust)
++        require(self.new["sha256"] == context["apk_sha256"], "migration candidate APK differs from scope binding")
++        self.instrumentation = Path(context["instrumentation_apk"])
++        instrument = apk_identity(self.instrumentation)
++        verify_identity(instrument, {"application_id": TEST_PACKAGE, "certificate": CERTIFICATE})
++        signed = trust.verify(read_json(context["instrumentation_manifest"]), "builder")
++        require(signed == {"version": 1, "candidate": candidate, "instrumentation": instrument},
++                "instrumentation APK lacks exact candidate provenance")
++        self.instrument_hash = instrument["sha256"]
++        self.old = {"0.4.3": Path(context["baseline_apk"]), "0.4.4": Path(context["pause_predecessor_apk"])}
++        self.predecessors = {name: apk_identity(path) for name, path in self.old.items()}
++        for name, code in (("0.4.3", 10), ("0.4.4", 11)):
++            pair(self.predecessors[name], self.new, expected_product(repository, candidate), predecessor_code=code)
++        self.nonce = secrets.token_bytes(32)
++
++    def fresh(self, case):
++        device = self.device
++        response = device.adb("emu", "avd", "snapshot", "load", self.snapshot, timeout=60)
++        require("OK" in response.splitlines(), "isolated emulator snapshot reset did not succeed")
++        device.adb("wait-for-device", timeout=60)
++        require(not device.installed() and not device.installed(TEST_PACKAGE), "clean fixture already contains test packages")
++        name = "0.4.4" if case == "MIG-07" else "0.4.3"
++        prior = self.predecessors[name]
++        device.install(self.old[name])
++        identity = device.package(prior)
++        device.install(self.instrumentation, test_only=True)
++        require(self.installed_digest(TEST_PACKAGE) == self.instrument_hash, "wrong measurement instrumentation installed")
++        device.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
++        return prior, identity
++
++    def installed_digest(self, package=APPLICATION_ID):
++        value = self.device.shell("pm", "path", package).strip()
++        require(re.fullmatch(r"package:/[a-zA-Z0-9._=/+-]+\.apk", value), "unexpected installed APK path")
++        result = self.device.shell("sha256sum", value.removeprefix("package:"))
++        return result.split()[0]
++
++    def instrument(self, case, method, apk):
++        from tools.release_engineering.integrations import parse_instrumentation
++
++        device = self.device
++        name = f"{TEST_CLASS}#{method}"
++        argv = ["am", "instrument", "-w", "-r", "-e", "class", name, "-e", "migration_case", case, RUNNER]
++        print(f"{case} adb -s {device.serial} shell {' '.join(argv)}", flush=True)
++        device.adb("logcat", "-c")
++        device.shell("run-as", APPLICATION_ID, "rm", "-f", OBSERVATION)
++        result = subprocess.run([*device.prefix, "shell", *argv], capture_output=True, timeout=275, check=False)
++        require(result.returncode == 0, f"{case} instrumentation transport exited {result.returncode}")
++        parse_instrumentation(result.stdout.decode(errors="replace").replace("\r", ""), {name})
++        hashes = re.findall(r"^installed-sha256=([a-f0-9]{64})$",
++                            device.adb("logcat", "-d", "-v", "raw", "-s", "PreferansApkProof:I", "*:S"), re.M)
++        require(hashes == [apk["sha256"]] and self.installed_digest() == apk["sha256"],
++                "instrumentation tested different installed bytes")
++        observed = parse(device.private_bytes(OBSERVATION))
++        require(observed.get("publicBoundary") is True, "instrumentation did not verify the public boundary")
++        return observed
++
++    def upgrade(self, prior_installation):
++        device = self.device
++        raw = device.private_bytes(SESSION)
++        device.install(self.apk, upgrade=True)
++        require(device.package(self.new) == prior_installation, "package UID or first install time changed")
++        require(device.private_bytes(SESSION) == raw, "APK replacement itself changed original session bytes")
++
++    def before(self, case):
++        prior, identity = self.fresh(case)
++        observed = self.instrument(case, "preparePosition", prior)
++        saved, stats = self.device.session(), self.device.stats()
++        validate(saved, 1)
++        require(saved["number"] == 1 and len(stats) == len(saved["rounds"]), "test fixture is not a genuine isolated pool")
++        expected_phase(case, saved, observed)
++        self.upgrade(identity)
++        return prior, identity, saved, observed, stats
++
++    def equal_restore(self, case, before, prior, *, version=1):
++        seen = self.instrument(case, "observeRestoredPosition", self.new)
++        after = self.device.session()
++        expected = restore_check(before, after, source_version=version, before_position=prior["position"],
++                                 after_position=seen["position"])
++        require(seen["paused"] is expected["paused"] and seen["autoUsed"] is expected["autoUsed"]
++                and seen["samples"] == prior["samples"], "live pause, automation or solver budget changed")
++        return expected, after, seen
++
++    def finish(self, case, original, stats):
++        outcome = self.instrument(case, "continueAndSettle", self.new)
++        settled, recorded = self.device.session(), self.device.stats()
++        require(outcome["position"]["done"] is True, "instrumentation did not reach actual terminal state")
++        if original["recorded"]:
++            # The next deal legitimately has a new seed and fresh path, but must carry all old scoring.
++            require(settled["number"] == original["number"] + 1 and settled["leader"] == (original["leader"] + 1) % 3
++                    and settled["seed"] != original["seed"], "completed session did not advance to the next deal")
++            original = {**original, "number": settled["number"], "seed": settled["seed"], "analysis": settled["analysis"],
++                        "path": [], "auction": [], "defence": []}
++        result = verify_settlement(original, settled, stats, recorded)
++        for _ in range(2):
++            self.force_stop()
++            self.equal_restore(case, settled, outcome, version=2)
++            require(equal(self.device.stats(), recorded), "repeated activity launch duplicated statistics")
++        return result
++
++    def force_stop(self):
++        # A new command entering Home gives an actual process to stop after the committed snapshot.
++        self.device.shell("am", "start", "-W", "-n", APPLICATION_ID + "/.HomeActivity")
++        pids = wait_for(lambda: self.device.shell(f"pidof {APPLICATION_ID} || true").strip() or None,
++                        10, "live target PID")
++        require(all(p.isdigit() for p in pids.split()), "invalid target process identity")
++        self.device.stop()
++        wait_for(lambda: not self.device.shell(f"pidof {APPLICATION_ID} || true").strip(), 10,
++                 "termination of target process")
++        return True
++
++    def negative_corruption(self, case, variant, before, prior, stats):
++        device = self.device
++        original_xml = device.private_bytes(SESSION)
++        fault = deepcopy(before)
++        if variant == "malformed":
++            payload = '{"version":1,"auction":['
++        else:
++            if variant == "missing-field":
++                del fault["autoUsed"]
++            elif variant == "invalid-type":
++                fault["seed"] = True
++            else:
++                fault["path"].append(fault["path"][0])
++            payload = json.dumps(fault)
++        root = ElementTree.fromstring(original_xml)
++        field = root.find("./string[@name='state']")
++        require(field is not None, "original field to corrupt was absent")
++        field.text = payload
++        damaged_xml = ElementTree.tostring(root, encoding="utf-8", xml_declaration=True)
++        require(damaged_xml != original_xml, "injection did not alter on-device data")
++        device.write_fixture(SESSION, damaged_xml)
++        rejected = self.instrument(case, "rejectsDamagedPersistence", self.new)
++        require(rejected["corruptionRejected"] is True and device.private_bytes(SESSION) == damaged_xml
++                and equal(device.stats(), stats), "corruption was overwritten, accepted or changed statistics")
++        device.write_fixture(SESSION, original_xml)
++        expected, after, seen = self.equal_restore(case, before, prior)
++        return expected, after, seen, {"variant": variant, "confirmed": True, "rejected": True, "original_recovered": True}
++
++    def single(self, case, variant=None):
++        prior, installation, before, observed, stats = self.before(case)
++        device = self.device
++        failure = None
++        if case == "MIG-08":
++            expected, after, seen, failure = self.negative_corruption(case, variant, before, observed, stats)
++        elif case == "MIG-09":
++            require(device.exists(SESSION), "test must delete an existing production session")
++            device.remove_fixture_session()
++            require(not device.exists(SESSION), "deleted production session still exists")
++            seen = self.instrument(case, "observeMissingSessionLaunch", self.new)
++            after = device.session()
++            try:
++                restore_check(before, after, before_position=observed["position"], after_position=seen["position"])
++            except SessionLost:
++                failure = {"confirmed": True, "rejected": True, "replacement_launch_did_not_pass": True}
++            else:
++                raise Rejected("genuine session loss was accepted")
++            require(equal(device.stats(), stats), "loss handling changed competitive statistics")
++            expected = expected_upgrade(before)
++        elif case == "MIG-10":
++            original = device.private_bytes(SESSION)
++            terminated = self.force_stop()
++            require(device.private_bytes(SESSION) == original, "committed bytes were lost when the process stopped")
++            device.write_fixture(SESSION + ".bak", original)
++            device.write_fixture(SESSION, b"<?xml version='1.0'?><map><string>")
++            require(device.private_bytes(SESSION) != original and device.private_bytes(SESSION + ".bak") == original,
++                    "partial-write and committed backup fault was not established")
++            expected, after, seen = self.equal_restore(case, before, observed)
++            require(not device.exists(SESSION + ".bak"), "backup recovery left an ambiguous preference state")
++            failure = {"confirmed": True, "terminated": terminated, "partial_write_recovered": True,
++                       "unfinished_public_boundary": seen["publicBoundary"]}
++        else:
++            expected, after, seen = self.equal_restore(case, before, observed)
++        require(equal(device.stats(), stats), "restoring committed data changed competitive statistics")
++        proof = {"predecessor": prior, "candidate_apk": self.new, "instrumentation_sha256": self.instrument_hash,
++                 "installed": {"application_id": APPLICATION_ID, "version_code": self.new["version_code"],
++                               "version_name": self.new["version_name"], "same_installation": device.package(self.new) == installation},
++                 "phase": SCENARIOS[case], "before_position": observed["position"], "after_position": seen["position"],
++                 "fixture_counts": {"bids": len(before["auction"]), "defence": len(before["defence"]),
++                                    "played": len(before["path"]), "selected": before["selected"].bit_count()},
++                 "public_boundary": True, "pause": {"before": observed["paused"], "after": seen["paused"],
++                   "auto_history_before": observed["autoUsed"], "auto_history_after": seen["autoUsed"],
++                   "samples_before": observed["samples"], "samples_after": seen["samples"]}, "before_sha256": fingerprint(before, observed["position"], self.nonce),
++                 "expected_sha256": fingerprint(expected, observed["position"], self.nonce),
++                 "after_sha256": fingerprint(after, seen["position"], self.nonce),
++                 "fault": failure}
++        proof["settlement"] = None if case == "MIG-09" else self.finish(case, after, stats)
++        if case == "MIG-10":
++            self.repair_interrupted_statistics(case)
++            proof["fault"]["statistics_repaired_once"] = True
++        return proof
++
++    def repair_interrupted_statistics(self, case):
++        device = self.device
++        committed = device.session()
++        before = self.instrument(case, "observeRestoredPosition", self.new)
++        stats = device.stats()
++        require(committed["recorded"] and len(stats) == 1 and device.exists(STATS),
++                "committed score and index are required before testing interruption")
++        self.force_stop()
++        raw = device.private_bytes(SESSION)
++        device.shell("run-as", APPLICATION_ID, "rm", "-f", STATS, STATS + ".bak")
++        require(not device.exists(STATS) and device.private_bytes(SESSION) == raw,
++                "derived-index interruption did not leave the committed score intact")
++        for _ in range(2):
++            self.equal_restore(case, committed, before, version=2)
++            require(equal(device.stats(), stats), "recovery did not rebuild the committed statistics exactly once")
++
++    def run(self):
++        report = {"version": 1, "candidate": self.candidate, "cases": {}}
++        for case in SCENARIOS:
++            print(f"Starting genuine Android fixture {case}", flush=True)
++            executions = [self.single(case, variant) for variant in CORRUPTIONS] if case == "MIG-08" else [self.single(case)]
++            report["cases"][case] = executions
++            write_json(self.output / "migration-matrix.json", report)
++            print(f"Completed local Android observations for {case}", flush=True)
++        return report
++
++
++def expected_phase(case, saved, seen):
++    phase = seen["position"]
++    played = len(saved["path"])
++    if case == "MIG-01":
++        correct = phase["phase"] == 0 and saved["auction"] and phase["actor"] == 0
++    elif case == "MIG-02":
++        correct = phase["phase"] == 1 and saved["selected"].bit_count() == 1 and saved["discard"] == 0
++    elif case == "MIG-06":
++        correct = phase["done"] and saved["recorded"] and played == 30
++    elif case == "MIG-04":
++        correct = phase["phase"] == 2 and phase["bid"] == 15 and 3 <= played < 30 and not phase["done"]
++    elif case == "MIG-05":
++        correct = phase["phase"] == 2 and phase["raspas"] and 3 <= played < 30 and not phase["done"]
++    elif case == "MIG-07":
++        correct = (phase["phase"] == 2 and not phase["done"] and 3 <= played < 30
++                   and seen["paused"] is True and saved["autoUsed"] is True)
+     else:
+-        restore_check(before, device.session())
+-    device.enter()
+-    after = wait_for(device.session, 25, "competitive app state after upgraded app launch")
+-    try:
+-        restore_check(before, after)
+-    except SessionLost:
+-        if not inject:
+-            raise
+-        report("genuine saved-session loss rejected by release verification")
+-        return ["old version installed", "real unfinished deal persisted", "in-place replacement",
+-                "saved session actually removed", "restoration rejected"]
+-    require(not inject, "fault injection unexpectedly accepted a lost session")
+-    require(device.stats() == statistics, "restoring unfinished play changed statistics")
+-    device.click(SCORE)
+-    device.click(CLOSE, resource="android:id/button1")
+-    device.autoplay()
+-    settled = wait_for(lambda: (s := device.session()) and s["recorded"] and s, 180, "restored deal settlement")
+-    final_stats = wait_for(lambda: (x := device.stats()) and len(x) == len(statistics) + 1 and x,
+-                           20, "new settlement statistics")
+-    verify_settlement(before, settled, statistics, final_stats)
+-    for _ in range(2):
+-        device.stop()
+-        device.enter()
+-        restored = wait_for(device.session, 20, "settled game after process restart")
+-        require(restored == settled and device.stats() == final_stats, "relaunch duplicated or changed settlement")
+-    device.click(SCORE)
+-    device.click(CLOSE, resource="android:id/button1")
+-    device.stop()
+-    report(f"new app {current['version_name']} finished the restored deal; one ledger and statistics record")
+-    return ["verified old/new APKs and one install identity", "genuine public game state and score restored",
+-            "ten legally played tricks after continuation", "one settlement and statistics row after two relaunches"]
++        correct = (phase["phase"] == 2 and not phase["done"] and 3 <= played < 30
++                   and 0 <= phase["bid"] <= 25 and phase["bid"] != 15 and not phase["raspas"])
++    require(correct and seen["samples"] == 8, f"production fixture did not reach {case}")
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("--inject-session-loss", action="store_true")
++    parser.add_argument("--inject-session-loss", action="store_true",
++                        help="verify the retained MIG-09 loss observation from the single matrix run")
+     args = parser.parse_args()
+-    from tools.release_engineering.cli import authorized_release, scope_context, write_results
++    from tools.release_engineering.cli import authorized_release, evidence_dir, scope_context, write_results
++    from tools.release_engineering.contract import Contract
++    from tools.release_engineering.migration_contract import verify_matrix
++
+     context = scope_context()
+     repository = Repository(Path.cwd())
+     candidate = repository.candidate(repository.git("rev-parse", "HEAD").decode().strip())
++    trust = Trust(read_json(context["trust"]))
+     grant = authorized_release(candidate, context["authorization"], context["trust"])
+-    authorized(grant, "device_verify", 1, {})
+-    require(context["isolated_fixture"] is True, "an independently reserved, destructive-test fixture is required")
+-    old, new = context["baseline_apk"], context["candidate_apk"]
+-    require(apk_identity(new)["sha256"] == context["apk_sha256"], "migration candidate APK differs from scope binding")
+-    test = "genuine-saved-session-rejects-loss" if args.inject_session_loss else "genuine-saved-session"
+-    observed = migrate(old, new, context["serial"], expected=expected_product(repository, candidate),
+-                       inject=args.inject_session_loss)
+-    write_results({test: {"status": "pass", "details": observed}})
++    if args.inject_session_loss:
++        authorized(grant, "local_verify", 1, {})
++        root = Path(context["matrix_evidence_root"])
++        contract = Contract(Path("release/atomic/contract-v1.json"))
++        ref = contract.verified_scope(root, candidate, "android-migration", trust, apk_sha256=context["apk_sha256"])
++        write_json(evidence_dir() / "linked-matrix.json", ref)
++        test = "genuine-saved-session-rejects-loss"
++        detail = "MIG-09 removed the actual predecessor session and the candidate verification rejected the loss"
++    else:
++        authorized(grant, "device_verify", 1, {})
++        output = evidence_dir()
++        matrix = MigrationMatrix(repository, candidate, context, output, trust).run()
++        verify_matrix(matrix, candidate, context["apk_sha256"])
++        test = "genuine-saved-session"
++        detail = "all MIG-01 through MIG-10 validated against the installed predecessor and candidate bytes"
++    write_results({test: {"status": "pass", "details": [detail]}})
+ 
+ 
+ if __name__ == "__main__":
+     try:
+         main()
+-    except (OSError, KeyError, Rejected) as exc:
++    except (OSError, KeyError, TypeError, Rejected, subprocess.TimeoutExpired) as exc:
+         sys.exit(f"saved-session verification rejected: {exc}")
+diff --git a/tools/verify_process.py b/tools/verify_process.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2f92c2da5269f54d408f0fbf248eb58d50a0df8
+--- /dev/null
++++ b/tools/verify_process.py
+@@ -0,0 +1,140 @@
++#!/usr/bin/env python3
++"""Start or recover an observable verification process without duplicating its work."""
++import argparse
++import os
++from pathlib import Path
++import signal
++import subprocess
++import sys
++import time
++
++sys.dont_write_bytecode = True
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from tools.release_engineering.common import Rejected, lock, read_json, require, write_json
++from tools.release_engineering.evidence import Repository, environment
++from tools.release_engineering.supervision import process_start
++
++TERMINAL = {"success", "process-failed", "process-timeout", "monitor-failed"}
++
++
++def alive(pid, birth):
++    return pid is not None and birth is not None and process_start(pid) == birth
++
++
++def monitor(root):
++    plan = read_json(root / "plan.json")
++    started = time.monotonic_ns()
++    record = {"version": 1, "state": "running", "supervisor": os.getpid(),
++              "supervisor_birth": process_start(os.getpid()), "pid": None, "birth": None,
++              "candidate": plan["candidate"], "exit_status": None, "elapsed_ns": 0}
++    write_json(root / "status.json", record)
++    with (root / "stdout.log").open("xb") as stdout, (root / "stderr.log").open("xb") as stderr:
++        try:
++            child = subprocess.Popen(plan["argv"], cwd=plan["cwd"], stdin=subprocess.DEVNULL,
++                                     stdout=stdout, stderr=stderr, start_new_session=True)
++        except OSError as error:
++            stderr.write(f"launch failed: {error}\n".encode())
++            record.update(state="monitor-failed", exit_status=125)
++        else:
++            record.update(pid=child.pid, birth=process_start(child.pid))
++            write_json(root / "status.json", record)
++            try:
++                code = child.wait(timeout=plan["timeout"])
++                record.update(state="success" if code == 0 else "process-failed", exit_status=code)
++            except subprocess.TimeoutExpired:
++                try:
++                    os.killpg(child.pid, signal.SIGKILL)
++                except ProcessLookupError:
++                    pass
++                child.wait()
++                record.update(state="process-timeout", exit_status=124, child_exit_status=child.returncode)
++    record["elapsed_ns"] = time.monotonic_ns() - started
++    write_json(root / "status.json", record)
++
++
++def status(root):
++    plan = read_json(root / "plan.json")
++    path = root / "status.json"
++    if not path.exists():
++        return {"state": "starting" if time.time_ns() - plan["requested_ns"] < 10**10 else "monitor-missing",
++                "candidate": plan["candidate"]}
++    record = read_json(path)
++    if record["state"] not in TERMINAL:
++        record["supervisor_alive"] = alive(record["supervisor"], record["supervisor_birth"])
++        record["process_alive"] = alive(record["pid"], record["birth"])
++        record["output_bytes"] = {name: (root / name).stat().st_size if (root / name).exists() else 0
++                                  for name in ("stdout.log", "stderr.log")}
++        if not record["supervisor_alive"]:
++            record["state"] = "monitor-missing"
++    return record
++
++
++def start(root, cwd, timeout, argv):
++    require(argv and type(timeout) is int and 0 < timeout <= 6000, "invalid supervised command or execution deadline")
++    if argv[0] == "--":
++        argv = argv[1:]
++    require(argv, "missing supervised command")
++    cwd = Path(cwd).resolve()
++    require(not root.is_relative_to(cwd), "supervision evidence belongs outside the source checkout")
++    repository = Repository(cwd)
++    candidate = repository.candidate(repository.git("rev-parse", "HEAD").decode().strip())
++    repository.checkout(candidate)
++    with lock(root / "launch.lock"):
++        path = root / "plan.json"
++        if path.exists():
++            previous = read_json(path)
++            require((previous["cwd"], previous["candidate"], previous["argv"], previous["timeout"]) ==
++                    (str(cwd), candidate, argv, timeout), "a different execution already owns this evidence directory")
++        else:
++            write_json(path, {"version": 1, "candidate": candidate, "cwd": str(cwd), "argv": argv,
++                              "timeout": timeout, "requested_ns": time.time_ns(), "environment": environment()})
++            with (root / "supervisor.log").open("ab") as log:
++                subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_worker", str(root)],
++                                 stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
++    return status(root)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="action", required=True)
++    for action in ("start", "status", "wait", "_worker"):
++        command = commands.add_parser(action)
++        command.add_argument("workspace", type=Path)
++        if action == "start":
++            command.add_argument("--cwd", type=Path, default=Path.cwd())
++            command.add_argument("--timeout", type=int, required=True)
++        if action == "wait":
++            command.add_argument("--seconds", type=int, default=40)
++    args, remainder = parser.parse_known_args()
++    root = args.workspace.resolve()
++    try:
++        if args.action == "_worker":
++            monitor(root)
++            return 0
++        if args.action == "start":
++            import json
++            print(json.dumps(start(root, args.cwd, args.timeout, remainder), sort_keys=True))
++            return 0
++        require(not remainder, "unexpected status arguments")
++        if args.action == "wait":
++            require(0 < args.seconds <= 55, "observer wait must be bounded")
++            end = time.monotonic() + args.seconds
++            while time.monotonic() < end:
++                report = status(root)
++                if report["state"] in TERMINAL or report["state"] == "monitor-missing":
++                    break
++                time.sleep(0.25)
++        report = status(root)
++        import json
++        print(json.dumps(report, sort_keys=True))
++        if args.action == "wait":
++            return report["exit_status"] if report["state"] in TERMINAL else 2
++        return 0
++    except (OSError, KeyError, Rejected) as exc:
++        print(f"verification supervision rejected: {exc}", file=sys.stderr)
++        return 125
++
++
++if __name__ == "__main__":
++    sys.exit(main())

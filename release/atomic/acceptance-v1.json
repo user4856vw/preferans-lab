@@ -1,0 +1,667 @@
+{
+  "requirements": [
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02",
+            "test_exact_patch_and_tree"
+          ]
+        }
+      },
+      "description": "Authenticate repository, commit, tree and exact substantive patch.",
+      "evidence": [],
+      "id": "REL-01",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01",
+            "FI-05",
+            "test_real_runner_record"
+          ]
+        },
+        "native": {
+          "reference": "release/atomic/verify-native.sh",
+          "tests": [
+            "native-regressions"
+          ]
+        }
+      },
+      "description": "Bind execution to the immutable source, command, inventory, environment, exit and artifact hashes.",
+      "evidence": [],
+      "id": "REL-02",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault, native."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04",
+            "FI-11",
+            "FI-15"
+          ]
+        }
+      },
+      "description": "Validate a deterministic, recoverable, acyclic, owned release state machine.",
+      "evidence": [],
+      "id": "REL-03",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "description": "Persist a circuit breaker after two consecutive iterations without substantive progress.",
+      "evidence": [],
+      "id": "REL-04",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_qualification_failure",
+            "FI-08"
+          ]
+        }
+      },
+      "description": "Qualify repository, permissions, dependencies, toolchain, resources, network and budget before work.",
+      "evidence": [],
+      "id": "REL-05",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "description": "Deduplicate immutable candidate and verification scope, and apply explicit retry policy.",
+      "evidence": [],
+      "id": "REL-06",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault, github."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "test_authorization_and_budget",
+            "FI-10"
+          ]
+        }
+      },
+      "description": "Deny unauthorized local, remote, paid, signing, publishing and integration-ref actions and audit the budget.",
+      "evidence": [],
+      "id": "REL-07",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "android-dependencies": {
+          "reference": "tools/release_engineering/dependencies.py",
+          "tests": [
+            "verified-android-dependencies"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08",
+            "test_verified_cache"
+          ]
+        },
+        "host-dependencies": {
+          "reference": "tests/host-verification/dependencies.sha256",
+          "tests": [
+            "verified-host-dependencies"
+          ]
+        }
+      },
+      "description": "Verify pinned dependencies on cache reuse and bound transient retries with offline execution.",
+      "evidence": [],
+      "id": "REL-08",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for android-dependencies, fault, host-dependencies."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "android-migration": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session"
+          ]
+        },
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        }
+      },
+      "description": "Restore a genuine unfinished competitive game through an in-place Android upgrade and prove legal continuation and exactly-once settlement.",
+      "evidence": [],
+      "id": "REL-09",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for android-migration, android-migration-fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "android": {
+          "reference": ".github/scripts/android-ui-tests.sh",
+          "tests": [
+            "android-regressions-and-installed-apk"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06",
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "description": "Verify the byte identity, expected certificate, application version and source of the tested and delivered APK.",
+      "evidence": [],
+      "id": "REL-10",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for android, fault, signed-apk."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12",
+            "FI-13",
+            "test_worker_signals"
+          ]
+        }
+      },
+      "description": "Independently detect failed, stalled, disappearing, missing or contradictory worker and supervisor executions.",
+      "evidence": [],
+      "id": "REL-11",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for external-supervision, fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11",
+            "test_checkpoint_validation"
+          ]
+        }
+      },
+      "description": "Validate durable versioned checkpoints and recover without losing work or repeating irreversible operations.",
+      "evidence": [],
+      "id": "REL-12",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-01"
+          ]
+        }
+      },
+      "description": "Fabricate PASS evidence and verify rejection.",
+      "evidence": [],
+      "id": "FI-01",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-02"
+          ]
+        }
+      },
+      "description": "Use a nonexistent claimed commit and verify rejection.",
+      "evidence": [],
+      "id": "FI-02",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-03"
+          ]
+        }
+      },
+      "description": "Repeat status-only iterations and verify that the persisted breaker trips.",
+      "evidence": [],
+      "id": "FI-03",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-04"
+          ]
+        }
+      },
+      "description": "Inject a circular stage dependency and verify rejection before executing stages.",
+      "evidence": [],
+      "id": "FI-04",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-05"
+          ]
+        }
+      },
+      "description": "Supply stale or unrelated test evidence and verify rejection.",
+      "evidence": [],
+      "id": "FI-05",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-06"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-identity"
+          ]
+        }
+      },
+      "description": "Substitute an APK and verify delivery rejection.",
+      "evidence": [],
+      "id": "FI-06",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault, signed-apk."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-07"
+          ]
+        },
+        "signed-apk": {
+          "reference": "tools/release_engineering/artifact.py",
+          "tests": [
+            "signed-apk-unexpected-certificate"
+          ]
+        }
+      },
+      "description": "Supply a valid APK signed with an unexpected certificate and verify rejection.",
+      "evidence": [],
+      "id": "FI-07",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault, signed-apk."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-08"
+          ]
+        }
+      },
+      "description": "Exhaust bounded transient dependency retries and verify terminal diagnostics.",
+      "evidence": [],
+      "id": "FI-08",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-09"
+          ]
+        },
+        "github": {
+          "reference": ".github/workflows/atomic-verification.yml",
+          "tests": [
+            "workflow-dispatch-and-dedup"
+          ]
+        }
+      },
+      "description": "Submit equivalent workflow executions and verify safe scope-specific deduplication.",
+      "evidence": [],
+      "id": "FI-09",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault, github."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-10"
+          ]
+        }
+      },
+      "description": "Race a remote branch update and verify atomic expected-head rejection.",
+      "evidence": [],
+      "id": "FI-10",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-11"
+          ]
+        }
+      },
+      "description": "Interrupt a worker and verify recovery from a validated checkpoint.",
+      "evidence": [],
+      "id": "FI-11",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-12"
+          ]
+        }
+      },
+      "description": "Stop the watchdog and verify independent detection or fail-closed behavior.",
+      "evidence": [],
+      "id": "FI-12",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for external-supervision, fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "external-supervision": {
+          "reference": "tools/release_engineering/supervision.py",
+          "tests": [
+            "independent-supervision"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-13"
+          ]
+        }
+      },
+      "description": "Omit scheduled dispatch and detect it independently of worker completion.",
+      "evidence": [],
+      "id": "FI-13",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for external-supervision, fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "android-migration-fault": {
+          "reference": "tools/saved_session.py",
+          "tests": [
+            "genuine-saved-session-rejects-loss"
+          ]
+        },
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-14"
+          ]
+        }
+      },
+      "description": "Lose a genuine saved Android session during upgrade and verify release rejection.",
+      "evidence": [],
+      "id": "FI-14",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for android-migration-fault, fault."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-15"
+          ]
+        },
+        "rehearsal": {
+          "reference": "tools/release_guard.py",
+          "tests": [
+            "local-release-rehearsal"
+          ]
+        }
+      },
+      "description": "Run a valid authorized end-to-end non-publishing rehearsal without manual handoffs.",
+      "evidence": [],
+      "id": "FI-15",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault, rehearsal."
+      ],
+      "state": "outstanding"
+    },
+    {
+      "checks": {
+        "fault": {
+          "reference": "tests/test_atomic_release.py",
+          "tests": [
+            "FI-16"
+          ]
+        }
+      },
+      "description": "Remove or weaken a mandatory requirement including REL-12 and verify acceptance rejection.",
+      "evidence": [],
+      "id": "FI-16",
+      "implementation": [
+        "tools/release_engineering/contract.py"
+      ],
+      "limitations": [
+        "Independent verification is pending for fault."
+      ],
+      "state": "outstanding"
+    }
+  ],
+  "version": 1
+}

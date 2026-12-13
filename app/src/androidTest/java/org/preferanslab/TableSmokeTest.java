@@ -2402,11 +2402,14 @@ public class TableSmokeTest {
                 text("‹ Меню").click();text("Игровой стол");
                 if(legacy){
                     JSONObject old=new JSONObject(before);
+                    old.put("version",1);old.remove("paused");
                     old.remove("modernBotPolicy");
                     assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
                 }
                 text("Игровой стол").click();text("Сочи").click();text("Вист");
-                assertSnapshotFields(new JSONObject(before),new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
+                JSONObject expected=new JSONObject(before);
+                if(legacy)expected.put("paused",expected.getBoolean("autoUsed")&&!expected.getBoolean("recorded"));
+                assertSnapshotFields(expected,new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                     TableActivity t=activeTable();assertEquals(expectedLeader,t.leader);assertEquals(4,t.phase());
                     assertEquals(!legacy,t.modernBotPolicy);assertEquals(beforeModel[0],t.model.toString());
@@ -2439,12 +2442,15 @@ public class TableSmokeTest {
                     // the original activity has stopped saving.
                     JSONObject old=new JSONObject(before);
                     assertFalse(old.getBoolean("modernBotPolicy"));
+                    old.put("version",1);old.remove("paused");
                     old.remove("modernBotPolicy");
                     assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
                 }
                 text("Игровой стол").click();text("Сочи").click();text("Следующая раздача");
                 JSONObject after=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
-                assertSnapshotFields(new JSONObject(before),after);
+                JSONObject expected=new JSONObject(before);
+                if(legacy)expected.put("paused",expected.getBoolean("autoUsed")&&!expected.getBoolean("recorded"));
+                assertSnapshotFields(expected,after);
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                     TableActivity t=activeTable();assertEquals(expectedLeader,t.leader);assertTrue(t.done());
                     assertEquals(!legacy,t.modernBotPolicy);

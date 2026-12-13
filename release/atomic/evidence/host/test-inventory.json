@@ -1,0 +1,34 @@
+{
+  "jvm": [
+    "AnalysisBudgetTest#existingBudgetsAndDefaultAreUnchanged",
+    "AnalysisBudgetTest#labelsExplainAllChoices",
+    "CardOrderTest#allIdentitiesSizesPermutationsAndModes",
+    "CardOrderTest#fullDeckStress",
+    "CardOrderTest#everyOrderedTwoCardHolding",
+    "CardOrderTest#historicalSevenDiamondsRegression",
+    "WorkerLimitsTest#heterogeneousDevices",
+    "WorkerLimitsTest#safeLimits"
+  ],
+  "legacy-guard": [
+    "test_cycle",
+    "test_false_pass",
+    "test_missing_gate",
+    "test_no_progress",
+    "test_progress",
+    "test_repeated_blocker",
+    "test_valid"
+  ],
+  "robolectric": [
+    "LocalTableVerification#pickupAndDeclarationIndependentOfVisibility",
+    "LocalTableVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration",
+    "LocalTableVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView",
+    "LocalTableVerification#auctionWhistAndCardAdviceDriveTheirMoves",
+    "LocalTableVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks",
+    "LocalTableVerification#wholeRaspasDealAgreesAcrossVisibilityModes",
+    "LocalTableVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork",
+    "LocalTableVerification#legacyPoolAndEarlierPreferenceValuesRestore"
+  ],
+  "standalone": [
+    "EquivalentCardsTest"
+  ]
+}

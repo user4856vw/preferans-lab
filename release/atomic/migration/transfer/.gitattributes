@@ -1,0 +1,2 @@
+*.bundle binary
+offline-import.log -text whitespace=-trailing-space

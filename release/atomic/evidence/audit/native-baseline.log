@@ -1,0 +1,109 @@
+Test project /workspace/work/release-baseline/native
+      Start  1: worker_failure_and_order
+      Start  2: worker_reproducibility
+ 1/50 Test  #1: worker_failure_and_order ...................   Passed    0.00 sec
+      Start  3: prepared_sampler_and_experimental_reuse
+ 2/50 Test  #3: prepared_sampler_and_experimental_reuse ....   Passed    0.07 sec
+      Start  4: endgame_probe_smoke
+ 3/50 Test  #4: endgame_probe_smoke ........................   Passed    0.07 sec
+      Start  5: exact_world_and_scoring
+ 4/50 Test  #5: exact_world_and_scoring ....................   Passed    0.02 sec
+      Start  6: policy_study_smoke
+ 5/50 Test  #6: policy_study_smoke .........................   Passed    0.05 sec
+      Start  7: competitive_rules
+ 6/50 Test  #7: competitive_rules ..........................   Passed    0.01 sec
+      Start  8: bidding_counterfactual_invariants
+ 7/50 Test  #8: bidding_counterfactual_invariants ..........   Passed    0.70 sec
+      Start  9: pickup_advice_actor_local_and_cumulative
+ 8/50 Test  #9: pickup_advice_actor_local_and_cumulative ...   Passed    0.14 sec
+      Start 10: position_dd_smoke
+ 9/50 Test #10: position_dd_smoke ..........................   Passed    0.04 sec
+      Start 11: position_info_smoke
+10/50 Test #11: position_info_smoke ........................   Passed    0.01 sec
+      Start 12: literature_ak015
+11/50 Test  #2: worker_reproducibility .....................   Passed    1.96 sec
+      Start 13: literature_ak014
+12/50 Test #13: literature_ak014 ...........................   Passed    0.03 sec
+      Start 14: literature_ak013
+13/50 Test #14: literature_ak013 ...........................   Passed    0.02 sec
+      Start 15: literature_ak012
+14/50 Test #15: literature_ak012 ...........................   Passed    0.01 sec
+      Start 16: literature_ak011
+15/50 Test #16: literature_ak011 ...........................   Passed    0.02 sec
+      Start 17: literature_ak010
+16/50 Test #17: literature_ak010 ...........................   Passed    0.01 sec
+      Start 18: literature_ak009
+17/50 Test #12: literature_ak015 ...........................   Passed    1.17 sec
+      Start 19: literature_ak008
+18/50 Test #19: literature_ak008 ...........................   Passed    0.01 sec
+      Start 20: literature_ak007
+19/50 Test #20: literature_ak007 ...........................   Passed    0.01 sec
+      Start 21: literature_ak006
+20/50 Test #21: literature_ak006 ...........................   Passed    0.02 sec
+      Start 22: literature_ak005
+21/50 Test #22: literature_ak005 ...........................   Passed    0.01 sec
+      Start 23: literature_ak004
+22/50 Test #23: literature_ak004 ...........................   Passed    0.03 sec
+      Start 24: literature_corpus
+23/50 Test #18: literature_ak009 ...........................   Passed    1.51 sec
+      Start 25: literature_etudes
+24/50 Test #25: literature_etudes ..........................   Passed    0.23 sec
+      Start 26: literature_gambit
+25/50 Test #26: literature_gambit ..........................   Passed    0.01 sec
+      Start 27: literature_vienna
+26/50 Test #27: literature_vienna ..........................   Passed    0.19 sec
+      Start 28: cache_equivalence
+27/50 Test #28: cache_equivalence ..........................   Passed    0.03 sec
+      Start 29: table_game_rules
+28/50 Test #24: literature_corpus ..........................   Passed    1.64 sec
+      Start 30: misere_exposure_boundary
+29/50 Test #30: misere_exposure_boundary ...................   Passed    0.00 sec
+      Start 31: misere_open_smoke
+30/50 Test #29: table_game_rules ...........................   Passed    0.01 sec
+      Start 32: misere_open_invalid
+31/50 Test #32: misere_open_invalid ........................   Passed    0.00 sec
+      Start 33: training_information_boundary
+32/50 Test #33: training_information_boundary ..............   Passed    0.01 sec
+      Start 34: strong_opponent_smoke
+33/50 Test #31: misere_open_smoke ..........................   Passed    0.03 sec
+      Start 35: misere_tactical_and_selection
+34/50 Test #34: strong_opponent_smoke ......................   Passed    0.01 sec
+      Start 36: misere_selection_smoke
+35/50 Test #35: misere_tactical_and_selection ..............   Passed    0.02 sec
+      Start 37: misere_selection_invalid
+36/50 Test #37: misere_selection_invalid ...................   Passed    0.00 sec
+      Start 38: misere_study_smoke
+37/50 Test #38: misere_study_smoke .........................   Passed    0.01 sec
+      Start 39: misere_study_help
+38/50 Test #39: misere_study_help ..........................   Passed    0.00 sec
+      Start 40: misere_study_invalid
+39/50 Test #40: misere_study_invalid .......................   Passed    0.00 sec
+      Start 41: differential
+40/50 Test #36: misere_selection_smoke .....................   Passed    0.08 sec
+      Start 42: headless_smoke
+41/50 Test #42: headless_smoke .............................   Passed    0.01 sec
+      Start 43: cli_help
+42/50 Test #43: cli_help ...................................   Passed    0.00 sec
+      Start 44: cli_benchmark_help
+43/50 Test #44: cli_benchmark_help .........................   Passed    0.00 sec
+      Start 45: cli_invalid_cards
+44/50 Test #45: cli_invalid_cards ..........................   Passed    0.00 sec
+      Start 46: cli_invalid_misere
+45/50 Test #46: cli_invalid_misere .........................   Passed    0.00 sec
+      Start 47: cli_unknown_option
+46/50 Test #47: cli_unknown_option .........................   Passed    0.00 sec
+      Start 48: cli_missing_value
+47/50 Test #48: cli_missing_value ..........................   Passed    0.00 sec
+      Start 49: cli_duplicate_option
+48/50 Test #49: cli_duplicate_option .......................   Passed    0.00 sec
+      Start 50: cli_legacy
+49/50 Test #50: cli_legacy .................................   Passed    0.01 sec
+50/50 Test #41: differential ...............................   Passed    1.16 sec
+
+100% tests passed, 0 tests failed out of 50
+
+Total Test time (real) =   5.26 sec
+
+real	0m5.267s
+user	0m8.536s
+sys	0m0.890s

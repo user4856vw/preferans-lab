@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py inventory --path /workspace/work/release-audit/missing-rel12.json
+release guard rejected: acceptance inventory must contain exactly REL-01..REL-12 and FI-01..FI-16
+Expected gate rejection exit 1

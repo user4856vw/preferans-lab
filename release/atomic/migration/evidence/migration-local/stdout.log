@@ -1,0 +1,72 @@
+test_every_mandatory_field_changed_and_removed (test_migration_snapshot.MigrationSnapshotTest.test_every_mandatory_field_changed_and_removed) ... ok
+test_exact_histories_and_derived_actor_tricks (test_migration_snapshot.MigrationSnapshotTest.test_exact_histories_and_derived_actor_tricks) ... ok
+test_schema_matches_both_production_writers (test_migration_snapshot.MigrationSnapshotTest.test_schema_matches_both_production_writers) ... ok
+test_strict_serialization_version_and_numeric_types (test_migration_snapshot.MigrationSnapshotTest.test_strict_serialization_version_and_numeric_types) ... ok
+test_versioned_pause_transition (test_migration_snapshot.MigrationSnapshotTest.test_versioned_pause_transition) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.016s
+
+OK
+test_process_failure_preserves_exit_and_streams (test_migration_supervision.MigrationSupervisionTest.test_process_failure_preserves_exit_and_streams) ... ok
+test_process_timeout_is_durable (test_migration_supervision.MigrationSupervisionTest.test_process_timeout_is_durable) ... ok
+test_wait_timeout_preserves_and_recovers_single_process (test_migration_supervision.MigrationSupervisionTest.test_wait_timeout_preserves_and_recovers_single_process) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.137s
+
+OK
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/migration-audited-run/results/migration-local/jni-work.graNDC/native
+[  9%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 18%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 27%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 36%] Linking CXX static library libupstream.a
+[ 36%] Built target upstream
+[ 45%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 54%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 63%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 72%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 81%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 90%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[100%] Linking CXX static library libpref.a
+[100%] Built target pref
+[100%] Built target upstream
+JUnit version 4.13.2
+..........
+Time: 11.085
+
+OK (10 tests)
+
+JUnit version 4.13.2
+........
+Time: 0.241
+
+OK (8 tests)
+
+class size=3 counts=[7999, 7952, 8049]
+class size=4 counts=[6017, 5994, 6016, 5973]
+class size=5 counts=[4844, 4686, 4836, 4779, 4855]
+class size=6 counts=[4016, 4003, 3998, 3973, 4000, 4010]
+class size=7 counts=[3390, 3363, 3505, 3503, 3353, 3447, 3439]
+class size=8 counts=[2917, 2965, 3097, 3035, 2955, 3078, 2944, 3009]
+EquivalentCards regression PASS; selected class K/Q count=5000/10000
+test_cycle (test_release_guard.GuardTest.test_cycle) ... ok
+test_false_pass (test_release_guard.GuardTest.test_false_pass) ... ok
+test_missing_gate (test_release_guard.GuardTest.test_missing_gate) ... ok
+test_no_progress (test_release_guard.GuardTest.test_no_progress) ... ok
+test_progress (test_release_guard.GuardTest.test_progress) ... ok
+test_repeated_blocker (test_release_guard.GuardTest.test_repeated_blocker) ... ok
+test_valid (test_release_guard.GuardTest.test_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK

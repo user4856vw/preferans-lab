@@ -1,0 +1,5 @@
+Command git fsck --no-reflogs fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76
+Exit status 0
+Candidate and Git tree
+fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76 ff20d2d3202f67d1d5b8d689e7554f1ad462452b
+Clean working tree entries

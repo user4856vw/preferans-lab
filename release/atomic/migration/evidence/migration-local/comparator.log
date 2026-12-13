@@ -1,0 +1,10 @@
+test_every_mandatory_field_changed_and_removed (test_migration_snapshot.MigrationSnapshotTest.test_every_mandatory_field_changed_and_removed) ... ok
+test_exact_histories_and_derived_actor_tricks (test_migration_snapshot.MigrationSnapshotTest.test_exact_histories_and_derived_actor_tricks) ... ok
+test_schema_matches_both_production_writers (test_migration_snapshot.MigrationSnapshotTest.test_schema_matches_both_production_writers) ... ok
+test_strict_serialization_version_and_numeric_types (test_migration_snapshot.MigrationSnapshotTest.test_strict_serialization_version_and_numeric_types) ... ok
+test_versioned_pause_transition (test_migration_snapshot.MigrationSnapshotTest.test_versioned_pause_transition) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.016s
+
+OK

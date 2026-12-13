@@ -1,0 +1,38 @@
+Sat Dec 12 23:12:05 UTC 2026
+Linux 6.18.64 x86_64 GNU/Linux
+Python 3.12.14
+openjdk version "21.0.13" 2026-10-20
+OpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13+9-1-deb13u2-Debian, mixed mode, sharing)
+0.9
+Android Debug Bridge version 1.0.41
+Version 37.0.4-17106620
+Installed as /workspace/work/migration-qualification/tools/platform-tools/adb
+Running on Linux 6.18.64 (x86_64)
+* daemon not running; starting now at tcp:5038
+ADB server didn't ACK
+Full server startup log: /tmp/adb.1000.log
+Server had pid: 6327
+--- adb starting (pid 6327) ---
+12-13 00:12:05.156  6327  6327 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
+12-13 00:12:05.156  6327  6327 I adb     : main.cpp:65 Version 37.0.4-17106620
+12-13 00:12:05.156  6327  6327 I adb     : main.cpp:65 Installed as /workspace/work/migration-qualification/tools/platform-tools/adb
+12-13 00:12:05.156  6327  6327 I adb     : main.cpp:65 Running on Linux 6.18.64 (x86_64)
+12-13 00:12:05.156  6327  6327 I adb     : main.cpp:65 
+12-13 00:12:05.157  6327  6327 F adb     : adb_utils.cpp:315 Cannot mkdir '/home/agent/.android': Read-only file system
+
+* failed to start daemon
+adb: failed to check server version: cannot connect to daemon
+Cloud Android resource qualification continued without starting a replacement ADB daemon.
+emulator unavailable
+sdkmanager unavailable
+gradle unavailable
+ls: cannot access '/dev/kvm': No such file or directory
+ls: cannot access '/dev/bus/usb': No such file or directory
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         7.9G  1.1G  6.4G  15% /workspace
+8589934592
+200000 100000
+Self-hosted runner inventory result obtained from gh api
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/actions/self-hosted-runners#list-self-hosted-runners-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)

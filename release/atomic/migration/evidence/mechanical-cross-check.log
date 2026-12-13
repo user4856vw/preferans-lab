@@ -1,0 +1,10 @@
+fault: clean source, 23 named results and 5 digests verified
+native: clean source, 1 named results and 7 digests verified
+rehearsal: clean source, 1 named results and 19 digests verified
+host-dependencies: clean source, 1 named results and 6 digests verified
+migration-local: clean source, 4 named results and 15 digests verified
+Rehearsal 7 stage receipts and all 3 congruent archive digests: 0231a711eb5a7a0320d5e720cf51f65b875d5a7cc8a830d692f0e9989c90e442
+Prior 50 CTest identities passed on the new candidate; 54 dependency hashes reverified
+26 host checks passed, including 24 original and two added recovery checks
+5 comparator and 3 supervision checks passed; 32 Android methods compiled and discovered
+Host Java linkage compiled against both predecessor sources; three archived APK controls inspected

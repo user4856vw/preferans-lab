@@ -1,0 +1,9 @@
+Source candidate 58aef23996daef8f74f25b81fdc39bcf6aaa930c 58f603269812c91c740ffa528d0342709abf8aa7
+Command python3 tools/release_guard.py rehearse --workspace /workspace/work/migration-audited-run/results/rehearsal/controller
+Before 48939d0dbe31af8b1d5d3cde5b18147ac85f6a9a6f8b7295b6c9f546369c7ab8  /workspace/work/migration-audited-run/results/rehearsal/controller/heartbeat.json
+7359d6b3048b45ec8c5017d978c37d53 rehearsal success: /workspace/work/migration-audited-run/results/rehearsal/controller/checkpoint.json
+local-release-rehearsal: pass (7 observations)
+After 48939d0dbe31af8b1d5d3cde5b18147ac85f6a9a6f8b7295b6c9f546369c7ab8  /workspace/work/migration-audited-run/results/rehearsal/controller/heartbeat.json
+Command python3 tools/release_guard.py verify-record rehearsal --output /workspace/work/migration-audited-run/results/rehearsal
+rehearsal: revalidated 1 verification identifiers
+Verified exit status 0

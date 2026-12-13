@@ -1,0 +1,5 @@
+Command python3 /workspace/work/release-audit/reproduce-baseline-guard.py
+Historical source 45a13e59ef95f81bd454591793e625fed57e1f34 48ea33768a9068761e9903bec7ccfd7abe3885be
+baseline accepted fabricated PASS and nonexistent commit iteration 1
+baseline accepted fabricated PASS and nonexistent commit iteration 2
+Exit status 0

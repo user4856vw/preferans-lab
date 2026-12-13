@@ -1,0 +1,55 @@
+name: Atomic release verification
+# No event activates this reusable workflow. A later caller needs separate approval.
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      scope:
+        required: true
+        type: string
+      retry_of:
+        default: 0
+        type: number
+permissions:
+  contents: read
+concurrency:
+  group: atomic-release-${{ github.repository_id }}-${{ inputs.candidate }}-${{ inputs.scope }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'user4856vw/preferans-lab' && vars.ATOMIC_CI_ENABLED == 'true' && vars.ATOMIC_CONTROLLER_SHA != ''
+    runs-on: ${{ fromJSON(inputs.scope == 'android-migration' && '["self-hosted","atomic-release","android-migration"]' || '["self-hosted","atomic-release"]') }}
+    timeout-minutes: ${{ inputs.scope == 'android-migration' && 105 || 10 }}
+    steps:
+      - name: Validate the independently configured controller revision
+        env:
+          CONTROLLER_SHA: ${{ vars.ATOMIC_CONTROLLER_SHA }}
+        run: '[[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ vars.ATOMIC_CONTROLLER_SHA }}
+          path: approved-controller
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.candidate }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Claim candidate scope and verify
+        working-directory: candidate
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          SCOPE: ${{ inputs.scope }}
+          RETRY_OF: ${{ inputs.retry_of }}
+        run: |
+          set -euo pipefail
+          args=()
+          timeout=180
+          if [[ "$SCOPE" == android-migration ]]; then timeout=5400; fi
+          if [[ "$RETRY_OF" != 0 ]]; then args=(--retry-of "$RETRY_OF"); fi
+          python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-run --candidate "$CANDIDATE" --scope "$SCOPE" \
+            --workspace "${ATOMIC_CI_STATE:?}" --context "${ATOMIC_CI_CONTEXT:?}" --timeout "$timeout" "${args[@]}"

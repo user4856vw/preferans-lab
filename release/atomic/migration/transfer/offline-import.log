@@ -1,0 +1,110 @@
+preferans-android-migration.bundle: OK
+/workspace/work/preferans-lab/release/atomic/migration/transfer/preferans-android-migration.bundle is okay
+The bundle contains this ref:
+9a27597d0380ece94b7ed8c519b185f0ad1a48b7 refs/heads/engineering/atomic-release-harness
+The bundle requires this ref:
+fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76 
+The bundle uses this hash algorithm: sha1
+From /workspace/work/preferans-lab/release/atomic/migration/transfer/preferans-android-migration.bundle
+ * [new branch]      engineering/atomic-release-harness -> migration-review
+HEAD is now at 9a27597 Record migration remediation verification and Android handoff evidence [skip ci]
+58aef23996daef8f74f25b81fdc39bcf6aaa930c 58f603269812c91c740ffa528d0342709abf8aa7
+9a27597d0380ece94b7ed8c519b185f0ad1a48b7 00643c77ec147114db927005bd98f846eeee0d6f
+./.gitattributes: OK
+./audited-counterexamples.log: OK
+./changed-files.txt: OK
+./compile-predecessor-linkage.sh.txt: OK
+./dependencies.log: OK
+./fault/authorization.json: OK
+./fault/execution.json: OK
+./fault/process.json: OK
+./fault/results.json: OK
+./fault/stderr.log: OK
+./fault/stdout.log: OK
+./faults.log: OK
+./host-dependencies/authorization.json: OK
+./host-dependencies/dependencies.json: OK
+./host-dependencies/execution.json: OK
+./host-dependencies/process.json: OK
+./host-dependencies/results.json: OK
+./host-dependencies/stderr.log: OK
+./host-dependencies/stdout.log: OK
+./host.log: OK
+./implementation.patch: OK
+./initial-discovery-probe.log: OK
+./initial-host-recovery-probe.log: OK
+./mechanical-cross-check.log: OK
+./migration-abi-run/plan.json: OK
+./migration-abi-run/status.json: OK
+./migration-abi-run/stderr.log: OK
+./migration-abi-run/stdout.log: OK
+./migration-archive-run/plan.json: OK
+./migration-archive-run/status.json: OK
+./migration-archive-run/stderr.log: OK
+./migration-archive-run/stdout.log: OK
+./migration-local/authorization.json: OK
+./migration-local/comparator.log: OK
+./migration-local/compiled-instrumentation.txt: OK
+./migration-local/discovery.txt: OK
+./migration-local/equivalent-cards.log: OK
+./migration-local/execution.json: OK
+./migration-local/fixture-seed-search.log: OK
+./migration-local/jvm.log: OK
+./migration-local/legacy-guard.log: OK
+./migration-local/process.json: OK
+./migration-local/results.json: OK
+./migration-local/robolectric.log: OK
+./migration-local/stderr.log: OK
+./migration-local/stdout.log: OK
+./migration-local/supervision.log: OK
+./migration-local/test-inventory.json: OK
+./native.log: OK
+./native/authorization.json: OK
+./native/ctest-inventory.json: OK
+./native/ctest.xml: OK
+./native/execution.json: OK
+./native/process.json: OK
+./native/results.json: OK
+./native/stderr.log: OK
+./native/stdout.log: OK
+./platform-tools.sha256: OK
+./qualification-final.log: OK
+./rehearsal-archive.json: OK
+./rehearsal.log: OK
+./rehearsal/authorization.json: OK
+./rehearsal/controller/checkpoint.json: OK
+./rehearsal/controller/checkpoint.lock: OK
+./rehearsal/controller/heartbeat.json: OK
+./rehearsal/controller/implementation.patch: OK
+./rehearsal/controller/stages/artifact.json: OK
+./rehearsal/controller/stages/build.json: OK
+./rehearsal/controller/stages/delivery.json: OK
+./rehearsal/controller/stages/device.json: OK
+./rehearsal/controller/stages/implementation.json: OK
+./rehearsal/controller/stages/qualification.json: OK
+./rehearsal/controller/stages/readiness.json: OK
+./rehearsal/execution.json: OK
+./rehearsal/process.json: OK
+./rehearsal/results.json: OK
+./rehearsal/stderr.log: OK
+./rehearsal/stdout.log: OK
+./scope-durations.json: OK
+./sealed-rehearsal-replay.log: OK
+./source.log: OK
+./supervised-plan.json: OK
+./supervised-status.json: OK
+./supervised-stderr.log: OK
+./supervised-stdout.log: OK
+./test-pins.json: OK
+./trigger-audit.log: OK
+./verify-fault.log: OK
+./verify-host-dependencies.log: OK
+./verify-migration-local.log: OK
+./verify-native.log: OK
+./verify-rehearsal.log: OK
+fault: revalidated 23 verification identifiers
+native: revalidated 1 verification identifiers
+rehearsal: revalidated 1 verification identifiers
+host-dependencies: revalidated 1 verification identifiers
+migration-local: revalidated 4 verification identifiers
+acceptance completeness verified for 28 mandatory identifiers

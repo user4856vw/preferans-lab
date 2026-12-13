@@ -1,0 +1,8 @@
+test_process_failure_preserves_exit_and_streams (test_migration_supervision.MigrationSupervisionTest.test_process_failure_preserves_exit_and_streams) ... ok
+test_process_timeout_is_durable (test_migration_supervision.MigrationSupervisionTest.test_process_timeout_is_durable) ... ok
+test_wait_timeout_preserves_and_recovers_single_process (test_migration_supervision.MigrationSupervisionTest.test_wait_timeout_preserves_and_recovers_single_process) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.137s
+
+OK

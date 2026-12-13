@@ -1,0 +1,338 @@
+package org.preferanslab;
+
+import static org.junit.Assert.*;
+
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
+import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject2;
+import androidx.test.uiautomator.Until;
+import java.io.FileOutputStream;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+
+/** Candidate instrumentation also runs on the two pinned predecessors. Fixture writes are limited to settings and a seed source. */
+public final class MigrationSessionTest {
+    private static final String OBSERVATION = "release-migration-observation.json";
+    private static final long ANALYSIS_SEED = 173219747503L;
+    private static final long FIRST_SEED = 90100012003L;
+    private static final int[] EMPTY = new int[0];
+    private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+    private final UiDevice device = UiDevice.getInstance(instrumentation);
+    private final Context target = instrumentation.getTargetContext();
+
+    private <T> T main(Callable<T> action) throws Exception {
+        FutureTask<T> task = new FutureTask<>(action);
+        instrumentation.runOnMainSync(task);
+        return task.get();
+    }
+
+    private static TableActivity table() {
+        for (android.app.Activity activity : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
+            if (activity instanceof TableActivity) return (TableActivity)activity;
+        throw new AssertionError("competitive table has not resumed");
+    }
+
+    private void click(String label) {
+        UiObject2 object = device.wait(Until.findObject(By.text(label)), 12000);
+        assertNotNull("Missing public control " + label, object);
+        assertTrue("Disabled public control " + label, object.isEnabled());
+        object.click();
+    }
+
+    private void open() {
+        Intent launch = target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
+        assertNotNull("Home entry point", launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        target.startActivity(launch);
+        click("Игровой стол");
+        click("Сочи");
+    }
+
+    private int scenario() {
+        String name = InstrumentationRegistry.getArguments().getString("migration_case", "");
+        assertTrue("Expected an explicit migration scenario", name.matches("MIG-(0[1-9]|10)"));
+        return Integer.parseInt(name.substring(4));
+    }
+
+    private static JSONObject replay(long seed, int leader, ArrayList<Integer> bids, long discard, int declared,
+                                     ArrayList<Integer> whists, int action) throws Exception {
+        return new JSONObject(TableActivity.profileStateVersioned(seed, ANALYSIS_SEED, leader,
+            bids.stream().mapToInt(Integer::intValue).toArray(), discard, declared,
+            whists.stream().mapToInt(Integer::intValue).toArray(), EMPTY, 8, false, action, 0, 0, new int[3], true));
+    }
+
+    /** Read-only rules oracle selects a seed. All actual bids and moves still come from the UI or production bots. */
+    private static long selectSeed(int number, int leader, int opening) throws Exception {
+        if (number == 1) return FIRST_SEED;
+        for (long seed = FIRST_SEED; seed < FIRST_SEED + 256; seed++) {
+            ArrayList<Integer> bids = new ArrayList<>(), whists = new ArrayList<>();
+            JSONObject state = replay(seed, leader, bids, 0, -1, whists, 2);
+            for (int step = 0; state.getInt("phase") == 0 && step < 60; step++) {
+                int bid = state.getInt("next") == 0 ? (bids.isEmpty() ? opening : -1) : state.getInt("recommendation");
+                bids.add(bid);
+                state = replay(seed, leader, bids, 0, -1, whists, 2);
+            }
+            if (number == 5) {
+                if (state.optBoolean("raspas")) return seed;
+                continue;
+            }
+            if (state.getInt("phase") != 1 || state.getInt("bid") != opening) continue;
+            if (number == 2 || number == 4) return seed;
+            long hand = state.getLong("own"), first = Long.lowestOneBit(hand);
+            long discard = first | Long.lowestOneBit(hand & ~first);
+            state = replay(seed, leader, bids, discard, opening, whists, 2);
+            while (state.getInt("phase") == 4) {
+                whists.add(state.getInt("recommendation"));
+                state = replay(seed, leader, bids, discard, opening, whists, 2);
+            }
+            if (state.getInt("phase") == 2 && !state.optBoolean("done")) return seed;
+        }
+        throw new AssertionError("Bounded seed search found no playable fixture for scenario " + number);
+    }
+
+    private static final class FixtureRandom extends SecureRandom {
+        private final long seed;
+        private final int leader;
+        private int reads;
+        FixtureRandom(long seed, int leader) { this.seed = seed; this.leader = leader; }
+        @Override public int nextInt(int bound) { return bound == 3 ? leader : super.nextInt(bound); }
+        @Override public long nextLong() {
+            if (reads++ == 0) return seed;
+            if (reads == 2) return ANALYSIS_SEED;
+            return super.nextLong();
+        }
+    }
+
+    private void seedViaNewPool(long seed, int leader) throws Exception {
+        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 10000);
+        main(() -> {
+            Field rng = TableActivity.class.getDeclaredField("rng");
+            rng.setAccessible(true);
+            rng.set(table(), new FixtureRandom(seed, leader));
+            return null;
+        });
+        UiObject2 score = device.findObject(By.desc("Пуля · гора · висты"));
+        if (score != null) score.click();
+        else click("Пуля · гора · висты");
+        click("Новая пуля");
+        click("Новая пуля");
+        assertTrue("Production new-pool action used the fixture seed",
+            main(() -> table().seed == seed && table().analysis == ANALYSIS_SEED && table().leader == leader));
+    }
+
+    private static Button action(View view, String label) {
+        if (!view.isShown() || !view.isEnabled()) return null;
+        if (view instanceof Button && label.contentEquals(((Button)view).getText())) return (Button)view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                Button found = action(group.getChildAt(i), label);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static void press(TableActivity t, String label) {
+        Button button = action(t.actions, label);
+        assertNotNull("Expected current public action " + label, button);
+        assertTrue("Public action listener " + label, button.performClick());
+    }
+
+    private static void playCard(TableActivity t, long allowed) {
+        assertTrue("Current public card choice is nonempty", allowed != 0);
+        int card = Long.numberOfTrailingZeros(allowed);
+        for (int i = 0; i < t.hand.getChildCount(); i++) {
+            View view = t.hand.getChildAt(i);
+            if (view instanceof TableActivity.CardButton && ((TableActivity.CardButton)view).card == card) {
+                int length = t.path.size();
+                long selected = t.selected;
+                assertTrue(view.isShown() && view.isEnabled());
+                assertTrue(view.performClick());
+                assertTrue("Legal control committed progress", t.path.size() > length || t.selected != selected);
+                return;
+            }
+        }
+        fail("No visible legal player card");
+    }
+
+    private void autoplay() {
+        click("Авто");
+        UiObject2 confirm = device.wait(Until.findObject(By.res("android", "button1")), 10000);
+        assertNotNull("Autoplay confirmation", confirm);
+        assertEquals("Авто", confirm.getText());
+        confirm.click();
+    }
+
+    private boolean targetPhase(TableActivity t, int number) {
+        if (number == 1) return t.phase() == 0 && t.next() == 0 && !t.auction.isEmpty();
+        if (number == 2) return t.selecting() && t.declarer() == 0 && Long.bitCount(t.selected) == 1
+            && Long.bitCount(t.model.optLong("talon")) == 2;
+        if (number == 6) return t.done() && !t.model.optBoolean("unplayed") && t.finishedRecorded;
+        if (number == 7) return t.playing() && t.paused && !t.auto && t.usedAuto && !t.done() && t.path.size() >= 3;
+        return t.playing() && !t.done() && t.next() == 0 && !t.hold && t.path.size() >= 3 &&
+            (number == 4 ? t.mode == 5 : number == 5 ? t.raspas() : t.mode >= 0 && t.mode < 5 && !t.raspas());
+    }
+
+    @Test public void preparePosition() throws Exception {
+        int requested = scenario(), phase = requested >= 8 ? 3 : requested;
+        int leader = phase == 1 ? 1 : 0;
+        int bid = phase == 4 ? 15 : phase == 5 ? -1 : 0;
+        assertTrue(target.getSharedPreferences("table", 0).edit().putBoolean("open", false)
+            .putBoolean("auto_forced", false).putInt("samples", 8).putInt("auto_speed", 1)
+            .putInt("auto_advice_mode", 0).putInt("trickDelay", 250).commit());
+        long seed = selectSeed(phase, leader, bid);
+        open();
+        seedViaNewPool(seed, leader);
+        long deadline = SystemClock.elapsedRealtime() + 180000;
+        boolean autoStarted = false, explicitStop = false;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (main(() -> targetPhase(table(), phase))) {
+                assertTrue("Paused fixture required the public Stop action", phase != 7 || explicitStop);
+                observe(true);
+                return;
+            }
+            if (phase == 7 && !autoStarted && main(() -> table().playing() && !table().busy && !table().done())) {
+                autoplay();
+                autoStarted = true;
+            }
+            if (autoStarted) {
+                explicitStop |= main(() -> {
+                    TableActivity t = table();
+                    if (!t.auto || t.path.size() < 3 || t.done()) return false;
+                    press(t, "Остановить авто");
+                    return true;
+                });
+            } else {
+                String choice = main(() -> drive(table(), bid));
+                if (choice != null) click(choice);
+            }
+            SystemClock.sleep(35);
+        }
+        fail("Actual application did not reach the requested fixture phase");
+    }
+
+    private static String drive(TableActivity t, int bid) {
+        if (t.busy || t.hold || t.done() || t.next() != 0) return null;
+        if (t.phase() == 0) {
+            if (!t.auction.isEmpty() || bid == -1) press(t, "Пас");
+            else { assertTrue(t.allowed(bid)); press(t, "Сделать заявку"); return t.bidName(bid); }
+        } else if (t.selecting()) {
+            if (Long.bitCount(t.selected) == 2) press(t, "Подтвердить снос");
+            else playCard(t, t.model.optLong("own") & ~t.selected);
+        } else if (t.phase() == 3) {
+            assertTrue(t.allowed(bid));
+            press(t, "Заказать контракт");
+            return t.bidName(bid);
+        } else if (t.phase() == 4) {
+            press(t, "Вист");
+        } else if (t.playing()) {
+            playCard(t, t.model.optLong("legal"));
+        }
+        return null;
+    }
+
+    @Test public void observeRestoredPosition() throws Exception {
+        open();
+        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 6000);
+        String committed = target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", null);
+        assertNotNull(committed);
+        observe(true);
+        // Long enough for normal bot and forced-play delays to have fired.
+        SystemClock.sleep(2300);
+        assertTrue("Restore must not commit an unsolicited event", committed.equals(
+            target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", null)));
+        observe(true);
+    }
+
+    @Test public void continueAndSettle() throws Exception {
+        open();
+        int number = scenario();
+        boolean wasComplete = main(() -> table().done());
+        if (wasComplete) click("Следующая раздача");
+        // MIG-07 specifically proves a new explicit action can reenable automatic play.
+        autoplay();
+        long deadline = SystemClock.elapsedRealtime() + 240000;
+        while (!main(() -> table().done() && table().finishedRecorded) && SystemClock.elapsedRealtime() < deadline)
+            SystemClock.sleep(50);
+        assertTrue("Intentional play must reach a genuine settled deal", main(() -> table().done()));
+        assertTrue(number != 7 || main(() -> table().usedAuto));
+        observe(false);
+    }
+
+    @Test public void observeMissingSessionLaunch() throws Exception {
+        open();
+        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 6000);
+        observe(false);
+    }
+
+    @Test public void rejectsDamagedPersistence() throws Exception {
+        open();
+        assertNotNull(device.wait(Until.findObject(By.text("Не удалось восстановить пулю")), 15000));
+        main(() -> {
+            TableActivity t = table();
+            assertFalse(t.sessionReady);
+            assertNull(t.model);
+            assertFalse(t.completeShareAllowed());
+            assertEquals("", t.shareText());
+            return null;
+        });
+        emit(new JSONObject().put("corruptionRejected", true).put("publicBoundary", true));
+    }
+
+    private void observe(boolean requireQuiescent) throws Exception {
+        JSONObject observation = main(() -> {
+            TableActivity t = table();
+            assertTrue(t.sessionReady && t.competitive);
+            assertNotNull(t.model);
+            if (requireQuiescent) assertFalse(t.auto);
+            JSONObject snapshot = t.snapshot();
+            // The producer reads actual production persistence, not a separately manufactured fixture.
+            JSONObject disk = new JSONObject(target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", ""));
+            assertTrue("Live session differs from its production persistence", snapshot.toString().equals(disk.toString()));
+            if (!t.done()) {
+                JSONArray hands = t.model.optJSONArray("hands");
+                assertTrue(hands == null || hands.isNull(1) && hands.isNull(2));
+                assertFalse(t.completeShareAllowed());
+                String share = t.shareText();
+                assertEquals(share, t.shareText(true));
+                assertFalse(share.contains("originalHands") || share.contains("preferans-lab-deal-v1")
+                    || share.contains(Long.toString(t.seed)) || share.contains(Long.toString(t.analysis)));
+                try { t.shareIntent(TableActivity.SHARE_JSON); fail("Unfinished deal was exportable"); }
+                catch (IllegalStateException expected) { /* Production prevents full export. */ }
+            }
+            JSONArray tricks = t.model.optJSONArray("tricks");
+            if (tricks == null) tricks = new JSONArray(new int[3]);
+            JSONObject position = new JSONObject().put("phase", t.phase()).put("actor", t.next())
+                .put("tricks", tricks).put("bid", t.model.optInt("bid", -1)).put("mode", t.mode)
+                .put("raspas", t.raspas()).put("done", t.done()).put("unplayed", t.model.optBoolean("unplayed"));
+            return new JSONObject().put("position", position).put("paused", t.paused)
+                .put("samples", t.samples).put("autoUsed", t.usedAuto).put("publicBoundary", true);
+        });
+        emit(observation);
+    }
+
+    private void emit(JSONObject value) throws Exception {
+        try (FileOutputStream stream = target.openFileOutput(OBSERVATION, Context.MODE_PRIVATE)) {
+            stream.write(value.toString().getBytes(StandardCharsets.UTF_8));
+            stream.getFD().sync();
+        }
+    }
+}
