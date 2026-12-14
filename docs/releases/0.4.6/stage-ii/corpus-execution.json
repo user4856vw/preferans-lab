@@ -1,0 +1,5335 @@
+{
+  "version": 1,
+  "candidate": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+  "tree": "046053eedc1d156d6b43dbe61ce77016edced616",
+  "scope": "mechanical replay, candidate native regressions and explicitly bounded historical checks",
+  "cases": {
+    "ETUDE-001": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-002": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-003": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-004": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-005": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-006": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-007": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-008": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-009": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-010": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-011": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-013-S": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-013-H": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-013-D": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-013-C": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-013-N": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-014w": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-015": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-016": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-017": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-018": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-019": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-020": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-021w": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-022": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-022_before": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-023": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-025": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-026": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-027": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-028": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-029": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-030": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-031": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-032": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-035": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-036": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-037": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-038": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-039": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-042": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-043": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-045": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-046": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-047": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-048": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-048_alt": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-049": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-050": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-051": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-052": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-054": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-055": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-056": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-057": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-058": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-059": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-060": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-061": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-062": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-063": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-064": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-065": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-066": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-068": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-069": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-070": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-071": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-005_South": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_fixed_position",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-040": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_discard_enumeration",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-041": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_discard_enumeration",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-067": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_discard_enumeration",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-072": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_discard_enumeration",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "native fixture regression",
+          "id": "literature_corpus",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "ETUDE-012": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "ETUDE-024": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "ETUDE-033": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "ETUDE-034": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "ETUDE-044": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "ETUDE-053": {
+      "category": "etudes",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "AK-004": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak004",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-004/counterfactual": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak004",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-005": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak005",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-006": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak006",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-007": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak007",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-008": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak008",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-009": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak009",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-010": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak010",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-011": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak011",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-012": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak012",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-013": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak013",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-014": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak014",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-015": {
+      "category": "kaplun_closed",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_ak015",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "AK-O-001": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open001",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open001.stdout"
+        }
+      ]
+    },
+    "AK-O-002": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open002",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open002.stdout"
+        }
+      ]
+    },
+    "AK-O-003": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open003",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open003.stdout"
+        }
+      ]
+    },
+    "AK-O-004": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open004",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open004.stdout"
+        }
+      ]
+    },
+    "AK-O-005": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open005",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open005.stdout"
+        }
+      ]
+    },
+    "AK-O-006": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open006",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open006.stdout"
+        }
+      ]
+    },
+    "AK-O-007": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open007",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open007.stdout"
+        }
+      ]
+    },
+    "AK-O-007/alternate": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open007",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open007.stdout"
+        }
+      ]
+    },
+    "AK-O-008": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open008",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open008.stdout"
+        }
+      ]
+    },
+    "AK-O-009": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open009",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open009.stdout"
+        }
+      ]
+    },
+    "AK-O-010": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open010",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open010.stdout"
+        }
+      ]
+    },
+    "AK-O-011": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open011",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open011.stdout"
+        }
+      ]
+    },
+    "AK-O-012": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open012",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open012.stdout"
+        }
+      ]
+    },
+    "AK-O-013": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open013",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open013.stdout"
+        }
+      ]
+    },
+    "AK-O-014": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open014",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open014.stdout"
+        }
+      ]
+    },
+    "AK-O-015": {
+      "category": "kaplun_open",
+      "source_commit": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_open015",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_open015.stdout"
+        }
+      ]
+    },
+    "AK-P-002": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem002",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem002.stdout"
+        }
+      ]
+    },
+    "AK-P-003": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "AK-P-004": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem004",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem004.stdout"
+        }
+      ]
+    },
+    "AK-P-005": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem005",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem005.stdout"
+        }
+      ]
+    },
+    "AK-P-006": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem006",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem006.stdout"
+        }
+      ]
+    },
+    "AK-P-007": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem007",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem007.stdout"
+        }
+      ]
+    },
+    "AK-P-008": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "AK-P-009": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem009",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem009.stdout"
+        }
+      ]
+    },
+    "AK-P-010": {
+      "category": "kaplun_problems",
+      "source_commit": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_problem010",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_problem010.stdout"
+        }
+      ]
+    },
+    "AK-B-001": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-002": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-003": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-004": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "AK-B-005": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-006": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-007": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "AK-B-008": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-009": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-010": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-011": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-012": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-013": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-014": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-B-015": {
+      "category": "kaplun_bidding",
+      "source_commit": "ecc59ad4d94bc94df96194d05bef110ab22a50be",
+      "historical_status": "historical_reference",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        }
+      ]
+    },
+    "AK-R-001": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_r001",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_r001.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "191–193"
+      ]
+    },
+    "AK-R-002": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_r002",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_r002.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "194–196"
+      ]
+    },
+    "AK-R-003": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "197–198"
+      ]
+    },
+    "AK-R-004": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-005": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-006a": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "203"
+      ]
+    },
+    "AK-R-006b": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "203"
+      ]
+    },
+    "AK-R-007": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "204"
+      ]
+    },
+    "AK-R-008": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-009": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-010a": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-010b": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-011": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-012": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ],
+      "specific_page_references": [
+        "212–213"
+      ]
+    },
+    "AK-R-013": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-014a": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-014b": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-015": {
+      "category": "kaplun_raspas",
+      "source_commit": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "historical_status": "historical_public_support",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "kaplun_passouts",
+          "result": "passed",
+          "artifact": "evidence/research/logs/kaplun_passouts.stdout"
+        }
+      ]
+    },
+    "AK-R-014a/early-exhaustive": {
+      "category": "kaplun_raspas",
+      "source_commit": "79aa182a776baf04499f62e7248fa2daaf55fd0e",
+      "historical_status": "historical_bounded_search",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "AK-BEAUTY-001": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_transcribed_pending_review",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-002": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_transcribed_pending_review",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-003": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_transcribed_pending_review",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-004": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_transcribed_pending_review",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-005": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_transcribed_pending_review",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-006": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_recovery_pending",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-007": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_transcribed_pending_review",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-008": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-009/A": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_recovered_pending_regression",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-009/B": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_recovered_pending_regression",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-010": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-011": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-012": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-013": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-014": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-015": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-016": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-017": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "historical_fixture_candidate",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        }
+      ]
+    },
+    "AK-BEAUTY-018": {
+      "category": "kaplun_beauty",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "artifact_verified_fixture",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty-inventory",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty-inventory.stdout"
+        },
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "beauty018",
+          "result": "passed",
+          "artifact": "evidence/research/logs/beauty018.stdout"
+        }
+      ]
+    },
+    "AK-SHREWDNESS-SOURCE": {
+      "category": "kaplun_shrewdness",
+      "source_commit": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "historical_status": "source_gap",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "LIT-001": {
+      "category": "lesnoy",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_vienna",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "LIT-003": {
+      "category": "lesnoy",
+      "source_commit": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "historical_status": "baseline_native_case",
+      "playable": true,
+      "executions": [
+        {
+          "scope": "card inventory and recorded cursor/replay",
+          "id": "cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+          "result": "passed",
+          "artifact": "evidence/local/migration-local/robolectric.log"
+        },
+        {
+          "scope": "native fixture regression",
+          "id": "literature_gambit",
+          "result": "passed",
+          "artifact": "evidence/local/native/ctest.xml"
+        }
+      ]
+    },
+    "LESNOY-RASPAS-PILOT": {
+      "category": "lesnoy",
+      "source_commit": "ca545f242e4f964b6776ff3ee5437b4c53ed36ff",
+      "historical_status": "historical_pilot",
+      "playable": false,
+      "executions": [],
+      "local_result": "not_executed"
+    },
+    "ERIK-T2-42-A-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AK-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AQ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-KQ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-KJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-Kx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AKQ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AKJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AKT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AQJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-42-AQJ-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-AQT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-AQx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-AJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-AJx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KQJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KQT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KQ9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KQx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KJT-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-KJ9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-Kxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-QJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-43-QJ9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-QJ8-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-QJ7-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-Qxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AKQJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AKQx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AKJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AKJT-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AKxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AKxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AQJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AQJT-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AQJx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AQJx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AQTx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AJTx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-AJTx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-Axxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-44-Axxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KQJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KQJx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KQxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KQxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KJT9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KJT9-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KJTx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KJTx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KJxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-KJxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-Kxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-Kxxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-QJT9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-QJTx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-QJxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-QJxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-JT98-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-xxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-45-xxxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-AKQxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-AKxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-AQJxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-AQJxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-Axxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-Axxxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-KQJxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-KQxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-KJTxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-Kxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-Kxxxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-QJTxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-xxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-AKxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-Axxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-KQxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-xxxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-Axxxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T2-46-xxxxxxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AQ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-KJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-KJ-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-Kx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AKJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AKT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AKJ-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AKT-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AQJ-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AQT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AQT-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AQT-03": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-47-AQT-04": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-AQx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-AQx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-AJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-AJx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KQT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KQT-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KQT-03": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KQ9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KQ9-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KQx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJT-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJ9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJ9-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJ9-03": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJ9-04": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJ9-05": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-KJ9-06": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-Kxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-Kxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ9-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ9-03": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ9-04": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ9-05": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ8-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ8-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ8-03": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ8-04": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-QJ7-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-Qxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-48-AQTx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-49-AJTx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-49-KJT9-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-49-KJxx-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-49-KJxx-02": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T4-49-KJxx-03": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-7-0-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-7-1-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-7-2-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-7-3-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-6-0-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-6-1-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-6-2-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-6-3-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-5-0-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-5-1-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-5-2-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-4-0-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-4-1-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-4-2-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-3-0-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-3-1-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-2-0-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    },
+    "ERIK-T9-2-1-01": {
+      "category": "erik_tables",
+      "source_commit": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "historical_status": "historical_suit_audit",
+      "playable": false,
+      "executions": [
+        {
+          "scope": "historical bounded reference or inventory check",
+          "id": "erik-audit",
+          "result": "passed",
+          "artifact": "evidence/research/logs/erik-audit.stdout"
+        }
+      ]
+    }
+  }
+}

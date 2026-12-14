@@ -1,0 +1,7 @@
+class size=3 counts=[7999, 7952, 8049]
+class size=4 counts=[6017, 5994, 6016, 5973]
+class size=5 counts=[4844, 4686, 4836, 4779, 4855]
+class size=6 counts=[4016, 4003, 3998, 3973, 4000, 4010]
+class size=7 counts=[3390, 3363, 3505, 3503, 3353, 3447, 3439]
+class size=8 counts=[2917, 2965, 3097, 3035, 2955, 3078, 2944, 3009]
+EquivalentCards regression PASS; selected class K/Q count=5000/10000

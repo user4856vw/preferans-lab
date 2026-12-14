@@ -1,0 +1,53 @@
+47813f1:.github/workflows/android-ui.yml:2:on:
+47813f1:.github/workflows/android-ui.yml:3:  push:
+47813f1:.github/workflows/android-ui.yml:4:    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
+47813f1:.github/workflows/android-ui.yml:18:  workflow_dispatch:
+47813f1:.github/workflows/atomic-verification.yml:3:on:
+47813f1:.github/workflows/atomic-verification.yml:4:  workflow_call:
+47813f1:.github/workflows/build.yml:2:on:
+47813f1:.github/workflows/build.yml:3:  push:
+47813f1:.github/workflows/build.yml:4:    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
+47813f1:.github/workflows/build.yml:7:  pull_request:
+47813f1:.github/workflows/build.yml:8:  workflow_dispatch:
+47813f1:.github/workflows/etude-corpus.yml:2:on:
+47813f1:.github/workflows/etude-corpus.yml:3:  push:
+47813f1:.github/workflows/etude-corpus.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/etudes.yml:2:on:
+47813f1:.github/workflows/etudes.yml:3:  push:
+47813f1:.github/workflows/etudes.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/headless-workers.yml:2:on:
+47813f1:.github/workflows/headless-workers.yml:3:  push:
+47813f1:.github/workflows/headless-workers.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/inference-benchmark.yml:2:on:
+47813f1:.github/workflows/inference-benchmark.yml:3:  push:
+47813f1:.github/workflows/inference-benchmark.yml:8:  workflow_dispatch:
+47813f1:.github/workflows/literature.yml:2:on:
+47813f1:.github/workflows/literature.yml:3:  push:
+47813f1:.github/workflows/literature.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/misere-long.yml:2:on:
+47813f1:.github/workflows/misere-long.yml:3:  push:
+47813f1:.github/workflows/misere-long.yml:6:  workflow_dispatch:
+47813f1:.github/workflows/misere-open.yml:2:on:
+47813f1:.github/workflows/misere-open.yml:3:  push:
+47813f1:.github/workflows/misere-open.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/misere-selected.yml:2:on:
+47813f1:.github/workflows/misere-selected.yml:3:  push:
+47813f1:.github/workflows/misere-selected.yml:6:  workflow_dispatch:
+47813f1:.github/workflows/misere-strong.yml:2:on:
+47813f1:.github/workflows/misere-strong.yml:3:  push:
+47813f1:.github/workflows/misere-strong.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/misere.yml:2:on:
+47813f1:.github/workflows/misere.yml:3:  push:
+47813f1:.github/workflows/misere.yml:6:  workflow_dispatch:
+47813f1:.github/workflows/optimization-pilot.yml:2:on:
+47813f1:.github/workflows/optimization-pilot.yml:3:  push:
+47813f1:.github/workflows/optimization-pilot.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/policy-pilot.yml:2:on:
+47813f1:.github/workflows/policy-pilot.yml:3:  push:
+47813f1:.github/workflows/policy-pilot.yml:5:  workflow_dispatch:
+47813f1:.github/workflows/scale.yml:2:on:
+47813f1:.github/workflows/scale.yml:3:  push:
+47813f1:.github/workflows/scale.yml:6:  workflow_dispatch:
+47813f1:.github/workflows/solver-latency.yml:2:on:
+47813f1:.github/workflows/solver-latency.yml:3:  push:
+47813f1:.github/workflows/solver-latency.yml:5:  workflow_dispatch:

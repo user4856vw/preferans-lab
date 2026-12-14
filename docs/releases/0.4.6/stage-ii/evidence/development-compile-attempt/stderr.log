@@ -1,0 +1,6 @@
+app/src/main/java/org/preferanslab/TrainingAuction.java:54: error: variable random is already defined in method create(boolean,int,int,int,int,String,long[],int[])
+            JSONObject random=new JSONObject(TrainingScenario.randomHands(drawn,10,-1,first,0,profile,6));
+                       ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error

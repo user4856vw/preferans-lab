@@ -1,0 +1,58 @@
+historical prefix=0 seat=1 already=0 value=3 SA=3 SK=3 HA=3 H9=5 DA=5 D8=5 CQ=3 CT=3 C9=3 C8=3
+historical prefix=1 seat=2 already=0 value=3 HQ=3 HJ=3
+historical prefix=2 seat=3 already=0 value=3 HK=6 H8=3 H7=3
+historical prefix=3 seat=1 already=0 value=3 SA=3 SK=3 H9=3 DA=5 D8=5 CQ=3 CT=3 C9=3 C8=3
+historical prefix=4 seat=2 already=0 value=3 HQ=3
+historical prefix=5 seat=3 already=0 value=3 HK=3 H8=6
+historical prefix=6 seat=3 already=0 value=3 ST=5 S9=5 H8=3 DT=5 D7=5 CA=5 CK=5 C7=5
+historical prefix=7 seat=1 already=0 value=3 SA=3 SK=3
+historical prefix=8 seat=2 already=0 value=3 SQ=3 SJ=3 S8=3 S7=3
+historical prefix=9 seat=1 already=0 value=3 SA=3 DA=5 D8=5 CQ=3 CT=3 C9=3 C8=3
+historical prefix=10 seat=2 already=0 value=3 SQ=3 SJ=3 S8=3
+historical prefix=11 seat=3 already=0 value=3 ST=3 S9=3
+historical prefix=12 seat=1 already=0 value=3 DA=5 D8=5 CQ=3 CT=3 C9=3 C8=3
+historical prefix=13 seat=2 already=0 value=3 SQ=3 SJ=3
+declarer opening seat=2 already=0 value=5 SQ=3 SJ=3 S8=3 S7=3 HQ=3 HJ=3 DK=5 DQ=5 DJ=5 D9=2
+singleton HQ prefix=0 seat=1 already=0 value=3 SA=3 SK=3 HA=3 H9=3 DA=5 D8=5 CQ=5 CT=5 C9=5 C8=5
+singleton HQ prefix=1 seat=2 already=0 value=3 HQ=3
+singleton HQ prefix=2 seat=3 already=0 value=3 HK=3 H8=3 H7=3
+singleton HQ prefix=3 seat=1 already=0 value=3 SA=3 SK=3 H9=3 DA=5 D8=5 CQ=5 CT=5 C9=5 C8=5
+singleton HQ prefix=4 seat=2 already=0 value=3 SQ=3 SJ=3 S8=3 S7=3
+singleton HQ prefix=5 seat=3 already=0 value=3 HK=3 H8=3
+singleton HQ prefix=6 seat=2 already=1 value=3 SQ=2 SJ=2 S8=2 DK=3 DQ=3 DJ=3 D9=2 CJ=3
+singleton HQ prefix=7 seat=3 already=1 value=3 DT=3 D7=3
+singleton HQ prefix=8 seat=1 already=1 value=3 DA=3 D8=3
+singleton HQ prefix=9 seat=1 already=1 value=3 SA=3 SK=3 D8=5 CQ=3 CT=3 C9=3 C8=3
+singleton HQ prefix=10 seat=2 already=1 value=3 CJ=3
+singleton HQ prefix=11 seat=3 already=1 value=3 CA=3 CK=3 C7=6
+singleton HQ prefix=12 seat=3 already=1 value=3 ST=5 S9=5 H8=3 D7=5 CK=5 C7=5
+singleton HQ prefix=13 seat=1 already=1 value=3 SA=3 SK=3
+singleton HJ prefix=0 seat=1 already=0 value=3 SA=3 SK=3 HA=3 H9=3 DA=5 D8=5 CQ=5 CT=5 C9=5 C8=5
+singleton HJ prefix=1 seat=2 already=0 value=3 HJ=3
+singleton HJ prefix=2 seat=3 already=0 value=3 HK=3 H8=3 H7=3
+singleton HJ prefix=3 seat=1 already=0 value=3 SA=3 SK=3 H9=3 DA=5 D8=5 CQ=5 CT=5 C9=5 C8=5
+singleton HJ prefix=4 seat=2 already=0 value=3 SQ=3 SJ=3 S8=3 S7=3
+singleton HJ prefix=5 seat=3 already=0 value=3 HK=3 H8=3
+singleton HJ prefix=6 seat=2 already=1 value=3 SQ=2 SJ=2 S8=2 DK=3 DQ=3 DJ=3 D9=2 CJ=3
+singleton HJ prefix=7 seat=3 already=1 value=3 DT=3 D7=3
+singleton HJ prefix=8 seat=1 already=1 value=3 DA=3 D8=3
+singleton HJ prefix=9 seat=1 already=1 value=3 SA=3 SK=3 D8=5 CQ=3 CT=3 C9=3 C8=3
+singleton HJ prefix=10 seat=2 already=1 value=3 CJ=3
+singleton HJ prefix=11 seat=3 already=1 value=3 CA=3 CK=3 C7=6
+singleton HJ prefix=12 seat=3 already=1 value=3 ST=5 S9=5 H8=3 D7=5 CK=5 C7=5
+singleton HJ prefix=13 seat=1 already=1 value=3 SA=3 SK=3
+singleton HT prefix=0 seat=1 already=0 value=3 SA=3 SK=3 HA=3 H9=3 DA=5 D8=5 CQ=5 CT=5 C9=5 C8=5
+singleton HT prefix=1 seat=2 already=0 value=3 HT=3
+singleton HT prefix=2 seat=3 already=0 value=3 HK=3 H8=3 H7=3
+singleton HT prefix=3 seat=1 already=0 value=3 SA=3 SK=3 H9=3 DA=5 D8=5 CQ=5 CT=5 C9=5 C8=5
+singleton HT prefix=4 seat=2 already=0 value=3 SQ=3 SJ=3 S8=3 S7=3
+singleton HT prefix=5 seat=3 already=0 value=3 HK=3 H8=3
+singleton HT prefix=6 seat=2 already=1 value=3 SQ=2 SJ=2 S8=2 DK=3 DQ=3 DJ=3 D9=2 CJ=3
+singleton HT prefix=7 seat=3 already=1 value=3 DT=3 D7=3
+singleton HT prefix=8 seat=1 already=1 value=3 DA=3 D8=3
+singleton HT prefix=9 seat=1 already=1 value=3 SA=3 SK=3 D8=5 CQ=3 CT=3 C9=3 C8=3
+singleton HT prefix=10 seat=2 already=1 value=3 CJ=3
+singleton HT prefix=11 seat=3 already=1 value=3 CA=3 CK=3 C7=6
+singleton HT prefix=12 seat=3 already=1 value=3 ST=5 S9=5 H8=3 D7=5 CK=5 C7=5
+singleton HT prefix=13 seat=1 already=1 value=3 SA=3 SK=3
+AK-O-009 verified historical_prefixes=14 singleton_worlds=3 candidate_values=251 actual=3 declarer_lead=5 singleton=3

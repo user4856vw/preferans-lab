@@ -1,0 +1,27 @@
+prefix=0 historical seat=1 already=0 value=5 SA=5 ST=5 S8=5 HQ=5 H8=5 DQ=5 DT=5 CQ=6 CT=6 C8=6
+prefix=1 historical seat=2 already=0 value=5 DK=5 D9=5
+prefix=2 historical seat=3 already=0 value=5 DA=6 DJ=5 D8=5 D7=5
+prefix=3 historical seat=1 already=0 value=5 SA=5 ST=5 S8=5 HQ=5 H8=5 DT=5 CQ=6 CT=6 C8=6
+prefix=4 historical seat=2 already=0 value=5 DK=5
+prefix=5 historical seat=3 already=0 value=5 DA=5 DJ=7 D8=7
+prefix=6 historical seat=3 already=0 value=5 SK=5 SQ=5 S7=5 HA=6 HJ=6 DJ=6 D8=6 C9=6
+prefix=7 historical seat=1 already=0 value=5 SA=5 ST=5 S8=5
+prefix=8 historical seat=2 already=0 value=5 HK=4 HT=5 H9=5 H7=5
+prefix=9 historical seat=2 already=1 value=5 HK=3 HT=4 H9=4 CA=5 CK=5 CJ=4 C7=4
+prefix=10 historical seat=3 already=1 value=5 C9=5
+prefix=11 historical seat=1 already=1 value=5 CQ=5 CT=5 C8=5
+prefix=12 historical seat=2 already=2 value=5 HK=3 HT=4 H9=4 CK=4 CJ=5 C7=5
+prefix=13 historical seat=3 already=2 value=5 HA=6 HJ=5
+prefix=14 historical seat=1 already=2 value=5 CQ=5 CT=5
+prefix=15 historical seat=3 already=2 value=5 SQ=5 S7=5 HA=6 DJ=6 D8=6
+prefix=16 historical seat=1 already=2 value=5 SA=5 ST=5
+prefix=17 historical seat=2 already=2 value=5 HK=4 HT=5 H9=5
+prefix=18 historical seat=2 already=3 value=5 HK=3 HT=5 CK=5 CJ=5
+late club king seat=3 already=3 value=5 HA=5
+late club jack seat=3 already=3 value=5 HA=5
+late small trump seat=3 already=3 value=5 HA=5
+late trump king seat=3 already=3 value=3 HA=3
+premature ace seat=1 already=2 value=6 HQ=6 H8=6
+equivalent spade queen seat=1 already=2 value=5 SA=5 ST=5
+counterfactual declarer opening seat=2 already=0 value=6 HK=5 HT=5 H9=5 H7=5 DK=5 D9=5 CA=6 CK=6 CJ=4 C7=4
+AK-O-008 verified prefixes=19 candidate_values=97 historical=5 premature_ace=6 declarer_lead=6 compositions=3H/2C,4H/1C

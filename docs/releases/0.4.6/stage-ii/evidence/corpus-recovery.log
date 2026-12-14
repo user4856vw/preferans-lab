@@ -1,0 +1,28 @@
+tests/literature/kaplun/beauty/gate_ledger.json
+tests/literature/kaplun/beauty/validation_manifest.json
+{
+  "id": "AK-BEAUTY-006",
+  "intake": {
+    "status": "blocked",
+    "reason": "Original byte hash and private recoverable locator not established"
+  },
+  "inventory": {
+    "status": "pass",
+    "evidence": "Expected ID present; fixture absent"
+  },
+  "transcription": {
+    "status": "blocked"
+  },
+  "replay": {
+    "status": "pending"
+  },
+  "mathematics": {
+    "status": "pending"
+  },
+  "editorial": {
+    "status": "pending"
+  },
+  "acceptance": {
+    "status": "pending"
+  }
+}

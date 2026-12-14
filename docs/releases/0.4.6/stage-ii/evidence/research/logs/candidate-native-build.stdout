@@ -1,0 +1,15 @@
+[ 16%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 16%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 25%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 33%] Linking CXX static library libupstream.a
+[ 33%] Built target upstream
+[ 41%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 50%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 58%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 66%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 75%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 83%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 91%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[100%] Linking CXX static library libpref.a
+[100%] Built target pref
+[100%] Built target upstream

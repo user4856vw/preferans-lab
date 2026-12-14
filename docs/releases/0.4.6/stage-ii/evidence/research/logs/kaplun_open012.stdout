@@ -1,0 +1,52 @@
+historical prefix=0 seat=1 already=0 value=7 SK=8 ST=8 S7=8 H9=7 H8=7 DA=7 DT=7 D8=7 CJ=7 C7=7
+historical prefix=1 seat=2 already=0 value=7 HK=7 HQ=7 HJ=7
+historical prefix=2 seat=3 already=0 value=7 HA=7
+historical prefix=3 seat=3 already=1 value=7 SA=7 SQ=7 DK=7 DQ=7 DJ=7 D7=6 CA=7 CK=7 C9=7
+historical prefix=4 seat=1 already=1 value=7 CJ=7 C7=7
+historical prefix=5 seat=2 already=1 value=7 CQ=7 CT=7 C8=7
+historical prefix=6 seat=3 already=2 value=7 SA=7 SQ=7 DK=7 DQ=7 DJ=7 D7=6 CK=7 C9=6
+historical prefix=7 seat=1 already=2 value=7 CJ=7
+historical prefix=8 seat=2 already=2 value=7 CQ=7 CT=7
+historical prefix=9 seat=3 already=3 value=7 SA=7 SQ=7 DK=7 DQ=7 DJ=7 D7=6 C9=7
+historical prefix=10 seat=1 already=3 value=7 DA=7 DT=7 D8=7
+historical prefix=11 seat=2 already=3 value=7 D9=7
+historical prefix=12 seat=1 already=3 value=7 SK=8 ST=8 S7=8 H9=8 DT=7 D8=7
+historical prefix=13 seat=2 already=3 value=8 HK=8 HQ=8
+historical prefix=14 seat=3 already=3 value=8 DK=8 DQ=8 D7=8
+club C7 prefix=1 seat=2 already=0 value=7 CQ=7 CT=7 C8=8
+club C7 prefix=2 seat=3 already=0 value=7 CA=7 CK=7 C9=7
+club C7 prefix=3 seat=3 already=1 value=7 SA=7 SQ=7 HA=7 DK=7 DQ=7 DJ=7 D7=6 CK=7 C9=6
+club C7 prefix=4 seat=1 already=1 value=7 DA=7 DT=7 D8=7
+club C7 prefix=5 seat=2 already=1 value=7 D9=7
+club C7 prefix=6 seat=1 already=1 value=7 SK=8 ST=8 S7=8 H9=7 H8=7 DT=7 D8=7 CJ=7
+club C7 prefix=7 seat=2 already=1 value=7 CQ=8 C8=7
+club C7 prefix=8 seat=3 already=1 value=7 CK=7 C9=7
+club C7 prefix=9 seat=3 already=2 value=7 SA=7 SQ=7 HA=7 DK=7 DQ=7 D7=6 C9=7
+club C7 prefix=10 seat=1 already=2 value=7 DT=7 D8=7
+club C7 prefix=11 seat=2 already=2 value=7 SJ=7 S9=7 S8=7 HK=7 HQ=7 HJ=7 CQ=8
+club C7 prefix=12 seat=3 already=3 value=7 SA=7 SQ=7 HA=7 DK=7 D7=6 C9=7
+club C7 prefix=13 seat=1 already=3 value=7 D8=7
+club C7 prefix=14 seat=2 already=3 value=7 SJ=7 S9=7 HK=7 HQ=7 HJ=7 CQ=8
+club C7 prefix=15 seat=3 already=4 value=7 SA=7 SQ=7 HA=7 D7=7 C9=7
+club CJ prefix=1 seat=2 already=0 value=7 CQ=7 CT=7 C8=7
+club CJ prefix=2 seat=3 already=0 value=7 CA=7 CK=7 C9=7
+club CJ prefix=3 seat=3 already=1 value=7 SA=7 SQ=7 HA=7 DK=7 DQ=7 DJ=7 D7=6 CK=7 C9=6
+club CJ prefix=4 seat=1 already=1 value=7 DA=7 DT=7 D8=7
+club CJ prefix=5 seat=2 already=1 value=7 D9=7
+club CJ prefix=6 seat=1 already=1 value=7 SK=8 ST=8 S7=8 H9=7 H8=7 DT=7 D8=7 C7=7
+club CJ prefix=7 seat=2 already=1 value=7 CQ=7 CT=7
+club CJ prefix=8 seat=3 already=1 value=7 CK=7 C9=6
+club CJ prefix=9 seat=3 already=2 value=7 SA=7 SQ=7 HA=7 DK=7 DQ=7 D7=6 C9=7
+club CJ prefix=10 seat=1 already=2 value=7 DT=7 D8=7
+club CJ prefix=11 seat=2 already=2 value=7 SJ=7 S9=7 S8=7 HK=7 HQ=7 HJ=7 CQ=8
+club CJ prefix=12 seat=3 already=3 value=7 SA=7 SQ=7 HA=7 DK=7 D7=6 C9=7
+club CJ prefix=13 seat=1 already=3 value=7 D8=7
+club CJ prefix=14 seat=2 already=3 value=7 SJ=7 S9=7 HK=7 HQ=7 HJ=7 CQ=8
+club CJ prefix=15 seat=3 already=4 value=7 SA=7 SQ=7 HA=7 D7=7 C9=7
+repair DT prefix=1 seat=2 already=3 value=7 SJ=7 S9=7 S8=7 HK=7 HQ=7 CQ=8
+repair DT prefix=2 seat=3 already=3 value=7 DK=7 DQ=7 D7=6
+repair DT prefix=3 seat=3 already=4 value=7 SA=7 SQ=7 DQ=7 D7=6 C9=7
+repair D8 prefix=1 seat=2 already=3 value=7 SJ=7 S9=7 S8=7 HK=7 HQ=7 CQ=8
+repair D8 prefix=2 seat=3 already=3 value=7 DK=7 DQ=7 D7=6
+repair D8 prefix=3 seat=3 already=4 value=7 SA=7 SQ=7 DQ=7 D7=6 C9=7
+AK-O-012 verified historical_prefixes=15 candidate_values=219 historical=8 optimal=7 club_witnesses=2 repairs=2 composition=2S/1H/3D/2C

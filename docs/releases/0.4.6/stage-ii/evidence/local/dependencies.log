@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record host-dependencies --output /workspace/work/046-stage2/review-full-results/host-dependencies
+host-dependencies: process exit 0; evidence /workspace/work/046-stage2/review-full-results/host-dependencies
+Exit status 0

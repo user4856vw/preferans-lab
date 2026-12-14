@@ -88,9 +88,26 @@
     "II": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null,
+      "evidence": "stage-ii/REPORT.md",
       "requires_independently_accepted_stage": "I",
-      "starting_checkpoint": "5213a988421a403b54bb720a5f543eaf5e814b81"
+      "starting_checkpoint": "5213a988421a403b54bb720a5f543eaf5e814b81",
+      "review_status": "submitted_for_independent_review_with_corpus_findings",
+      "tested_candidate": {
+        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+      },
+      "source_evidence": "stage-ii/verification.json",
+      "corpus_evidence": "stage-ii/corpus-execution.json",
+      "functional_parity": "stage-ii/PARITY.md",
+      "acceptance_scope": "local_host_and_native",
+      "stage_iii_authorized": false,
+      "release_or_deployment_authorized": false,
+      "unresolved": [
+        "AK-BEAUTY-006",
+        "AK-SHREWDNESS-SOURCE",
+        "WP11_DEVICE_VERIFICATION"
+      ]
     },
     "III": {
       "independent_acceptance": "pending",
@@ -488,92 +505,323 @@
     "WP2": {
       "stage": "II",
       "title": "Unified graphical training table",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "TRAIN-SOURCE": {
           "description": "Present random, saved, edited, literature and experiment positions in one table.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/TrainingSetupActivity.java",
+            "app/src/main/java/org/preferanslab/TrainingAuction.java",
+            "app/src/main/java/org/preferanslab/TableActivity.java",
+            "app/src/main/java/org/preferanslab/DealArchiveActivity.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#setupRoutesToGraphicalTableAndRejectsShortAuction",
+            "StageTwoVerification#cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Legacy aggregate experiment output has no recoverable per-deal record. Pinned fixture examples are available; new experiment record producers belong to later work packages."
         },
         "TRAIN-SETUP": {
           "description": "Support legal source, visibility, start, perspective and contract combinations with incompatibility explanations.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/TrainingSetupActivity.java",
+            "app/src/main/java/org/preferanslab/TrainingAuction.java",
+            "app/src/main/java/org/preferanslab/TableActivity.java",
+            "app/src/main/java/org/preferanslab/DealArchiveActivity.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#inheritedAndGraphicalPositionsAgreeAcrossCountsRolesAndContracts",
+            "StageTwoVerification#auctionPreservesTheDealAcrossPerspectiveAndSupportsRaspasConventions",
+            "StageTwoVerification#completeOrdinaryAuctionRestoresWithoutAdvancingOrWritingCompetition"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "A fresh auction requires all three original ten-card hands and ordered talon. Historical four-person conventions remain research cases."
         },
         "TRAIN-IDENTITY": {
           "description": "Hide fresh blind seeds, distinguish generated and reconstructed positions, and preserve hindsight and original information sets.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/TrainingSetupActivity.java",
+            "app/src/main/java/org/preferanslab/TrainingAuction.java",
+            "app/src/main/java/org/preferanslab/TableActivity.java",
+            "app/src/main/java/org/preferanslab/DealArchiveActivity.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#actorLocalAnalysisNeverUsesTheOtherTwoHands",
+            "StageTwoVerification#malformedTrainingFileCannotBecomeCompetitiveOrExposeBlindSeed"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "The historical visible information is traceable when recorded or entered; supplied facts with missing chronology remain labelled inputs."
         },
         "TRAIN-NAVIGATION": {
           "description": "Share import, export, resume, replay, solver, rotation and accessibility behavior across positions.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/TrainingSetupActivity.java",
+            "app/src/main/java/org/preferanslab/TrainingAuction.java",
+            "app/src/main/java/org/preferanslab/TableActivity.java",
+            "app/src/main/java/org/preferanslab/DealArchiveActivity.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#graphicalBranchesSurviveRotationAndProcessRecreationWithoutChangingCompetition",
+            "StageTwoVerification#setupRoutesToGraphicalTableAndRejectsShortAuction",
+            "StageTwoVerification#cancelledAndRewoundDecisionsDoNotPublishStaleState",
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Real Android rotation, accessibility and provider checks stay pending WP11.",
+          "android_verification": {
+            "status": "pending",
+            "required_work_package": "WP11",
+            "test_ids": [
+              "org.preferanslab.StageTwoTrainingTest#closedDraftRestoresPausedWithoutChangingCompetitiveRecords",
+              "org.preferanslab.StageTwoTrainingTest#visibleControlsAndCursorSurviveRotation"
+            ]
+          }
         }
-      }
+      },
+      "tested_candidate": {
+        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+      },
+      "evidence": [
+        "stage-ii/REPORT.md",
+        "stage-ii/PARITY.md"
+      ],
+      "acceptance_scope": "local_host_and_native"
     },
     "WP3": {
       "stage": "II",
       "title": "Editor, branches and analysis",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "EDITOR-LEGALITY": {
           "description": "Validate full deals and legal intermediate positions for one to ten cards per hand.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "src/training_position.hpp",
+            "src/training_position.cpp",
+            "src/training_position_android.cpp",
+            "app/src/main/java/org/preferanslab/TrainingScenario.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#historicalReplayValidatesLeadTricksAndPublicVoidClaims",
+            "StageTwoVerification#specifiedWhistProducesAnIsolatedScoreForAFullContract"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Scoring requires the declared role context. Missing chronology is retained as a supplied snapshot and has no verified historical replay."
         },
         "EDITOR-BRANCHES": {
           "description": "Preserve the original and immutable parents while saving navigable alternatives.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "src/training_position.hpp",
+            "src/training_position.cpp",
+            "src/training_position_android.cpp",
+            "app/src/main/java/org/preferanslab/TrainingScenario.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#graphicalBranchesSurviveRotationAndProcessRecreationWithoutChangingCompetition",
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Stage II branches persist in local records. Real Android process and provider coverage remains a device gate."
         },
         "EDITOR-INFORMATION": {
           "description": "Project actor-local and hindsight information independently of the actual concealed world.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "src/training_position.hpp",
+            "src/training_position.cpp",
+            "src/training_position_android.cpp",
+            "app/src/main/java/org/preferanslab/TrainingScenario.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#actorLocalAnalysisNeverUsesTheOtherTwoHands",
+            "StageTwoVerification#historicalReplayValidatesLeadTricksAndPublicVoidClaims"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "The closed model is conditional on the supplied or recorded public facts. The identical hidden-world tests verify the evidenced positions."
         },
         "EDITOR-ANALYSIS": {
           "description": "Evaluate every legal action with appropriate solver, denominator, uncertainty, time bounds and cancellation.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "src/training_position.hpp",
+            "src/training_position.cpp",
+            "src/training_position_android.cpp",
+            "app/src/main/java/org/preferanslab/TrainingScenario.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#exactOpeningValuesMatchIndependentEnumeratedEndgames",
+            "StageTwoVerification#legacySampledEstimatesVotesZeroAndOpponentActionsAreReproduced",
+            "StageTwoVerification#cancelledAndRewoundDecisionsDoNotPublishStaleState",
+            "StageTwoVerification#auctionPreservesTheDealAcrossPerspectiveAndSupportsRaspasConventions"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Raspas uses the inherited actor-local heuristic. Timeout and cancellation checks run between native solves."
         }
-      }
+      },
+      "tested_candidate": {
+        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+      },
+      "evidence": [
+        "stage-ii/REPORT.md",
+        "stage-ii/PARITY.md"
+      ],
+      "acceptance_scope": "local_host_and_native"
     },
     "WP4": {
       "stage": "II",
       "title": "Legacy parity and corpus",
-      "status": "pending",
+      "status": "blocked",
       "independent_acceptance": "pending",
       "requirements": {
         "G-LEGACY-PARITY": {
           "description": "Trace every legacy control, statistics source, native/JNI entry and recorded result to the intended destination with side-by-side equivalence.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "tools/stage_two_corpus.py",
+            "tools/verify_stage_two_research.py",
+            "app/src/main/assets/training-library.json",
+            "app/src/main/java/org/preferanslab/LabStats.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#inheritedAndGraphicalPositionsAgreeAcrossCountsRolesAndContracts",
+            "StageTwoVerification#legacySampledEstimatesVotesZeroAndOpponentActionsAreReproduced",
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Legacy entry points remain available. Replacement paired and multi-deal experiments and final device parity are gated separately."
         },
         "LITERATURE-CORPUS": {
           "description": "Reconcile validated fixture identifiers, provenance, source inputs and expected results across branches.",
-          "status": "pending",
+          "status": "blocked",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md",
+            "stage-ii/corpus.json",
+            "stage-ii/corpus-execution.json",
+            "stage-ii/evidence/research/results.json"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "tools/stage_two_corpus.py",
+            "tools/verify_stage_two_research.py",
+            "app/src/main/assets/training-library.json",
+            "app/src/main/java/org/preferanslab/LabStats.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Beauty 006 lacks an authenticated source deck and Shrewdness lacks an identified source case set; see the per-case ledger for historical-only runs and other limitations.",
+          "local_scope_status": "tested",
+          "blocking_case_ids": [
+            "AK-BEAUTY-006",
+            "AK-SHREWDNESS-SOURCE"
+          ]
         },
         "GLOSSARY-COLLECTIONS": {
           "description": "Open educational examples and user collections through the same graphical table with provenance intact.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-ii/evidence/local/migration-local/robolectric.log",
+            "stage-ii/REPORT.md"
+          ],
+          "implementation_status": "implemented",
+          "implementation_references": [
+            "tools/stage_two_corpus.py",
+            "tools/verify_stage_two_research.py",
+            "app/src/main/assets/training-library.json",
+            "app/src/main/java/org/preferanslab/LabStats.java"
+          ],
+          "local_test_ids": [
+            "StageTwoVerification#cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+          ],
+          "acceptance_scope": "local_host_and_native",
+          "outstanding": "Real provider and installed-app checks remain pending WP11."
         }
-      }
+      },
+      "tested_candidate": {
+        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+      },
+      "evidence": [
+        "stage-ii/REPORT.md",
+        "stage-ii/PARITY.md"
+      ],
+      "acceptance_scope": "local_host_and_native",
+      "implementation_status": "implemented",
+      "local_scope_status": "tested",
+      "legacy_retirement": "pending_independent_parity"
     },
     "WP5": {
       "stage": "III",
@@ -756,6 +1004,16 @@
           "org.preferanslab.StageOneSafPlatformTest#downloadsPickerRoundTripsAcrossRotation"
         ],
         "signed_upgrade_and_predecessor_migration_required": true
+      },
+      "mandatory_stage_two_android_cases": {
+        "status": "pending",
+        "compilation": "compiled_and_discovered",
+        "test_ids": [
+          "org.preferanslab.StageTwoTrainingTest#closedDraftRestoresPausedWithoutChangingCompetitiveRecords",
+          "org.preferanslab.StageTwoTrainingTest#visibleControlsAndCursorSurviveRotation"
+        ],
+        "plan": "stage-ii/REPRODUCE.md",
+        "evidence": "stage-ii/evidence/local/migration-local/discovery.txt"
       }
     }
   }

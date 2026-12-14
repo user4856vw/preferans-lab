@@ -1,0 +1,1 @@
+The development-only host build exited with a Java variable name collision in TrainingAuction. The source was uncommitted during this build. Corrected source was tested from the separate immutable review candidate.
