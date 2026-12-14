@@ -5,8 +5,6 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -29,7 +27,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -68,37 +65,30 @@ public final class PairedExperimentsActivity extends Activity {
         storage=new PortableStorage(this);
         try { registry=new JSONArray(PairedExperiment.registry()); }
         catch (JSONException invalid) { throw new IllegalStateException("Experiment policy registry unreadable",invalid); }
-        scroll=new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(TableActivity.NAVY);
-        scroll.setOnApplyWindowInsetsListener((view,insets)->{
-            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
-            return insets;
-        });
+        scroll=LabUi.scroll(this);
         LinearLayout form=column();
         form.setPadding(dp(18),dp(16),dp(18),dp(20));
         scroll.addView(form);
         setContentView(scroll);
-        heading(form,"Парные эксперименты");
-        label(form,"A и B по очереди играют на одной раздаче против выбранных соперников. Проверяются все три места.",15,TableActivity.MUTED);
+        heading(form,l("Парные эксперименты"));
+        label(form,l("A и B по очереди играют на одной раздаче против выбранных соперников. Проверяются все три места."),15,TableActivity.MUTED);
         LinearLayout policies=panel(form);
-        reference=policy(policies,"Алгоритм A · Эталон",0);
-        candidate=policy(policies,"Алгоритм B · Кандидат",1);
-        opponents=policy(policies,"Алгоритм соперников",0);
+        reference=policy(policies,l("Алгоритм A · Эталон"),0);
+        candidate=policy(policies,l("Алгоритм B · Кандидат"),1);
+        opponents=policy(policies,l("Алгоритм соперников"),0);
         LinearLayout inputs=panel(form);
-        deals=number(inputs,"Независимые раздачи · 1–10 000","10",false);
-        cards=number(inputs,"Карт на руку · 1–10","3",false);
-        budget=number(inputs,"Максимальное число моделируемых раскладов на ход","16",false);
-        seed=number(inputs,"Зерно раздач","2026",true);
-        analysisRoot=number(inputs,"Зерно анализа · пусто для независимой генерации","",true);
+        deals=number(inputs,l("Независимые раздачи · 1–10 000"),"10",false);
+        cards=number(inputs,l("Карт на руку · 1–10"),"3",false);
+        budget=number(inputs,l("Максимальное число моделируемых раскладов на ход"),"16",false);
+        seed=number(inputs,l("Зерно раздач"),"2026",true);
+        analysisRoot=number(inputs,l("Зерно анализа · пусто для независимой генерации"),"",true);
         historicalStreams=new android.widget.CheckBox(this);
-        historicalStreams.setText("Исторический протокол генерации");
+        historicalStreams.setText(l("Исторический протокол генерации"));
         historicalStreams.setTextColor(TableActivity.IVORY);
         historicalStreams.setOnCheckedChangeListener((control,checked)->analysisRoot.setEnabled(!checked));
         inputs.addView(historicalStreams);
-        contract=spinner(inputs,"Контракт",CONTRACTS,4);
-        sampling=spinner(inputs,"Выборка раскладов",new String[]{"Равномерная без повторов","Историческая с возвращением"},0);
+        contract=spinner(inputs,l("Контракт"),LabTranslations.labels(this,CONTRACTS),4);
+        sampling=spinner(inputs,l("Выборка раскладов"),new String[]{l("Равномерная без повторов"),l("Историческая с возвращением")},0);
         workload=label(form,"",15,TableActivity.GOLD);
         deals.addTextChangedListener(new TextWatcher(){
             @Override public void beforeTextChanged(CharSequence s,int start,int count,int after){}
@@ -106,8 +96,8 @@ public final class PairedExperimentsActivity extends Activity {
             @Override public void afterTextChanged(Editable s){}
         });
         workload();
-        start=button(form,"Запустить эксперимент",this::startRun,true);
-        stop=button(form,"Остановить эксперимент",()->{
+        start=button(form,l("Запустить эксперимент"),this::startRun,true);
+        stop=button(form,l("Остановить эксперимент"),()->{
             PairedExperiment.Run run=PairedExperiment.current();
             if (run!=null) run.cancelled.set(true);
             updateProgress();
@@ -115,9 +105,9 @@ public final class PairedExperimentsActivity extends Activity {
         progress=label(form,"",15,TableActivity.MUTED);
         results=column();
         form.addView(results);
-        button(form,"Сохранённые эксперименты",this::saved,false);
-        button(form,"Импортированные пары",this::imports,false);
-        button(form,"Загрузить парную раздачу",()->picker(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+        button(form,l("Сохранённые эксперименты"),this::saved,false);
+        button(form,l("Импортированные пары"),this::imports,false);
+        button(form,l("Загрузить парную раздачу"),()->picker(new Intent(Intent.ACTION_OPEN_DOCUMENT)
             .setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),IMPORT),false);
         if (state!=null) {
             restoreControls(state);
@@ -135,8 +125,8 @@ public final class PairedExperimentsActivity extends Activity {
         try {
             long count=Long.parseLong(value(deals));
             if (count<1 || count>10000) throw new NumberFormatException();
-            workload.setText(3*count+" парных сравнений · "+6*count+" розыгрышей");
-        } catch (NumberFormatException invalid) { workload.setText("Укажите от 1 до 10 000 раздач"); }
+            workload.setText(3*count+l(" парных сравнений · ")+6*count+l(" розыгрышей"));
+        } catch (NumberFormatException invalid) { workload.setText(l("Укажите от 1 до 10 000 раздач")); }
     }
 
     private void startRun() {
@@ -167,7 +157,7 @@ public final class PairedExperimentsActivity extends Activity {
         if (run!=null && run!=lastRun) {lastRun=run;watching=true;}
         if (active) {
             int done=run.snapshot.optJSONObject("summary").optInt("completed");
-            progress.setText((run.cancelled.get()?"Остановка · ":"Выполняется · ")+done+" / "+run.config.deals);
+            progress.setText((run.cancelled.get()?l("Остановка · "):l("Выполняется · "))+done+" / "+run.config.deals);
         } else progress.setText(run!=null && !run.storageError.isEmpty()?run.storageError:"");
         if (watching && run!=null && !active && displayed!=run.snapshot && run.storageError.isEmpty()) show(run.snapshot);
     }
@@ -176,53 +166,53 @@ public final class PairedExperimentsActivity extends Activity {
         displayed=manifest;
         results.removeAllViews();
         LinearLayout pane=panel(results);
-        heading(pane,"Результат");
+        heading(pane,l("Результат"));
         try {
             PairedExperiment.Config config=PairedExperiment.Config.read(manifest.getJSONObject("config"));
             JSONObject summary=manifest.getJSONObject("summary");
             int finished=summary.getInt("completed"), censored=manifest.getInt("censored"), failed=manifest.getInt("failed");
             String explanation=manifest.optString("message");
             label(pane,stateText(manifest.getString("state"))+(explanation.isEmpty()?"":" · "+explanation),16,TableActivity.GOLD);
-            label(pane,"A · "+namedPolicy(config.a)+"\nB · "+namedPolicy(config.b)+"\nСоперники · "+namedPolicy(config.opponents)
-                +"\nВыборка · "+config.sampling,14,TableActivity.IVORY);
-            label(pane,"Зерно раздач "+config.seed+" · "+CONTRACTS[config.misere?5:config.trump]+" · карт "+config.cards+" · бюджет "+config.budget
-                +"\nЗерно анализа · "+(config.analysisRoot==null?"исторический протокол":config.analysisRoot),14,TableActivity.MUTED);
+            label(pane,"A · "+namedPolicy(config.a)+"\nB · "+namedPolicy(config.b)+l("\nСоперники · ")+namedPolicy(config.opponents)
+                +l("\nВыборка · ")+config.sampling,14,TableActivity.IVORY);
+            label(pane,l("Зерно раздач ")+config.seed+" · "+l(CONTRACTS[config.misere?5:config.trump])+l(" · карт ")+config.cards+l(" · бюджет ")+config.budget
+                +l("\nЗерно анализа · ")+(config.analysisRoot==null?l("исторический протокол"):config.analysisRoot),14,TableActivity.MUTED);
             String outcomes=manifest.has("started")?
-                "Запрошено "+config.deals+", начато "+manifest.getInt("started")+", не начато "+manifest.getInt("notStarted")
-                +"\nЗавершено "+finished+", с ошибкой "+failed+", прервано "+censored:
-                "Запрошено "+config.deals+", завершено "+finished+", с ошибкой "+failed+", без результата "+censored
-                +"\nИсторическая запись без числа начатых раздач";
-            label(pane,outcomes+"\nПобеды / ничьи / поражения B · "+summary.getInt("wins")+" / "+summary.getInt("ties")+" / "+summary.getInt("losses")
-                +"\nРазные продолжения · "+summary.getInt("differentLines")+" из "+summary.getInt("comparisons"),15,TableActivity.IVORY);
+                l("Запрошено ")+config.deals+l(", начато ")+manifest.getInt("started")+l(", не начато ")+manifest.getInt("notStarted")
+                +l("\nЗавершено ")+finished+l(", с ошибкой ")+failed+l(", прервано ")+censored:
+                l("Запрошено ")+config.deals+l(", завершено ")+finished+l(", с ошибкой ")+failed+l(", без результата ")+censored
+                +l("\nИсторическая запись без числа начатых раздач");
+            label(pane,outcomes+l("\nПобеды / ничьи / поражения B · ")+summary.getInt("wins")+" / "+summary.getInt("ties")+" / "+summary.getInt("losses")
+                +l("\nРазные продолжения · ")+summary.getInt("differentLines")+l(" из ")+summary.getInt("comparisons"),15,TableActivity.IVORY);
             boolean student=summary.has("interval95Low");
             String low=student?"interval95Low":"normal95Low", high=student?"interval95High":"normal95High";
-            label(pane,"Средняя разница B−A · "+quantity(summary,"meanSignedDelta")+"\n"
-                +"Ошибка по раздачам · "+quantity(summary,"clusterSE")+"\n95% интервал "+(student?"Стьюдента":"(исторический)")+" · "+
-                (summary.isNull(low)?"меньше двух полных раздач":quantity(summary,low)+" … "+quantity(summary,high)),17,TableActivity.GOLD);
-            label(pane,"Плюс означает улучшение по цели проверяемого игрока. Результат измеряет взятки, а счёт в пуле зависит от контракта."
-                +(config.a.equals(config.b)?"\nКонтроль A/A: ожидаются одинаковые ходы и нулевая разница.":"")
-                +(finished<config.deals?"\nЧастичный результат по завершённым раздачам. Трудные раздачи могли остаться без результата.":"")
-                +"\nВремя "+seconds(manifest,"elapsedMs")+" · процессор "+seconds(manifest,"cpuMs")+" · потоков 1",14,TableActivity.MUTED);
+            label(pane,l("Средняя разница B−A · ")+quantity(summary,"meanSignedDelta")+"\n"
+                +l("Ошибка по раздачам · ")+quantity(summary,"clusterSE")+l("\n95% интервал ")+(student?l("Стьюдента"):l("(исторический)"))+" · "+
+                (summary.isNull(low)?l("меньше двух полных раздач"):quantity(summary,low)+" … "+quantity(summary,high)),17,TableActivity.GOLD);
+            label(pane,l("Плюс означает улучшение по цели проверяемого игрока. Результат измеряет взятки, а счёт в пуле зависит от контракта.")
+                +(config.a.equals(config.b)?l("\nКонтроль A/A: ожидаются одинаковые ходы и нулевая разница."):"")
+                +(finished<config.deals?l("\nЧастичный результат по завершённым раздачам. Трудные раздачи могли остаться без результата."):"")
+                +l("\nВремя ")+seconds(manifest,"elapsedMs")+l(" · процессор ")+seconds(manifest,"cpuMs")+l(" · потоков 1"),14,TableActivity.MUTED);
             String id=manifest.getString("id");
-            if (finished>0) button(pane,"Просмотреть раздачи",()->page(id,finished,0),true);
+            if (finished>0) button(pane,l("Просмотреть раздачи"),()->page(id,finished,0),true);
             label(pane,t("Оценено раскладов","Evaluated worlds")+" · "+available(summary,"evaluatedWorlds")
                     +" · "+t("вынужденные ходы","forced moves")+" "+available(summary,"forcedDecisions"),14,TableActivity.MUTED);
-            button(pane,"Копировать JSON отчёта",()->copy("Эксперимент JSON",manifest.toString()),false);
-            button(pane,"Копировать CSV отчёта",()->copy("Эксперимент CSV",csv(manifest)),false);
+            button(pane,l("Копировать JSON отчёта"),()->copy(l("Эксперимент JSON"),manifest.toString()),false);
+            button(pane,l("Копировать CSV отчёта"),()->copy(l("Эксперимент CSV"),csv(manifest)),false);
             String filename="experiment-"+id.substring(0,8);
-            button(pane,"Сохранить JSON отчёта…",()->chooseExport(manifest,filename),false);
-            button(pane,"Сохранить CSV отчёта…",()->task(()->csv(manifest),
+            button(pane,l("Сохранить JSON отчёта…"),()->chooseExport(manifest,filename),false);
+            button(pane,l("Сохранить CSV отчёта…"),()->task(()->csv(manifest),
                     data->chooseExport(data,filename,PortableStorage.Format.CSV)),false);
-            button(pane,"Читать и копировать отчёт",()->{
+            button(pane,l("Читать и копировать отчёт"),()->{
                 String report=humanReport(manifest);
                 new AlertDialog.Builder(this).setTitle(t("Отчёт","Report")).setMessage(report)
                     .setPositiveButton(t("Копировать","Copy"),(d,n)->copy("Preferans Lab",report))
                     .setNeutralButton(t("Сохранить текст…","Save text…"),(d,n)->chooseExport(report,filename,PortableStorage.Format.TEXT))
                     .setNegativeButton(t("Закрыть","Close"),null).show();
             },false);
-            button(pane,"Повторить параметры",()->apply(config),false);
-            if (manifest.has("device")) button(pane,"Условия выполнения",()->new AlertDialog.Builder(this).setTitle("Условия выполнения")
-                .setMessage(manifest.optString("device")).setPositiveButton("Закрыть",null).show(),false);
+            button(pane,l("Повторить параметры"),()->apply(config),false);
+            if (manifest.has("device")) button(pane,l("Условия выполнения"),()->new AlertDialog.Builder(this).setTitle(l("Условия выполнения"))
+                .setMessage(manifest.optString("device")).setPositiveButton(l("Закрыть"),null).show(),false);
         } catch (JSONException | IllegalArgumentException invalid) { message(invalid); }
     }
 
@@ -248,13 +238,13 @@ public final class PairedExperimentsActivity extends Activity {
 
     private String stateText(String state) {
         switch(state) {
-            case "complete": return "Завершён";
-            case "cancelled": return "Остановлен · частичный результат";
-            case "deadline": return "Истёк срок · частичный результат";
-            case "resource-stop": return "Остановка по ресурсам · частичный результат";
-            case "interrupted": return "Прерван · частичный результат";
-            case "failed": return "Ошибка · частичный результат";
-            default: return "Выполняется";
+            case "complete": return l("Завершён");
+            case "cancelled": return l("Остановлен · частичный результат");
+            case "deadline": return l("Истёк срок · частичный результат");
+            case "resource-stop": return l("Остановка по ресурсам · частичный результат");
+            case "interrupted": return l("Прерван · частичный результат");
+            case "failed": return l("Ошибка · частичный результат");
+            default: return l("Выполняется");
         }
     }
 
@@ -262,8 +252,8 @@ public final class PairedExperimentsActivity extends Activity {
         return summary.isNull(key)?"—":String.format(Locale.ROOT,"%+.4f",summary.optDouble(key));
     }
 
-    private static String seconds(JSONObject data,String key) {
-        return String.format(Locale.ROOT,"%.1f с",data.optLong(key)/1000.0);
+    private String seconds(JSONObject data,String key) {
+        return String.format(Locale.ROOT,l("%.1f с"),data.optLong(key)/1000.0);
     }
 
     static String csv(JSONObject manifest) {return ExperimentReports.pairedCsv(manifest);}
@@ -287,10 +277,22 @@ public final class PairedExperimentsActivity extends Activity {
         for(int i=0;i<registry.length();i++) if(id.equals(registry.optJSONObject(i).optString("id"))) choice.setSelection(i);
     }
 
+    private String policyLabel(JSONObject row) {
+        if(!LabUi.english(this))return row.optString("label");
+        return PairedExperiment.VOTE.equals(row.optString("id"))?"Voting":"Expected tricks";
+    }
+
+    private String policyHelp(JSONObject row) {
+        if(!LabUi.english(this))return row.optString("description");
+        return PairedExperiment.VOTE.equals(row.optString("id"))
+            ?"Choose the move with the most optimal-world votes. Tied moves in one world each receive a vote."
+            :"Choose the best mean declarer trick count for the acting role and contract.";
+    }
+
     private String namedPolicy(String id) {
         for(int i=0;i<registry.length();i++) {
             JSONObject row=registry.optJSONObject(i);
-            if(id.equals(row.optString("id"))) return row.optString("label")+" · "+id;
+            if(id.equals(row.optString("id"))) return policyLabel(row)+" · "+id;
         }
         return id;
     }
@@ -307,12 +309,12 @@ public final class PairedExperimentsActivity extends Activity {
             String[] labels=new String[list.size()];
             for(int i=0;i<labels.length;i++) {
                 JSONObject item=list.get(i), summary=item.optJSONObject("summary");
-                labels[i]=item.optString("id").substring(0,8)+" · "+(summary==null?"Запись недоступна":
-                    stateText(item.optString("state"))+" · раздач "+summary.optInt("completed"));
+                labels[i]=item.optString("id").substring(0,8)+" · "+(summary==null?l("Запись недоступна"):
+                    stateText(item.optString("state"))+l(" · раздач ")+summary.optInt("completed"));
             }
-            if(labels.length==0){notice("Архив экспериментов пуст");return;}
-            new AlertDialog.Builder(this).setTitle("Сохранённые эксперименты").setItems(labels,(d,i)->openRun(list.get(i).optString("id")))
-                .setNegativeButton("Закрыть",null).show();
+            if(labels.length==0){notice(l("Архив экспериментов пуст"));return;}
+            new AlertDialog.Builder(this).setTitle(l("Сохранённые эксперименты")).setItems(labels,(d,i)->openRun(list.get(i).optString("id")))
+                .setNegativeButton(l("Закрыть"),null).show();
         });
     }
 
@@ -321,11 +323,11 @@ public final class PairedExperimentsActivity extends Activity {
     private void page(String id,int total,int offset) {
         int end=Math.min(offset+PAGE,total);
         String[] names=new String[end-offset];
-        for(int i=offset;i<end;i++) names[i-offset]="Раздача "+(i+1);
-        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Раздачи · "+(offset+1)+"–"+end+" из "+total)
+        for(int i=offset;i<end;i++) names[i-offset]=l("Раздача ")+(i+1);
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(l("Раздачи · ")+(offset+1)+"–"+end+l(" из ")+total)
             .setItems(names,(d,i)->task(()->new PairedExperimentArchive.Replay(archive.deal(id,i+offset)),this::showDeal));
-        dialog.setNegativeButton(offset>0?"Предыдущие":"Закрыть",(d,w)->{if(offset>0)page(id,total,offset-PAGE);});
-        if(end<total) dialog.setPositiveButton("Следующие",(d,w)->page(id,total,end));
+        dialog.setNegativeButton(offset>0?l("Предыдущие"):l("Закрыть"),(d,w)->{if(offset>0)page(id,total,offset-PAGE);});
+        if(end<total) dialog.setPositiveButton(l("Следующие"),(d,w)->page(id,total,end));
         dialog.show();
     }
 
@@ -335,20 +337,25 @@ public final class PairedExperimentsActivity extends Activity {
 
     private void showDeal(PairedExperimentArchive.Replay replay,boolean external) {
         try {
-            String[] options=new String[5];
+            String[] options=new String[7];
             for(int seat=0;seat<3;seat++) {
                 JSONObject pair=replay.pair(seat);
                 int first=pair.getInt("firstDivergence");
-                options[seat]="Место "+(seat+1)+" · Δ "+String.format(Locale.ROOT,"%+d",pair.getInt("delta"))+" · "+
-                    (first<0?"одинаковый розыгрыш":"расхождение на ходе "+(first+1));
+                options[seat]=l("Место ")+(seat+1)+" · Δ "+String.format(Locale.ROOT,"%+d",pair.getInt("delta"))+" · "+
+                    (first<0?l("одинаковый розыгрыш"):l("расхождение на ходе ")+(first+1));
             }
-            options[3]="Сохранить обе линии в JSON…";
-            options[4]="Копировать CSV раздачи";
-            new AlertDialog.Builder(this).setTitle("Раздача "+(replay.index+1)).setItems(options,(dialog,i)->{
-                if(i==3) chooseExport(replay.document,"pair-"+replay.runId.substring(0,8)+"-"+(replay.index+1));
-                else if(i==4) copyDealCsv(replay);
+            options[3]=l("Сохранить обе линии в JSON…");
+            options[4]=l("Копировать CSV раздачи");
+            options[5]=t("Сохранить CSV раздачи…","Save deal CSV…");
+            options[6]=t("Копировать JSON раздачи","Copy deal JSON");
+            new AlertDialog.Builder(this).setTitle(l("Раздача ")+(replay.index+1)).setItems(options,(dialog,i)->{
+                String filename="pair-"+replay.runId.substring(0,8)+"-"+(replay.index+1);
+                if(i==3) chooseExport(replay.document,filename);
+                else if(i==4) task(()->dealCsv(replay),text->copy(l("Парная раздача CSV"),text));
+                else if(i==5) task(()->dealCsv(replay),text->chooseExport(text,filename,PortableStorage.Format.CSV));
+                else if(i==6) task(replay.document::toString,text->copy("Preferans Lab JSON",text));
                 else compare(replay,i,external);
-            }).setNegativeButton("Закрыть",null).show();
+            }).setNegativeButton(l("Закрыть"),null).show();
         } catch(JSONException invalid) {message(invalid);}
     }
 
@@ -356,37 +363,37 @@ public final class PairedExperimentsActivity extends Activity {
         try {
             JSONObject pair=replay.pair(seat), a=pair.getJSONObject("a"), b=pair.getJSONObject("b");
             int first=pair.getInt("firstDivergence");
-            StringBuilder description=new StringBuilder("Взятки разыгрывающего · A "+a.getInt("tricks")+" / B "+b.getInt("tricks"));
-            description.append("\nОткрытый разбор завершённой раздачи");
-            if (external) description.append("\nЧисленные оценки из импортированного файла. Пересчёт не выполнялся.");
+            StringBuilder description=new StringBuilder(l("Взятки разыгрывающего · A ")+a.getInt("tricks")+" / B "+b.getInt("tricks"));
+            description.append(l("\nОткрытый разбор завершённой раздачи"));
+            if (external) description.append(l("\nЧисленные оценки из импортированного файла. Пересчёт не выполнялся."));
             if(first>=0) {
-                description.append("\nРасхождение на ходе ").append(first+1).append("\n");
+                description.append(l("\nРасхождение на ходе ")).append(first+1).append("\n");
                 decision(description,"A",a,first);
                 decision(description,"B",b,first);
-                description.append("\nОценки условны и относятся к информации игрока перед ходом.");
-            } else description.append("\nОбе линии совпали.");
-            new AlertDialog.Builder(this).setTitle("Место "+(seat+1)).setMessage(SuitGlyph.text(description.toString()))
-                .setPositiveButton("Открыть A",(d,w)->openTraining(replay,seat,false))
-                .setNeutralButton("Открыть B",(d,w)->openTraining(replay,seat,true))
-                .setNegativeButton("Закрыть",null).show();
+                description.append(l("\nОценки условны и относятся к информации игрока перед ходом."));
+            } else description.append(l("\nОбе линии совпали."));
+            new AlertDialog.Builder(this).setTitle(l("Место ")+(seat+1)).setMessage(SuitGlyph.text(description.toString()))
+                .setPositiveButton(l("Открыть A"),(d,w)->openTraining(replay,seat,false))
+                .setNeutralButton(l("Открыть B"),(d,w)->openTraining(replay,seat,true))
+                .setNegativeButton(l("Закрыть"),null).show();
         } catch(JSONException invalid) {message(invalid);}
     }
 
-    private static void decision(StringBuilder text,String arm,JSONObject line,int index) throws JSONException {
+    private void decision(StringBuilder text,String arm,JSONObject line,int index) throws JSONException {
         JSONObject step=line.getJSONArray("decisions").getJSONObject(index);
         int card=line.getJSONArray("path").getInt(index);
         String suits="♠♥♦♣", ranks="AKQJT987";
         int denominator=step.getInt("denominator");
         text.append("\n").append(arm).append(" · ").append(ranks.charAt(card%8)).append(suits.charAt(card/8)).append(" · ").append(step.getString("policy"))
-            .append("\nДопустимых раскладов ").append(step.getLong("support")).append(" · уникальных ").append(step.getInt("unique"))
-            .append(" · повторов ").append(step.getInt("duplicates")).append(" · знаменатель ").append(denominator);
+            .append(l("\nДопустимых раскладов ")).append(step.getLong("support")).append(l(" · уникальных ")).append(step.getInt("unique"))
+            .append(l(" · повторов ")).append(step.getInt("duplicates")).append(l(" · знаменатель ")).append(denominator);
         JSONArray moves=step.getJSONArray("moves");
         for(int i=0;i<moves.length();i++) {
             JSONArray row=moves.getJSONArray(i);
             int c=row.getInt(0);
             text.append("\n").append(ranks.charAt(c%8)).append(suits.charAt(c/8)).append(" · ")
-                .append(String.format(Locale.ROOT,"%.2f",row.getInt(1)/(double)denominator)).append(" взяток · ")
-                .append(row.getInt(2)).append(" голосов");
+                .append(String.format(Locale.ROOT,"%.2f",row.getInt(1)/(double)denominator)).append(l(" взяток · "))
+                .append(row.getInt(2)).append(l(" голосов"));
         }
         text.append("\n");
     }
@@ -398,27 +405,23 @@ public final class PairedExperimentsActivity extends Activity {
         });
     }
 
-    private void copyDealCsv(PairedExperimentArchive.Replay replay) {
-        try {
-            StringBuilder rows=new StringBuilder("deal,tested,reference_tricks,candidate_tricks,signed_delta,first_divergence\n");
-            for(int seat=0;seat<3;seat++) {
-                JSONObject p=replay.pair(seat);
-                rows.append(replay.index+1).append(',').append(seat+1).append(',')
-                    .append(p.getJSONObject("a").getInt("tricks")).append(',').append(p.getJSONObject("b").getInt("tricks"))
-                    .append(',').append(p.getInt("delta")).append(',');
-                if(p.getInt("firstDivergence")>=0) rows.append(p.getInt("firstDivergence")+1);
-                rows.append('\n');
-            }
-            copy("Парная раздача CSV",rows.toString());
-        } catch(JSONException invalid) {message(invalid);}
+    private static String dealCsv(PairedExperimentArchive.Replay replay) throws JSONException {
+        StringBuilder rows=new StringBuilder("schema,run_id,deal,tested,reference_tricks,candidate_tricks,signed_delta,first_divergence\n");
+        for(int seat=0;seat<3;seat++) {
+            JSONObject p=replay.pair(seat);
+            ExperimentReports.csvRow(rows,"org.preferanslab.paired-deal-csv/1",replay.runId,replay.index+1,seat+1,
+                    p.getJSONObject("a").getInt("tricks"),p.getJSONObject("b").getInt("tricks"),
+                    p.getInt("delta"),p.getInt("firstDivergence")<0?null:p.getInt("firstDivergence")+1);
+        }
+        return rows.toString();
     }
 
     private void imports() {
         task(archive::imported,names->{
-            if(names.isEmpty()){notice("Импортированных пар пока нет");return;}
+            if(names.isEmpty()){notice(l("Импортированных пар пока нет"));return;}
             String[] labels=names.stream().map(name->name.substring(0,12)).toArray(String[]::new);
-            new AlertDialog.Builder(this).setTitle("Импортированные пары").setItems(labels,(d,i)->task(()->archive.readImport(names.get(i)),this::showImportedDeal))
-                .setNegativeButton("Закрыть",null).show();
+            new AlertDialog.Builder(this).setTitle(l("Импортированные пары")).setItems(labels,(d,i)->task(()->archive.readImport(names.get(i)),this::showImportedDeal))
+                .setNegativeButton(l("Закрыть"),null).show();
         });
     }
 
@@ -433,8 +436,8 @@ public final class PairedExperimentsActivity extends Activity {
         name.setSingleLine(true);
         name.setText(initial);
         name.setContentDescription(t("Имя файла","File name"));
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(t("Имя файла","File name")).setView(name).setPositiveButton("Выбрать папку",null)
-            .setNegativeButton("Отмена",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(t("Имя файла","File name")).setView(name).setPositiveButton(l("Выбрать папку"),null)
+            .setNegativeButton(l("Отмена"),null).show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             try {
                 pendingName=PortableStorage.filename(value(name),format);
@@ -451,7 +454,7 @@ public final class PairedExperimentsActivity extends Activity {
     private void picker(Intent intent,int code) {
         if(ioBusy) return;
         try {startActivityForResult(intent,code);}
-        catch(android.content.ActivityNotFoundException failure){notice("Системный выбор файла недоступен");}
+        catch(android.content.ActivityNotFoundException failure){notice(l("Системный выбор файла недоступен"));}
     }
 
     @Override protected void onActivityResult(int request,int result,Intent data) {
@@ -469,11 +472,11 @@ public final class PairedExperimentsActivity extends Activity {
             String destination=storage.location(uri);
             Uri published=storage.publish(uri,name,payload,format);
             return name+"\n"+destination+"\n"+published;
-        },location->new AlertDialog.Builder(this).setTitle("Файл сохранён").setMessage(location).setPositiveButton("Закрыть",null).show());
+        },location->new AlertDialog.Builder(this).setTitle(l("Файл сохранён")).setMessage(location).setPositiveButton(l("Закрыть"),null).show());
     }
 
     private <T> void task(Callable<T> read,Consumer<T> deliver) {
-        if(ioBusy){notice("Подождите завершения текущей операции");return;}
+        if(ioBusy){notice(l("Подождите завершения текущей операции"));return;}
         ioBusy=true;
         io.execute(()->{
             try {
@@ -486,11 +489,11 @@ public final class PairedExperimentsActivity extends Activity {
     private void copy(String type,String data) {
         ClipboardManager clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText(type,data));
-        notice("Скопировано");
+        notice(l("Скопировано"));
     }
 
-    private void message(Exception error) {notice(error.getMessage()==null?"Операция завершилась ошибкой":error.getMessage());}
-    private void notice(String text) {new AlertDialog.Builder(this).setMessage(text).setPositiveButton("Закрыть",null).show();}
+    private void message(Exception error) {notice(error.getMessage()==null?l("Операция завершилась ошибкой"):error.getMessage());}
+    private void notice(String text) {new AlertDialog.Builder(this).setMessage(text).setPositiveButton(l("Закрыть"),null).show();}
 
     @Override protected void onStart(){super.onStart();main.post(refresh);}
     @Override protected void onStop(){main.removeCallbacks(refresh);super.onStop();}
@@ -523,38 +526,31 @@ public final class PairedExperimentsActivity extends Activity {
     }
 
     private String t(String ru,String en){return LabUi.text(this,ru,en);}
+    private String l(String ru){return LabTranslations.label(this,ru);}
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private String value(EditText input){return input.getText().toString().trim();}
-    private LinearLayout column(){LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);return result;}
-    private GradientDrawable background(int color,int border){
-        GradientDrawable bg=new GradientDrawable();bg.setColor(color);bg.setStroke(dp(1),border);bg.setCornerRadius(dp(10));return bg;
-    }
-    private LinearLayout panel(LinearLayout root){
-        LinearLayout group=column();group.setPadding(dp(14),dp(9),dp(14),dp(12));group.setBackground(background(TableActivity.PANEL,0xff42566d));
-        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);params.topMargin=dp(12);root.addView(group,params);return group;
-    }
-    private TextView label(LinearLayout root,String text,int size,int color){
-        TextView view=new TextView(this);view.setText(text);view.setTextSize(size);view.setTextColor(color);view.setPadding(0,dp(7),0,dp(3));
-        root.addView(view,new LinearLayout.LayoutParams(-1,-2));return view;
-    }
-    private void heading(LinearLayout root,String text){label(root,text,24,TableActivity.GOLD).setTypeface(Typeface.SERIF,Typeface.BOLD);}
-    private Button button(LinearLayout root,String text,Runnable action,boolean strong){
-        Button view=new Button(this);view.setAllCaps(false);view.setText(text);view.setTextColor(TableActivity.IVORY);view.setTextSize(15);
-        view.setMinHeight(dp(48));view.setMinimumHeight(dp(48));view.setSingleLine(false);view.setPadding(dp(10),dp(7),dp(10),dp(7));
-        view.setBackground(background(strong?0xff24634d:TableActivity.PANEL,0xff8e7650));
-        view.setOnClickListener(v->action.run());LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
-        params.topMargin=dp(8);root.addView(view,params);return view;
-    }
+    private LinearLayout column(){return LabUi.column(this);}
+    private LinearLayout panel(LinearLayout owner){return LabUi.panel(owner);}
+    private TextView label(LinearLayout owner,String text,int size,int color){return LabUi.label(owner,text,size,color);}
+    private void heading(LinearLayout owner,String text){LabUi.heading(owner,text);}
+    private Button button(LinearLayout owner,String text,Runnable action,boolean strong){return LabUi.button(owner,text,action,strong);}
+
     private EditText number(LinearLayout root,String title,String initial,boolean signed){
-        label(root,title,15,TableActivity.IVORY);EditText input=new EditText(this);input.setSingleLine(true);input.setText(initial);
-        input.setTextColor(TableActivity.GOLD);input.setContentDescription(title);
+        TextView caption=label(root,title,15,TableActivity.IVORY);EditText input=new EditText(this);input.setSingleLine(true);input.setText(initial);
+        input.setTextColor(TableActivity.GOLD);LabUi.associate(caption,input);
         input.setInputType(InputType.TYPE_CLASS_NUMBER|(signed?InputType.TYPE_NUMBER_FLAG_SIGNED:0));root.addView(input,new LinearLayout.LayoutParams(-1,-2));return input;
     }
     private Spinner spinner(LinearLayout root,String title,String[] names,int selected){
-        label(root,title,15,TableActivity.IVORY);Spinner control=new Spinner(this);control.setMinimumHeight(dp(48));control.setContentDescription(title);
+        TextView caption=label(root,title,15,TableActivity.IVORY);
+        Spinner control=new Spinner(this);control.setMinimumHeight(dp(48));LabUi.associate(caption,control);
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names){
             @Override public View getView(int i,View old,ViewGroup parent){
-                TextView text=(TextView)super.getView(i,old,parent);text.setSingleLine(false);text.setTextColor(TableActivity.GOLD);return text;
+                TextView text=(TextView)super.getView(i,old,parent);LabUi.choiceText(text,true);return text;
+            }
+            @Override public View getDropDownView(int index,View old,android.view.ViewGroup parent) {
+                TextView text=(TextView)super.getDropDownView(index,old,parent);
+                LabUi.choiceText(text,false);
+                return text;
             }
         };
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -562,11 +558,11 @@ public final class PairedExperimentsActivity extends Activity {
     }
     private Spinner policy(LinearLayout root,String title,int selected){
         String[] choices=new String[registry.length()];
-        for(int i=0;i<choices.length;i++){JSONObject row=registry.optJSONObject(i);choices[i]=row.optString("label")+" · "+row.optString("id");}
+        for(int i=0;i<choices.length;i++){JSONObject row=registry.optJSONObject(i);choices[i]=policyLabel(row)+" · "+row.optString("id");}
         Spinner input=spinner(root,title,choices,selected);
-        TextView explanation=label(root,registry.optJSONObject(selected).optString("description"),13,TableActivity.MUTED);
+        TextView explanation=label(root,policyHelp(registry.optJSONObject(selected)),13,TableActivity.MUTED);
         input.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
-            @Override public void onItemSelected(AdapterView<?> list,View view,int index,long id){explanation.setText(registry.optJSONObject(index).optString("description"));}
+            @Override public void onItemSelected(AdapterView<?> list,View view,int index,long id){explanation.setText(policyHelp(registry.optJSONObject(index)));}
             @Override public void onNothingSelected(AdapterView<?> list){}
         });
         return input;

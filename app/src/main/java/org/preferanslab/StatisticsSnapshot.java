@@ -70,12 +70,15 @@ final class StatisticsSnapshot {
             if(key[0].equals("auto"))legacyResearch.put(metric);
             else training.put(metric);
         }
+        Object automaticRuns;
+        try {automaticRuns=new AutomaticExperimentArchive(context).runs().size();}
+        catch(java.io.IOException unavailable) {automaticRuns=JSONObject.NULL;}
         return new JSONObject().put("schema",SCHEMA).put("competitive",competitive)
                 .put("unidentifiedCurrentLedgerRows",unidentified).put("unreadableIndexRows",unreadIndex)
                 .put("unreadableLedgers",unreadLedgers).put("indexConflicts",conflicts)
                 .put("training",training).put("research",new JSONObject()
                     .put("pairedRuns",new PairedExperimentArchive(context).runs().size())
-                    .put("automaticRuns",new AutomaticExperimentArchive(context).runs().size())
+                    .put("automaticRuns",automaticRuns)
                     .put("importedPairedCapsules",new PairedExperimentArchive(context).imported().size())
                     .put("legacyCounters",legacyResearch));
     }

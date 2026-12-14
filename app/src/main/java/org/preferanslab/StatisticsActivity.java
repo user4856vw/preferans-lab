@@ -92,7 +92,7 @@ public final class StatisticsActivity extends Activity {
         line(research,t("Сохранённые запуски, включая частичные","Saved runs, including partial runs"));
         LabUi.button(research,t("Парные эксперименты","Paired experiments")+" · "+archive.optInt("pairedRuns"),
                 ()->startActivity(new Intent(this,PairedExperimentsActivity.class)),false);
-        LabUi.button(research,t("Автоматические эксперименты","Automatic experiments")+" · "+archive.optInt("automaticRuns"),
+        LabUi.button(research,t("Автоматические эксперименты","Automatic experiments")+" · "+(archive.isNull("automaticRuns")?"—":archive.optString("automaticRuns")),
                 ()->startActivity(new Intent(this,AutomaticExperimentsActivity.class)),false);
         line(research,t("Импортированные пары","Imported paired records")+" · "+archive.optInt("importedPairedCapsules"));
         String historical=metrics(archive.optJSONArray("legacyCounters"),"unknown");

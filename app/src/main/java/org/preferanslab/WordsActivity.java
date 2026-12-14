@@ -120,6 +120,17 @@ public final class WordsActivity extends Activity {
         defaults.put("choose_profile","Конвенция");
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(16,16,16,16);setContentView(l);
         TextView t=new TextView(this);t.setText("Редактируйте значения, не меняя ключи. JSON можно копировать и переносить между устройствами. / Edit values, keep keys.");l.addView(t);
+        Button language=new Button(this);
+        language.setText(LabUi.text(this,"Язык интерфейса · русский","Interface language · English"));
+        language.setAllCaps(false);
+        language.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Язык / Language")
+            .setSingleChoiceItems(new String[]{"Русский","English"},LabUi.english(this)?1:0,(dialog,index)->{
+                LabUi.selectLanguage(this,index==1);
+                dialog.dismiss();
+                setResult(RESULT_OK);
+                finish();
+            }).setNegativeButton(LabTranslations.label(this,"Отмена"),null).show());
+        l.addView(language);
         editor=new EditText(this);editor.setGravity(android.view.Gravity.TOP);editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);editor.setTextSize(13);l.addView(editor,new LinearLayout.LayoutParams(-1,0,1));
         show(false);
         Button reset=new Button(this);reset.setText("По умолчанию / Defaults");reset.setOnClickListener(v->show(true));l.addView(reset);

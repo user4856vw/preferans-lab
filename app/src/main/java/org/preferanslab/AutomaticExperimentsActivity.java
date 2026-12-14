@@ -3,14 +3,12 @@ package org.preferanslab;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -77,40 +75,41 @@ public final class AutomaticExperimentsActivity extends Activity {
         root.setPadding(dp(16),dp(14),dp(16),dp(26));
         scroll.addView(root);
         setContentView(scroll);
-        heading(root,"Автоматические эксперименты");
+        heading(root,l("Автоматические эксперименты"));
         LinearLayout form=panel(root);
         try {
             policies=new JSONArray(PairedExperiment.registry());
             String[] labels=new String[policies.length()];
             for(int i=0;i<labels.length;i++) {
                 JSONObject row=policies.getJSONObject(i);
-                labels[i]=row.getString("label")+" · "+row.getString("id");
+                String id=row.getString("id");
+                labels[i]=(LabUi.english(this)?(id.equals(PairedExperiment.VOTE)?"Voting":"Expected tricks"):row.getString("label"))+" · "+id;
             }
-            policy=choose(form,"Политика всех трёх игроков",labels,0);
+            policy=choose(form,l("Политика всех трёх игроков"),labels,0);
         } catch(JSONException|LinkageError failure) {
-            label(form,"Реестр политик недоступен.");
+            label(form,l("Реестр политик недоступен."));
             return;
         }
-        contract=choose(form,"Вид игры",CONTRACTS,4);
-        label(form,"Старт после сноса. Торговля, вист и распасы недоступны для этих экспериментов.");
-        count=number(form,"Количество раздач (1–10000)","10",false);
-        cards=number(form,"Карт на руке (1–10)","4",false);
-        budget=number(form,"Максимум моделируемых раскладов на ход","64",false);
+        contract=choose(form,l("Вид игры"),LabTranslations.labels(this,CONTRACTS),4);
+        label(form,l("Старт после сноса. Торговля, вист и распасы недоступны для этих экспериментов."));
+        count=number(form,l("Количество раздач (1–10000)"),"10",false);
+        cards=number(form,l("Карт на руке (1–10)"),"4",false);
+        budget=number(form,l("Максимум моделируемых раскладов на ход"),"64",false);
         SecureRandom random=new SecureRandom();
-        seed=number(form,"Зерно раздач",Long.toString(random.nextLong()),true);
-        analysisSeed=number(form,"Независимое зерно моделирования",Long.toString(random.nextLong()),true);
-        label(form,"Выборка без повторов. Один фоновый поток. При паузе текущая раздача начнётся заново по сохранённому зерну.");
-        start=button(form,"Начать эксперимент",this::startRun,true);
-        pause=button(form,"Пауза",()->{AutomaticExperiment.Worker w=AutomaticExperiment.current();if(w!=null&&w.running)w.control.pause();},false);
-        stop=button(form,"Остановить",()->new AlertDialog.Builder(this).setTitle("Остановить запуск?")
-                .setMessage("Готовые раздачи сохранятся. Остановленный запуск нельзя продолжить.")
-                .setNegativeButton("Отмена",null).setPositiveButton("Остановить",(d,w)->{
+        seed=number(form,l("Зерно раздач"),Long.toString(random.nextLong()),true);
+        analysisSeed=number(form,l("Независимое зерно моделирования"),Long.toString(random.nextLong()),true);
+        label(form,l("Выборка без повторов. Один фоновый поток. При паузе текущая раздача начнётся заново по сохранённому зерну."));
+        start=button(form,l("Начать эксперимент"),this::startRun,true);
+        pause=button(form,l("Пауза"),()->{AutomaticExperiment.Worker w=AutomaticExperiment.current();if(w!=null&&w.running)w.control.pause();},false);
+        stop=button(form,l("Остановить"),()->new AlertDialog.Builder(this).setTitle(l("Остановить запуск?"))
+                .setMessage(l("Готовые раздачи сохранятся. Остановленный запуск нельзя продолжить."))
+                .setNegativeButton(l("Отмена"),null).setPositiveButton(l("Остановить"),(d,w)->{
                     AutomaticExperiment.Worker active=AutomaticExperiment.current();
                     if(active!=null&&active.running)active.control.stop();
                 }).show(),false);
         progress=label(form,"");
-        button(form,"Архив запусков",this::runs,false);
-        cancelDeep=button(form,"Прервать углублённый анализ",()->{
+        button(form,l("Архив запусков"),this::runs,false);
+        cancelDeep=button(form,l("Прервать углублённый анализ"),()->{
             AutomaticExperiment.Control c=AutomaticExperiment.activeDeep();if(c!=null)c.stop();
         },false);
         details=column();
@@ -156,9 +155,9 @@ public final class AutomaticExperimentsActivity extends Activity {
         pause.setEnabled(running);
         stop.setEnabled(running);
         cancelDeep.setVisibility(deep?android.view.View.VISIBLE:android.view.View.GONE);
-        String text=w==null?"Нет запущенного эксперимента":summary(w.run,w.progress);
+        String text=w==null?l("Нет запущенного эксперимента"):summary(w.run,w.progress);
         if(w!=null&&!w.storageError.isEmpty())text+="\n"+w.storageError;
-        if(deep)text+="\nУглублённый анализ выполняется";
+        if(deep)text+=l("\nУглублённый анализ выполняется");
         if(!text.contentEquals(progress.getText()))progress.setText(text);
         if(w!=null&&!running&&!deep&&w.run.id.equals(selectedId)&&selected==null&&!loading&&w!=shownCompletion){
             shownCompletion=w;
@@ -166,35 +165,35 @@ public final class AutomaticExperimentsActivity extends Activity {
         }
     }
 
-    private static String summary(AutomaticExperimentArchive.Run run,AutomaticExperimentArchive.Progress p) {
-        return state(p.state)+" · "+p.complete+"/"+run.config.count+" готово · ошибок "+p.failed+
-                "\nНачато "+p.started+" · без завершённого исхода "+(p.started-p.next)+" · не начато "+(run.config.count-p.started)+
-                " · попыток "+p.attempts+" · оценено раскладов "+p.evaluated+
-                "\nВремя "+p.elapsed+" мс · ЦП "+p.cpu+" мс"+
-                (p.lostBudget==0?"":" · резерв прерванных попыток "+p.lostBudget+" мс");
+    private String summary(AutomaticExperimentArchive.Run run,AutomaticExperimentArchive.Progress p) {
+        return state(p.state)+" · "+p.complete+"/"+run.config.count+l(" готово · ошибок ")+p.failed+
+                l("\nНачато ")+p.started+l(" · без завершённого исхода ")+(p.started-p.next)+l(" · не начато ")+(run.config.count-p.started)+
+                l(" · попыток ")+p.attempts+l(" · оценено раскладов ")+p.evaluated+
+                l("\nВремя ")+p.elapsed+l(" мс · ЦП ")+p.cpu+l(" мс")+
+                (p.lostBudget==0?"":l(" · резерв прерванных попыток ")+p.lostBudget+l(" мс"));
     }
 
-    private static String state(String state) {
+    private String state(String state) {
         switch(state) {
-            case "complete":return "Завершено";
-            case "running":return "Выполняется";
-            case "ready":return "Готово к запуску";
-            case "paused":return "Пауза";
-            case "stopped":return "Остановлено";
-            case "interrupted":return "Процесс был прерван";
-            case "resource-stop":return "Пауза из-за нагрузки";
-            case "budget-exhausted":return "Лимит исчерпан";
-            case "deadline":return "Превышено время раздачи";
-            case "engine-error":return "Ошибка расчёта";
+            case "complete":return l("Завершено");
+            case "running":return l("Выполняется");
+            case "ready":return l("Готово к запуску");
+            case "paused":return l("Пауза");
+            case "stopped":return l("Остановлено");
+            case "interrupted":return l("Процесс был прерван");
+            case "resource-stop":return l("Пауза из-за нагрузки");
+            case "budget-exhausted":return l("Лимит исчерпан");
+            case "deadline":return l("Превышено время раздачи");
+            case "engine-error":return l("Ошибка расчёта");
             default:return state;
         }
     }
 
     private void runs() {
         task(archive::runs,ids->{
-            if(ids.isEmpty()){message("Архив запусков пуст");return;}
-            new AlertDialog.Builder(this).setTitle("Архив автоматических экспериментов")
-                    .setItems(ids.toArray(new String[0]),(d,n)->openRun(ids.get(n))).setNegativeButton("Закрыть",null).show();
+            if(ids.isEmpty()){message(l("Архив запусков пуст"));return;}
+            new AlertDialog.Builder(this).setTitle(l("Архив автоматических экспериментов"))
+                    .setItems(ids.toArray(new String[0]),(d,n)->openRun(ids.get(n))).setNegativeButton(l("Закрыть"),null).show();
         });
     }
 
@@ -203,10 +202,10 @@ public final class AutomaticExperimentsActivity extends Activity {
         if(worker!=null&&worker.running&&worker.run.id.equals(id)){
             selectedId=id;selected=null;return;
         }
-        if(AutomaticExperiment.busy()) { message("Откройте архив по завершении фоновой операции.");return; }
+        if(AutomaticExperiment.busy()) { message(l("Откройте архив по завершении фоновой операции."));return; }
         task(()->{
             synchronized(PairedExperiment.class) {
-                if(AutomaticExperiment.busy())throw new IOException("Исследовательский расчёт уже выполняется");
+                if(AutomaticExperiment.busy())throw new IOException(l("Исследовательский расчёт уже выполняется"));
                 return archive.recover(id);
             }
         },run->{
@@ -219,22 +218,22 @@ public final class AutomaticExperimentsActivity extends Activity {
     private void showRun(AutomaticExperimentArchive.Run run) {
         details.removeAllViews();
         LinearLayout box=panel(details);
-        heading(box,"Результаты эксперимента");
+        heading(box,l("Результаты эксперимента"));
         label(box,summary(run,run.progress));
-        label(box,run.config.policy+" · "+CONTRACTS[run.config.misere?5:run.config.trump]+
-                " · карт "+run.config.cards+" · предел выборки "+run.config.budget+
-                "\nЗёрна "+run.config.dealSeed+" / "+run.config.analysisSeed+"\n"+run.id);
+        label(box,run.config.policy+" · "+l(CONTRACTS[run.config.misere?5:run.config.trump])+
+                l(" · карт ")+run.config.cards+l(" · предел выборки ")+run.config.budget+
+                l("\nЗёрна ")+run.config.dealSeed+" / "+run.config.analysisSeed+"\n"+run.id);
         if(!run.compatible) {
             label(box,t("Движок не опознан или несовместим. Сохранённые раздачи доступны для просмотра.",
                     "The engine is unidentified or incompatible. Saved deals remain available for review."));
             button(box,t("Параметры для нового запуска","Use settings for a new run"),()->apply(run.config),false);
         }
-        if(run.canResume()) button(box,"Продолжить сохранённый запуск",()->task(()->AutomaticExperiment.open(this,null,run.id),w->{
+        if(run.canResume()) button(box,l("Продолжить сохранённый запуск"),()->task(()->AutomaticExperiment.open(this,null,run.id),w->{
             selected=null;details.removeAllViews();renderProgress();
         }),true);
-        button(box,"Все раздачи и ошибки",()->page(run,0),false);
-        button(box,"Каталог и отбор раздач",()->catalogue(run),true);
-        button(box,"Диагностика ресурсов",()->message(run.progress.device.isEmpty()?"Измерения ещё отсутствуют":run.progress.device),false);
+        button(box,l("Все раздачи и ошибки"),()->page(run,0),false);
+        button(box,l("Каталог и отбор раздач"),()->catalogue(run),true);
+        button(box,l("Диагностика ресурсов"),()->message(run.progress.device.isEmpty()?l("Измерения ещё отсутствуют"):run.progress.device),false);
         button(box,t("Частичные попытки","Partial attempts"),()->partialPage(run,0),false);
         String reportName="batch-"+run.id.substring(0,8);
         button(box,t("Копировать JSON отчёта","Copy report JSON"),()->task(()->ExperimentReports.automatic(run).toString(),this::copy),false);
@@ -300,15 +299,15 @@ public final class AutomaticExperimentsActivity extends Activity {
             List<String> rows=new ArrayList<>();
             for(int n=offset;n<end;n++) {
                 AutomaticExperimentArchive.Deal deal=archive.deal(run,n);
-                rows.add("Раздача № "+(n+1)+" · "+(deal.complete?deal.taken+" взяток разыгрывающего":state(deal.status)));
+                rows.add("Раздача № "+(n+1)+" · "+(deal.complete?deal.taken+l(" взяток разыгрывающего"):state(deal.status)));
             }
             return rows;
         },rows->{
-            AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Раздачи "+(end==0?0:offset+1)+"–"+end+" из "+run.progress.next)
+            AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(l("Раздачи ")+(end==0?0:offset+1)+"–"+end+l(" из ")+run.progress.next)
                     .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,-1,null,-1))
-                    .setNegativeButton("Закрыть",null);
-            if(end<run.progress.next)dialog.setPositiveButton("Следующие", (d,n)->page(run,end));
-            if(offset>0)dialog.setNeutralButton("Предыдущие",(d,n)->page(run,Math.max(0,offset-PAGE)));
+                    .setNegativeButton(l("Закрыть"),null);
+            if(end<run.progress.next)dialog.setPositiveButton(l("Следующие"), (d,n)->page(run,end));
+            if(offset>0)dialog.setNeutralButton(l("Предыдущие"),(d,n)->page(run,Math.max(0,offset-PAGE)));
             dialog.show();
         });
     }
@@ -324,42 +323,42 @@ public final class AutomaticExperimentsActivity extends Activity {
             selectedDeal=index;selectedStep=step;selectedReason=reason;selectedSubject=subjectSeat;
             boolean overview=step<0;
             int replayStep=overview?0:step;
-            String text=(subjectSeat<0?"":observedSeat(subjectSeat)+"\n")+(reason==null?"":reason+"\n")+"Наблюдение · "+d.taken+" взяток разыгрывающего"+
-                    "\nСохранено ходов "+d.path.length+" · оценено раскладов "+d.evaluated;
+            String text=(subjectSeat<0?"":observedSeat(subjectSeat)+"\n")+(reason==null?"":reason+"\n")+l("Наблюдение · ")+d.taken+l(" взяток разыгрывающего")+
+                    l("\nСохранено ходов ")+d.path.length+l(" · оценено раскладов ")+d.evaluated;
             try {
                 if(overview) {
-                    text+="\nНачало исходной раздачи · первый ход у игрока "+(d.leader+1);
+                    text+=l("\nНачало исходной раздачи · первый ход у игрока ")+(d.leader+1);
                 } else {
                     AutomaticExperimentArchive.Observation view=d.observation(step);
-                    text+="\nХод "+(step+1)+" · игрок "+(view.actor+1)+"\nСведения игрока · "+view.method+
+                    text+=l("\nХод ")+(step+1)+l(" · игрок ")+(view.actor+1)+l("\nСведения игрока · ")+view.method+
                             " · N="+view.support+" · n="+view.denominator;
-                    if(view.denominator>0)text+="\nГолосование · "+CardOrder.label(view.voting)+" / Ожидаемые взятки · "+CardOrder.label(view.expected)
-                            +"\nСыграно "+CardOrder.label(view.selected)+" · "+view.policy+estimateRows(view);
+                    if(view.denominator>0)text+=l("\nГолосование · ")+CardOrder.label(view.voting)+l(" / Ожидаемые взятки · ")+CardOrder.label(view.expected)
+                            +l("\nСыграно ")+CardOrder.label(view.selected)+" · "+view.policy+estimateRows(view);
                 }
                 List<String> tags=new ArrayList<>();
-                for(DealTriage.Finding hit:DealTriage.classify(d,settings))tags.add(hit.category.label);
-                if(!tags.isEmpty())text+="\nКатегории · "+String.join(" · ",tags);
+                for(DealTriage.Finding hit:DealTriage.classify(d,settings))tags.add(l(hit.category.label));
+                if(!tags.isEmpty())text+=l("\nКатегории · ")+String.join(" · ",tags);
             } catch(JSONException error){notice(error);return;}
             ScrollView body=new ScrollView(this);
             LinearLayout actions=column();actions.setBackgroundColor(TableActivity.NAVY);
             actions.setPadding(dp(12),0,dp(12),dp(10));body.addView(actions);
             label(actions,text);
             AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(body)
-                    .setNegativeButton("Закрыть",null).create();
+                    .setNegativeButton(l("Закрыть"),null).create();
             if(overview)button(actions,t("Решения по ходам","Decisions by move"),()->{
                 dialog.dismiss();
                 decisions(run,d);
             },true);
             String replay=overview?t("Начало раздачи в учебном столе","Start of deal in training table"):t("Учебный стол","Training table");
-            button(actions,replay+" · закрытый расчёт",()->{
+            button(actions,replay+l(" · закрытый расчёт"),()->{
                 dialog.dismiss();task(()->d.training(replayStep,false),this::openTable);
             },true);
-            button(actions,replay+" · открытый расчёт и варианты",()->{
+            button(actions,replay+l(" · открытый расчёт и варианты"),()->{
                 dialog.dismiss();task(()->d.training(replayStep,true),this::openTable);
             },false);
-            button(actions,"Экспорт учебной позиции",()->task(()->d.training(replayStep,true).export(),
+            button(actions,l("Экспорт учебной позиции"),()->task(()->d.training(replayStep,true).export(),
                     bytes->pickExport(bytes,"automatic-"+(index+1)+".json")),false);
-            button(actions,"Экспорт исходной записи JSON",()->task(()->new JSONObject().put("schema","org.preferanslab.automatic-export/1")
+            button(actions,l("Экспорт исходной записи JSON"),()->task(()->new JSONObject().put("schema","org.preferanslab.automatic-export/1")
                     .put("identity",run.identity).put("record",d.document)
                     .toString().getBytes(StandardCharsets.UTF_8),bytes->pickExport(bytes,"automatic-raw-"+(index+1)+".json")),false);
             dialog.setOnDismissListener(closed->{selectedDeal=-1;selectedStep=-1;selectedReason=null;selectedSubject=-1;});
@@ -380,15 +379,15 @@ public final class AutomaticExperimentsActivity extends Activity {
         } catch(JSONException invalid){notice(invalid);}
     }
 
-    private static String estimateRows(AutomaticExperimentArchive.Observation step) {
-        StringBuilder text=new StringBuilder("\nИсторическая оценка · средние взятки разыгрывающего, голоса");
+    private String estimateRows(AutomaticExperimentArchive.Observation step) {
+        StringBuilder text=new StringBuilder(l("\nИсторическая оценка · средние взятки разыгрывающего, голоса"));
         for(AutomaticExperimentArchive.Move m:step.moves)
             text.append("\n").append(CardOrder.label(m.card)).append(" · ").append(m.sum).append('/').append(step.denominator)
                     .append(" · ").append(m.votes).append('/').append(step.denominator);
         return text.toString();
     }
 
-    private static String observedSeat(int seat) {return "Наблюдение по раздаче · игрок "+(seat+1);}
+    private String observedSeat(int seat) {return l("Наблюдение по раздаче · игрок ")+(seat+1);}
 
     private void openTable(TrainingScenario scenario) {
         try{TrainingSetupActivity.open(this,scenario);}
@@ -398,39 +397,39 @@ public final class AutomaticExperimentsActivity extends Activity {
     private void catalogue(AutomaticExperimentArchive.Run run) {
         task(()->DealTriage.scan(archive,run,settings,null),catalogue->{
             LinearLayout box=panel(details);
-            heading(box,"Отбор раздач");
-            label(box,"Осмотрено "+catalogue.scanned+"/"+run.progress.next+
-                    ". Сортировка внутри каждой категории. Модель двойного открытого расчёта использует равновероятные допустимые расклады. Частота выборки не является прогнозом результата.");
-            button(box,"Пороги, категории и пределы",()->triageSettings(run),false);
-            if(run.compatible)button(box,"Углубить анализ отмеченных позиций",()->deepen(run,catalogue),true);
-            button(box,"Сохранённые углублённые расчёты",()->task(()->archive.comparisons(run),names->{
-                if(names.isEmpty()){message("Углублённый расчёт ещё не запускался.");return;}
+            heading(box,l("Отбор раздач"));
+            label(box,l("Осмотрено ")+catalogue.scanned+"/"+run.progress.next+
+                    l(". Сортировка внутри каждой категории. Модель двойного открытого расчёта использует равновероятные допустимые расклады. Частота выборки не является прогнозом результата."));
+            button(box,l("Пороги, категории и пределы"),()->triageSettings(run),false);
+            if(run.compatible)button(box,l("Углубить анализ отмеченных позиций"),()->deepen(run,catalogue),true);
+            button(box,l("Сохранённые углублённые расчёты"),()->task(()->archive.comparisons(run),names->{
+                if(names.isEmpty()){message(l("Углублённый расчёт ещё не запускался."));return;}
                 String[] labels=new String[names.size()];
                 java.text.DateFormat format=java.text.DateFormat.getDateTimeInstance();
                 for(int i=0;i<names.size();i++)labels[i]=format.format(new java.util.Date(Long.parseLong(names.get(i).substring(7,20))));
-                new AlertDialog.Builder(this).setTitle("Углублённые расчёты").setItems(labels,(d,i)->
-                        task(()->archive.comparison(run,names.get(i)),report->showDeep(run,report))).setNegativeButton("Закрыть",null).show();
+                new AlertDialog.Builder(this).setTitle(l("Углублённые расчёты")).setItems(labels,(d,i)->
+                        task(()->archive.comparison(run,names.get(i)),report->showDeep(run,report))).setNegativeButton(l("Закрыть"),null).show();
             }),false);
             for(DealTriage.Category category:DealTriage.Category.values()) {
-                if(category==DealTriage.Category.BIDDING){label(box,category.label+" · недоступно: старт после сноса");continue;}
-                if(category==DealTriage.Category.UNSTABLE){label(box,category.label+" · см. углублённый расчёт");continue;}
+                if(category==DealTriage.Category.BIDDING){label(box,l(category.label)+l(" · недоступно: старт после сноса"));continue;}
+                if(category==DealTriage.Category.UNSTABLE){label(box,l(category.label)+l(" · см. углублённый расчёт"));continue;}
                 if(settings.categories.contains(category))
-                    button(box,category.label+" · "+catalogue.count(category),()->findings(run,category,catalogue),false);
+                    button(box,l(category.label)+" · "+catalogue.count(category),()->findings(run,category,catalogue),false);
             }
-            button(box,"Все раздачи",()->page(run,0),false);
+            button(box,l("Все раздачи"),()->page(run,0),false);
         });
     }
 
     private void findings(AutomaticExperimentArchive.Run run,DealTriage.Category category,DealTriage.Catalogue catalogue) {
         List<DealTriage.Finding> rows=catalogue.rows.get(category);
-        if(rows.isEmpty()) {message("В категории нет раздач.");return;}
-        new AlertDialog.Builder(this).setTitle(category.label+" · "+rows.size()+" показано")
-                .setItems(new String[]{"По показателю категории","По номеру раздачи",t("Экспорт первой страницы","Export first page")},(d,i)->{
+        if(rows.isEmpty()) {message(l("В категории нет раздач."));return;}
+        new AlertDialog.Builder(this).setTitle(l(category.label)+" · "+rows.size()+l(" показано"))
+                .setItems(new String[]{l("По показателю категории"),l("По номеру раздачи"),t("Экспорт первой страницы","Export first page")},(d,i)->{
                     if(i==2){exportCategory(run,category,catalogue);return;}
                     List<DealTriage.Finding> sorted=new ArrayList<>(rows);
                     if(i==1)sorted.sort(Comparator.comparingInt(f->f.deal));
                     findingPage(run,category,sorted,0);
-                }).setNegativeButton("Закрыть",null).show();
+                }).setNegativeButton(l("Закрыть"),null).show();
     }
 
     private void exportCategory(AutomaticExperimentArchive.Run run,DealTriage.Category category,DealTriage.Catalogue catalogue) {
@@ -450,17 +449,17 @@ public final class AutomaticExperimentsActivity extends Activity {
         String[] labels=new String[end-offset];
         for(int i=offset;i<end;i++) {
             DealTriage.Finding f=rows.get(i);
-            String context=f.step>=0?" · ход "+(f.step+1)+" · игрок "+(f.actor+1):
+            String context=f.step>=0?l(" · ход ")+(f.step+1)+l(" · игрок ")+(f.actor+1):
                     f.subjectSeat>=0?" · "+observedSeat(f.subjectSeat):"";
             labels[i-offset]="№ "+(f.deal+1)+context+"\n"+f.reason+(f.worlds>0?"\nn="+f.worlds+" / N="+f.support:"");
         }
-        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(category.label+" · "+(offset+1)+"–"+end+" / "+rows.size())
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(l(category.label)+" · "+(offset+1)+"–"+end+" / "+rows.size())
                 .setItems(labels,(d,n)->{
                     DealTriage.Finding f=rows.get(offset+n);
                     deal(run,f.deal,f.step,f.reason,f.subjectSeat);
-                }).setNegativeButton("Закрыть",null);
-        if(end<rows.size())dialog.setPositiveButton("Следующие",(d,n)->findingPage(run,category,rows,end));
-        if(offset>0)dialog.setNeutralButton("Предыдущие",(d,n)->findingPage(run,category,rows,Math.max(0,offset-PAGE)));
+                }).setNegativeButton(l("Закрыть"),null);
+        if(end<rows.size())dialog.setPositiveButton(l("Следующие"),(d,n)->findingPage(run,category,rows,end));
+        if(offset>0)dialog.setNeutralButton(l("Предыдущие"),(d,n)->findingPage(run,category,rows,Math.max(0,offset-PAGE)));
         dialog.show();
     }
 
@@ -469,21 +468,21 @@ public final class AutomaticExperimentsActivity extends Activity {
         LinearLayout form=column();form.setPadding(dp(16),0,dp(16),0);scroller.addView(form);
         form.setBackgroundColor(TableActivity.NAVY);
         int[] limits={10,30,50,100,10000},depths={128,512,1024};
-        Spinner maximum=choose(form,"Лимит в категории",new String[]{"10","30","50","100","Все"},option(limits,settings.limit));
-        Spinner depth=choose(form,"Раскладов на ход при углублении",new String[]{"128","512","1024"},option(depths,settings.deep));
-        EditText tail=decimal(form,"Граница двух хвостов модели",settings.surprise);
-        EditText regret=decimal(form,"Сожаление от (взятки)",settings.regret);
-        EditText close=decimal(form,"Близкий выбор до (взятки)",settings.close);
-        EditText suit=number(form,"Необычная длина масти от",Integer.toString(settings.suitLength),false);
+        Spinner maximum=choose(form,l("Лимит в категории"),new String[]{"10","30","50","100",l("Все")},option(limits,settings.limit));
+        Spinner depth=choose(form,l("Раскладов на ход при углублении"),new String[]{"128","512","1024"},option(depths,settings.deep));
+        EditText tail=decimal(form,l("Граница двух хвостов модели"),settings.surprise);
+        EditText regret=decimal(form,l("Сожаление от (взятки)"),settings.regret);
+        EditText close=decimal(form,l("Близкий выбор до (взятки)"),settings.close);
+        EditText suit=number(form,l("Необычная длина масти от"),Integer.toString(settings.suitLength),false);
         List<android.widget.CheckBox> choices=new ArrayList<>();
         for(DealTriage.Category c:DealTriage.Category.values()){
             android.widget.CheckBox item=new android.widget.CheckBox(this);
-            item.setText(c.label);item.setTextColor(TableActivity.IVORY);item.setChecked(settings.categories.contains(c));
+            item.setText(l(c.label));item.setTextColor(TableActivity.IVORY);item.setChecked(settings.categories.contains(c));
             item.setEnabled(c!=DealTriage.Category.ERROR&&c!=DealTriage.Category.BIDDING);
             form.addView(item);choices.add(item);
         }
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Отбор раздач").setView(scroller)
-                .setPositiveButton("Применить",null).setNegativeButton("Отмена",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(l("Отбор раздач")).setView(scroller)
+                .setPositiveButton(l("Применить"),null).setNegativeButton(l("Отмена"),null).show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             try {
                 EnumSet<DealTriage.Category> enabled=EnumSet.noneOf(DealTriage.Category.class);
@@ -499,9 +498,9 @@ public final class AutomaticExperimentsActivity extends Activity {
         });
     }
 
-    private static int option(int[] values,int chosen) {
+    private int option(int[] values,int chosen) {
         for(int i=0;i<values.length;i++)if(values[i]==chosen)return i;
-        throw new IllegalArgumentException("Недоступный предел");
+        throw new IllegalArgumentException(l("Недоступный предел"));
     }
 
     private void deepen(AutomaticExperimentArchive.Run run,DealTriage.Catalogue catalogue) {
@@ -515,7 +514,7 @@ public final class AutomaticExperimentsActivity extends Activity {
     }
 
     private void showDeep(AutomaticExperimentArchive.Run run,JSONObject report) {
-        if(report==null){message("Углублённый расчёт ещё не запускался.");return;}
+        if(report==null){message(l("Углублённый расчёт ещё не запускался."));return;}
         JSONArray rows=report.optJSONArray("rows");
         String[] actions=new String[rows.length()];
         int changed=0,errors=0;
@@ -524,19 +523,19 @@ public final class AutomaticExperimentsActivity extends Activity {
             boolean unstable=row.optBoolean("unstable");
             if(unstable)changed++;
             if(row.optString("status").equals("error"))errors++;
-            actions[i]="№ "+(row.optInt("deal")+1)+" · ход "+(row.optInt("step")+1)+" · игрок "+(row.optInt("actor")+1)+
-                    " · "+(unstable?"выбор изменился":row.optString("status"))+
-                    "\nИсходное n="+row.optInt("originalWorlds")+" · углублённое n="+row.optString("actualWorlds","нет");
+            actions[i]="№ "+(row.optInt("deal")+1)+l(" · ход ")+(row.optInt("step")+1)+l(" · игрок ")+(row.optInt("actor")+1)+
+                    " · "+(unstable?l("выбор изменился"):row.optString("status"))+
+                    l("\nИсходное n=")+row.optInt("originalWorlds")+l(" · углублённое n=")+row.optString("actualWorlds",l("нет"));
             if(row.has("selected"))actions[i]+=" · "+CardOrder.label(row.optInt("originalCard"))+" → "+CardOrder.label(row.optInt("selected"));
             if(row.has("diagnostic"))actions[i]+=" · "+row.optString("diagnostic");
         }
         LinearLayout box=panel(details);
-        heading(box,"Углублённый анализ");
-        label(box,state(report.optString("status"))+" · выбор изменился "+changed+" · ошибок "+errors+
-                "\nПроверено опубликованных записей "+report.optInt("sourceNext")+
-                " · позиций "+report.optInt("attempted")+" · повторов шаблона "+report.optInt("duplicatePatterns")+
-                " · подтверждено "+report.optInt("completedAllocations")+" из зарезервированных "+report.optInt("allocationsReserved")+
-                "\nТе же сведения и зерно. Выборки разной глубины могут пересекаться. Изменение выбора — наблюдение при смене глубины.");
+        heading(box,l("Углублённый анализ"));
+        label(box,state(report.optString("status"))+l(" · выбор изменился ")+changed+l(" · ошибок ")+errors+
+                l("\nПроверено опубликованных записей ")+report.optInt("sourceNext")+
+                l(" · позиций ")+report.optInt("attempted")+l(" · повторов шаблона ")+report.optInt("duplicatePatterns")+
+                l(" · подтверждено ")+report.optInt("completedAllocations")+l(" из зарезервированных ")+report.optInt("allocationsReserved")+
+                l("\nТе же сведения и зерно. Выборки разной глубины могут пересекаться. Изменение выбора — наблюдение при смене глубины."));
         for(int i=0;i<actions.length;i++){
             JSONObject row=rows.optJSONObject(i);
             String reason=actions[i];
@@ -552,8 +551,8 @@ public final class AutomaticExperimentsActivity extends Activity {
         if(bytes.length>PortableDeal.MAX_BYTES){message(t("Файл слишком велик","Report exceeds the export limit"));return;}
         EditText name=new EditText(this);
         name.setSingleLine(true);name.setText(suggested);name.setContentDescription("Имя файла");
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Имя JSON файла").setView(name)
-                .setPositiveButton("Папка",null).setNegativeButton("Отмена",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(l("Имя JSON файла")).setView(name)
+                .setPositiveButton(l("Папка"),null).setNegativeButton(l("Отмена"),null).show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             try {
                 exportName=PortableStorage.filename(value(name),format);
@@ -573,7 +572,7 @@ public final class AutomaticExperimentsActivity extends Activity {
         exportBytes=null;exportName=null;
         if(result!=RESULT_OK||data==null||data.getData()==null||bytes==null)return;
         Uri dir=data.getData();
-        task(()->new PortableStorage(this).publish(dir,filename,bytes,format),saved->message("Сохранено "+filename+"\n"+saved));
+        task(()->new PortableStorage(this).publish(dir,filename,bytes,format),saved->message(l("Сохранено ")+filename+"\n"+saved));
     }
 
     private <T> void task(Callable<T> read,Consumer<T> display) {
@@ -589,8 +588,8 @@ public final class AutomaticExperimentsActivity extends Activity {
         });
     }
 
-    private void notice(Throwable failure){message(failure.getMessage()==null?"Операция завершилась ошибкой":failure.getMessage());}
-    private void message(String text){new AlertDialog.Builder(this).setMessage(text).setPositiveButton("Закрыть",null).show();}
+    private void notice(Throwable failure){message(failure.getMessage()==null?l("Операция завершилась ошибкой"):failure.getMessage());}
+    private void message(String text){new AlertDialog.Builder(this).setMessage(text).setPositiveButton(l("Закрыть"),null).show();}
     @Override protected void onStart(){super.onStart();ui.post(tick);}
     @Override protected void onStop(){ui.removeCallbacks(tick);super.onStop();}
     @Override protected void onDestroy(){io.shutdown();super.onDestroy();}
@@ -607,32 +606,18 @@ public final class AutomaticExperimentsActivity extends Activity {
     }
 
     private String t(String ru,String en){return LabUi.text(this,ru,en);}
+    private String l(String ru){return LabTranslations.label(this,ru);}
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private static String value(EditText input){return input.getText().toString().trim();}
-    private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
-    private LinearLayout panel(LinearLayout owner){
-        LinearLayout box=column();box.setPadding(dp(14),dp(10),dp(14),dp(12));
-        GradientDrawable bg=new GradientDrawable();bg.setColor(TableActivity.PANEL);bg.setCornerRadius(dp(12));box.setBackground(bg);
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin=dp(12);owner.addView(box,lp);return box;
-    }
-    private TextView label(LinearLayout owner,String text){
-        TextView view=new TextView(this);view.setText(text);view.setTextColor(TableActivity.IVORY);view.setTextSize(15);
-        view.setPadding(0,dp(5),0,dp(5));owner.addView(view);return view;
-    }
-    private void heading(LinearLayout owner,String text){
-        TextView view=label(owner,text);view.setTypeface(Typeface.SERIF,Typeface.BOLD);view.setTextColor(TableActivity.GOLD);view.setTextSize(22);
-    }
-    private Button button(LinearLayout owner,String title,Runnable run,boolean primary){
-        Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setSingleLine(false);
-        b.setMinHeight(dp(48));b.setTextColor(TableActivity.IVORY);
-        b.setBackgroundTintList(ColorStateList.valueOf(primary?0xff24634d:0xff30445d));
-        owner.addView(b,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        b.setOnClickListener(v->run.run());return b;
-    }
+    private LinearLayout column(){return LabUi.column(this);}
+    private LinearLayout panel(LinearLayout owner){return LabUi.panel(owner);}
+    private TextView label(LinearLayout owner,String text){return LabUi.label(owner,text,15,TableActivity.IVORY);}
+    private void heading(LinearLayout owner,String text){LabUi.heading(owner,text);}
+    private Button button(LinearLayout owner,String title,Runnable run,boolean primary){return LabUi.button(owner,title,run,primary);}
+
     private EditText number(LinearLayout owner,String title,String initial,boolean signed){
         TextView caption=label(owner,title);
-        EditText field=new EditText(this);field.setId(android.view.View.generateViewId());caption.setLabelFor(field.getId());
+        EditText field=new EditText(this);LabUi.associate(caption,field);
         field.setContentDescription(title);field.setTextColor(TableActivity.IVORY);field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_NUMBER|(signed?InputType.TYPE_NUMBER_FLAG_SIGNED:0));
         field.setText(initial);owner.addView(field);return field;
@@ -643,12 +628,12 @@ public final class AutomaticExperimentsActivity extends Activity {
     }
     private Spinner choose(LinearLayout owner,String title,String[] names,int selected){
         TextView caption=label(owner,title);
-        Spinner field=new Spinner(this);field.setId(android.view.View.generateViewId());caption.setLabelFor(field.getId());
+        Spinner field=new Spinner(this);LabUi.associate(caption,field);
         field.setContentDescription(title);
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item, Arrays.asList(names)){
             @Override public android.view.View getView(int index,android.view.View previous, ViewGroup parent){
                 TextView text=(TextView)super.getView(index,previous,parent);
-                text.setTextColor(TableActivity.GOLD);text.setSingleLine(false);
+                LabUi.choiceText(text,true);
                 return text;
             }
         };

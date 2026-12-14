@@ -3,7 +3,6 @@ import android.app.*;
 import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.*;
@@ -11,15 +10,9 @@ public final class HomeActivity extends Activity {
     static final String PREVIEW_NOTE=BuildConfig.VERSION_NAME+" · Сочи, Ростов, Ленинград. Отдельные записи и статистика; окончательный расчёт пули в разработке.";
     private AlertDialog settingsDialog;
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    String tr(String k,String d){return getSharedPreferences("words",0).getString(k,d);}
+    String tr(String k,String d){return LabTranslations.word(this,k,d);}
     void add(LinearLayout l,String text,Runnable action){
-        Button b=new Button(this);b.setAllCaps(false);b.setText(text);b.setTextColor(0xfffaf4e5);b.setTextSize(17);
-        GradientDrawable bg=new GradientDrawable();bg.setColor(0xff21334b);bg.setStroke(dp(1),0xff8e7650);bg.setCornerRadius(dp(12));b.setBackground(bg);
-        // Text determines the height; 55dp is a minimum, not a clipping boundary.
-        b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setEllipsize(null);
-        b.setMinHeight(dp(55));b.setMinimumHeight(dp(55));b.setPadding(dp(16),dp(10),dp(16),dp(10));
-        b.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(8),0,0);l.addView(b,p);b.setOnClickListener(v->action.run());
+        LabUi.button(l,text,action,false).setMinHeight(dp(55));
     }
     void practiceMenu(){
         new AlertDialog.Builder(this).setTitle(tr("practice_table","Учебный стол"))
@@ -55,7 +48,7 @@ public final class HomeActivity extends Activity {
         super.onDestroy();
     }
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(0xff111e30);
+        super.onCreate(b);ScrollView sc=LabUi.scroll(this);
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(24),dp(32),dp(24),dp(24));l.setGravity(Gravity.CENTER_HORIZONTAL);sc.addView(l);setContentView(sc);
         ImageButton logo=new ImageButton(this);
         logo.setImageResource(R.mipmap.ic_launcher);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -72,6 +65,7 @@ public final class HomeActivity extends Activity {
         add(l,tr("laboratory","Лаборатория"),this::laboratory);
         add(l,tr("settings","Настройки"),this::settings);
         add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
-        TextView note=new TextView(this);note.setText(tr("preview_note",PREVIEW_NOTE));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
+        TextView note=new TextView(this);note.setText(tr("preview_note",LabUi.text(this,PREVIEW_NOTE,
+                BuildConfig.VERSION_NAME+" · Sochi, Rostov and Leningrad. Separate ledgers and statistics. Final pool settlement is in development.")));note.setTextColor(0xffaebccc);note.setPadding(0,dp(15),0,0);l.addView(note);
     }
 }

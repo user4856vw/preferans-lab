@@ -185,7 +185,7 @@ public final class TableActivity extends Activity {
     }
     JSONObject model;LinearLayout hand,actions,info,side;TextView status,heading,detail,trainingHelp,hintTrainingHelp;Board board;Button unpinAnalysis,backButton,nextButton;
     String[] suits={"♠","♥","♦","♣"};String[] ranks={"Т","К","Д","В","10","9","8","7"};
-    String tr(String key,String fallback){return getSharedPreferences("words",0).getString(key,fallback);}
+    String tr(String key,String fallback){return LabTranslations.word(this,key,fallback);}
     int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
     GradientDrawable bg(int color,int border,float radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(border!=0)d.setStroke(dp(1),border);return d;}
     TextView label(String t,int size,int color){TextView v=new TextView(this);v.setText(t);v.setTextSize(size);v.setTextColor(color);return v;}

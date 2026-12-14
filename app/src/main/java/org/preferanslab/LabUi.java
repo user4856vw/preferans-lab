@@ -110,6 +110,16 @@ final class LabUi {
         return button;
     }
 
+    static void choiceText(TextView view,boolean selected) {
+        view.setSingleLine(false);
+        view.setMaxLines(Integer.MAX_VALUE);
+        view.setEllipsize(null);
+        view.setMinimumHeight(dp(view.getContext(),48));
+        if(selected)view.setTextColor(TableActivity.GOLD);
+        android.view.ViewGroup.LayoutParams params=view.getLayoutParams();
+        if(params!=null)params.height=android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+    }
+
     static void associate(TextView caption,View field) {
         field.setId(View.generateViewId());
         caption.setLabelFor(field.getId());

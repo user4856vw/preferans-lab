@@ -168,7 +168,7 @@ final class TableSettingsDialog {
     }
 
     private String tr(String key, String fallback) {
-        return activity.getSharedPreferences("words", Activity.MODE_PRIVATE).getString(key, fallback);
+        return LabTranslations.word(activity,key,fallback);
     }
 
     private TextView label(String text, int size) {
