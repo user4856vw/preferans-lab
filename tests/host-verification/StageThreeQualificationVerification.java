@@ -380,7 +380,7 @@ public class StageThreeQualificationVerification {
     }
 
     private static void index(android.view.View view,java.util.Map<String,android.view.View> labels) {
-        if (view.getContentDescription()!=null) labels.putIfAbsent(view.getContentDescription().toString(),view);
+        if (view.getContentDescription()!=null) labels.put(view.getContentDescription().toString(),view);
         if (view instanceof android.widget.TextView) {
             var label=((android.widget.TextView)view).getText();
             if (label!=null) labels.putIfAbsent(label.toString(),view);
