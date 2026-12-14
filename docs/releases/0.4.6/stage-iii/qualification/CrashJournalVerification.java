@@ -5,8 +5,11 @@ import static org.junit.Assert.*;
 import android.content.ContextWrapper;
 import android.util.AtomicFile;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -22,6 +25,18 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(sdk=35,manifest=Config.NONE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class CrashJournalVerification {
+    private static void publishReady(Path fixture, String mode) throws IOException {
+        Path temporary = Files.createTempFile(fixture, "ready-", ".tmp");
+        try {
+            Files.writeString(temporary, mode);
+            Files.move(temporary, fixture.resolve("ready"), StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException failure) {
+            throw new IOException("Atomic readiness marker publication is unsupported", failure);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
     @Test public void actualCrashBoundaryThenFreshProcessRecovery() throws Exception {
         Path fixture=Path.of(System.getenv("QUALIFICATION_CRASH_FIXTURE"));
         String mode=System.getenv("QUALIFICATION_CRASH_MODE");
@@ -39,7 +54,7 @@ public class CrashJournalVerification {
             archive.create(id,c,new PairedExperiment.Tally());
             archive.append(id,0,records.get(0),0);
             Files.writeString(fixture.resolve("run-id"),id);
-            Files.writeString(fixture.resolve("ready"),mode);
+            publishReady(fixture,mode);
             new CountDownLatch(1).await();
             fail("controller did not terminate the writer");
         }
@@ -52,7 +67,7 @@ public class CrashJournalVerification {
                 stream.write(new byte[]{'{','"','b'});
                 stream.getFD().sync();
                 assertArrayEquals(new byte[]{'{','"','b'},Files.readAllBytes(Path.of(target+".new")));
-                Files.writeString(fixture.resolve("ready"),mode);
+                publishReady(fixture,mode);
                 new CountDownLatch(1).await();
             }
             fail("controller did not terminate the writer");
