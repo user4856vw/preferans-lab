@@ -1,0 +1,58 @@
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime
+E
+HOST_FAILED org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery
+E
+HOST_FAILED org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime
+E
+HOST_FAILED org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected
+E
+HOST_FAILED org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication
+E
+HOST_FAILED org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication
+
+Time: 3.771
+There were 5 failures:
+1) publicationCannotRollBackReservedResourceTime(org.preferanslab.OtkStageFourArchiveProbe)
+java.lang.AssertionError: Publication accepted decreasing cumulative resource counters
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.preferanslab.OtkStageFourArchiveProbe.reject(OtkStageFourArchiveProbe.java:50)
+	at org.preferanslab.OtkStageFourArchiveProbe.publicationCannotRollBackReservedResourceTime(OtkStageFourArchiveProbe.java:122)
+2) logicallyFalseCommittedOutcomeRejectedOnRecovery(org.preferanslab.OtkStageFourArchiveProbe)
+java.lang.AssertionError: Recovery accepted terminal trick count contradicting saved play
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.preferanslab.OtkStageFourArchiveProbe.reject(OtkStageFourArchiveProbe.java:50)
+	at org.preferanslab.OtkStageFourArchiveProbe.logicallyFalseCommittedOutcomeRejectedOnRecovery(OtkStageFourArchiveProbe.java:82)
+3) checkpointCannotRollBackRecordedResourceTime(org.preferanslab.OtkStageFourArchiveProbe)
+java.lang.AssertionError: Recovery accepted a time budget below the committed cumulative resource counters
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.preferanslab.OtkStageFourArchiveProbe.reject(OtkStageFourArchiveProbe.java:50)
+	at org.preferanslab.OtkStageFourArchiveProbe.checkpointCannotRollBackRecordedResourceTime(OtkStageFourArchiveProbe.java:111)
+4) orphanPublishedPartialOutsideCheckpointRejected(org.preferanslab.OtkStageFourArchiveProbe)
+java.lang.AssertionError: Recovery ignored an out-of-range committed attempt
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.preferanslab.OtkStageFourArchiveProbe.reject(OtkStageFourArchiveProbe.java:50)
+	at org.preferanslab.OtkStageFourArchiveProbe.orphanPublishedPartialOutsideCheckpointRejected(OtkStageFourArchiveProbe.java:97)
+5) impossiblePartialTrickCountRejectedBeforePublication(org.preferanslab.OtkStageFourArchiveProbe)
+java.lang.AssertionError: Published one declarer trick before any card was played
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.preferanslab.OtkStageFourArchiveProbe.reject(OtkStageFourArchiveProbe.java:50)
+	at org.preferanslab.OtkStageFourArchiveProbe.impossiblePartialTrickCountRejectedBeforePublication(OtkStageFourArchiveProbe.java:65)
+
+FAILURES!!!
+Tests run: 5,  Failures: 5
+

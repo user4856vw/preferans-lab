@@ -1,0 +1,489 @@
+{
+  "b37151842d7a589c5378947fe220897e80567773": {
+    ".github/workflows/android-ui.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/android-ui.yml",
+          ".github/scripts/android-ui-tests.sh",
+          "app/**",
+          "src/table*",
+          "src/competitive*",
+          "src/*endgame*",
+          "src/engine.cpp",
+          "vendor/solver/**"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/build.yml": {
+      "push": "",
+      "pull_request": "",
+      "workflow_dispatch": {
+        "inputs": {
+          "deals": {
+            "description": "Headless benchmark deals",
+            "default": "10"
+          },
+          "samples": {
+            "description": "Samples per decision",
+            "default": "8"
+          },
+          "cards": {
+            "description": "Cards per player",
+            "default": "3"
+          },
+          "seed": {
+            "description": "Random seed",
+            "default": "2026"
+          },
+          "trump": {
+            "description": "Trump suit (spades, hearts, diamonds, clubs, nt)",
+            "default": "nt",
+            "type": "choice",
+            "options": [
+              "spades",
+              "hearts",
+              "diamonds",
+              "clubs",
+              "nt"
+            ]
+          },
+          "misere": {
+            "description": "Misere (requires nt)",
+            "type": "boolean",
+            "default": "false"
+          }
+        }
+      }
+    },
+    ".github/workflows/etude-corpus.yml": {
+      "push": {
+        "paths": [
+          "tests/literature/corpus.cpp",
+          "tests/literature/preferans-de.psv",
+          "tests/literature/preferans-de-reference.psv",
+          ".github/workflows/etude-corpus.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/etudes.yml": {
+      "push": {
+        "paths": [
+          "tests/literature/etudes.cpp",
+          ".github/workflows/etudes.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/headless-workers.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/headless-workers.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/inference-benchmark.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/inference-benchmark.yml",
+          "tests/inference_study.cpp",
+          "scripts/summarize_inference.py"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/literature.yml": {
+      "push": {
+        "paths": [
+          "tests/literature/**",
+          ".github/workflows/literature.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/misere-long.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-long.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "deals_per_shard": {
+            "description": "Independent deals per shard (positive multiple of 9)",
+            "default": "108"
+          },
+          "seed": {
+            "description": "Base seed; use a different value for independent replication",
+            "default": "2026121500"
+          }
+        }
+      }
+    },
+    ".github/workflows/misere-open.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-open.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/misere-selected.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-selected.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "deals_per_shard": {
+            "description": "Independent deals per shard (positive multiple of nine)",
+            "default": "180"
+          },
+          "seed": {
+            "description": "Base seed, change for independent replication",
+            "default": "2026122900"
+          }
+        }
+      }
+    },
+    ".github/workflows/misere-strong.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-strong.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/misere.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "seed": {
+            "description": "Base seed (same deals across sample budgets)",
+            "default": "2026120100"
+          }
+        }
+      }
+    },
+    ".github/workflows/optimization-pilot.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/optimization-pilot.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/policy-pilot.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/policy-pilot.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/scale.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/scale.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "endgame_deals": {
+            "description": "Independent deals per mode and endgame size",
+            "default": "83334"
+          },
+          "full_deals": {
+            "description": "Independent ten-card deals per mode",
+            "default": "100"
+          },
+          "samples": {
+            "description": "Hypothetical deals per non-forced decision",
+            "default": "8"
+          }
+        }
+      }
+    },
+    ".github/workflows/solver-latency.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/solver-latency.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    }
+  },
+  "528e08d746da931f29846e9b74875524f8729dfa": {
+    ".github/workflows/android-ui.yml": {
+      "push": {
+        "branches-ignore": [
+          "engineering/atomic-release-harness",
+          "engineering/0.4.5-consolidated"
+        ],
+        "paths": [
+          ".github/workflows/android-ui.yml",
+          ".github/scripts/android-ui-tests.sh",
+          ".github/scripts/android-build-preflight.sh",
+          ".github/scripts/verify-apk-certificate.sh",
+          ".github/scripts/VerifySigningKey.java",
+          "settings.gradle",
+          "build.gradle",
+          "gradle.properties",
+          "app/**",
+          "src/**",
+          "CMakeLists.txt",
+          "vendor/**"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "candidate": {
+            "description": "Exact 40-character commit for the dedicated 0.4.5 integration ref",
+            "type": "string"
+          },
+          "retry_run": {
+            "description": "Previous failed or cancelled run ID for an authorized retry of the same candidate",
+            "type": "string"
+          }
+        }
+      }
+    },
+    ".github/workflows/atomic-verification.yml": {
+      "workflow_call": {
+        "inputs": {
+          "candidate": {
+            "required": "true",
+            "type": "string"
+          },
+          "scope": {
+            "required": "true",
+            "type": "string"
+          },
+          "retry_of": {
+            "default": "0",
+            "type": "number"
+          }
+        }
+      }
+    },
+    ".github/workflows/build.yml": {
+      "push": {
+        "branches-ignore": [
+          "engineering/atomic-release-harness",
+          "engineering/0.4.5-consolidated"
+        ],
+        "paths-ignore": [
+          ".github/workflows/kaplun-beauty-*.yml"
+        ]
+      },
+      "pull_request": "",
+      "workflow_dispatch": {
+        "inputs": {
+          "deals": {
+            "description": "Headless benchmark deals",
+            "default": "10"
+          },
+          "samples": {
+            "description": "Samples per decision",
+            "default": "8"
+          },
+          "cards": {
+            "description": "Cards per player",
+            "default": "3"
+          },
+          "seed": {
+            "description": "Random seed",
+            "default": "2026"
+          },
+          "trump": {
+            "description": "Trump suit (spades, hearts, diamonds, clubs, nt)",
+            "default": "nt",
+            "type": "choice",
+            "options": [
+              "spades",
+              "hearts",
+              "diamonds",
+              "clubs",
+              "nt"
+            ]
+          },
+          "misere": {
+            "description": "Misere (requires nt)",
+            "type": "boolean",
+            "default": "false"
+          }
+        }
+      }
+    },
+    ".github/workflows/etude-corpus.yml": {
+      "push": {
+        "paths": [
+          "tests/literature/corpus.cpp",
+          "tests/literature/preferans-de.psv",
+          "tests/literature/preferans-de-reference.psv",
+          ".github/workflows/etude-corpus.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/etudes.yml": {
+      "push": {
+        "paths": [
+          "tests/literature/etudes.cpp",
+          ".github/workflows/etudes.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/headless-workers.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/headless-workers.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/inference-benchmark.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/inference-benchmark.yml",
+          "tests/inference_study.cpp",
+          "scripts/summarize_inference.py"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/literature.yml": {
+      "push": {
+        "paths": [
+          "tests/literature/**",
+          ".github/workflows/literature.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/misere-long.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-long.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "deals_per_shard": {
+            "description": "Independent deals per shard (positive multiple of 9)",
+            "default": "108"
+          },
+          "seed": {
+            "description": "Base seed; use a different value for independent replication",
+            "default": "2026121500"
+          }
+        }
+      }
+    },
+    ".github/workflows/misere-open.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-open.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/misere-selected.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-selected.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "deals_per_shard": {
+            "description": "Independent deals per shard (positive multiple of nine)",
+            "default": "180"
+          },
+          "seed": {
+            "description": "Base seed, change for independent replication",
+            "default": "2026122900"
+          }
+        }
+      }
+    },
+    ".github/workflows/misere-strong.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere-strong.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/misere.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/misere.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "seed": {
+            "description": "Base seed (same deals across sample budgets)",
+            "default": "2026120100"
+          }
+        }
+      }
+    },
+    ".github/workflows/optimization-pilot.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/optimization-pilot.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/policy-pilot.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/policy-pilot.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    },
+    ".github/workflows/scale.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/scale.yml"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "endgame_deals": {
+            "description": "Independent deals per mode and endgame size",
+            "default": "83334"
+          },
+          "full_deals": {
+            "description": "Independent ten-card deals per mode",
+            "default": "100"
+          },
+          "samples": {
+            "description": "Hypothetical deals per non-forced decision",
+            "default": "8"
+          }
+        }
+      }
+    },
+    ".github/workflows/solver-latency.yml": {
+      "push": {
+        "paths": [
+          ".github/workflows/solver-latency.yml"
+        ]
+      },
+      "workflow_dispatch": ""
+    }
+  }
+}
