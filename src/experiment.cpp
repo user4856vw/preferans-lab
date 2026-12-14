@@ -247,17 +247,18 @@ std::uint64_t experiment_analysis_seed(std::uint64_t seed) {
     return seed ^ (seed >> 31);
 }
 
-std::vector<ExperimentTask> experiment_tasks(const ExperimentConfig& config) {
-    if (!config.deals || !config.budget || config.cards < 1 || config.cards > 10 || !valid_game(config.trump, config.misere))
+std::vector<ExperimentTask> experiment_tasks(const ExperimentConfig& config, const std::function<void()>& check) {
+    if (!config.deals || config.deals > 10000 || !config.budget || config.budget > 10000 || config.cards < 1 || config.cards > 10 || !valid_game(config.trump, config.misere))
         throw std::invalid_argument("invalid paired experiment configuration");
     for (auto id : {config.reference, config.candidate, config.opponents}) experiment_policy(id);
     bool legacy = config.sampling == ExperimentSampling::LegacyReplacement;
     sampling_id(config.sampling);
-    std::mt19937_64 deal_rng(config.seed), analysis_rng(experiment_analysis_seed(config.seed));
+    std::mt19937_64 deal_rng(config.seed), analysis_rng(config.analysis_root.value_or(experiment_analysis_seed(config.seed)));
     std::array<int, deck> ids;
     std::iota(ids.begin(), ids.end(), 0);
     std::vector<ExperimentTask> tasks(config.deals);
     for (unsigned deal = 0; deal < config.deals; ++deal) {
+        if (check) check();
         auto& task = tasks[deal];
         if (legacy) std::shuffle(ids.begin(), ids.end(), deal_rng);
         else for (unsigned i = deck - 1; i > 0; --i) std::swap(ids[i], ids[bounded_random(deal_rng, i + 1)]);
@@ -268,7 +269,7 @@ std::vector<ExperimentTask> experiment_tasks(const ExperimentConfig& config) {
         task.position.declarer = deal / seats % seats;
         // Historical interleaving is part of the legacy protocol. Both arms
         // still use the same per-seat substream, independent of execution order.
-        for (auto& key : task.analysis) key = legacy ? deal_rng() : analysis_rng();
+        for (auto& key : task.analysis) key = legacy && !config.analysis_root ? deal_rng() : analysis_rng();
     }
     return tasks;
 }

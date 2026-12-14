@@ -37,19 +37,22 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_PairedExperiment_regi
     return env->NewStringUTF(json.str().c_str());
 }
 
-extern "C" JNIEXPORT jint JNICALL Java_org_preferanslab_PairedExperiment_execute(JNIEnv* env, jclass,
+namespace {
+jint execute_experiment(JNIEnv* env,
     jint deals, jint budget, jint cards, jlong seed, jint trump, jboolean misere, jstring mode,
-    jstring reference, jstring candidate, jstring opponents, jobject cancel, jlong limit_ms, jobject sink) {
+    jstring reference, jstring candidate, jstring opponents, jobject cancel, jlong limit_ms, jobject sink,
+    std::optional<std::uint64_t> analysis_root, bool track_started) {
     try {
         if (deals < 1 || deals > 10000 || budget < 1 || budget > 10000 || cards < 1 || cards > 10 ||
             !sink || !cancel || limit_ms <= 0 || limit_ms > 30 * 60 * 1000)
             throw std::invalid_argument("invalid experiment workload or deadline");
         auto a = experiment_string(env, reference), b = experiment_string(env, candidate), against = experiment_string(env, opponents);
         pref::ExperimentConfig config{unsigned(deals), unsigned(budget), unsigned(cards), std::uint64_t(seed), trump,
-            bool(misere), pref::experiment_sampling(experiment_string(env, mode)), a, b, against};
+            bool(misere), pref::experiment_sampling(experiment_string(env, mode)), a, b, against, analysis_root};
         auto accept = env->GetMethodID(env->GetObjectClass(sink), "accept", "(Ljava/lang/String;)V");
         auto stopped = env->GetMethodID(env->GetObjectClass(cancel), "get", "()Z");
-        if (!accept || !stopped) return -1;
+        auto started = track_started ? env->GetMethodID(env->GetObjectClass(sink), "started", "(I)V") : nullptr;
+        if (!accept || !stopped || (track_started && !started)) return -1;
         using Clock = std::chrono::steady_clock;
         const auto deadline = Clock::now() + std::chrono::milliseconds(limit_ms);
         const auto check = [&] {
@@ -57,8 +60,13 @@ extern "C" JNIEXPORT jint JNICALL Java_org_preferanslab_PairedExperiment_execute
             if (Clock::now() >= deadline) throw ExperimentStop::Deadline;
         };
         check();
-        auto tasks = pref::experiment_tasks(config);
+        auto tasks = pref::experiment_tasks(config, check);
         for (unsigned index = 0; index < tasks.size(); ++index) {
+            check();
+            if (started) {
+                env->CallVoidMethod(sink, started, jint(index));
+                if (env->ExceptionCheck()) return -1;
+            }
             auto result = pref::experiment_deal(config, tasks[index], index, check);
             check();
             auto payload = env->NewStringUTF(result.c_str());
@@ -70,6 +78,24 @@ extern "C" JNIEXPORT jint JNICALL Java_org_preferanslab_PairedExperiment_execute
         return 0;
     } catch (ExperimentStop reason) { return static_cast<jint>(reason); }
     catch (const std::exception& error) { experiment_error(env, error); return -1; }
+}
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_org_preferanslab_PairedExperiment_execute(JNIEnv* env, jclass,
+    jint deals, jint budget, jint cards, jlong seed, jint trump, jboolean misere, jstring mode,
+    jstring reference, jstring candidate, jstring opponents, jobject cancel, jlong limit, jobject sink) {
+    return execute_experiment(env,deals,budget,cards,seed,trump,misere,mode,reference,candidate,opponents,
+        cancel,limit,sink,std::nullopt,false);
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_org_preferanslab_PairedExperiment_executeTracked(JNIEnv* env, jclass,
+    jint deals, jint budget, jint cards, jlong seed, jint trump, jboolean misere, jstring mode,
+    jstring reference, jstring candidate, jstring opponents, jobject cancel, jlong limit, jobject sink,
+    jboolean independent, jlong analysis_seed) {
+    std::optional<std::uint64_t> root;
+    if (independent) root=std::uint64_t(analysis_seed);
+    return execute_experiment(env,deals,budget,cards,seed,trump,misere,mode,reference,candidate,opponents,
+        cancel,limit,sink,root,true);
 }
 
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_MainActivity_runBenchmark(JNIEnv* env,jclass,jint deals,jint samples,jint cards,jlong seed,jint trump,jboolean misere){

@@ -147,8 +147,12 @@ final class PairedExperimentArchive {
             PairedExperiment.Tally previous=PairedExperiment.Tally.read(data.getJSONObject("summary"));
             int failed=DealArchive.integer(data,"failed"), censored=DealArchive.integer(data,"censored");
             String state=string(data,"state");
-            require(failed>=0 && failed<=1 && censored>=0 && previous.completed+failed+censored==config.deals,
-                "invalid run outcomes");
+            boolean tracked=data.has("started");
+            int started=tracked?DealArchive.integer(data,"started"):config.deals;
+            int notStarted=tracked?DealArchive.integer(data,"notStarted"):0;
+            require(failed>=0 && failed<=1 && censored>=0 && started>=0 && notStarted>=0
+                && previous.completed+failed+censored==started && (long)started+notStarted==config.deals
+                && (!tracked || DealArchive.integer(data,"requested")==config.deals),"invalid run outcomes");
             String[] names=run(id).list();
             if (names==null) throw new IOException("Не удалось прочитать архив эксперимента");
             java.util.TreeSet<Integer> indices=new java.util.TreeSet<>();
@@ -166,8 +170,9 @@ final class PairedExperimentArchive {
             require(tally.completed>=previous.completed,"missing committed deal");
             boolean interrupted="running".equals(state)||tally.completed>previous.completed;
             if (interrupted) {
+                require(tally.completed<=started,"committed deal was never started");
                 data.put("summary",tally.document()).put("state","interrupted").put("failed",0)
-                    .put("censored",config.deals-tally.completed).put("message","Прервано завершением процесса");
+                    .put("censored",started-tally.completed).put("message","Прервано завершением процесса");
                 checkpoint(id,data);
             } else {
                 require(tally.completed==previous.completed && tally.sum==previous.sum && tally.squares==previous.squares

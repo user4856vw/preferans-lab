@@ -48,7 +48,8 @@ public final class PairedExperimentsActivity extends Activity {
     private PortableStorage storage;
     private LinearLayout results;
     private ScrollView scroll;
-    private EditText deals,budget,cards,seed;
+    private EditText deals,budget,cards,seed,analysisRoot;
+    private android.widget.CheckBox historicalStreams;
     private Spinner reference,candidate,opponents,contract,sampling;
     private TextView workload,progress;
     private Button start,stop;
@@ -89,6 +90,12 @@ public final class PairedExperimentsActivity extends Activity {
         cards=number(inputs,"Карт на руку · 1–10","3",false);
         budget=number(inputs,"Максимальное число моделируемых раскладов на ход","16",false);
         seed=number(inputs,"Зерно раздач","2026",true);
+        analysisRoot=number(inputs,"Зерно анализа · пусто для независимой генерации","",true);
+        historicalStreams=new android.widget.CheckBox(this);
+        historicalStreams.setText("Исторический протокол генерации");
+        historicalStreams.setTextColor(TableActivity.IVORY);
+        historicalStreams.setOnCheckedChangeListener((control,checked)->analysisRoot.setEnabled(!checked));
+        inputs.addView(historicalStreams);
         contract=spinner(inputs,"Контракт",CONTRACTS,4);
         sampling=spinner(inputs,"Выборка раскладов",new String[]{"Равномерная без повторов","Историческая с возвращением"},0);
         workload=label(form,"",15,TableActivity.GOLD);
@@ -132,10 +139,13 @@ public final class PairedExperimentsActivity extends Activity {
     private void startRun() {
         try {
             int mode=contract.getSelectedItemPosition();
+            Long root=null;
+            if (!historicalStreams.isChecked())
+                root=value(analysisRoot).isEmpty()?new java.security.SecureRandom().nextLong():Long.parseLong(value(analysisRoot));
             PairedExperiment.Config config=new PairedExperiment.Config(Integer.parseInt(value(deals)),Integer.parseInt(value(budget)),
                 Integer.parseInt(value(cards)),Long.parseLong(value(seed)),Math.min(4,mode),mode==5,
                 sampling.getSelectedItemPosition()==0?PairedExperiment.UNIFORM:PairedExperiment.LEGACY,
-                policyId(reference),policyId(candidate),policyId(opponents));
+                policyId(reference),policyId(candidate),policyId(opponents),root);
             PairedExperiment.start(this,config);
             watching=true;
             updateProgress();
@@ -230,6 +240,8 @@ public final class PairedExperimentsActivity extends Activity {
         cards.setText(Integer.toString(config.cards));
         budget.setText(Integer.toString(config.budget));
         seed.setText(Long.toString(config.seed));
+        analysisRoot.setText(config.analysisRoot==null?"":Long.toString(config.analysisRoot));
+        historicalStreams.setChecked(config.analysisRoot==null);
         contract.setSelection(config.misere?5:config.trump);
         sampling.setSelection(PairedExperiment.LEGACY.equals(config.sampling)?1:0);
         selectPolicy(reference,config.a);
@@ -439,7 +451,8 @@ public final class PairedExperimentsActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putStringArray("fields",new String[]{value(deals),value(cards),value(budget),value(seed)});
+        state.putStringArray("fields",new String[]{value(deals),value(cards),value(budget),value(seed),value(analysisRoot)});
+        state.putBoolean("historicalStreams",historicalStreams.isChecked());
         state.putIntArray("selectors",new int[]{reference.getSelectedItemPosition(),candidate.getSelectedItemPosition(),
             opponents.getSelectedItemPosition(),contract.getSelectedItemPosition(),sampling.getSelectedItemPosition()});
         state.putBoolean("watching",watching);
@@ -450,7 +463,11 @@ public final class PairedExperimentsActivity extends Activity {
 
     private void restoreControls(Bundle state) {
         String[] saved=state.getStringArray("fields");
-        if(saved!=null) {deals.setText(saved[0]);cards.setText(saved[1]);budget.setText(saved[2]);seed.setText(saved[3]);}
+        if(saved!=null) {
+            deals.setText(saved[0]);cards.setText(saved[1]);budget.setText(saved[2]);seed.setText(saved[3]);
+            if (saved.length>4) analysisRoot.setText(saved[4]);
+        }
+        historicalStreams.setChecked(state.getBoolean("historicalStreams"));
         int[] positions=state.getIntArray("selectors");
         if(positions!=null) {reference.setSelection(positions[0]);candidate.setSelection(positions[1]);opponents.setSelection(positions[2]);
             contract.setSelection(positions[3]);sampling.setSelection(positions[4]);}

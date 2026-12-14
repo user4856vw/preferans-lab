@@ -38,13 +38,14 @@ struct ExperimentConfig {
     bool misere;
     ExperimentSampling sampling;
     std::string_view reference, candidate, opponents;
+    std::optional<std::uint64_t> analysis_root = std::nullopt;
 };
 struct ExperimentTask {
     Position position;
     std::array<std::uint64_t, seats> analysis;
 };
 using SeatDeltas = std::array<int, seats>;
-std::vector<ExperimentTask> experiment_tasks(const ExperimentConfig&);
+std::vector<ExperimentTask> experiment_tasks(const ExperimentConfig&, const std::function<void()>& check = {});
 std::uint64_t experiment_analysis_seed(std::uint64_t deal_seed);
 std::string experiment_deal(const ExperimentConfig&, const ExperimentTask&, unsigned index,
                             const std::function<void()>& check = {});
