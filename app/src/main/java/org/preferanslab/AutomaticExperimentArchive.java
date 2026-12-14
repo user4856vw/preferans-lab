@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 
 import java.util.UUID;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** App-private, append-only outcomes. Checkpoints can lag a single published outcome. */
@@ -223,7 +224,7 @@ final class AutomaticExperimentArchive {
         for(File file:children(directory(id))) {
             String name=file.getName();
             if((!name.startsWith("deal-")&&!name.startsWith("partial-"))||name.endsWith(".json.new"))continue;
-            var matcher=PUBLISHED_RECORD.matcher(name);
+            Matcher matcher=PUBLISHED_RECORD.matcher(name);
             require(file.isFile()&&matcher.matches(),"Неканоническая запись журнала: "+name);
             long number;
             try { number=Long.parseLong(matcher.group(2)); }
