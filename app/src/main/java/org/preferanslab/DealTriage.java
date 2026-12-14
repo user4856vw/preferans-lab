@@ -65,6 +65,15 @@ final class DealTriage {
             return new Settings(EnumSet.allOf(Category.class),30,128,0.10,0.25,0.05,6);
         }
 
+        static Settings read(JSONObject data) throws JSONException {
+            EnumSet<Category> selected=EnumSet.noneOf(Category.class);
+            JSONArray tags=data.getJSONArray("categories");
+            for(int i=0;i<tags.length();i++)selected.add(Category.valueOf(tags.getString(i)));
+            return new Settings(selected,DealArchive.integer(data,"limit"),DealArchive.integer(data,"depth"),
+                    data.getDouble("tail"),data.getDouble("regretTricks"),data.getDouble("closeTricks"),
+                    DealArchive.integer(data,"suitLength"));
+        }
+
         JSONObject document() throws JSONException {
             JSONArray tags=new JSONArray();
             for(Category category:categories)tags.put(category.name());

@@ -85,13 +85,16 @@ final class PairedExperiment {
 
     static final class Tally {
         int completed, wins, ties, losses, differentLines;
-        long sum, squares;
+        long sum, squares, worlds, forced, strategic;
+        boolean knownSamples=true;
 
         void add(JSONObject deal, int cards) throws JSONException {
             JSONArray seats = deal.getJSONArray("seats");
             if (seats.length()!=3 || DealArchive.integer(deal,"index")!=completed)
                 throw new JSONException("invalid complete paired-deal sequence");
-            int total=0, w=0, t=0, l=0, diverged=0;
+            int total=0, w=0, t=0, l=0, diverged=0, forcedMoves=0, strategicMoves=0;
+            long actualWorlds=0;
+            boolean samples=knownSamples;
             for (int seat=0;seat<3;seat++) {
                 JSONObject pair=seats.getJSONObject(seat);
                 int delta=DealArchive.integer(pair,"delta"), first=DealArchive.integer(pair,"firstDivergence");
@@ -100,6 +103,17 @@ final class PairedExperiment {
                 total+=delta;
                 if (delta>0) w++; else if (delta<0) l++; else t++;
                 if (first>=0) diverged++;
+                for(String label:new String[]{"a","b"}) {
+                    JSONObject arm=pair.optJSONObject(label);
+                    JSONArray decisions=arm==null?null:arm.optJSONArray("decisions");
+                    if(decisions==null) {samples=false;continue;}
+                    for(int i=0;i<decisions.length();i++) {
+                        int n=DealArchive.integer(decisions.getJSONObject(i),"denominator");
+                        if(n<0||n>10000)throw new JSONException("invalid denominator in paired deal");
+                        if(n==0)forcedMoves++;else strategicMoves++;
+                        actualWorlds+=n;
+                    }
+                }
             }
             completed++;
             wins+=w;
@@ -108,6 +122,10 @@ final class PairedExperiment {
             sum+=total;
             squares+=(long)total*total;
             differentLines+=diverged;
+            worlds+=actualWorlds;
+            forced+=forcedMoves;
+            strategic+=strategicMoves;
+            knownSamples=samples;
         }
 
         private static final double Z95=1.959963984540054;
@@ -144,7 +162,10 @@ final class PairedExperiment {
                 .put("wins",wins).put("ties",ties).put("losses",losses).put("differentLines",differentLines)
                 .put("sumSeatDeltas",sum).put("sumSquaredDealTotals",squares)
                 .put("meanSignedDelta",mean).put("clusterSE",se).put("normal95Low",oldLow).put("normal95High",oldHigh)
-                .put("interval95Low",low).put("interval95High",high).put("intervalMethod","student-t-on-deal-means@2");
+                .put("interval95Low",low).put("interval95High",high).put("intervalMethod","student-t-on-deal-means@2")
+                .put("evaluatedWorlds",knownSamples?worlds:JSONObject.NULL)
+                .put("forcedDecisions",knownSamples?forced:JSONObject.NULL)
+                .put("strategicDecisions",knownSamples?strategic:JSONObject.NULL);
         }
 
         static Tally read(JSONObject data) throws JSONException {

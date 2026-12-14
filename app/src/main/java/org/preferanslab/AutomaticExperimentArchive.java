@@ -359,6 +359,28 @@ final class AutomaticExperimentArchive {
         return data;
     }
 
+    List<Integer> partialAttempts(Run run) throws IOException,JSONException {
+        java.util.TreeSet<Integer> attempts=new java.util.TreeSet<>();
+        for(File file:children(directory(run.id))) {
+            Matcher match=PUBLISHED_RECORD.matcher(file.getName());
+            if(!match.matches()||!match.group(1).equals("partial"))continue;
+            int attempt=Integer.parseInt(match.group(2));
+            require(attempt>0&&attempt<=run.progress.attempts,"Invalid partial attempt");
+            attempts.add(attempt);
+        }
+        return new ArrayList<>(attempts);
+    }
+
+    JSONObject attemptReport(Run run,int attempt) throws IOException,JSONException {
+        require(attempt>0&&attempt<=run.progress.attempts,"Invalid attempt identity");
+        JSONObject data=readSealed(partial(run.id,attempt),PARTIAL_SCHEMA);
+        int index=integer(data,"index");
+        require(Deal.rawIdentity(run,data,index)&&integer(data,"attempt")==attempt,"Invalid attempt record");
+        if(data.has("outcome"))return ExperimentReports.attempt(run,data,verifiedOutcome(run,data,index,false).evaluated);
+        lostReservation(data);
+        return ExperimentReports.attempt(run,data,JSONObject.NULL);
+    }
+
     private static boolean hasInterruptionResources(JSONObject data) throws JSONException {
         require(data.has("elapsedMs")==data.has("runCpuMs"),"Неполные ресурсы прерванной попытки");
         return data.has("elapsedMs");
@@ -404,7 +426,8 @@ final class AutomaticExperimentArchive {
         return report;
     }
 
-    void qualifyComparison(Run run) throws IOException {
+    void qualifyComparison(Run run) throws IOException,JSONException {
+        requireCompatible(run);
         occupied=size(root);
         if(comparisons(run).size()>=64)throw new IOException("Достигнут предел сохранённых углублённых расчётов");
         ensureRecordCapacity();
@@ -418,7 +441,6 @@ final class AutomaticExperimentArchive {
 
     void saveComparison(Run run,JSONObject report) throws IOException,JSONException {
         qualifyComparison(run);
-        requireCompatible(run);
         require(TRIAGE_SCHEMA.equals(string(report,"schema")) && run.digest.equals(string(report,"identity")),
                 "Неверная идентичность каталога");
         File file=new File(directory(run.id),"triage-"+System.currentTimeMillis()+"-"+UUID.randomUUID()+".json");

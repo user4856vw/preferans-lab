@@ -59,6 +59,7 @@ public final class PairedExperimentsActivity extends Activity {
     private boolean watching=true, ioBusy;
     private byte[] pendingExport;
     private String pendingName;
+    private PortableStorage.Format pendingFormat=PortableStorage.Format.JSON;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -122,6 +123,8 @@ public final class PairedExperimentsActivity extends Activity {
             restoreControls(state);
             pendingExport=state.getByteArray("pendingExport");
             pendingName=state.getString("pendingName");
+            pendingFormat=PortableStorage.Format.valueOf(state.getString("pendingFormat","JSON"));
+            scroll.post(()->scroll.scrollTo(0,state.getInt("scroll")));
             String opened=state.getString("opened");
             if (opened!=null && !state.getBoolean("watching",true)) openRun(opened);
         }
@@ -202,16 +205,48 @@ public final class PairedExperimentsActivity extends Activity {
                 +"\nВремя "+seconds(manifest,"elapsedMs")+" · процессор "+seconds(manifest,"cpuMs")+" · потоков 1",14,TableActivity.MUTED);
             String id=manifest.getString("id");
             if (finished>0) button(pane,"Просмотреть раздачи",()->page(id,finished,0),true);
+            label(pane,t("Оценено раскладов","Evaluated worlds")+" · "+available(summary,"evaluatedWorlds")
+                    +" · "+t("вынужденные ходы","forced moves")+" "+available(summary,"forcedDecisions"),14,TableActivity.MUTED);
             button(pane,"Копировать JSON отчёта",()->copy("Эксперимент JSON",manifest.toString()),false);
             button(pane,"Копировать CSV отчёта",()->copy("Эксперимент CSV",csv(manifest)),false);
-            button(pane,"Сохранить JSON отчёта…",()->chooseExport(manifest,"experiment-"+id.substring(0,8)),false);
+            String filename="experiment-"+id.substring(0,8);
+            button(pane,"Сохранить JSON отчёта…",()->chooseExport(manifest,filename),false);
+            button(pane,"Сохранить CSV отчёта…",()->task(()->csv(manifest),
+                    data->chooseExport(data,filename,PortableStorage.Format.CSV)),false);
+            button(pane,"Читать и копировать отчёт",()->{
+                String report=humanReport(manifest);
+                new AlertDialog.Builder(this).setTitle(t("Отчёт","Report")).setMessage(report)
+                    .setPositiveButton(t("Копировать","Copy"),(d,n)->copy("Preferans Lab",report))
+                    .setNeutralButton(t("Сохранить текст…","Save text…"),(d,n)->chooseExport(report,filename,PortableStorage.Format.TEXT))
+                    .setNegativeButton(t("Закрыть","Close"),null).show();
+            },false);
             button(pane,"Повторить параметры",()->apply(config),false);
             if (manifest.has("device")) button(pane,"Условия выполнения",()->new AlertDialog.Builder(this).setTitle("Условия выполнения")
                 .setMessage(manifest.optString("device")).setPositiveButton("Закрыть",null).show(),false);
         } catch (JSONException | IllegalArgumentException invalid) { message(invalid); }
     }
 
-    private static String stateText(String state) {
+    private static String available(JSONObject object,String key) {
+        return object.isNull(key)?"—":object.optString(key);
+    }
+
+    private String humanReport(JSONObject report) {
+        JSONObject c=report.optJSONObject("config"),s=report.optJSONObject("summary");
+        return t("Парные эксперименты","Paired experiments")+" · "+report.optString("id")+"\n"
+            +"A "+c.optString("a")+" / B "+c.optString("b")+" · "+t("соперники","opponents")+" "+c.optString("opponents")+"\n"
+            +t("Выборка","Sampling")+" "+c.optString("sampling")+" · "+t("бюджет на ход","per-move budget")+" "+c.optInt("budget")+"\n"
+            +stateText(report.optString("state"))+" · n="+s.optInt("completed")+"/"+c.optInt("deals")
+            +" · "+t("ошибки","failed")+" "+report.optInt("failed")+" · "+t("прервано","censored")+" "+report.optInt("censored")+"\n"
+            +t("Начато","Started")+" "+available(report,"started")+" · "+t("не начато","not started")+" "+available(report,"notStarted")+"\n"
+            +"B−A "+quantity(s,"meanSignedDelta")+" · SE "+quantity(s,"clusterSE")+" · 95% "
+            +quantity(s,"interval95Low")+" … "+quantity(s,"interval95High")+" · "+s.optString("intervalMethod")+"\n"
+            +t("Победы / ничьи / поражения","Wins / ties / losses")+" "+s.optInt("wins")+"/"+s.optInt("ties")+"/"+s.optInt("losses")+"\n"
+            +t("Оценено раскладов","Evaluated worlds")+" "+available(s,"evaluatedWorlds")+"\n"
+            +t("Сравнение взяток по завершённым раздачам. Трудные раздачи могли остаться без результата.",
+                    "Trick utility for completed deals. Difficult deals may be underrepresented.");
+    }
+
+    private String stateText(String state) {
         switch(state) {
             case "complete": return "Завершён";
             case "cancelled": return "Остановлен · частичный результат";
@@ -231,21 +266,7 @@ public final class PairedExperimentsActivity extends Activity {
         return String.format(Locale.ROOT,"%.1f с",data.optLong(key)/1000.0);
     }
 
-    static String csv(JSONObject manifest) {
-        JSONObject config=manifest.optJSONObject("config"), summary=manifest.optJSONObject("summary");
-        return "state,reference,candidate,opponents,sampling,seed,trump,misere,cards,budget,completed,failed,censored,wins,ties,losses,different_lines,mean_signed_delta,cluster_se,normal_95_low,normal_95_high,elapsed_ms,cpu_ms,requested,started,not_started,interval_method,interval_95_low,interval_95_high,deal_protocol,analysis_root\n"
-            +manifest.optString("state")+","+config.optString("a")+","+config.optString("b")+","+config.optString("opponents")+","
-            +config.optString("sampling")+","+config.optString("seed")+","+config.optInt("trump")+","+config.optBoolean("misere")+","+config.optInt("cards")+","+config.optInt("budget")+","
-            +summary.optInt("completed")+","+manifest.optInt("failed")+","+manifest.optInt("censored")+","+summary.optInt("wins")+","
-            +summary.optInt("ties")+","+summary.optInt("losses")+","+summary.optInt("differentLines")+","+csvValue(summary,"meanSignedDelta")+","
-            +csvValue(summary,"clusterSE")+","+csvValue(summary,"normal95Low")+","+csvValue(summary,"normal95High")+","
-            +manifest.optLong("elapsedMs")+","+manifest.optLong("cpuMs")+","+config.optInt("deals")+","
-            +manifest.optString("started","")+","+manifest.optString("notStarted","")+","+summary.optString("intervalMethod")+","
-            +csvValue(summary,"interval95Low")+","+csvValue(summary,"interval95High")+","
-            +config.optString("dealProtocol")+","+config.optString("analysisRoot","")+"\n";
-    }
-
-    private static String csvValue(JSONObject data,String key) {return data.isNull(key)?"":Double.toString(data.optDouble(key));}
+    static String csv(JSONObject manifest) {return ExperimentReports.pairedCsv(manifest);}
 
     private void apply(PairedExperiment.Config config) {
         deals.setText(Integer.toString(config.deals));
@@ -402,16 +423,23 @@ public final class PairedExperimentsActivity extends Activity {
     }
 
     private void chooseExport(JSONObject document,String initial) {
+        task(document::toString,text->chooseExport(text,initial,PortableStorage.Format.JSON));
+    }
+
+    private void chooseExport(String document,String initial,PortableStorage.Format format) {
+        byte[] bytes=ExperimentReports.utf8(document);
+        if(bytes.length>PortableDeal.MAX_BYTES){notice(t("Файл слишком велик","Report exceeds the export limit"));return;}
         EditText name=new EditText(this);
         name.setSingleLine(true);
         name.setText(initial);
-        name.setContentDescription("Имя JSON файла");
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Имя JSON файла").setView(name).setPositiveButton("Выбрать папку",null)
+        name.setContentDescription(t("Имя файла","File name"));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(t("Имя файла","File name")).setView(name).setPositiveButton("Выбрать папку",null)
             .setNegativeButton("Отмена",null).show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             try {
-                pendingName=PortableStorage.filename(value(name));
-                pendingExport=document.toString().getBytes(StandardCharsets.UTF_8);
+                pendingName=PortableStorage.filename(value(name),format);
+                pendingFormat=format;
+                pendingExport=bytes;
                 dialog.dismiss();
                 picker(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                     |Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
@@ -431,6 +459,7 @@ public final class PairedExperimentsActivity extends Activity {
         if(request!=EXPORT && request!=IMPORT) return;
         byte[] payload=pendingExport;
         String name=pendingName;
+        PortableStorage.Format format=pendingFormat;
         pendingExport=null;
         pendingName=null;
         if(result!=RESULT_OK || data==null || data.getData()==null) return;
@@ -438,7 +467,7 @@ public final class PairedExperimentsActivity extends Activity {
         if(request==IMPORT) task(()->archive.importDeal(storage.readDocument(uri)),this::showImportedDeal);
         else if(payload!=null) task(()->{
             String destination=storage.location(uri);
-            Uri published=storage.publish(uri,name,payload);
+            Uri published=storage.publish(uri,name,payload,format);
             return name+"\n"+destination+"\n"+published;
         },location->new AlertDialog.Builder(this).setTitle("Файл сохранён").setMessage(location).setPositiveButton("Закрыть",null).show());
     }
@@ -477,6 +506,8 @@ public final class PairedExperimentsActivity extends Activity {
         if(displayed!=null) state.putString("opened",displayed.optString("id"));
         state.putByteArray("pendingExport",pendingExport);
         state.putString("pendingName",pendingName);
+        state.putString("pendingFormat",pendingFormat.name());
+        state.putInt("scroll",scroll.getScrollY());
     }
 
     private void restoreControls(Bundle state) {
@@ -491,6 +522,7 @@ public final class PairedExperimentsActivity extends Activity {
             contract.setSelection(positions[3]);sampling.setSelection(positions[4]);}
     }
 
+    private String t(String ru,String en){return LabUi.text(this,ru,en);}
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private String value(EditText input){return input.getText().toString().trim();}
     private LinearLayout column(){LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);return result;}

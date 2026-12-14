@@ -22,9 +22,12 @@ final class PortableStorage {
     private static final String DIRECTORY = "directory";
     private static final int ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
     static final int MAX_FILENAME_LENGTH = 84;
-    private static final String JSON_SUFFIX = ".json";
+    enum Format {
+        JSON(".json","application/json"), CSV(".csv","text/csv"), TEXT(".txt","text/plain");
+        final String suffix,mime;
+        Format(String suffix,String mime) {this.suffix=suffix;this.mime=mime;}
+    }
     private static final String STAGE_PREFIX = "PreferansLab-export-";
-    private static final String STAGE_SUFFIX = ".pending.json";
     private final ContentResolver resolver;
     private final SharedPreferences preferences;
 
@@ -74,33 +77,47 @@ final class PortableStorage {
     }
 
     static String filename(String requested) throws IOException {
+        return filename(requested,Format.JSON);
+    }
+
+    static String filename(String requested,Format format) throws IOException {
         if (requested == null || requested.chars().anyMatch(Character::isISOControl) ||
                 !StandardCharsets.UTF_8.newEncoder().canEncode(requested)) throw new IOException("invalid filename");
         String name = requested.trim();
         if (name.isEmpty() || name.startsWith(".") || name.regionMatches(true, 0, STAGE_PREFIX, 0, STAGE_PREFIX.length()) ||
                 name.indexOf('/') >= 0 || name.indexOf('\\') >= 0)
             throw new IOException("invalid filename");
-        if (!name.regionMatches(true, name.length() - JSON_SUFFIX.length(), JSON_SUFFIX, 0, JSON_SUFFIX.length()))
-            name += JSON_SUFFIX;
+        String suffix=format.suffix;
+        if (!name.regionMatches(true,name.length()-suffix.length(),suffix,0,suffix.length()))
+            name += suffix;
         if (name.length() > MAX_FILENAME_LENGTH) throw new FilenameTooLong();
         return name;
     }
 
     Uri publish(Uri directory, String name, byte[] payload) throws IOException {
+        return publish(directory,name,payload,Format.JSON);
+    }
+
+    Uri publish(Uri directory, String name, byte[] payload, Format format) throws IOException {
         Uri parent = root(directory);
         if ((flags(parent) & Document.FLAG_DIR_SUPPORTS_CREATE) == 0) throw new IOException("directory is read-only");
         String key = "pending:" + directory;
-        return publish(new Tree(directory, parent), preferences, key, name, payload);
+        return publish(new Tree(directory,parent,format),preferences,key,name,payload,format);
     }
 
     /** Stage in the selected tree and verify publication. The provider owns rename semantics. */
     static synchronized Uri publish(DocumentTree tree, SharedPreferences journal, String key, String requested,
                                     byte[] payload) throws IOException {
+        return publish(tree,journal,key,requested,payload,Format.JSON);
+    }
+
+    static synchronized Uri publish(DocumentTree tree,SharedPreferences journal,String key,String requested,
+                                    byte[] payload,Format format) throws IOException {
         if (payload.length > PortableDeal.MAX_BYTES) throw new IOException("portable file exceeds limit");
-        String target = filename(requested);
+        String target = filename(requested,format);
         recoverPending(tree, journal, key);
         if (tree.find(target) != null) throw new NameConflict();
-        String temporary = STAGE_PREFIX + UUID.randomUUID() + STAGE_SUFFIX;
+        String temporary = STAGE_PREFIX + UUID.randomUUID() + ".pending" + format.suffix;
         if (tree.find(temporary) != null) throw new IOException("staging name already exists");
         if (!journal.edit().putString(key, temporary).commit()) throw new IOException("cannot start document recovery journal");
         Uri staged = null;
@@ -142,7 +159,7 @@ final class PortableStorage {
     private static void recoverPending(DocumentTree tree, SharedPreferences journal, String key) throws IOException {
         String temporary = journal.getString(key, null);
         if (temporary == null) return;
-        if (!temporary.matches(STAGE_PREFIX + "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.pending\\.json"))
+        if (!temporary.matches(STAGE_PREFIX + "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.pending\\.(json|csv|txt)"))
             throw new IOException("invalid document recovery record");
         String identity = journal.getString(documentKey(key), null);
         // A name alone, including a reservation written before create, does not identify a document.
@@ -201,8 +218,13 @@ final class PortableStorage {
 
     private final class Tree implements DocumentTree {
         private final Uri directory, parent;
+        private final Format format;
 
-        Tree(Uri directory, Uri parent) { this.directory = directory; this.parent = parent; }
+        Tree(Uri directory,Uri parent,Format format) {
+            this.directory=directory;
+            this.parent=parent;
+            this.format=format;
+        }
 
         @Override public Uri find(String name) throws IOException {
             Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(directory, DocumentsContract.getTreeDocumentId(directory));
@@ -220,7 +242,7 @@ final class PortableStorage {
         }
 
         @Override public Uri create(String name) throws IOException {
-            return DocumentsContract.createDocument(resolver, parent, "application/json", name);
+            return DocumentsContract.createDocument(resolver,parent,format.mime,name);
         }
 
         @Override public String name(Uri file) throws IOException { return PortableStorage.this.name(file); }
