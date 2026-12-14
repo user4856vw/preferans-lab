@@ -84,7 +84,7 @@ final class LabUi {
     static TextView heading(LinearLayout owner,String text) {
         TextView view=label(owner,text,24,TableActivity.GOLD);
         view.setTypeface(Typeface.SERIF,Typeface.BOLD);
-        androidx.core.view.ViewCompat.setAccessibilityHeading(view,true);
+        if(android.os.Build.VERSION.SDK_INT>=28)view.setAccessibilityHeading(true);
         return view;
     }
 
