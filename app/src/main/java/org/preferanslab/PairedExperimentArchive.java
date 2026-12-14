@@ -75,17 +75,34 @@ final class PairedExperimentArchive {
     }
 
     void checkpoint(String id,JSONObject manifest) throws IOException {
-        write(header(id),manifest.toString().getBytes(StandardCharsets.UTF_8));
+        synchronized(PairedExperimentArchive.class) {
+            write(header(id),manifest.toString().getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     long append(String id,int ordinal,String payload,long used) throws IOException {
-        byte[] bytes=payload.getBytes(StandardCharsets.UTF_8);
-        if (used+bytes.length>ARCHIVE_BUDGET || free()<RESERVE+bytes.length)
-            throw new IOException("Достигнут предел места для архива экспериментов");
-        File target=record(id,ordinal);
-        if (target.exists()) throw new IOException("Запись раздачи уже существует");
-        write(target,bytes);
-        return bytes.length;
+        synchronized(PairedExperimentArchive.class) {
+            try {
+                JSONObject manifest=read(header(id));
+                File target=record(id,ordinal);
+                if (exists(target)) throw new IOException("Запись раздачи уже существует");
+                require("running".equals(string(manifest,"state")) && id.equals(string(manifest,"id"))
+                    && ordinal>=0 && (ordinal==0 || exists(record(id,ordinal-1))),"invalid deal sequence");
+                Replay incoming=new Replay(capsule(manifest,new JSONObject(payload)));
+                require(incoming.index==ordinal,"invalid deal identity");
+                byte[] bytes=incoming.document.toString().getBytes(StandardCharsets.UTF_8);
+                if (used+bytes.length>ARCHIVE_BUDGET || free()<RESERVE+bytes.length)
+                    throw new IOException("Достигнут предел места для архива экспериментов");
+                write(target,bytes);
+                return bytes.length;
+            } catch (JSONException | IllegalArgumentException invalid) {
+                throw new IOException("Неполная или повреждённая запись раздачи",invalid);
+            }
+        }
+    }
+
+    private static boolean exists(File target) {
+        return target.exists() || new File(target.getPath()+".bak").exists();
     }
 
     List<String> runs() {
@@ -93,35 +110,82 @@ final class PairedExperimentArchive {
         File[] files=root.listFiles(File::isDirectory);
         if (files==null) return ids;
         Arrays.sort(files,Comparator.comparingLong(File::lastModified).reversed().thenComparing(File::getName));
-        for (File folder:files) if (new File(folder,"manifest.json").exists()) ids.add(folder.getName());
+        for (File folder:files) {
+            if (!folder.getName().matches("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")) continue;
+            if (exists(new File(folder,"manifest.json")) || exists(new File(folder,"deal-0.json"))) ids.add(folder.getName());
+        }
         return ids;
     }
 
+    private JSONObject orphanHeader(String id) throws IOException,JSONException {
+        // Only a committed capsule carries enough run identity to recover a missing header.
+        Replay first=new Replay(read(record(id,0)));
+        require(first.index==0 && id.equals(first.runId),"invalid orphan experiment");
+        return new JSONObject().put("schema",RUN_SCHEMA).put("id",id)
+            .put("sourceRevision",string(first.document,"sourceRevision")).put("config",first.config.document())
+            .put("createdMs",JSONObject.NULL).put("state","running").put("summary",new PairedExperiment.Tally().document())
+            .put("failed",0).put("censored",first.config.deals).put("elapsedMs",0).put("cpuMs",0).put("workers",1);
+    }
+
+    private Replay storedRecord(String id,int index,JSONObject run) throws IOException,JSONException {
+        JSONObject data=read(record(id,index));
+        // Historical records contained the raw deal. Their header supplied the run identity.
+        Replay replay=new Replay(data.has("schema")?data:capsule(run,data));
+        require(replay.index==index && id.equals(replay.runId)
+            && string(replay.document,"sourceRevision").equals(string(run,"sourceRevision"))
+            && replay.config.document().toString().equals(run.getJSONObject("config").toString()),"conflicting deal identity");
+        return replay;
+    }
+
     JSONObject manifest(String id) throws IOException,JSONException {
-        PairedExperiment.Run active=PairedExperiment.current();
-        if (active!=null && active.running && active.id.equals(id)) return active.snapshot;
-        JSONObject data=read(header(id));
-        require(RUN_SCHEMA.equals(string(data,"schema")) && id.equals(string(data,"id")),"invalid run identity");
-        PairedExperiment.Config config=PairedExperiment.Config.read(data.getJSONObject("config"));
-        PairedExperiment.Tally tally=PairedExperiment.Tally.read(data.getJSONObject("summary"));
-        int failed=DealArchive.integer(data,"failed"), censored=DealArchive.integer(data,"censored");
-        require(failed>=0 && failed<=1 && censored>=0 && tally.completed+failed+censored==config.deals,"invalid run outcomes");
-        if ("running".equals(string(data,"state"))) {
-            while (tally.completed<config.deals && record(id,tally.completed).exists())
-                tally.add(read(record(id,tally.completed)),config.cards);
-            data.put("summary",tally.document()).put("state","interrupted").put("failed",0)
-                .put("censored",config.deals-tally.completed).put("message","Прервано завершением процесса");
-            checkpoint(id,data);
+        synchronized(PairedExperimentArchive.class) {
+            PairedExperiment.Run active=PairedExperiment.current();
+            if (active!=null && active.running && active.id.equals(id)) return active.snapshot;
+            JSONObject data=exists(header(id))?read(header(id)):orphanHeader(id);
+            require(RUN_SCHEMA.equals(string(data,"schema")) && id.equals(string(data,"id")),"invalid run identity");
+            PairedExperiment.Config config=PairedExperiment.Config.read(data.getJSONObject("config"));
+            PairedExperiment.Tally previous=PairedExperiment.Tally.read(data.getJSONObject("summary"));
+            int failed=DealArchive.integer(data,"failed"), censored=DealArchive.integer(data,"censored");
+            String state=string(data,"state");
+            require(failed>=0 && failed<=1 && censored>=0 && previous.completed+failed+censored==config.deals,
+                "invalid run outcomes");
+            String[] names=run(id).list();
+            if (names==null) throw new IOException("Не удалось прочитать архив эксперимента");
+            java.util.TreeSet<Integer> indices=new java.util.TreeSet<>();
+            for (String name:names) {
+                if (!name.matches("deal-[0-9]+\\.json(\\.bak)?")) continue;
+                int index=Integer.parseInt(name.substring(5,name.indexOf('.')));
+                require(index<config.deals && name.startsWith("deal-"+index+".json"),"invalid stored deal name");
+                indices.add(index);
+            }
+            PairedExperiment.Tally tally=new PairedExperiment.Tally();
+            for (int index:indices) {
+                require(index==tally.completed,"missing committed deal");
+                tally.add(storedRecord(id,index,data).deal,config.cards);
+            }
+            require(tally.completed>=previous.completed,"missing committed deal");
+            boolean interrupted="running".equals(state)||tally.completed>previous.completed;
+            if (interrupted) {
+                data.put("summary",tally.document()).put("state","interrupted").put("failed",0)
+                    .put("censored",config.deals-tally.completed).put("message","Прервано завершением процесса");
+                checkpoint(id,data);
+            } else {
+                require(tally.completed==previous.completed && tally.sum==previous.sum && tally.squares==previous.squares
+                    && tally.wins==previous.wins && tally.ties==previous.ties && tally.losses==previous.losses
+                    && tally.differentLines==previous.differentLines && (!"complete".equals(state)||tally.completed==config.deals),
+                    "summary does not match committed deals");
+                data.put("summary",tally.document()); // Values shown come from raw records, including after inspection.
+            }
+            return data;
         }
-        return data;
     }
 
     JSONObject deal(String id,int index) throws IOException,JSONException {
-        JSONObject manifest=manifest(id);
-        require(index>=0 && index<DealArchive.integer(manifest.getJSONObject("summary"),"completed"),"uncommitted experiment deal");
-        JSONObject raw=read(record(id,index));
-        require(DealArchive.integer(raw,"index")==index,"invalid deal identity");
-        return capsule(manifest,raw);
+        synchronized(PairedExperimentArchive.class) {
+            JSONObject data=exists(header(id))?read(header(id)):manifest(id);
+            require(index>=0 && index<DealArchive.integer(data.getJSONObject("summary"),"completed"),"uncommitted experiment deal");
+            return storedRecord(id,index,data).document;
+        }
     }
 
     List<String> imported() {
@@ -229,6 +293,10 @@ final class PairedExperimentArchive {
                 TrainingScenario root=training(seat,false);
                 validateArm(root,seat,a,pathA,config.a,string(pair,"stream"));
                 validateArm(root,seat,b,pathB,config.b,string(pair,"stream"));
+                JSONArray stepsA=a.getJSONArray("decisions"), stepsB=b.getJSONArray("decisions");
+                for (int step=0;step<pathA.length;step++) require(
+                    string(stepsA.getJSONObject(step),"analysisSeed").equals(string(stepsB.getJSONObject(step),"analysisSeed")),
+                    "unmatched paired analysis seeds");
                 int sign=(seat==declarer)!=config.misere?1:-1;
                 require(sign*(DealArchive.integer(b,"tricks")-DealArchive.integer(a,"tricks"))==DealArchive.integer(pair,"delta"),"wrong signed outcome");
             }
