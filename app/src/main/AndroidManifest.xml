@@ -13,6 +13,7 @@
         <activity android:name=".EngineDiagnosticsActivity" android:exported="false" />
         <activity android:name=".WordsActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".AutomaticExperimentsActivity" android:exported="false" />
         <activity android:name=".PairedExperimentsActivity" android:exported="false" />
         <activity android:name=".HomeActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
