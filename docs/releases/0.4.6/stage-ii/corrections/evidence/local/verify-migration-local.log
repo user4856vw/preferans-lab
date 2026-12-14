@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py verify-record migration-local --output /workspace/work/046-sii/full-results/migration-local
+migration-local: revalidated 4 verification identifiers
+Exit status 0

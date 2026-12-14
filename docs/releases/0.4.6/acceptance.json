@@ -88,24 +88,23 @@
     "II": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": "stage-ii/REPORT.md",
+      "evidence": "stage-ii/corrections/REPORT.md",
       "requires_independently_accepted_stage": "I",
       "starting_checkpoint": "5213a988421a403b54bb720a5f543eaf5e814b81",
-      "review_status": "corrections_required",
+      "review_status": "corrections_submitted_for_independent_review",
       "tested_candidate": {
-        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "commit": "f3565902fc7fa97d45951f6ace5d53d344d0a19f",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
-        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+        "tree": "c2b059d17963e9ced0329d8d506b5625cb9aecaa"
       },
-      "source_evidence": "stage-ii/verification.json",
-      "corpus_evidence": "stage-ii/corpus-execution.json",
+      "source_evidence": "stage-ii/corrections/verification.json",
+      "corpus_evidence": "stage-ii/corrections/corpus-execution.json",
       "functional_parity": "stage-ii/PARITY.md",
       "acceptance_scope": "local_host_and_native",
       "stage_iii_authorized": false,
       "release_or_deployment_authorized": false,
       "unresolved": [
-        "AK-BEAUTY-006",
-        "AK-SHREWDNESS-SOURCE",
+        "STAGE_II_INDEPENDENT_ACCEPTANCE",
         "WP11_DEVICE_VERIFICATION"
       ],
       "independent_review": {
@@ -120,8 +119,14 @@
             "TRAIN-NAVIGATION",
             "EDITOR-BRANCHES"
           ],
-          "status": "pending",
-          "independent_acceptance": "pending"
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "local_test_ids": [
+            "StageTwoCorrectionsVerification#actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts",
+            "StageTwoCorrectionsVerification#legacySnapshotWithPortableRestoresActualCardsAndKeepsConcealedReceiptsPrivate",
+            "StageTwoCorrectionsVerification#explicitUnplayedAndTamperedAuctionRecordsFollowDisclosureAndValidation"
+          ],
+          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log"
         },
         "SII-02": {
           "requirements": [
@@ -129,17 +134,49 @@
             "EDITOR-INFORMATION",
             "G-LEGACY-PARITY"
           ],
-          "status": "pending",
-          "independent_acceptance": "pending"
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "local_test_ids": [
+            "StageTwoCorrectionsVerification#closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay",
+            "StageTwoCorrectionsVerification#closedKnownDeckAdviceUsesOnlyActorInformation",
+            "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
+          ],
+          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log"
         },
         "SII-03": {
           "requirements": [
             "LITERATURE-CORPUS"
           ],
-          "status": "pending",
-          "independent_acceptance": "pending"
+          "status": "tested",
+          "independent_acceptance": "pending",
+          "local_test_ids": [
+            "StageTwoCorrectionsVerification#beauty006CandidateMatchesAllOracleLeadsAndBothLegalContinuations",
+            "StageTwoCorrectionsVerification#calculation009ReplaysDiagramWithoutUsingThePrintedDiscardAsALead",
+            "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards"
+          ],
+          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log",
+          "source_archive_sha256": "599a33836c72089266d0e7e65b8b97dadc02d318c75dff7d16ef5b3361629312",
+          "recovered_case_ids": [
+            "AK-BEAUTY-006",
+            "AK-CALC-001",
+            "AK-CALC-002",
+            "AK-CALC-003",
+            "AK-CALC-004",
+            "AK-CALC-005",
+            "AK-CALC-006",
+            "AK-CALC-007",
+            "AK-CALC-008",
+            "AK-CALC-009"
+          ]
         }
-      }
+      },
+      "reviewed_candidate": {
+        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+      },
+      "reviewed_source_evidence": "stage-ii/verification.json",
+      "functional_parity_addendum": "stage-ii/corrections/REPORT.md"
     },
     "III": {
       "independent_acceptance": "pending",
@@ -592,7 +629,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
-            "stage-ii/REPORT.md"
+            "stage-ii/REPORT.md",
+            "stage-ii/corrections/evidence/targeted/training-corrections.log"
           ],
           "implementation_status": "implemented",
           "implementation_references": [
@@ -603,7 +641,10 @@
           ],
           "local_test_ids": [
             "StageTwoVerification#actorLocalAnalysisNeverUsesTheOtherTwoHands",
-            "StageTwoVerification#malformedTrainingFileCannotBecomeCompetitiveOrExposeBlindSeed"
+            "StageTwoVerification#malformedTrainingFileCannotBecomeCompetitiveOrExposeBlindSeed",
+            "StageTwoCorrectionsVerification#closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay",
+            "StageTwoCorrectionsVerification#closedKnownDeckAdviceUsesOnlyActorInformation",
+            "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
           "acceptance_scope": "local_host_and_native",
           "outstanding": "The historical visible information is traceable when recorded or entered; supplied facts with missing chronology remain labelled inputs."
@@ -614,7 +655,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
-            "stage-ii/REPORT.md"
+            "stage-ii/REPORT.md",
+            "stage-ii/corrections/evidence/targeted/training-corrections.log"
           ],
           "implementation_status": "implemented",
           "implementation_references": [
@@ -627,7 +669,10 @@
             "StageTwoVerification#graphicalBranchesSurviveRotationAndProcessRecreationWithoutChangingCompetition",
             "StageTwoVerification#setupRoutesToGraphicalTableAndRejectsShortAuction",
             "StageTwoVerification#cancelledAndRewoundDecisionsDoNotPublishStaleState",
-            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters",
+            "StageTwoCorrectionsVerification#actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts",
+            "StageTwoCorrectionsVerification#legacySnapshotWithPortableRestoresActualCardsAndKeepsConcealedReceiptsPrivate",
+            "StageTwoCorrectionsVerification#explicitUnplayedAndTamperedAuctionRecordsFollowDisclosureAndValidation"
           ],
           "acceptance_scope": "local_host_and_native",
           "outstanding": "Real Android rotation, accessibility and provider checks stay pending WP11.",
@@ -686,7 +731,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
-            "stage-ii/REPORT.md"
+            "stage-ii/REPORT.md",
+            "stage-ii/corrections/evidence/targeted/training-corrections.log"
           ],
           "implementation_status": "implemented",
           "implementation_references": [
@@ -697,7 +743,10 @@
           ],
           "local_test_ids": [
             "StageTwoVerification#graphicalBranchesSurviveRotationAndProcessRecreationWithoutChangingCompetition",
-            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters",
+            "StageTwoCorrectionsVerification#actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts",
+            "StageTwoCorrectionsVerification#legacySnapshotWithPortableRestoresActualCardsAndKeepsConcealedReceiptsPrivate",
+            "StageTwoCorrectionsVerification#explicitUnplayedAndTamperedAuctionRecordsFollowDisclosureAndValidation"
           ],
           "acceptance_scope": "local_host_and_native",
           "outstanding": "Stage II branches persist in local records. Real Android process and provider coverage remains a device gate."
@@ -708,7 +757,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
-            "stage-ii/REPORT.md"
+            "stage-ii/REPORT.md",
+            "stage-ii/corrections/evidence/targeted/training-corrections.log"
           ],
           "implementation_status": "implemented",
           "implementation_references": [
@@ -719,7 +769,10 @@
           ],
           "local_test_ids": [
             "StageTwoVerification#actorLocalAnalysisNeverUsesTheOtherTwoHands",
-            "StageTwoVerification#historicalReplayValidatesLeadTricksAndPublicVoidClaims"
+            "StageTwoVerification#historicalReplayValidatesLeadTricksAndPublicVoidClaims",
+            "StageTwoCorrectionsVerification#closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay",
+            "StageTwoCorrectionsVerification#closedKnownDeckAdviceUsesOnlyActorInformation",
+            "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
           "acceptance_scope": "local_host_and_native",
           "outstanding": "The closed model is conditional on the supplied or recorded public facts. The identical hidden-world tests verify the evidenced positions."
@@ -763,7 +816,7 @@
     "WP4": {
       "stage": "II",
       "title": "Legacy parity and corpus",
-      "status": "blocked",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "G-LEGACY-PARITY": {
@@ -772,7 +825,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
-            "stage-ii/REPORT.md"
+            "stage-ii/REPORT.md",
+            "stage-ii/corrections/evidence/targeted/training-corrections.log"
           ],
           "implementation_status": "implemented",
           "implementation_references": [
@@ -784,21 +838,28 @@
           "local_test_ids": [
             "StageTwoVerification#inheritedAndGraphicalPositionsAgreeAcrossCountsRolesAndContracts",
             "StageTwoVerification#legacySampledEstimatesVotesZeroAndOpponentActionsAreReproduced",
-            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
+            "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters",
+            "StageTwoCorrectionsVerification#closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay",
+            "StageTwoCorrectionsVerification#closedKnownDeckAdviceUsesOnlyActorInformation",
+            "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
           "acceptance_scope": "local_host_and_native",
           "outstanding": "Legacy entry points remain available. Replacement paired and multi-deal experiments and final device parity are gated separately."
         },
         "LITERATURE-CORPUS": {
           "description": "Reconcile validated fixture identifiers, provenance, source inputs and expected results across branches.",
-          "status": "blocked",
+          "status": "tested",
           "independent_acceptance": "pending",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
             "stage-ii/corpus.json",
             "stage-ii/corpus-execution.json",
-            "stage-ii/evidence/research/results.json"
+            "stage-ii/evidence/research/results.json",
+            "stage-ii/corrections/evidence/targeted/training-corrections.log",
+            "stage-ii/corrections/corpus/index.json",
+            "stage-ii/corrections/corpus-execution.json",
+            "stage-ii/corrections/evidence/sources/process/stdout.log"
           ],
           "implementation_status": "implemented",
           "implementation_references": [
@@ -808,10 +869,13 @@
             "app/src/main/java/org/preferanslab/LabStats.java"
           ],
           "local_test_ids": [
-            "StageTwoVerification#cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases"
+            "StageTwoVerification#cataloguePositionsReplayAllRecordedCardsWithoutInventingMissingCases",
+            "StageTwoCorrectionsVerification#beauty006CandidateMatchesAllOracleLeadsAndBothLegalContinuations",
+            "StageTwoCorrectionsVerification#calculation009ReplaysDiagramWithoutUsingThePrintedDiscardAsALead",
+            "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Beauty 006 lacks an authenticated source deck and Shrewdness lacks an identified source case set; see the per-case ledger for historical-only runs and other limitations.",
+          "outstanding": "Independent review of the ten recovered transcriptions and the candidate evidence is pending. Eight CALC examples have incomplete decision information. Existing limitations elsewhere in the pinned corpus remain documented.",
           "local_scope_status": "tested",
           "blocking_case_ids": [
             "AK-BEAUTY-006",
@@ -1045,7 +1109,8 @@
           "org.preferanslab.StageTwoTrainingTest#visibleControlsAndCursorSurviveRotation"
         ],
         "plan": "stage-ii/REPRODUCE.md",
-        "evidence": "stage-ii/evidence/local/migration-local/discovery.txt"
+        "evidence": "stage-ii/evidence/local/migration-local/discovery.txt",
+        "latest_compile_discovery": "stage-ii/corrections/evidence/local/migration-local/discovery.txt"
       }
     }
   }

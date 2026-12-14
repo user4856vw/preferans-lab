@@ -1,0 +1,59 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/046-sii/targeted-dev/jni-work.S6nT5y/native
+[  8%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 16%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 25%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 33%] Linking CXX static library libupstream.a
+[ 33%] Built target upstream
+[ 41%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 50%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 58%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 66%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 75%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 83%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 91%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[100%] Linking CXX static library libpref.a
+[100%] Built target pref
+[100%] Built target upstream
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.StageTwoCorrectionsVerification#closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay
+E.
+HOST_TEST org.preferanslab.StageTwoCorrectionsVerification#actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts
+E.
+HOST_TEST org.preferanslab.StageTwoCorrectionsVerification#legacySnapshotWithPortableRestoresActualCardsAndKeepsConcealedReceiptsPrivate
+.
+HOST_TEST org.preferanslab.StageTwoCorrectionsVerification#explicitUnplayedAndTamperedAuctionRecordsFollowDisclosureAndValidation
+.
+HOST_TEST org.preferanslab.StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative
+
+Time: 8.17
+There were 2 failures:
+1) closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay(org.preferanslab.StageTwoCorrectionsVerification)
+java.lang.AssertionError: expected:<4> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at org.preferanslab.StageTwoCorrectionsVerification.closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay(StageTwoCorrectionsVerification.java:268)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+2) actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts(org.preferanslab.StageTwoCorrectionsVerification)
+java.lang.AssertionError: expected:<a8f6c7e2-d8da-3ffe-ab4a-7f73d9330bcc> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.preferanslab.StageTwoCorrectionsVerification.importViaActivity(StageTwoCorrectionsVerification.java:319)
+	at org.preferanslab.StageTwoCorrectionsVerification.actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts(StageTwoCorrectionsVerification.java:160)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+FAILURES!!!
+Tests run: 5,  Failures: 2
+

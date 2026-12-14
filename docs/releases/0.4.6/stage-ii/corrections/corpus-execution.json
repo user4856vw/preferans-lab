@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "candidate": {
+    "commit": "f3565902fc7fa97d45951f6ace5d53d344d0a19f",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "c2b059d17963e9ced0329d8d506b5625cb9aecaa"
+  },
+  "cases": {
+    "AK-BEAUTY-006": {
+      "source_pages": [
+        172,
+        173
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#beauty006CandidateMatchesAllOracleLeadsAndBothLegalContinuations",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "candidate JNI fixture and legal continuations",
+      "remaining": "На с. 173 дважды напечатана 8♦. В пятой взятке Запад может дать 9♦, во второй ветви дословного протокола нет.",
+      "independent_acceptance": "pending",
+      "independent_oracle": "evidence/research/logs/beauty006-independent-oracle.stdout"
+    },
+    "AK-CALC-001": {
+      "source_pages": [
+        220,
+        221
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Известны только первая рука и открывшийся прикуп. Результаты условны и относятся к указанным в книге конвенциям.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-002": {
+      "source_pages": [
+        221,
+        222,
+        223
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Руки соперников, масть валета и масть снесённого туза не названы. Частоты исходов по одной сдаче не измерены.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-003": {
+      "source_pages": [
+        223,
+        224
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Книга показывает руку Востока, прикуп отдельно от карт взяток и сведения о пиках. Полные руки соперников и остальной протокол отсутствуют.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-004": {
+      "source_pages": [
+        225,
+        226
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "На диаграмме 32 карты. У Запада 12 после прикупа, точный снос и исходный прикуп отдельно не указаны.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-005": {
+      "source_pages": [
+        226,
+        227
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Есть только двенадцать карт разыгрывающего. Прикуп и полные руки защитников не выделены.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-006": {
+      "source_pages": [
+        227,
+        228
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Прикуп известен ретроспективно. Руки соперников и последовательности игры на разных столах не приведены.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-007": {
+      "source_pages": [
+        228,
+        229
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Сравнение зависит от договорённостей четырёх игроков. Книга не приводит остальных рук и не даёт частоты виста.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-008": {
+      "source_pages": [
+        229,
+        230
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "source checksum, known card inventory and catalogue",
+      "remaining": "Книга сообщает, что игрок восстановил расклад, и задаёт свойства двух продолжений. Точные карты соперников и предыдущие шесть кругов не приведены.",
+      "independent_acceptance": "pending"
+    },
+    "AK-CALC-009": {
+      "source_pages": [
+        231,
+        232
+      ],
+      "source_verification": "passed",
+      "app_test": "StageTwoCorrectionsVerification#calculation009ReplaysDiagramWithoutUsingThePrintedDiscardAsALead",
+      "app_evidence": "evidence/targeted/training-corrections.log",
+      "local_result": "passed",
+      "scope": "candidate JNI fixture and legal continuations",
+      "remaining": "В тексте указан ошибочный выход 8♥, а диаграмма относит 8♥ к сносу. После Д♥ у Запада остаётся 9♥. Исходный прикуп и точный протокол всей сдачи не приведены.",
+      "independent_acceptance": "pending"
+    }
+  }
+}

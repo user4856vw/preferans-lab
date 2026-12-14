@@ -1,0 +1,20 @@
+prefix=0 seat=1 already=0 total=7 SA=7 SK=7 SQ=7 S8=7 HA=8 H8=8 DJ=7 D8=7 CQ=7 CJ=7
+prefix=1 seat=2 already=0 total=7 ST=7 S7=7
+prefix=2 seat=3 already=0 total=7 CA=7 CK=7 CT=7 C9=7
+prefix=3 seat=3 already=1 total=7 HK=6 HJ=6 H7=6 DA=7 DK=7 D7=6 CA=7 CK=7 CT=5
+prefix=4 seat=1 already=1 total=7 CQ=7 CJ=7
+prefix=5 seat=2 already=1 total=7 C8=7 C7=7
+prefix=6 seat=3 already=2 total=7 HK=6 HJ=6 H7=6 DA=7 DK=7 D7=6 CK=7 CT=5
+prefix=7 seat=1 already=2 total=7 CQ=7
+prefix=8 seat=2 already=2 total=7 C8=7
+prefix=9 seat=3 already=3 total=7 HK=6 HJ=6 H7=6 DA=7 DK=7 D7=6 CT=6
+prefix=10 seat=1 already=3 total=7 DJ=7 D8=7
+prefix=11 seat=2 already=3 total=7 DQ=7 DT=7 D9=7
+prefix=12 seat=3 already=4 total=7 HK=6 HJ=6 H7=6 DK=7 D7=6 CT=6
+prefix=13 seat=1 already=4 total=7 DJ=7
+prefix=14 seat=2 already=4 total=7 DQ=7 DT=7
+prefix=15 seat=3 already=5 total=7 HK=7 HJ=6 H7=6 D7=6 CT=6
+prefix=16 seat=1 already=5 total=7 HA=7 H8=7
+prefix=17 seat=2 already=5 total=7 HQ=7 HT=7 H9=7
+prefix=18 seat=1 already=5 total=7 SK=7 SQ=7 S8=7 H8=7
+AK-O-001 verified prefixes=19 candidate_values=74 terminal=7
