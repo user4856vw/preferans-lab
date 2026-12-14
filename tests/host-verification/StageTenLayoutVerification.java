@@ -101,7 +101,7 @@ public class StageTenLayoutVerification {
         }
         if(view instanceof Button) {
             assertTrue("Unreachable action "+((Button)view).getText(),view.getWidth()>0&&view.getWidth()<=width);
-            assertTrue("Small touch target",view.getHeight()>=48);
+            assertTrue("Small touch target: "+((Button)view).getText()+" · "+view.getHeight()+"px",view.getHeight()>=48);
         }
         if(view instanceof ViewGroup) {
             ViewGroup group=(ViewGroup)view;
@@ -150,7 +150,8 @@ public class StageTenLayoutVerification {
                 assertNotNull(find(result,TextView.class,v->"Laboratory".contentEquals(v.getText())));
                 assertTrue(find(result,Button.class,v->"Copy statistics JSON".contentEquals(v.getText())).performClick());
                 var clipboard=(android.content.ClipboardManager)screen.get().getSystemService(Context.CLIPBOARD_SERVICE);
-                assertTrue(clipboard.getPrimaryClip().getItemAt(0).getText().toString().contains(StatisticsSnapshot.SCHEMA));
+                assertEquals(StatisticsSnapshot.SCHEMA,new org.json.JSONObject(
+                        clipboard.getPrimaryClip().getItemAt(0).getText().toString()).getString("schema"));
             }
             assertTrue(find(view,Button.class,v->"Settings".contentEquals(v.getText())).performClick());
             assertNotNull(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().findViewById(R.id.settings_scroll));

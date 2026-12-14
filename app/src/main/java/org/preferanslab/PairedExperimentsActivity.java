@@ -57,6 +57,8 @@ public final class PairedExperimentsActivity extends Activity {
     private byte[] pendingExport;
     private String pendingName;
     private PortableStorage.Format pendingFormat=PortableStorage.Format.JSON;
+    private String selectedRun,selectedImport;
+    private int selectedDeal=-1,selectedSeat=-1;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -85,6 +87,7 @@ public final class PairedExperimentsActivity extends Activity {
         historicalStreams=new android.widget.CheckBox(this);
         historicalStreams.setText(l("Исторический протокол генерации"));
         historicalStreams.setTextColor(TableActivity.IVORY);
+        historicalStreams.setMinHeight(dp(48));
         historicalStreams.setOnCheckedChangeListener((control,checked)->analysisRoot.setEnabled(!checked));
         inputs.addView(historicalStreams);
         contract=spinner(inputs,l("Контракт"),LabTranslations.labels(this,CONTRACTS),4);
@@ -116,7 +119,10 @@ public final class PairedExperimentsActivity extends Activity {
             pendingFormat=PortableStorage.Format.valueOf(state.getString("pendingFormat","JSON"));
             scroll.post(()->scroll.scrollTo(0,state.getInt("scroll")));
             String opened=state.getString("opened");
+            selectedRun=state.getString("selectedRun");selectedImport=state.getString("selectedImport");
+            selectedDeal=state.getInt("selectedDeal",-1);selectedSeat=state.getInt("selectedSeat",-1);
             if (opened!=null && !state.getBoolean("watching",true)) openRun(opened);
+            else restoreReplay();
         }
         updateProgress();
     }
@@ -318,7 +324,28 @@ public final class PairedExperimentsActivity extends Activity {
         });
     }
 
-    private void openRun(String id) {task(()->archive.manifest(id),manifest->{watching=false;show(manifest);});}
+    private void openRun(String id) {
+        task(()->archive.manifest(id),manifest->{watching=false;show(manifest);restoreReplay();});
+    }
+
+    private void restoreReplay() {
+        String run=selectedRun, imported=selectedImport;
+        int deal=selectedDeal, seat=selectedSeat;
+        if(imported==null&&(run==null||deal<0))return;
+        task(()->imported==null?new PairedExperimentArchive.Replay(archive.deal(run,deal)):archive.readImport(imported),
+                replay->{if(seat<0)showDeal(replay,imported!=null);else compare(replay,seat,imported!=null);});
+    }
+
+    private void selectReplay(PairedExperimentArchive.Replay replay,boolean external,int seat) {
+        selectedRun=replay.runId;
+        selectedDeal=replay.index;
+        selectedImport=external?replay.digest+".json":null;
+        selectedSeat=seat;
+    }
+
+    private void clearReplay() {
+        selectedRun=null;selectedImport=null;selectedDeal=-1;selectedSeat=-1;
+    }
 
     private void page(String id,int total,int offset) {
         int end=Math.min(offset+PAGE,total);
@@ -336,6 +363,7 @@ public final class PairedExperimentsActivity extends Activity {
     private void showImportedDeal(PairedExperimentArchive.Replay replay) {showDeal(replay,true);}
 
     private void showDeal(PairedExperimentArchive.Replay replay,boolean external) {
+        selectReplay(replay,external,-1);
         try {
             String[] options=new String[7];
             for(int seat=0;seat<3;seat++) {
@@ -350,16 +378,18 @@ public final class PairedExperimentsActivity extends Activity {
             options[6]=t("Копировать JSON раздачи","Copy deal JSON");
             new AlertDialog.Builder(this).setTitle(l("Раздача ")+(replay.index+1)).setItems(options,(dialog,i)->{
                 String filename="pair-"+replay.runId.substring(0,8)+"-"+(replay.index+1);
+                if(i>=3)clearReplay();
                 if(i==3) chooseExport(replay.document,filename);
                 else if(i==4) task(()->dealCsv(replay),text->copy(l("Парная раздача CSV"),text));
                 else if(i==5) task(()->dealCsv(replay),text->chooseExport(text,filename,PortableStorage.Format.CSV));
                 else if(i==6) task(replay.document::toString,text->copy("Preferans Lab JSON",text));
                 else compare(replay,i,external);
-            }).setNegativeButton(l("Закрыть"),null).show();
+            }).setNegativeButton(l("Закрыть"),(d,n)->clearReplay()).setOnCancelListener(d->clearReplay()).show();
         } catch(JSONException invalid) {message(invalid);}
     }
 
     private void compare(PairedExperimentArchive.Replay replay,int seat,boolean external) {
+        selectReplay(replay,external,seat);
         try {
             JSONObject pair=replay.pair(seat), a=pair.getJSONObject("a"), b=pair.getJSONObject("b");
             int first=pair.getInt("firstDivergence");
@@ -375,7 +405,7 @@ public final class PairedExperimentsActivity extends Activity {
             new AlertDialog.Builder(this).setTitle(l("Место ")+(seat+1)).setMessage(SuitGlyph.text(description.toString()))
                 .setPositiveButton(l("Открыть A"),(d,w)->openTraining(replay,seat,false))
                 .setNeutralButton(l("Открыть B"),(d,w)->openTraining(replay,seat,true))
-                .setNegativeButton(l("Закрыть"),null).show();
+                .setNegativeButton(l("Закрыть"),(d,n)->clearReplay()).setOnCancelListener(d->clearReplay()).show();
         } catch(JSONException invalid) {message(invalid);}
     }
 
@@ -399,6 +429,7 @@ public final class PairedExperimentsActivity extends Activity {
     }
 
     private void openTraining(PairedExperimentArchive.Replay replay,int seat,boolean armB) {
+        clearReplay();
         task(()->replay.training(seat,armB),scenario->{
             try {TrainingSetupActivity.open(this,scenario);}
             catch(JSONException invalid){message(invalid);}
@@ -511,6 +542,8 @@ public final class PairedExperimentsActivity extends Activity {
         state.putString("pendingName",pendingName);
         state.putString("pendingFormat",pendingFormat.name());
         state.putInt("scroll",scroll.getScrollY());
+        state.putString("selectedRun",selectedRun);state.putString("selectedImport",selectedImport);
+        state.putInt("selectedDeal",selectedDeal);state.putInt("selectedSeat",selectedSeat);
     }
 
     private void restoreControls(Bundle state) {

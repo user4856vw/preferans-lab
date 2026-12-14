@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
 
 /** App-private, append-only outcomes. Checkpoints can lag a single published outcome. */
 final class AutomaticExperimentArchive {
-    static final String RUN_SCHEMA = "org.preferanslab.automatic-run/1";
+    static final String LEGACY_RUN_SCHEMA = "org.preferanslab.automatic-run/1";
+    static final String RUN_SCHEMA = "org.preferanslab.automatic-run/2";
     static final String CHECKPOINT_SCHEMA = "org.preferanslab.automatic-checkpoint/1";
     static final String DEAL_SCHEMA = "org.preferanslab.automatic-deal/1";
     static final String PARTIAL_SCHEMA = "org.preferanslab.automatic-partial/1";
@@ -99,7 +100,7 @@ final class AutomaticExperimentArchive {
 
     private static String hash(JSONObject data) { return PairedExperimentArchive.hash(data.toString()); }
 
-    static JSONObject readSealed(File target,String schema) throws IOException,JSONException {
+    static JSONObject readSealed(File target,String... schemas) throws IOException,JSONException {
         // AtomicFile's legacy backup is the committed version. Inspect it
         // without renaming it over the base or removing staged bytes on failure.
         File legacy=backup(target);
@@ -110,7 +111,7 @@ final class AutomaticExperimentArchive {
         }
         String digest = string(data,"sha256");
         data.remove("sha256");
-        require(schema.equals(string(data,"schema")) && hash(data).equals(digest),"Неизвестная версия или повреждённая запись: "+target.getName());
+        require(Arrays.asList(schemas).contains(string(data,"schema")) && hash(data).equals(digest),"Неизвестная версия или повреждённая запись: "+target.getName());
         return data;
     }
 
@@ -144,10 +145,10 @@ final class AutomaticExperimentArchive {
     }
 
     private Run run(String id) throws IOException,JSONException {
-        JSONObject data = readSealed(identity(id),RUN_SCHEMA);
+        JSONObject data = readSealed(identity(id),RUN_SCHEMA,LEGACY_RUN_SCHEMA);
         require(id.equals(string(data,"id")) && string(data,"sourceRevision").length()<=64 &&
                 nonnegative(data,"createdMs")>0,"Неверный манифест эксперимента");
-        boolean compatible=engine.matches(data.optJSONObject("engine"));
+        boolean compatible=RUN_SCHEMA.equals(string(data,"schema"))&&engine.matches(data.optJSONObject("engine"));
         return new Run(id,AutomaticExperiment.Config.read(data.getJSONObject("config")),hash(data),data,compatible);
     }
 

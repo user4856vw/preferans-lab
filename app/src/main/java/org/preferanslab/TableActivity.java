@@ -1018,8 +1018,8 @@ public final class TableActivity extends Activity {
     }
     void saveSession(){
         if(trainingPosition()&&sessionReady&&model!=null){
-            // Browsing an automatic experiment must not replace the ordinary training draft.
-            if(scenario.automaticExperiment())return;
+            // Research playback keeps its archive identity. Save variants explicitly to a collection.
+            if(scenario.source.equals("experiment"))return;
             try{trainingSnapshot().save(this,TrainingScenario.DRAFT);}
             catch(Exception failure){trainingSaveError();}
             return;

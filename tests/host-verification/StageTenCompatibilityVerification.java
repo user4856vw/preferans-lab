@@ -25,6 +25,7 @@ public class StageTenCompatibilityVerification {
         Path identity=directory.resolve("identity.json"), checkpoint=directory.resolve("checkpoint.json");
         JSONObject old=AutomaticExperimentArchive.readSealed(identity.toFile(),AutomaticExperimentArchive.RUN_SCHEMA);
         old.remove("engine");
+        old.put("schema",AutomaticExperimentArchive.LEGACY_RUN_SCHEMA);
         Files.writeString(identity,new JSONObject(old.toString())
                 .put("sha256",PairedExperimentArchive.hash(old.toString())).toString());
         JSONObject active=AutomaticExperimentArchive.readSealed(checkpoint.toFile(),AutomaticExperimentArchive.CHECKPOINT_SCHEMA);
@@ -55,6 +56,8 @@ public class StageTenCompatibilityVerification {
         assertTrue(resumed.canResume());
         assertEquals(1,resumed.progress.complete);
         assertEquals(1,resumed.progress.next);
+        org.junit.Assert.assertThrows(org.json.JSONException.class,()->AutomaticExperimentArchive.readSealed(
+                root.resolve(run.id).resolve("identity.json").toFile(),AutomaticExperimentArchive.LEGACY_RUN_SCHEMA));
         assertEquals(1,successor.resume(run.id).progress.complete);
         assertEquals(first.getJSONArray("path").toString(),successor.deal(resumed,0).outcome.getJSONArray("path").toString());
         String expected=play(config,1).toString();
