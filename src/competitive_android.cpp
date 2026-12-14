@@ -200,3 +200,42 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingAuction_state
     return profile_impl(env,0,analysis,leader,auction,discarded,declared,defence,history,samples,false,action,profile,0,
         mountain,reviewOnly,true,true,fullOpen,hands,talon);
 }
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_DealArchive_validateExplicitAuction(JNIEnv* env,jclass,
+    jint first,jint declarer,jint mode,jint profile,jint level,jint bid,jintArray auction,jintArray defence,
+    jintArray taken,jboolean unplayed){
+    try{
+        const auto a=c::replay_auction(first,ints(env,auction,60));
+        const auto whists=ints(env,defence,2), totals=ints(env,taken,3);
+        if(profile<0||profile>2||totals.size()!=3||
+            std::any_of(totals.begin(),totals.end(),[](int n){return n<0||n>10;})||
+            totals[0]+totals[1]+totals[2]!=(unplayed?0:10)||!a.finished||a.owner!=declarer)
+            throw std::invalid_argument("invalid terminal training auction");
+        auto convention=static_cast<c::Convention>(profile);
+        std::array<int,3> tricks{totals[0],totals[1],totals[2]};
+        c::Ledger score;
+        if(declarer<0){
+            if(mode!=-1||level!=0||bid!=-1||!whists.empty()||unplayed)
+                throw std::invalid_argument("invalid archived passout");
+            c::Raspas r;r.tricks=tricks;r.convention=convention;
+            score=c::raspas_settlement(r);
+        }else{
+            if(!a.contract_allowed(bid)||mode!=c::mode(bid)||level!=c::level(bid)||
+                whists.size()!=(mode==5?0:2)||std::any_of(whists.begin(),whists.end(),[](int n){return n!=0&&n!=1;}))
+                throw std::invalid_argument("invalid archived contract or defence");
+            unsigned participants=0;
+            for(unsigned i=0;i<whists.size();++i)participants|=whists[i]<<((declarer+1+i)%3);
+            if(bool(unplayed)!=(mode!=5&&participants==0))throw std::invalid_argument("invalid archived play status");
+            score=c::settlement(declarer,bid,participants,tricks,!unplayed,convention);
+        }
+        std::ostringstream result;
+        result<<"{\"pool\":";array(result,score.pool);
+        result<<",\"mountain\":";array(result,score.mountain);
+        result<<",\"whists\":[";for(int i=0;i<3;++i){if(i)result<<',';array(result,score.whists[i]);}
+        result<<"]}";
+        return env->NewStringUTF(result.str().c_str());
+    }catch(const std::exception& e){
+        if(auto cls=env->FindClass("java/lang/IllegalArgumentException"))env->ThrowNew(cls,e.what());
+        return nullptr;
+    }
+}

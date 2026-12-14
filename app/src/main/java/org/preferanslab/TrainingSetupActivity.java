@@ -222,7 +222,7 @@ public final class TrainingSetupActivity extends Activity {
                 if(start.getSelectedItemPosition()==1){
                     TrainingAuction.create(visibility.getSelectedItemPosition()==1,viewer.getSelectedItemPosition(),
                         replay.profile,replay.first,AnalysisBudget.count(budget.getSelectedItemPosition()),"",replay.original,replay.talon)
-                        .sourced(entry.title,entry.id,"Исходный расклад архива уже раскрывался. Торговля проводится заново.").open(this);
+                        .sourced(TrainingAuction.Source.ARCHIVE,entry.title,entry.id,"Исходный расклад архива уже раскрывался. Торговля проводится заново.").open(this);
                     return;
                 }
                 int dec=Math.max(0,replay.declarer);

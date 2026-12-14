@@ -71,12 +71,33 @@ final class DealArchive {
     }
 
     String save(JSONObject data) throws JSONException {
+        JSONObject fixture=data.optJSONObject("fixture");
+        if(fixture!=null){
+            if(data.has("snapshot")||!fixture.has("trainingSource"))throw new JSONException("Invalid explicit archive entry");
+            String id=studyIdentity(fixture);
+            return writeOnce(id,data);
+        }
         JSONObject snapshot = data.getJSONObject("snapshot");
         String identity = "deal:" + flag(data, "competitiveOrigin") + ":" + integer(snapshot, "profile")
                 + ":" + integral(snapshot.get("seed")) + ":" + integral(snapshot.get("analysis"));
-        String id = UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8)).toString();
-        if (preferences.contains(id)) return id;
-        return write(id, new JSONObject(data.toString()).put("savedAt", System.currentTimeMillis()));
+        return writeOnce(UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8)).toString(),data);
+    }
+
+    private String writeOnce(String id,JSONObject data) throws JSONException {
+        synchronized (DealArchive.class) {
+            if (preferences.contains(id)) return id;
+            return write(id, new JSONObject(data.toString()).put("savedAt", System.currentTimeMillis()));
+        }
+    }
+
+    private static String studyIdentity(JSONObject fixture) throws JSONException {
+        Replay replay=Replay.fromShared(fixture);
+        JSONObject origin=fixture.getJSONObject("trainingSource");
+        String identity="explicit-auction:"+origin.getString("studyId")+":"+integer(origin,"viewer")+":"+replay.profile+
+            ":"+replay.first+":"+Arrays.toString(replay.original)+":"+Arrays.toString(replay.talon)+":"+replay.discard+
+            ":"+integer(fixture,"finalBid")+":"+Arrays.toString(eventValues(fixture,"auction","bid",60))+
+            ":"+Arrays.toString(eventValues(fixture,"defence","whist",2))+":"+Arrays.toString(replay.recorded);
+        return UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8)).toString();
     }
 
     String importCompleted(JSONObject shared) throws JSONException {
@@ -87,6 +108,7 @@ final class DealArchive {
         JSONObject entry = new JSONObject().put("archiveVersion", 1).put("completed", true)
                 .put("fixture", file.fixture).put("title", file.title).put("savedAt", System.currentTimeMillis());
         if (file.variation != null) entry.put("variation", new JSONArray(file.variation));
+        else if(file.fixture.has("trainingSource"))return writeOnce(studyIdentity(file.fixture),entry);
         return write(UUID.randomUUID().toString(), entry);
     }
 
@@ -107,7 +129,7 @@ final class DealArchive {
         if (!preferences.edit().remove(id).commit()) throw new IllegalStateException("archive delete failed");
     }
 
-    private static boolean flag(JSONObject data, String field) throws JSONException {
+    static boolean flag(JSONObject data, String field) throws JSONException {
         Object value = data.get(field);
         if (!(value instanceof Boolean)) throw new JSONException("invalid archive flag");
         return (Boolean) value;
@@ -117,7 +139,7 @@ final class DealArchive {
         return Math.toIntExact(integral(data.get(field)));
     }
 
-    private static long integral(Object value) throws JSONException {
+    static long integral(Object value) throws JSONException {
         if (!(value instanceof Integer) && !(value instanceof Long))
             throw new JSONException("invalid archive number");
         return ((Number) value).longValue();
@@ -130,7 +152,7 @@ final class DealArchive {
         return values;
     }
 
-    private static long mask(Object value) throws JSONException {
+    static long mask(Object value) throws JSONException {
         long cards = integral(value);
         if (cards < 0 || cards > 0xffffffffL) throw new JSONException("invalid archive card mask");
         return cards;
@@ -232,11 +254,12 @@ final class DealArchive {
             if (!unplayed && !Arrays.equals(integers(shared.getJSONArray("tricks"), 3),
                     integers(replay.terminal.getJSONArray("tricks"), 3)))
                 throw new JSONException("share score differs from the recorded play");
+            if(shared.has("trainingSource"))validateStudy(shared,replay);
             return replay;
         }
 
         static Replay fromEntry(Entry entry) throws JSONException {
-            JSONObject shared = entry.data.optJSONObject("fixture");
+            JSONObject shared = storedFixture(entry);
             if (shared != null) return fromShared(shared);
             JSONObject snapshot = entry.data.getJSONObject("snapshot");
             int version = integer(snapshot, "version");
@@ -271,12 +294,95 @@ final class DealArchive {
         }
     }
 
+    // Explicit and older snapshot-plus-portable entries share one source for
+    // inspection, replay and export. A concealed legacy result stays concealed.
+    private static JSONObject storedFixture(Entry entry) throws JSONException {
+        if(entry.data.has("fixture"))return entry.data.getJSONObject("fixture");
+        if(!entry.data.has("portable"))return null;
+        JSONObject snapshot=entry.data.getJSONObject("snapshot");
+        boolean competition=flag(entry.data,"competitiveOrigin");
+        int[] cards=integers(snapshot.getJSONArray("path"),30);
+        if(competition&&cards.length==0&&!snapshot.optBoolean("revealUnplayed"))return null;
+        JSONObject fixture=entry.data.getJSONObject("portable");
+        if(competition!=flag(fixture,"competitive")||integer(snapshot,"number")!=integer(fixture,"dealNumber")||
+                integer(snapshot,"profile")!=integer(fixture,"profileId")||integer(snapshot,"leader")!=integer(fixture,"firstHand")||
+                integer(entry.data,"mode")!=integer(fixture,"trumpMode")||flag(entry.data,"withAuction")!=flag(fixture,"auctionMode")||
+                cards.length!=fixture.getJSONArray("play").length())
+            throw new JSONException("archived fixture disagrees with the historical record");
+        for(int i=0;i<cards.length;i++)if(cards[i]!=integer(fixture.getJSONArray("play").getJSONObject(i),"card"))
+            throw new JSONException("archived fixture disagrees with the historical play");
+        return fixture;
+    }
+
+    private static int[] eventValues(JSONObject fixture,String field,String key,int limit) throws JSONException {
+        JSONArray array=fixture.getJSONArray(field);
+        if(array.length()>limit)throw new JSONException("too many " + field + " events");
+        int[] out=new int[array.length()];
+        for(int i=0;i<out.length;i++){
+            JSONObject event=array.getJSONObject(i);
+            out[i]=key.equals("whist")?(flag(event,key)?1:0):integer(event,key);
+        }
+        return out;
+    }
+
+    private static void validateStudy(JSONObject fixture,Replay replay) throws JSONException {
+        JSONObject origin=fixture.getJSONObject("trainingSource");
+        int viewer=integer(origin,"viewer");
+        String id=origin.getString("studyId");
+        TrainingAuction.Source originKind=TrainingAuction.Source.read(origin.getString("source"));
+        boolean prior=flag(origin,"previouslyExposed");
+        boolean hindsight=flag(origin,"hindsight");
+        if(integer(origin,"version")!=1||viewer<0||viewer>2||!uuid(id)||
+                prior!=(originKind!=TrainingAuction.Source.RANDOM)||prior&&!hindsight||hindsight!=flag(fixture,"usedReplay")||
+                flag(fixture,"competitive")||!flag(fixture,"auctionMode")||integer(fixture,"raspasStreak")!=0||
+                integer(fixture,"secondHand")!=(replay.first+1)%3||integer(fixture,"thirdHand")!=(replay.first+2)%3||
+                !Arrays.equals(integers(fixture.getJSONArray("initialMountain"),3),new int[3]))
+            throw new JSONException("invalid explicit auction provenance");
+        if(!(origin.get("sourceId") instanceof String)||!(origin.get("title") instanceof String)||!(origin.get("note") instanceof String))
+            throw new JSONException("invalid explicit auction source labels");
+        int[] bids=eventValues(fixture,"auction","bid",60), defence=eventValues(fixture,"defence","whist",2);
+        JSONArray bidding=fixture.getJSONArray("auction"), whisting=fixture.getJSONArray("defence");
+        int actor=replay.first, passed=0;
+        for(int i=0;i<bids.length;i++){
+            if(passed==7||integer(bidding.getJSONObject(i),"seat")!=actor)
+                throw new JSONException("invalid archived bidder");
+            if(bids[i]<0)passed|=1<<actor;
+            if(passed!=7)do{actor=(actor+1)%3;}while((passed&(1<<actor))!=0);
+        }
+        int whistMask=0;
+        for(int i=0;i<defence.length;i++){
+            int seat=(replay.declarer+1+i)%3;
+            if(integer(whisting.getJSONObject(i),"seat")!=seat)throw new JSONException("invalid archived defender");
+            whistMask|=defence[i]<<seat;
+        }
+        if(integer(fixture,"whistMask")!=whistMask)throw new JSONException("invalid archived whist participants");
+        int[] tricks=integers(fixture.getJSONArray("tricks"),3);
+        JSONObject expected=new JSONObject(validateExplicitAuction(replay.first,replay.declarer,replay.mode,replay.profile,
+            integer(fixture,"level"),integer(fixture,"finalBid"),bids,defence,tricks,replay.unplayed));
+        JSONObject actual=fixture.getJSONObject("settlement");
+        for(String key:new String[]{"pool","mountain"})
+            if(!Arrays.equals(integers(actual.getJSONArray(key),3),integers(expected.getJSONArray(key),3)))
+                throw new JSONException("invalid archived settlement "+key);
+        JSONArray transfers=actual.getJSONArray("whists"), priorTransfers=expected.getJSONArray("whists");
+        if(transfers.length()!=3)throw new JSONException("invalid archived whist ledger");
+        for(int i=0;i<3;i++)
+            if(!Arrays.equals(integers(transfers.getJSONArray(i),3),integers(priorTransfers.getJSONArray(i),3)))
+                throw new JSONException("invalid archived whist transfer");
+    }
+
+    private static boolean uuid(String value){
+        try{return UUID.fromString(value).toString().equals(value);}
+        catch(IllegalArgumentException invalid){return false;}
+    }
+
     // Historical archives store a private snapshot. Project only the closed
     // result and permitted revealed distribution, never serialize that snapshot.
     static JSONObject portableFixture(Entry entry) throws JSONException {
-        JSONObject stored = entry.data.optJSONObject("fixture");
-        if (stored == null) stored = entry.data.optJSONObject("portable");
-        if (stored != null) return stored;
+        JSONObject stored = storedFixture(entry);
+        if (stored != null) {
+            Replay.fromShared(stored);
+            return stored;
+        }
         Replay replay = Replay.fromEntry(entry);
         if (replay == null) throw new JSONException("this deal was saved without disclosure");
         JSONObject snapshot = entry.data.getJSONObject("snapshot");
@@ -318,6 +424,9 @@ final class DealArchive {
                 .put("recommendations", snapshot.optJSONArray("adviceLog"))
                 .put("recommendationsTruncated", snapshot.optBoolean("adviceLogTruncated"));
     }
+
+    private static native String validateExplicitAuction(int first,int declarer,int mode,int profile,int level,int finalBid,
+        int[] bids,int[] defence,int[] tricks,boolean unplayed);
 
     private static native String replay(long[] hands, int[] talon, int leader, int declarer, int mode,
                                         int profile, long discard, int[] history, boolean advise);

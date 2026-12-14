@@ -3,7 +3,7 @@
 set -euo pipefail
 out="${1:?Provide an evidence directory outside the checkout}"
 selection="${2:-}"
-if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only ]]; then
+if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only && "$selection" != --training-corrections-only ]]; then
     printf 'Unknown verification selection: %s\n' "$selection" >&2
     exit 2
 fi
@@ -28,6 +28,10 @@ if [[ "$selection" == --portable-storage-only ]]; then
 fi
 if [[ "$selection" == --training-only ]]; then
     bash tests/host-verification/run-host.sh org.preferanslab.StageTwoVerification | tee "$out/training.log"
+    exit
+fi
+if [[ "$selection" == --training-corrections-only ]]; then
+    bash tests/host-verification/run-host.sh org.preferanslab.StageTwoCorrectionsVerification | tee "$out/training-corrections.log"
     exit
 fi
 printf -v discovery_classpath '%s:' "$scratch/classes" "$deps"/downloads/*.jar

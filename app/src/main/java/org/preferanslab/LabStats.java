@@ -57,6 +57,14 @@ final class LabStats {
         SharedPreferences p=prefs(c);String k="practice_auction/"+category+"/"+(raspas?"raspas":"contract")+"/";
         p.edit().putLong(k+"games",p.getLong(k+"games",0)+1).putLong(k+"tricks",p.getLong(k+"tricks",0)+taken).apply();
     }
+    static synchronized boolean trainingAuctionCompleted(Context c,String study,boolean raspas,int taken,String category){
+        SharedPreferences p=prefs(c);
+        String counted="practice_auction/completed/"+study;
+        if(p.contains(counted))return true;
+        String k="practice_auction/"+category+"/"+(raspas?"raspas":"contract")+"/";
+        return p.edit().putBoolean(counted,true).putLong(k+"games",p.getLong(k+"games",0)+1)
+                .putLong(k+"tricks",p.getLong(k+"tricks",0)+taken).commit();
+    }
     static String report(Context c){
         SharedPreferences p=prefs(c);StringBuilder b=new StringBuilder("TRAINING / AUTO (not competitive results)\n");
         for(String group:new String[]{"training/open/","training/closed/","auto/"}){
@@ -70,7 +78,7 @@ final class LabStats {
             String k="table/"+type+"/"+i+"/";long n=p.getLong(k+"games",0);if(n==0)continue;
             b.append("\n").append(type.startsWith("open_")?"Открытые карты · ":"").append(type.endsWith("auto")?"Авто":type.endsWith("assisted")?"С подсказками":type.endsWith("replay")?"Повтор":"Ручная игра").append(" · ").append(new String[]{"♠","♥","♦","♣","БК","Мизер"}[i]).append(": ").append(n).append(" раздач; сыграно ").append(p.getLong(k+"success",0)).append("; среднее число взяток ").append(String.format(java.util.Locale.ROOT,"%.2f",p.getLong(k+"tricks",0)/(double)n));
         }
-        for(String category:new String[]{"manual","auto","assisted","replay"})for(String type:new String[]{"raspas","contract"}){
+        for(String category:new String[]{"manual","auto","assisted","replay","open_manual","open_auto","open_assisted","hindsight"})for(String type:new String[]{"raspas","contract"}){
             String k="practice_auction/"+category+"/"+type+"/";long n=p.getLong(k+"games",0);if(n==0)continue;
             b.append("\n").append(type.equals("raspas")?"Учебные распасы":"Учебная торговля").append(" · ").append(category).append(": ").append(n).append("; среднее число взяток ").append(String.format(java.util.Locale.ROOT,"%.2f",p.getLong(k+"tricks",0)/(double)n));
         }

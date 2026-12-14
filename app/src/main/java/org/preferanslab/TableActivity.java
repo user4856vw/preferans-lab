@@ -68,6 +68,9 @@ public final class TableActivity extends Activity {
     private DealArchive.Replay archiveReplay;
     private TrainingScenario scenario;
     private TrainingAuction studyAuction;
+    JSONObject auctionArchiveOrigin() throws JSONException {
+        return studyAuction==null?null:studyAuction.archivedOrigin(usedReplay);
+    }
     private final ArrayList<int[]> trainingLeaves=new ArrayList<>();
     private boolean trainingPosition(){return scenario!=null;}
     private boolean trainingReplay(){return scenario!=null||archiveReplay!=null;}
@@ -395,7 +398,6 @@ public final class TableActivity extends Activity {
         load();
     }
     String trainingInstructions(){
-        if(studyAuction!=null&&!studyAuction.sourceId.isEmpty())return studyAuction.sourceId+"\n"+studyAuction.note;
         if(trainingPosition())return (scenario.open
             ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
             :tr("training_closed_help_short","Закрытые карты. Показаны ваша рука и общедоступные карты."))+"\n"+
@@ -421,6 +423,8 @@ public final class TableActivity extends Activity {
             tr("training_play_help","Разыгрывающий старается выполнить контракт, защита — помешать."))+" "+
             (openTraining()?tr("training_exact_help","Подсказка хода использует открытый расклад."):tr("training_sampled_help","Подсказка хода учитывает доступные игроку карты и историю."));
         else action=tr("training_setup_help","Выберите, как начать эту учебную раздачу.");
+        if(studyAuction!=null&&!studyAuction.sourceId.isEmpty())
+            route+="\n"+studyAuction.sourceId+(studyAuction.note.isEmpty()?"":"\n"+studyAuction.note);
         return route+"\n"+cards+"\n"+action;
     }
     // Measure against the actual parent allocation, including insets and
@@ -696,12 +700,13 @@ public final class TableActivity extends Activity {
 
     private void restoreTrainingAuction(){
         try{
-            practiceAuction=true;paused=true;leader=studyAuction.leader;profile=studyAuction.profile;
+            practiceAuction=true;paused=true;usedReplay=studyAuction.previouslyExposed();
+            leader=studyAuction.leader;profile=studyAuction.profile;
             samples=studyAuction.samples;analysis=studyAuction.analysis;dealNumber=1;
             JSONObject state=studyAuction.checkpoint;
             if(state!=null){
                 discard=state.getLong("discard");selected=state.getLong("selected");declared=state.getInt("declared");
-                finishedRecorded=state.getBoolean("counted");usedReplay=state.getBoolean("replayed");
+                finishedRecorded=state.getBoolean("counted");usedReplay|=state.getBoolean("replayed");
                 usedAuto=state.getBoolean("autoUsed");usedHint=state.getBoolean("hintUsed");
                 for(int bid:DealArchive.integers(state.getJSONArray("bids"),60))auction.add(bid);
                 for(int choice:DealArchive.integers(state.getJSONArray("defence"),2))defence.add(choice);
@@ -1040,8 +1045,9 @@ public final class TableActivity extends Activity {
     JSONObject completedArchiveEntry() throws JSONException {
         if(archiveId!=null||!sessionReady||!done()||!finishedRecorded)
             throw new IllegalStateException("Only completed deals can be archived");
-        JSONObject entry=new JSONObject().put("archiveVersion",1).put("completed",true)
-            .put("competitiveOrigin",competitive).put("withAuction",auctionMode())
+        JSONObject entry=new JSONObject().put("archiveVersion",1).put("completed",true);
+        if(studyAuction!=null)return entry.put("fixture",DealExport.fixture(this));
+        entry.put("competitiveOrigin",competitive).put("withAuction",auctionMode())
             .put("fullOpen",openTraining()).put("mode",mode).put("level",level).put("contract",contract())
             .put("sourceRevision",BuildConfig.SOURCE_REVISION)
             .put("snapshot",snapshot());
@@ -1217,6 +1223,7 @@ public final class TableActivity extends Activity {
         String context=competitive?profileName():openTraining()?tr("practice_open_short","Открытые карты"):tr("practice_closed_short","Закрытые карты");
         if(studyAuction!=null){
             context+=" · "+studyAuction.title;
+            if(usedReplay)context+=" · "+tr("training_hindsight","С учётом уже известных карт");
             if(!studyAuction.publicSeed.isEmpty())context+=" · "+tr("training_seed","Зерно")+" "+studyAuction.publicSeed;
         }
         heading.setText(context+" · "+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
@@ -1278,7 +1285,11 @@ public final class TableActivity extends Activity {
                 status.setText((raspas()?tr("raspas_done","Распасовка завершена"):success?tr("made","Контракт сыгран"):tr("failed","Контракт не сыгран"))+" · "+n+" "+tr("tricks","взяток"));
                 if(!finishedRecorded){finishedRecorded=true;
                     String category=usedReplay?"replay":usedAuto?"auto":usedHint?"assisted":"manual";
-                    if(practiceAuction)LabStats.practiceAuctionCompleted(this,raspas(),n,category);
+                    if(studyAuction!=null){
+                        String trial=usedReplay?"hindsight":studyAuction.open?"open_"+category:category;
+                        finishedRecorded=LabStats.trainingAuctionCompleted(this,studyAuction.id,raspas(),n,trial);
+                        if(!finishedRecorded)android.util.Log.w("PreferansLab","Cannot persist completed training auction statistics");
+                    }else if(practiceAuction)LabStats.practiceAuctionCompleted(this,raspas(),n,category);
                     else LabStats.tableCompleted(this,mode,level,n,openTraining()?"open_"+category:category);
                     if(auto)autoCount++;
                 }
@@ -1854,7 +1865,10 @@ public final class TableActivity extends Activity {
         try{logAdvice("card-estimates",new JSONObject().put("recommendation",card).put("worlds",count).put("exact",exact).put("estimates",estimates));}
         catch(JSONException e){android.util.Log.e("PreferansLab","Card audit record failed",e);}
         if(!auto)usedHint=true;
-        if(!competitive&&archiveId==null&&(!trainingPosition()||scenario.source.equals("random")))LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
+        if(studyAuction!=null&&(studyAuction.open||usedReplay))
+            LabStats.increment(this,"practice_auction/"+(usedReplay?"hindsight":"open")+"/analyses");
+        else if(!competitive&&archiveId==null&&(!trainingPosition()||scenario.source.equals("random")))
+            LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
     }
 
     private void decisionFailed(Exception e){

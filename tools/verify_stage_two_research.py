@@ -11,7 +11,7 @@ import sys
 import tarfile
 import time
 
-from stage_two_corpus import ROOT, STAGE, git
+from stage_two_corpus import RECOVERY, ROOT, STAGE, git
 
 
 class Verification:
@@ -64,6 +64,7 @@ class Verification:
 
     def verify(self):
         success=self.run("corpus-regeneration",[sys.executable,ROOT / "tools/stage_two_corpus.py","--check"],30)
+        success=self.run("beauty006-independent-oracle",[sys.executable,RECOVERY / "beauty006_independent_oracle.py"],20) and success
         build=self.out / "candidate-native"
         configured=self.run("candidate-native-configure",["cmake","-S",ROOT,"-B",build,"-DCMAKE_BUILD_TYPE=Release"],40)
         if not configured or not self.run("candidate-native-build",["cmake","--build",build,"--parallel","2","--target","pref","upstream"],240):

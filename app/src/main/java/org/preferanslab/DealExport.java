@@ -52,6 +52,8 @@ final class DealExport {
             .put("openMisere",t.open).put("fullOpenTraining",t.openTraining()).put("revealUnplayed",t.revealUnplayed)
             .put("samplesAtExport",t.samples).put("analysisSeedSigned64",Long.toString(t.analysis))
             .put("usedHint",t.usedHint).put("usedAuto",t.usedAuto).put("usedReplay",t.usedReplay);
+        JSONObject origin=t.auctionArchiveOrigin();
+        if(origin!=null)f.put("trainingSource",origin);
         JSONArray bids=new JSONArray();int turn=t.leader,passed=0;
         for(int bid:t.auction){
             bids.put(new JSONObject().put("seat",turn).put("bid",bid).put("label",t.bidName(bid)));

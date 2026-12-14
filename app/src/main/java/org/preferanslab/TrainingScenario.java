@@ -167,7 +167,7 @@ final class TrainingScenario {
         JSONObject j = empty(item.getString("source"), item.getString("provenance"), item.getString("title"),
             item.getInt("mode"), item.optInt("profile"), item.optInt("level",0), first, item.getInt("declarer"),
             viewer,budget,open);
-        for(String key:new String[]{"hands","discard","out","talon","recorded","cursor"})
+        for(String key:new String[]{"hands","discard","out","talon","recorded","cursor","lines"})
             if(item.has(key))j.put(key,item.get(key));
         j.put("hindsight", item.optBoolean("revealed",false));
         j.put("note",item.getString("note"));

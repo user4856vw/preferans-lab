@@ -7,30 +7,46 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.security.SecureRandom;
+import java.util.Locale;
 import java.util.UUID;
 
 /** Full pre-auction deal, stored only in the training namespace. */
 final class TrainingAuction {
+    private static final String CURRENT_SCHEMA = "org.preferanslab.training-auction/2";
+    private static final String EARLIER_SCHEMA = "org.preferanslab.training-auction/1";
+
+    enum Source {
+        RANDOM, EDITOR, ARCHIVE, CATALOGUE, LEGACY;
+        String code(){return name().toLowerCase(Locale.ROOT);}
+        static Source read(String value) throws JSONException {
+            for(Source item:values())if(item.code().equals(value))return item;
+            throw new JSONException("Invalid training auction source");
+        }
+    }
+
     static final String DRAFT = "auction-draft";
     private static final SecureRandom RANDOM = new SecureRandom();
     final long[] hands;
     final int[] talon;
     final int leader, profile, samples, viewer;
     final boolean open;
+    final Source source;
     final long analysis;
     final String id, publicSeed, title, sourceId, note;
     final JSONObject checkpoint;
 
     private TrainingAuction(String id, long[] hands, int[] talon, int leader, int profile, int samples, int viewer,
                             boolean open, long analysis, String publicSeed, JSONObject checkpoint,
-                            String title, String sourceId, String note) {
+                            String title, String sourceId, String note, Source source) {
         validateDeal(hands,talon);
         if(leader<0||leader>2||profile<0||profile>2||samples<1||samples>128||viewer<0||viewer>2||
                 (!open&&!publicSeed.isEmpty()))throw new IllegalArgumentException("Invalid training auction");
         this.id=id;this.hands=hands.clone();this.talon=talon.clone();
         this.leader=leader;this.profile=profile;this.samples=samples;this.viewer=viewer;
         this.open=open;this.analysis=analysis;this.publicSeed=publicSeed;this.checkpoint=checkpoint;
-        this.title=title;this.sourceId=sourceId;this.note=note;
+        if(source==Source.RANDOM&&!sourceId.isEmpty()||!publicSeed.isEmpty()&&source!=Source.RANDOM&&source!=Source.LEGACY)
+            throw new IllegalArgumentException("Invalid training auction provenance");
+        this.title=title;this.sourceId=sourceId;this.note=note;this.source=source;
     }
 
     static void validateDeal(long[] hands,int[] talon){
@@ -46,9 +62,11 @@ final class TrainingAuction {
 
     static TrainingAuction create(boolean open,int viewer,int profile,int first,int samples,String seed,long[] deal,int[] talon)
             throws JSONException {
-        if(!open&&!seed.isEmpty())throw new IllegalArgumentException("Blind training uses a private random draw");
+        if(!seed.isEmpty()&&(!open||deal!=null))
+            throw new IllegalArgumentException("A seed is available only for a new open draw");
+        if(viewer<0||viewer>2||first<0||first>2)throw new IllegalArgumentException("Invalid training seat");
         boolean randomized=deal==null;
-        long drawn=seed.isEmpty()?RANDOM.nextLong():Long.parseLong(seed);
+        long drawn=randomized?(seed.isEmpty()?RANDOM.nextLong():Long.parseLong(seed)):0;
         String visible=open&&deal==null?Long.toString(drawn):"";
         if(deal==null){
             JSONObject random=new JSONObject(TrainingScenario.randomHands(drawn,10,-1,first,0,profile,6));
@@ -58,15 +76,16 @@ final class TrainingAuction {
         }
         long[] rotated={deal[viewer],deal[(viewer+1)%3],deal[(viewer+2)%3]};
         return new TrainingAuction(UUID.randomUUID().toString(),rotated,talon,(first-viewer+3)%3,profile,samples,viewer,
-            open,RANDOM.nextLong(),visible,null,randomized?"Случайная раздача":"Учебная торговля","","");
+            open,RANDOM.nextLong(),visible,null,randomized?"Случайная раздача":"Редактор расклада",
+            randomized?"":"editor", "",randomized?Source.RANDOM:Source.EDITOR);
     }
 
-    TrainingAuction sourced(String title,String sourceId,String note){
-        return new TrainingAuction(id,hands,talon,leader,profile,samples,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note);
+    TrainingAuction sourced(Source source,String title,String sourceId,String note){
+        return new TrainingAuction(id,hands,talon,leader,profile,samples,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note,source);
     }
 
     TrainingAuction withBudget(int budget){
-        return new TrainingAuction(id,hands,talon,leader,profile,budget,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note);
+        return new TrainingAuction(id,hands,talon,leader,profile,budget,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note,source);
     }
 
     static TrainingAuction cataloguePosition(JSONObject item, int viewer, int budget, boolean open) throws JSONException {
@@ -75,26 +94,48 @@ final class TrainingAuction {
         long[] hands={cards.getLong(0),cards.getLong(1),cards.getLong(2)};
         return create(open,viewer,item.optInt("profile"),deal.getInt("first"),budget,"",
             hands,DealArchive.integers(deal.getJSONArray("talon"),2))
-            .sourced(item.getString("title"),item.getString("provenance"),item.getString("note"));
+            .sourced(Source.CATALOGUE,item.getString("title"),item.getString("provenance"),item.getString("note"));
     }
 
     JSONObject document(JSONObject state) throws JSONException {
-        return new JSONObject().put("schema","org.preferanslab.training-auction/1").put("id",id)
+        return new JSONObject().put("schema",CURRENT_SCHEMA).put("id",id)
             .put("hands",new JSONArray(hands)).put("talon",new JSONArray(talon)).put("leader",leader).put("profile",profile)
             .put("samples",samples).put("viewer",viewer).put("open",open).put("analysis",analysis).put("publicSeed",publicSeed)
             .put("title",title).put("sourceId",sourceId).put("note",note)
+            .put("source",source.code()).put("previouslyExposed",previouslyExposed())
             .put("checkpoint",state==null?JSONObject.NULL:state);
     }
 
     static TrainingAuction read(String raw) throws JSONException {
         JSONObject j=new JSONObject(raw);
-        if(!"org.preferanslab.training-auction/1".equals(j.getString("schema")))throw new JSONException("Invalid auction schema");
-        UUID.fromString(j.getString("id"));
-        JSONArray hands=j.getJSONArray("hands");
-        return new TrainingAuction(j.getString("id"),new long[]{hands.getLong(0),hands.getLong(1),hands.getLong(2)},
-            DealArchive.integers(j.getJSONArray("talon"),2),j.getInt("leader"),j.getInt("profile"),j.getInt("samples"),j.getInt("viewer"),
-            j.getBoolean("open"),j.getLong("analysis"),j.getString("publicSeed"),j.optJSONObject("checkpoint"),
-            j.getString("title"),j.getString("sourceId"),j.getString("note"));
+        String schema=j.getString("schema");
+        // Version 1 recorded cards and visibility without identifying their source.
+        // Retain the draft and classify that unknown provenance conservatively.
+        Source origin;
+        if(EARLIER_SCHEMA.equals(schema))origin=Source.LEGACY;
+        else if(CURRENT_SCHEMA.equals(schema)){
+            origin=Source.read(j.getString("source"));
+            if(DealArchive.flag(j,"previouslyExposed")!=(origin!=Source.RANDOM))
+                throw new JSONException("Invalid prior exposure");
+        }else throw new JSONException("Invalid auction schema");
+        String id=j.getString("id");
+        if(!UUID.fromString(id).toString().equals(id))throw new JSONException("Invalid training identity");
+        JSONArray cards=j.getJSONArray("hands");
+        if(cards.length()!=3)throw new JSONException("Invalid training hands");
+        long[] hands=new long[3];
+        for(int i=0;i<3;i++)hands[i]=DealArchive.mask(cards.get(i));
+        return new TrainingAuction(id,hands,DealArchive.integers(j.getJSONArray("talon"),2),DealArchive.integer(j,"leader"),
+            DealArchive.integer(j,"profile"),DealArchive.integer(j,"samples"),DealArchive.integer(j,"viewer"),
+            DealArchive.flag(j,"open"),DealArchive.integral(j.get("analysis")),j.getString("publicSeed"),j.optJSONObject("checkpoint"),
+            j.getString("title"),j.getString("sourceId"),j.getString("note"),origin);
+    }
+
+    boolean previouslyExposed(){return source!=Source.RANDOM;}
+
+    JSONObject archivedOrigin(boolean hindsight) throws JSONException {
+        return new JSONObject().put("version",1).put("studyId",id).put("source",source.code())
+            .put("sourceId",sourceId).put("title",title).put("note",note).put("viewer",viewer)
+            .put("previouslyExposed",previouslyExposed()).put("hindsight",hindsight||previouslyExposed());
     }
 
     void open(Context context) throws JSONException {

@@ -9,11 +9,14 @@ import re
 import subprocess
 from collections import Counter
 
+from verify_stage_two_sources import ARCHIVE_NAME, ARCHIVE_SHA256, PHOTO_NUMBERS, PHOTOS, RECOVERY, require
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "docs/releases/0.4.6/stage-ii"
 BASE = "5213a988421a403b54bb720a5f543eaf5e814b81"
+REVIEWED = "fb10fc7497dd3b4d0c42a03195830cbcb143e547"
 LIBRARY = ROOT / "app/src/main/assets/training-library.json"
-INVENTORY = STAGE / "corpus.json"
+INVENTORY = RECOVERY / "index.json"
 SUITS = {"S": 0, "H": 1, "D": 2, "C": 3, "N": 4, "NT": 4, "M": 5}
 DECK = (1 << 32) - 1
 RAS_ID = re.compile(r'\{"(AK-R-\d\d\d[a-z]?)",\{([^}]+)\},([^\n]+)')
@@ -320,6 +323,105 @@ class Catalogue:
             original=next(item for item in self.library if item["id"]==target)
             self.library.append(dict(original,id=ident,title=title,source="experiment",origin=target))
 
+    def recovered(self):
+        path = RECOVERY / "recovered-cases.json"
+        transcription = json.loads(path.read_text(encoding="utf-8"))
+        manifest_path = RECOVERY / "handoff-manifest.json"
+        photos = {row["path"]: row for row in json.loads(manifest_path.read_text(encoding="utf-8"))["files"]}
+        require(set(photos) == PHOTOS, "recovery manifest has missing or unrelated photos")
+        cases = transcription["cases"]
+        require(transcription["schema_version"] == 1 and [case["id"] for case in cases] == list(PHOTO_NUMBERS),
+                "recovery transcription must include Beauty 006 and all nine ordered CALC cases")
+        expected_hands = ((7, 7, 7), (10,), (10,), (10,), (12, 10, 10), (12,), (10,), (10,), (4,), (10, 10, 10))
+        first_pages = (172, 220, 221, 223, 225, 226, 227, 228, 229, 231)
+        playable_ids = {"AK-BEAUTY-006", "AK-CALC-009"}
+        source = transcription["source"]
+        for case, sizes, first_page in zip(cases, expected_hands, first_pages, strict=True):
+            ident = case["id"]
+            beauty = ident == "AK-BEAUTY-006"
+            require(case["chapter"] == ("Красота" if beauty else "Расчётливость"), f"wrong chapter: {ident}")
+            members = case["photos"]
+            require(set(map(int, members)) == set(PHOTO_NUMBERS[ident]) and
+                    min(members.values()) == first_page and
+                    set(members.values()) == set(range(first_page, max(members.values())+1)), f"photo coverage: {ident}")
+            references = [dict(photos[f"{ident}/01_source/100001{number}.webp"], page=members[str(number)])
+                          for number in PHOTO_NUMBERS[ident]]
+            diagram = case["diagram"]
+            require(set(diagram) <= set("WES"), f"unrecognized seat: {ident}")
+            cards = [checked_cards(diagram[seat]) for seat in "WES" if seat in diagram]
+            assigned = set().union(*cards)
+            require(tuple(map(len, cards)) == sizes and len(assigned) == sum(sizes), f"invalid source holding: {ident}")
+            if "public_talon" in case.get("at_decision", {}):
+                talon = checked_cards(case["at_decision"]["public_talon"])
+                require(len(talon) == 2 and not assigned.intersection(talon), f"invalid public talon: {ident}")
+            fixture = None
+            if ident in playable_ids:
+                lines = case["legal_lines"]
+                require(len(lines) == (2 if beauty else 1), f"missing legal continuation: {ident}")
+                for line in lines:
+                    require(checked_cards(line["cards"]) == assigned, f"incomplete continuation: {ident}")
+                require(len({line["cards"] for line in lines}) == len(lines), f"duplicate continuations: {ident}")
+                level, suit = case["contract"][:1], case["contract"][1:]
+                fixture = playable([diagram[seat] for seat in "WES"], SUITS[suit], "WES".index(case["leader"]),
+                    "WES".index(case["declarer"]), level=int(level), recorded=lines[0]["cards"], profile=0 if beauty else 2)
+                if beauty:
+                    printed, corrected = case["printed_line"].split(), lines[0]["cards"].split()
+                    require(len(printed) == len(corrected) == 21 and printed.count("D8") == 2 and
+                            [i for i,(before,after) in enumerate(zip(printed,corrected)) if before != after] == [12] and
+                            printed[12] == "D8" and corrected[12] == "D9", "Beauty 006 printed discrepancy changed")
+                    fixture["lines"] = [card_list(lines[1]["cards"])]
+                else:
+                    require(mask(case["discard"]) == fixture["discard"] and fixture["discard"].bit_count() == 2,
+                            f"printed discard does not match the hands: {ident}")
+                fixture["revealed"] = True
+            else:
+                require("legal_lines" not in case, f"recorded line would assign unpublished cards: {ident}")
+
+            evidence = dict(archive=ARCHIVE_NAME, archive_sha256=ARCHIVE_SHA256, photos=references,
+                transcription=path.relative_to(ROOT).as_posix(), handoff_manifest=manifest_path.relative_to(ROOT).as_posix())
+            note = case["limits"]
+            title = f"{ident} · {case['chapter']} · {case['title']}"
+            if fixture:
+                summary = " ".join((case["author_analysis"], note, "Варианты в Учебном столе восстановлены по описанию."))
+            else:
+                seat_labels = {"W": "Запад", "E": "Восток", "S": "Юг"}
+                suit_labels = dict(zip("SHDC", "♠♥♦♣"))
+                holdings = [seat_labels[seat] + " — " + " ".join(card[1] + suit_labels[card[0]] for card in hand.split())
+                            for seat, hand in diagram.items()]
+                summary = " · ".join((case["question"], *holdings, case["author_analysis"], note))
+            row = next((row for row in self.inventory if row["id"] == ident), None)
+            if row is None:
+                row = dict(id=ident, category="kaplun_calculation", previous_validation="source_gap")
+                self.inventory.append(row)
+            row.update(source=f"{source}. Глава «{case['chapter']}»", source_pages=sorted(set(members.values())),
+                recovered_source=evidence, stage_ii_validation="engine_fixture" if fixture else "verified_source_transcription",
+                information=case["information"], limitation=note)
+            if fixture:
+                row["playable_fixture_sha256"] = sha(json.dumps(fixture, sort_keys=True, separators=(",", ":")).encode())
+            if beauty:
+                row["recovered_exact"] = case["exact"]
+            library = dict(id=ident, source="literature", title=title, note=summary,
+                provenance=f"{ident} · с. {', '.join(map(str,row['source_pages']))} · SHA-256 {ARCHIVE_SHA256}", **(fixture or {}))
+            if beauty:
+                index = next(i for i, item in enumerate(self.library) if item["id"] == ident)
+                self.library[index] = library
+            else:
+                self.library.append(library)
+
+        alias = "AK-SHREWDNESS-SOURCE"
+        row = next(row for row in self.inventory if row["id"] == alias)
+        row.update(stage_ii_validation="resolved_source_locator", resolved_by=list(PHOTO_NUMBERS)[1:],
+                   limitation="Источники главы «Расчётливость» восстановлены в AK-CALC-001–009.")
+        item = next(item for item in self.library if item["id"] == alias)
+        item.update(title="Расчётливость · указатель", note=row["limitation"])
+
+
+def checked_cards(source):
+    cards = source.split()
+    require(len(card_list(source)) == len(cards) and all(CARDS.fullmatch(card) for card in cards),
+            f"invalid source cards: {source}")
+    return set(cards)
+
 
 def bidding_fixture(number, prose, cpp):
     def literal(name):
@@ -425,12 +527,19 @@ def main():
     catalog.raspas()
     catalog.beauty()
     catalog.other()
+    history = dict(schema_version=1, baseline_path_digests=expected, branches=refs,
+        branch_source_counts=counts, source_artifacts=artifacts, cases=catalog.inventory)
+    require(history == json.loads(text(REVIEWED, str((STAGE/"corpus.json").relative_to(ROOT)))),
+            "previous Stage II corpus changed before applying recoveries")
+    require(catalog.library == json.loads(text(REVIEWED, str(LIBRARY.relative_to(ROOT)))),
+            "previous Stage II catalogue changed before applying recoveries")
+    catalog.recovered()
     ids=[case["id"] for case in catalog.inventory]
     assert len(ids)==len(set(ids))
     assert set(item["id"] for item in catalog.library if item["source"]=="literature") <= set(ids)
     assert len({item["id"] for item in catalog.library})==len(catalog.library)
-    output(INVENTORY,dict(schema_version=1, baseline_path_digests=expected, branches=refs,
-        branch_source_counts=counts, source_artifacts=artifacts, cases=catalog.inventory),args.check)
+    history.update(schema_version=2, previous_inventory=f"{STAGE.relative_to(ROOT)}/corpus.json@{REVIEWED}")
+    output(INVENTORY,history,args.check)
     output(LIBRARY,catalog.library,args.check,compact=True)
     print(f"verified {len(expected)} baseline paths, {len(refs)-1} research refs, {len(artifacts)} path/blob pairs, "
           f"{len(ids)} cases, {sum('hands' in item or 'auction' in item for item in catalog.library)} playable catalogue entries")

@@ -417,7 +417,7 @@ public class StageTwoVerification {
                 recorded+=scenario.recorded().length;
             }catch(RuntimeException|JSONException failure){throw new AssertionError(id,failure);}
         }
-        assertEquals(157,playable);
+        assertEquals(159,playable);
         assertEquals(6,auctions);
         assertTrue(recorded>200);
         assertTrue(ids.containsAll(Arrays.asList("AK-BEAUTY-006","AK-BEAUTY-009/A","AK-BEAUTY-009/B","AK-B-015",

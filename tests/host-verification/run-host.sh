@@ -10,11 +10,11 @@ printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar 
 "$java_cmd" com.sun.tools.javac.Main -encoding UTF-8 -cp "${classpath%:}:$scratch/classes" -d "$scratch/classes" \
     "$harness_dir/HostTestRunner.java" "$harness_dir/LocalTableVerification.java" "$harness_dir/ArchiveBoundaryVerification.java" \
     "$harness_dir/AutoAcknowledgementVerification.java" "$harness_dir/StageOneVerification.java" "$harness_dir/StageOneSettingsRendering.java" \
-    "$harness_dir/StageOnePortableStorageVerification.java" "$harness_dir/StageTwoVerification.java"
+    "$harness_dir/StageOnePortableStorageVerification.java" "$harness_dir/StageTwoVerification.java" "$harness_dir/StageTwoCorrectionsVerification.java"
 if (($# == 0)); then
     set -- org.preferanslab.LocalTableVerification org.preferanslab.ArchiveBoundaryVerification \
         org.preferanslab.AutoAcknowledgementVerification org.preferanslab.StageOneVerification \
-        org.preferanslab.StageOneSettingsRendering org.preferanslab.StageOnePortableStorageVerification org.preferanslab.StageTwoVerification
+        org.preferanslab.StageOneSettingsRendering org.preferanslab.StageOnePortableStorageVerification org.preferanslab.StageTwoVerification org.preferanslab.StageTwoCorrectionsVerification
 fi
 # Robolectric's ParcelFileDescriptor interceptor uses the host JDK's descriptor fields.
 "$java_cmd" --add-opens=java.base/java.io=ALL-UNNAMED -Djava.library.path="$scratch" \
