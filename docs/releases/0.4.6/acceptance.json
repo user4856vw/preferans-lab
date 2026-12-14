@@ -91,7 +91,7 @@
       "evidence": "stage-ii/REPORT.md",
       "requires_independently_accepted_stage": "I",
       "starting_checkpoint": "5213a988421a403b54bb720a5f543eaf5e814b81",
-      "review_status": "submitted_for_independent_review_with_corpus_findings",
+      "review_status": "corrections_required",
       "tested_candidate": {
         "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
@@ -107,7 +107,39 @@
         "AK-BEAUTY-006",
         "AK-SHREWDNESS-SOURCE",
         "WP11_DEVICE_VERIFICATION"
-      ]
+      ],
+      "independent_review": {
+        "commit": "8a7e75c42680e94a243f6c8c49240dc83f3ac69b",
+        "evidence": "stage-ii/INDEPENDENT-REVIEW.md",
+        "reviewed_evidence_checkpoint": "fb10fc7497dd3b4d0c42a03195830cbcb143e547",
+        "stage_iii_authorized": false
+      },
+      "corrections": {
+        "SII-01": {
+          "requirements": [
+            "TRAIN-NAVIGATION",
+            "EDITOR-BRANCHES"
+          ],
+          "status": "pending",
+          "independent_acceptance": "pending"
+        },
+        "SII-02": {
+          "requirements": [
+            "TRAIN-IDENTITY",
+            "EDITOR-INFORMATION",
+            "G-LEGACY-PARITY"
+          ],
+          "status": "pending",
+          "independent_acceptance": "pending"
+        },
+        "SII-03": {
+          "requirements": [
+            "LITERATURE-CORPUS"
+          ],
+          "status": "pending",
+          "independent_acceptance": "pending"
+        }
+      }
     },
     "III": {
       "independent_acceptance": "pending",
