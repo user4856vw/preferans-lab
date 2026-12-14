@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "request_id": "OTK-SIII-CRASH-002",
+  "request_comment_id": 7708418731,
+  "result": "passed_targeted_host_campaign",
+  "provenance": "implementation-controlled Cloud",
+  "independent_acceptance": "pending_otk_review",
+  "stage_iv": "unauthorized",
+  "candidate": {
+    "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+  },
+  "original_evidence": {
+    "commit": "fe2d00df4330db4fb7920ad0fc0dff6dd7c408c8",
+    "tree": "ae150abc0417d8772e036d1df10b8c9de414ac88",
+    "outcome": "driver_readiness_assertion_failed_at_manifest_temporary",
+    "historical_cause": "undetermined",
+    "writer_exit_statuses_recorded": [
+      -9,
+      -9
+    ],
+    "recovery_jvms_executed": 0
+  },
+  "reviewer_probe": {
+    "commit": "2528df290ead35b5e9b4ce117e8e2174a935dbdf",
+    "blob": "0b17d6c1a464ff99d4c94fd4a459e5ca9962fd97"
+  },
+  "patch": {
+    "commit": "341ae4cda686168db98a7521ad6ef942c42cfd23",
+    "tree": "54f7a2979a59178bab8ffb344122b962954a5478",
+    "scope": "qualification fixture and readiness driver only",
+    "paths": "qualification-paths.log"
+  },
+  "operations": {
+    "candidate-build": {
+      "command": [
+        "bash",
+        "/workspace/work/otk-siii-crash-002.G5a1z2/build-pinned-host.sh",
+        "/workspace/work/otk-siii-crash-002.G5a1z2/host-build"
+      ],
+      "working_directory": "/workspace/work/otk-siii-crash-002.G5a1z2/candidate",
+      "requested_utc": "2026-12-14T17:53:53.491482+00:00",
+      "pid": 113792,
+      "supervisor_pid": 113790,
+      "elapsed_seconds": 19.894723946,
+      "exit_status": 0,
+      "timeout_seconds": 240,
+      "artifacts": [
+        "process/candidate-build/plan.json",
+        "process/candidate-build/status.json",
+        "process/candidate-build/stdout.log",
+        "process/candidate-build/stderr.log",
+        "process/candidate-build/supervisor.log"
+      ]
+    },
+    "crash-campaign": {
+      "command": [
+        "bash",
+        "-c",
+        "\n  set -uo pipefail\n  rc_controls=0\n  rc_campaign=0\n  python3 \"$1/test-crash-readiness.py\" \"$2/readiness-controls\" || rc_controls=$?\n  printf \"%s\\n\" \"$rc_controls\" > \"$2/readiness-controls.exit\"\n  python3 \"$1/check-crash-recovery.py\" \"$3\" \"$4\" \"$2/crash-campaign\" --attempts 10 || rc_campaign=$?\n  printf \"%s\\n\" \"$rc_campaign\" > \"$2/crash-campaign.exit\"\n  test \"$rc_controls\" -eq 0 && test \"$rc_campaign\" -eq 0\n",
+        "execute-crash-002",
+        "/workspace/work/otk-siii-crash-002.G5a1z2/qualification/docs/releases/0.4.6/stage-iii/qualification",
+        "/workspace/work/otk-siii-crash-002.G5a1z2/review-evidence/stage-iii/OTK-SIII-CRASH-002",
+        "/workspace/work/otk-siii-crash-002.G5a1z2/host-build/classes",
+        "/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache"
+      ],
+      "working_directory": "/workspace/work/otk-siii-crash-002.G5a1z2/candidate",
+      "requested_utc": "2026-12-14T19:47:36.410729+00:00",
+      "pid": 114584,
+      "supervisor_pid": 114583,
+      "elapsed_seconds": 167.52487191,
+      "exit_status": 0,
+      "timeout_seconds": 2100,
+      "artifacts": [
+        "process/crash-campaign/plan.json",
+        "process/crash-campaign/status.json",
+        "process/crash-campaign/stdout.log",
+        "process/crash-campaign/stderr.log",
+        "process/crash-campaign/supervisor.log"
+      ]
+    }
+  },
+  "environment": "environment.json",
+  "build_launcher_sha256": "1b45d88877f1bb940b61d2f62dd4ca54ea531d1fbe7815c369505b9b290a8553",
+  "dependencies_verified_before_and_after": 54,
+  "offline_dependency_manifest_sha256": "18868b0a1d6ac3925c94bb1631274aad7a5d6a72c6217472669fa6f1f2d74204",
+  "file_integrity_manifest": "SHA256SUMS",
+  "controls": [
+    {
+      "control": "partial-marker",
+      "met_expectation": true,
+      "observation": "partial-marker/partial-marker.json",
+      "expected_reason": "readiness_timeout_partial",
+      "observed_reason": "readiness_timeout_partial",
+      "child_exit_status": -9
+    },
+    {
+      "control": "wrong-marker",
+      "met_expectation": true,
+      "observation": "wrong-marker/wrong-marker.json",
+      "expected_reason": "readiness_timeout_wrong",
+      "observed_reason": "readiness_timeout_wrong",
+      "child_exit_status": -9
+    },
+    {
+      "control": "premature-child-exit",
+      "met_expectation": true,
+      "observation": "premature-child-exit/premature-child-exit.json",
+      "expected_reason": "premature_child_exit",
+      "observed_reason": "premature_child_exit",
+      "child_exit_status": 7
+    },
+    {
+      "control": "no-marker-timeout",
+      "met_expectation": true,
+      "observation": "no-marker-timeout/no-marker-timeout.json",
+      "expected_reason": "readiness_timeout_absent",
+      "observed_reason": "readiness_timeout_absent",
+      "child_exit_status": -9
+    },
+    {
+      "control": "original-existence-read-race",
+      "met_expectation": true,
+      "observation": "original-existence-read-race/observation.json",
+      "original_assertion_failed": true,
+      "child_exit_status": 0
+    }
+  ],
+  "campaign": {
+    "attempts_requested": 10,
+    "attempts_started": 10,
+    "attempts_passed": 10,
+    "attempts_failed": 0,
+    "attempts_discarded": 0,
+    "retries": 0,
+    "stages_planned": 50,
+    "stages_launched": 50,
+    "stages_with_exit_status": 50,
+    "matching_recovery_digest_pairs": 10,
+    "writer_intentional_kill_exits": 30,
+    "recovery_exit_zero": 20,
+    "recovery_test_identity": "org.preferanslab.CrashJournalVerification#actualCrashBoundaryThenFreshProcessRecovery",
+    "deadline_exhaustions": 0,
+    "timeouts_seconds": {
+      "readiness": 20,
+      "process_exit": 20,
+      "cleanup": 5
+    },
+    "fixture_compile_exit_status": 0,
+    "min_stage_elapsed_seconds": 2.850123932,
+    "max_stage_elapsed_seconds": 4.209478848,
+    "max_writer_readiness_seconds": 4.198054559,
+    "raw": "crash-campaign/campaign.json"
+  },
+  "transcript_check": {
+    "results": "transcript-verification.json",
+    "script": "verify-transcript.py",
+    "exit_status": 0
+  },
+  "production_defect_observed_in_campaign": false,
+  "hosted_jobs_dispatched": 0,
+  "signing_or_distribution_operations": 0,
+  "scope_limits": [
+    "The original race is reproducible and the historical cause remains undetermined.",
+    "The campaign exercises the stated host persistence boundaries with synthetic fixtures.",
+    "Android execution and signed upgrade remain WP11 gates.",
+    "Transcript validation is implementation-side evidence, with independent review pending."
+  ]
+}

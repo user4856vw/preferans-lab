@@ -1,0 +1,3 @@
+M	docs/releases/0.4.6/stage-iii/qualification/CrashJournalVerification.java
+M	docs/releases/0.4.6/stage-iii/qualification/check-crash-recovery.py
+A	docs/releases/0.4.6/stage-iii/qualification/test-crash-readiness.py

@@ -1,0 +1,25 @@
+{
+  "execution_authority": "implementation-controlled Cloud",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "java": "openjdk version \"21.0.13\" 2026-10-20\nOpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13+9-1-deb13u2-Debian, mixed mode, sharing)",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "cmake": "cmake version 4.2.3",
+  "git": "git version 2.56.1",
+  "cpu_count": 3,
+  "cpu_cgroup_max": "200000 100000",
+  "memory_cgroup_max_bytes": 8589934592,
+  "fixture_filesystem": "overlayfs",
+  "jni_header_digests": {
+    "jni.h": "99e64ebbe749e6df284f852f11b3c73f6ea97baf15120428f40f887fe0616e61",
+    "linux/jni_md.h": "88cb5c33e306900dd35a78d5a439087123b8e91b0986bb5acb42cc9bd2fcc42e"
+  },
+  "pinned_dependency_manifest_sha256": "18868b0a1d6ac3925c94bb1631274aad7a5d6a72c6217472669fa6f1f2d74204",
+  "transferred_cache_archive_sha256": "cf6c07896fe48a5a59be12f67f7738b662bb62d6bd028af210a8e5b196d455a0",
+  "robolectric_sdk": 35,
+  "robolectric_graphics": "NATIVE",
+  "robolectric_offline": true,
+  "locale": "C.UTF-8",
+  "timezone": "UTC"
+}

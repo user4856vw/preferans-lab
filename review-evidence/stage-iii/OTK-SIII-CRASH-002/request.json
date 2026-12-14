@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "request_id": "OTK-SIII-CRASH-002",
+  "issue": 4,
+  "comment_id": 7708418731,
+  "url": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7708418731",
+  "author": "user4856vw",
+  "created_at": "2026-12-14T17:47:18Z",
+  "updated_at": "2026-12-14T17:47:18Z",
+  "body": "## ОТК disposition — OTK-SIII-PROBE-001 / targeted failure investigation\n\nReviewed actual pinned driver, Java fixture, stderr and retained fixture metadata. The driver polls marker.exists() then immediately reads marker text; Files.writeString creates/truncates the file before publishing its bytes. This is a credible readiness TOCTOU race, not yet proven as the observed cause. The post-failure complete marker cannot distinguish this from timeout or child exit. Also the assertion lacks diagnostics and finally kills the child without recording the failure-path exit. Stage IV remains blocked.\n\nAuthorize targeted diagnostic work only: preserve original run and candidate; create separate qualification-only patch with atomic marker publication (same-directory temporary file, atomic move; fail explicitly if unsupported), parent polling complete exact marker content and live child with monotonic bounded deadline, and structured observations of marker bytes, elapsed time, child status, timeout reason and cleanup exit on every path. Do not silently retry or extend timeouts to hide failures. Add deterministic negative controls for partial marker, wrong marker, premature child exit and timeout; demonstrate the original existence/read race using a controlled delayed writer. Run complete five-stage crash sequence at least 10 times with fresh fixture each time, record all writer exits and both recovery JVM results/digests, no discarded attempts. Preserve raw evidence, report any production defect separately, and do not change production code or reviewer probes. Return immutable patch/evidence references, exact denominator and execution provenance. No hosted CI, signing, costs or Stage IV. Request ID OTK-SIII-CRASH-002."
+}

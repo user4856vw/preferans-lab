@@ -1,0 +1,9 @@
+{
+  "readiness_controls_verified": 5,
+  "sequences_verified": 10,
+  "stage_exits_verified": 50,
+  "intentional_kill_exits": 30,
+  "passing_recovery_exits": 20,
+  "matching_recovery_digest_pairs": 10,
+  "test_method": "org.preferanslab.CrashJournalVerification#actualCrashBoundaryThenFreshProcessRecovery"
+}
