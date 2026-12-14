@@ -147,6 +147,8 @@ final class PairedExperimentArchive {
             PairedExperiment.Tally previous=PairedExperiment.Tally.read(data.getJSONObject("summary"));
             int failed=DealArchive.integer(data,"failed"), censored=DealArchive.integer(data,"censored");
             String state=string(data,"state");
+            require(Arrays.asList("running","interrupted","complete","failed","cancelled","deadline","resource-stop").contains(state),
+                "unsupported experiment state");
             boolean tracked=data.has("started");
             int started=tracked?DealArchive.integer(data,"started"):config.deals;
             int notStarted=tracked?DealArchive.integer(data,"notStarted"):0;
@@ -202,7 +204,9 @@ final class PairedExperimentArchive {
 
     Replay readImport(String name) throws IOException,JSONException {
         require(name.matches("[0-9a-f]{64}\\.json"),"invalid import name");
-        return new Replay(read(new File(imports(),name)));
+        Replay replay=new Replay(read(new File(imports(),name)));
+        require(name.equals(replay.digest+".json"),"conflicting import identity");
+        return replay;
     }
 
     Replay importDeal(JSONObject document) throws IOException,JSONException {
@@ -217,6 +221,8 @@ final class PairedExperimentArchive {
                 write(file,bytes);
                 PairedExperiment.Run active=PairedExperiment.current();
                 if (active!=null && active.running) active.accountImport(bytes.length);
+            } else {
+                return readImport(file.getName());
             }
         }
         return replay;
@@ -242,7 +248,11 @@ final class PairedExperimentArchive {
         if (bytes.length>PortableDeal.MAX_BYTES) throw new IOException("Экспериментальная запись слишком велика");
         AtomicFile file=new AtomicFile(target);
         FileOutputStream stream=file.startWrite();
-        try { stream.write(bytes);file.finishWrite(stream); }
+        try {
+            stream.write(bytes);
+            stream.getFD().sync();
+            file.finishWrite(stream);
+        }
         catch (IOException | RuntimeException error) { file.failWrite(stream);throw error; }
         try (java.io.InputStream input=file.openRead()) {
             if (!Arrays.equals(bytes,PortableDeal.read(input))) throw new IOException("Запись эксперимента не подтверждена");
@@ -343,17 +353,18 @@ final class PairedExperimentArchive {
                 String policy=actor==seat?tested:config.opponents;
                 require(DealArchive.integer(step,"actor")==actor && policy.equals(string(step,"policy")),"wrong decision role or policy");
                 Long.parseUnsignedLong(string(step,"analysisSeed"));
-                validateEstimates(step,view.getLong("legal"),path[i],actor,policy);
+                int taken=view.getJSONArray("tricks").getInt((declarer-seat+3)%3);
+                validateEstimates(step,view.getLong("legal"),path[i],actor,policy,taken,config.cards-i/3);
             }
         }
 
-        private void validateEstimates(JSONObject step,long legal,int played,int actor,String policy) throws JSONException {
+        private void validateEstimates(JSONObject step,long legal,int played,int actor,String policy,int taken,int remaining) throws JSONException {
             long support=DealArchive.integral(step.get("support"));
             int unique=DealArchive.integer(step,"unique"), denominator=DealArchive.integer(step,"denominator");
             int duplicates=DealArchive.integer(step,"duplicates");
             String method=string(step,"method");
             JSONArray moves=step.getJSONArray("moves");
-            require(support>0 && unique>=0 && unique<=support && denominator>=unique && duplicates==denominator-unique
+            require(support>0 && support<=42_678_636L && unique>=0 && unique<=support && denominator>=unique && duplicates==denominator-unique
                 && (legal&(1L<<played))!=0,"invalid sampling support");
             if (Long.bitCount(legal)==1) {
                 require("forced".equals(method)&&unique==0&&denominator==0&&moves.length()==0,"invalid forced decision");
@@ -364,16 +375,19 @@ final class PairedExperimentArchive {
                 && denominator==(legacy?config.budget:Math.min(config.budget,support)) && unique>0 && unique<=denominator
                 && (legacy||unique==denominator) && moves.length()==Long.bitCount(legal),"invalid budget denominator");
             boolean maximize=(actor==declarer)!=config.misere;
-            int previous=-1, best=-1, bestValue=Integer.MIN_VALUE;
+            int previous=-1, best=-1, bestValue=Integer.MIN_VALUE, votes=0;
             for (int i=0;i<moves.length();i++) {
                 int[] m=DealArchive.integers(moves.getJSONArray(i),4);
-                require(m.length==4&&m[0]>previous&&m[0]<32&&(legal&(1L<<m[0]))!=0&&m[1]>=0&&m[1]<=config.cards*denominator
-                    &&m[2]>=0&&m[2]<=denominator&&m[3]>=0&&m[3]<=denominator,"invalid move estimate");
+                require(m.length==4&&m[0]>previous&&m[0]<32&&(legal&(1L<<m[0]))!=0
+                    &&m[2]>=0&&m[2]<=denominator&&m[3]>=0&&m[3]<=denominator
+                    &&(taken==0||m[3]==0)&&m[1]>=Math.max(taken*denominator,denominator-m[3])
+                    &&m[1]<=(taken+remaining)*(denominator-m[3]),"invalid move estimate");
+                votes+=m[2];
                 int merit=PairedExperiment.VOTE.equals(policy)?m[2]:maximize?m[1]:-m[1];
                 if (merit>bestValue) { bestValue=merit;best=m[0]; }
                 previous=m[0];
             }
-            require(best==played,"played card differs from the recorded policy decision");
+            require(votes>=denominator && best==played,"recorded votes disagree with policy decision");
         }
     }
 }
