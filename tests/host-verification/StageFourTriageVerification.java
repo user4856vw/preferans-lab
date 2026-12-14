@@ -14,8 +14,10 @@ import org.robolectric.annotation.GraphicsMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.PriorityQueue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35,manifest=Config.NONE)
@@ -86,6 +88,98 @@ public class StageFourTriageVerification {
         for(int i=0;i<run.progress.next;i++)distribution|=DealTriage.classify(archive.deal(run,i),settings).stream()
                 .anyMatch(f->f.category==DealTriage.Category.DISTRIBUTION&&f.step<0&&f.worlds==0&&f.quantity>=3);
         assertTrue("unusual distribution fixture coverage",distribution);
+    }
+
+    @Test public void disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies() throws Exception {
+        JSONArray results=new JSONArray();
+        for(String policy:new String[]{PairedExperiment.VOTE,PairedExperiment.MEAN}) {
+            List<DealTriage.Finding> findings=new ArrayList<>();
+            for(int expectedSum:new int[]{16,24,12}) {
+                var view=disagreementFixture(policy,expectedSum,0);
+                var other=disagreementFixture(PairedExperiment.VOTE.equals(policy)?PairedExperiment.MEAN:PairedExperiment.VOTE,
+                        expectedSum,0);
+                assertEquals(withoutPolicy(view.raw),withoutPolicy(other.raw));
+                assertNotEquals(view.selected,other.selected);
+                assertEquals(PairedExperiment.VOTE.equals(policy)?1:0,view.selected);
+                assertEquals(20,view.denominator); // Configured maximum is 32.
+                assertEquals(expectedSum,view.move(view.expected).sum);
+                assertEquals(12,view.move(view.voting).sum);
+                assertEquals(12,view.move(view.voting).votes);
+                double gap=(expectedSum-12)/20.0;
+                var row=DealTriage.disagreement(expectedSum==24?7:1,0,view,1);
+                assertNotNull(row); // A change of recommendation with equal means still counts.
+                assertEquals(gap,row.quantity,1e-12);
+                assertEquals(gap,row.priority,1e-12);
+                assertEquals(gap,DealTriage.disagreement(row.deal,0,other,1).quantity,1e-12);
+                assertEquals(PairedExperiment.MEAN.equals(policy)?0:gap,DealTriage.signedMeanGap(view,view.selected,1),1e-12);
+                assertEquals(20,row.worlds);
+                assertTrue(row.reason.contains("Голосование · K♠"));
+                assertTrue(row.reason.contains("Ожидаемые взятки · A♠"));
+                assertTrue(row.reason.contains("n=20"));
+                assertFalse(row.document().isNull("step"));
+                assertTrue(row.document().isNull("subjectSeat"));
+                findings.add(row);
+                results.put(row.document().put("activePolicy",policy).put("selected",view.selected));
+            }
+            // The late-input tie has the same gap and a lower immutable ordinal.
+            var mirror=disagreementFixture(policy,24,1);
+            assertEquals(36,mirror.move(mirror.expected).sum);
+            assertEquals(48,mirror.move(mirror.voting).sum);
+            assertEquals(1,mirror.voting);
+            assertEquals(0,mirror.expected);
+            var tie=DealTriage.disagreement(3,0,mirror,-1);
+            assertEquals(0.60,tie.quantity,1e-12);
+            assertEquals(PairedExperiment.MEAN.equals(policy)?0:0.60,DealTriage.signedMeanGap(mirror,mirror.selected,-1),1e-12);
+            findings.add(tie);
+            results.put(tie.document().put("activePolicy",policy).put("minimizing",true));
+            EnumMap<DealTriage.Category,PriorityQueue<DealTriage.Finding>> queues=new EnumMap<>(DealTriage.Category.class);
+            for(DealTriage.Category c:DealTriage.Category.values())
+                queues.put(c,new PriorityQueue<>(java.util.Comparator.comparingInt(f->-f.deal)));
+            queues.get(DealTriage.Category.DISAGREEMENT).addAll(findings);
+            var sorted=new DealTriage.Catalogue(queues,new EnumMap<>(DealTriage.Category.class),4)
+                    .rows.get(DealTriage.Category.DISAGREEMENT);
+            assertSame(tie,sorted.get(0));
+            assertSame(findings.get(1),sorted.get(1));
+            assertSame(findings.get(0),sorted.get(2));
+            assertSame(findings.get(2),sorted.get(3));
+        }
+        artifact("siv-r01-disagreement.json",results.toString()+"\n");
+    }
+
+    private static String withoutPolicy(JSONObject input) throws Exception {
+        JSONObject copy=new JSONObject(input.toString());
+        copy.remove("policy");
+        copy.remove("selected");
+        return copy.toString();
+    }
+
+    private static AutomaticExperimentArchive.Observation disagreementFixture(String policy,int expectedSum,int declarer)
+            throws Exception {
+        // With the ordinary declarer maximizing, card 1 wins twelve worlds 1:0.
+        // Card 0 wins the remaining eight worlds with 1–3 tricks. A defender
+        // mirror complements each count against 3 without changing the winners.
+        int[] expected=expectedSum==12?new int[]{12,4,4,0}:expectedSum==16?new int[]{12,0,8,0}:new int[]{12,0,0,8};
+        int[][] samples={expected,{8,12,0,0},{20,0,0,0}};
+        int[] votes={8,12,0};
+        JSONArray moves=new JSONArray();
+        for(int card=0;card<samples.length;card++) {
+            int[] histogram=new int[11];
+            int sum=0;
+            for(int tricks=0;tricks<4;tricks++) {
+                int outcome=declarer==0?tricks:3-tricks;
+                histogram[outcome]=samples[card][tricks];
+                sum+=outcome*samples[card][tricks];
+            }
+            moves.put(new JSONArray().put(card).put(sum).put(votes[card]).put(histogram[0]).put(new JSONArray(histogram)));
+        }
+        var config=new AutomaticExperiment.Config(8,3,32,4,false,16417,496913,policy);
+        JSONObject raw=new JSONObject().put("actor",0).put("leader",0).put("taken",0)
+                .put("selected",PairedExperiment.VOTE.equals(policy)?1:0).put("voting",1).put("expected",0)
+                .put("own",7).put("unseen",504).put("legal",7).put("support",20).put("denominator",20)
+                .put("analysisSeed","496913").put("method","exhaustive").put("policy",policy)
+                .put("excluded",new JSONArray(new long[3])).put("table",new JSONArray())
+                .put("remaining",new JSONArray(new int[]{3,3,3})).put("moves",moves);
+        return new AutomaticExperimentArchive.Observation(raw,config,config.budget,declarer);
     }
 
     @Test public void errorsBypassFiltersAndLimitsAndHaveStableOrder() throws Exception {

@@ -308,6 +308,155 @@ public class StageFourExperimentVerification {
         shadows.idle();
     }
 
+    @Test public void dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor() throws Exception {
+        var config=config(18,4,20,true);
+        var archive=new AutomaticExperimentArchive(app());
+        var run=archive.create(config);
+        List<String> paths=new ArrayList<>();
+        Path directory=app().getFilesDir().toPath().resolve("automatic-experiments-v1").resolve(run.id);
+        for(int n=0;n<config.count;n++) {
+            publish(archive,run,play(config,n,ordinary(),20_000),true);
+            paths.add(Files.readString(directory.resolve("deal-"+n+".json")));
+        }
+        String[] stores={"competitive_rounds_v1","cardplay_stats_v1","competitive_session_v1",TrainingScenario.STORE};
+        List<Map<String,?>> saved=new ArrayList<>();
+        for(String name:stores){
+            var preferences=app().getSharedPreferences(name,0);
+            assertTrue(preferences.edit().putString("siv-r02","preserve "+name).commit());
+            saved.add(preferences.getAll());
+        }
+        var settings=new DealTriage.Settings(EnumSet.allOf(DealTriage.Category.class),30,128,0.10,0.25,0.05,3);
+        var catalogue=DealTriage.scan(archive,run,settings,null);
+        JSONArray proof=new JSONArray();
+        try(var controller=Robolectric.buildActivity(AutomaticExperimentsActivity.class).setup()){
+            var activity=controller.get();
+            View screen=activity.getWindow().getDecorView();
+            assertTrue(find(screen,"Архив запусков").performClick());
+            clickDialogRow(0);
+            await(()->find(screen,"Каталог и отбор раздач")!=null);
+            assertTrue(find(screen,"Каталог и отбор раздач").performClick());
+            await(()->find(screen,"Пороги, категории и пределы")!=null);
+            assertTrue(find(screen,"Пороги, категории и пределы").performClick());
+            var limits=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            input(limits.getWindow().getDecorView(),"Необычная длина масти от").setText("3");
+            assertTrue(limits.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick());
+            await(()->find(screen,DealTriage.Category.DISTRIBUTION.label+" · "+catalogue.count(DealTriage.Category.DISTRIBUTION))!=null);
+            for(var category:new DealTriage.Category[]{DealTriage.Category.MISERE,DealTriage.Category.DISTRIBUTION}) {
+                List<DealTriage.Finding> rows=catalogue.rows.get(category);
+                int row=0;
+                while(row<rows.size()&&rows.get(row).subjectSeat==archive.deal(run,rows.get(row).deal).leader)row++;
+                assertTrue("fixture must have different subject and opening seats for "+category,row<rows.size());
+                DealTriage.Finding hit=rows.get(row);
+                var record=archive.deal(run,hit.deal);
+                assertEquals(-1,hit.step);
+                assertEquals(-1,hit.actor);
+                assertTrue(hit.document().isNull("step"));
+                assertTrue(hit.document().isNull("actor"));
+                assertEquals(hit.subjectSeat,hit.document().getInt("subjectSeat"));
+                String subject="Наблюдение по раздаче · игрок "+(hit.subjectSeat+1);
+                assertTrue(find(screen,category.label+" · "+catalogue.count(category)).performClick());
+                clickDialogRow(0); // Keep the catalogue ranking.
+                var list=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getListView();
+                String caption=list.getAdapter().getItem(row).toString();
+                assertTrue(caption,caption.contains(subject));
+                assertFalse(caption,caption.contains("· ход "));
+                clickDialogRow(row);
+                String action="Начало раздачи в учебном столе · закрытый расчёт";
+                var details=awaitDialogAction(action);
+                String detail=dialogText(details);
+                assertTrue(detail,detail.contains(subject));
+                assertTrue(detail,detail.contains("Начало исходной раздачи · первый ход у игрока "+(record.leader+1)));
+                assertFalse(detail,detail.contains("Сведения игрока ·"));
+                assertFalse(detail,detail.contains("Ход 1 · игрок"));
+                if(category==DealTriage.Category.MISERE)
+                    screenshot(details.getWindow().getDecorView(),430,760,"siv-r02-deal-overview",false);
+                assertTrue(find(details.getWindow().getDecorView(),action).performClick());
+                TrainingScenario scenario=awaitTraining(activity);
+                assertEquals(record.leader,scenario.viewer);
+                assertEquals(0,scenario.cursor().length);
+                assertArrayEquals(record.path,scenario.recorded());
+                assertTrue(scenario.hindsight);
+                assertFalse(scenario.open);
+                proof.put(hit.document().put("openingActor",record.leader).put("trainingViewer",scenario.viewer)
+                        .put("trainingCursor",new JSONArray(scenario.cursor())).put("catalogueLabel",caption).put("overview",detail));
+            }
+
+            var category=DealTriage.Category.CLOSE;
+            List<DealTriage.Finding> rows=catalogue.rows.get(category);
+            int row=0;
+            while(row<rows.size()&&(rows.get(row).step<=0||rows.get(row).actor==archive.deal(run,rows.get(row).deal).leader))row++;
+            assertTrue("fixture must reach a non-opening decision by another actor",row<rows.size());
+            var hit=rows.get(row);
+            var record=archive.deal(run,hit.deal);
+            assertEquals(-1,hit.subjectSeat);
+            assertTrue(find(screen,category.label+" · "+catalogue.count(category)).performClick());
+            clickDialogRow(0);
+            var list=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getListView();
+            String caption=list.getAdapter().getItem(row).toString();
+            assertTrue(caption,caption.contains("ход "+(hit.step+1)+" · игрок "+(hit.actor+1)));
+            clickDialogRow(row);
+            String action="Учебный стол · закрытый расчёт";
+            var details=awaitDialogAction(action);
+            String detail=dialogText(details);
+            assertTrue(detail,detail.contains("Ход "+(hit.step+1)+" · игрок "+(hit.actor+1)));
+            assertTrue(detail,detail.contains("Сведения игрока ·"));
+            assertFalse(detail,detail.contains("Наблюдение по раздаче · игрок"));
+            assertTrue(find(details.getWindow().getDecorView(),action).performClick());
+            TrainingScenario scenario=awaitTraining(activity);
+            assertEquals(hit.actor,scenario.viewer);
+            assertArrayEquals(Arrays.copyOf(record.path,hit.step),scenario.cursor());
+            assertArrayEquals(record.path,scenario.recorded());
+            try(var table=Robolectric.buildActivity(TableActivity.class,new Intent(app(),TableActivity.class)
+                    .putExtra(TrainingScenario.EXTRA,scenario.document().toString())).setup()) {
+                assertFalse(table.get().competitive);
+                assertEquals(hit.step,table.get().path.size());
+            }
+            proof.put(hit.document().put("openingActor",record.leader).put("trainingViewer",scenario.viewer)
+                    .put("trainingCursor",new JSONArray(scenario.cursor())).put("catalogueLabel",caption).put("detail",detail));
+        }
+        for(int n=0;n<stores.length;n++)assertEquals(saved.get(n),app().getSharedPreferences(stores[n],0).getAll());
+        for(int n=0;n<paths.size();n++)assertEquals(paths.get(n),Files.readString(directory.resolve("deal-"+n+".json")));
+        artifact("siv-r02-navigation.json",proof.toString()+"\n");
+    }
+
+    private static void clickDialogRow(int row) throws InterruptedException {
+        await(()->{
+            var latest=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            return latest!=null&&latest.isShowing()&&latest.getListView()!=null;
+        });
+        var list=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getListView();
+        assertTrue(list.performItemClick(list.getChildAt(row),row,row));
+    }
+
+    private static android.app.AlertDialog awaitDialogAction(String action) throws InterruptedException {
+        await(()->{
+            var latest=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            return latest!=null&&latest.isShowing()&&find(latest.getWindow().getDecorView(),action)!=null;
+        });
+        return org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+    }
+
+    private static String dialogText(android.app.AlertDialog dialog) {
+        StringBuilder text=new StringBuilder();
+        appendText(dialog.getWindow().getDecorView(),text);
+        return text.toString();
+    }
+
+    private static void appendText(View view,StringBuilder text) {
+        if(view instanceof TextView)text.append("\n").append(((TextView)view).getText());
+        if(view instanceof ViewGroup) {
+            var group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++)appendText(group.getChildAt(i),text);
+        }
+    }
+
+    private static TrainingScenario awaitTraining(AutomaticExperimentsActivity activity) throws Exception {
+        Intent[] started={null};
+        await(()->(started[0]=Shadows.shadowOf(activity).getNextStartedActivity())!=null);
+        assertEquals(TableActivity.class.getName(),started[0].getComponent().getClassName());
+        return TrainingScenario.validate(new JSONObject(started[0].getStringExtra(TrainingScenario.EXTRA)));
+    }
+
     private static void await(BooleanSupplier condition) throws InterruptedException {
         long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(20);
         do {
