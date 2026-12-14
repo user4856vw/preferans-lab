@@ -21,6 +21,72 @@ void experiment_error(JNIEnv* env, const std::exception& error) {
         env->ThrowNew(cls, error.what());
 }
 enum class ExperimentStop { Cancelled = 1, Deadline = 2 };
+
+std::function<void()> batch_check(JNIEnv* env, jobject control, jlong limit_ms) {
+    if (!control || limit_ms <= 0 || limit_ms > 30 * 60 * 1000)
+        throw std::invalid_argument("invalid batch deadline or control");
+    auto poll = env->GetMethodID(env->GetObjectClass(control), "poll", "()I");
+    if (!poll) throw std::invalid_argument("invalid batch cancellation callback");
+    using Clock = std::chrono::steady_clock;
+    const auto deadline = Clock::now() + std::chrono::milliseconds(limit_ms);
+    return [=] {
+        auto state = env->CallIntMethod(control, poll);
+        if (env->ExceptionCheck()) throw std::runtime_error("batch cancellation callback failed");
+        switch (state) {
+        case 0: break;
+        case 1: throw pref::BatchStop{"paused"};
+        case 2: throw pref::BatchStop{"stopped"};
+        case 3: throw pref::BatchStop{"resource-stop"};
+        default: throw std::invalid_argument("invalid batch cancellation status");
+        }
+        if (Clock::now() >= deadline) throw pref::BatchStop{"deadline"};
+    };
+}
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_AutomaticExperiment_executeDeal(JNIEnv* env, jclass,
+    jint total, jint index, jint cards, jint budget, jlong seed, jlong analysis, jint trump, jboolean misere,
+    jstring policy, jobject control, jlong limit_ms) {
+    try {
+        auto id = experiment_string(env, policy);
+        pref::ExperimentConfig config{unsigned(total), unsigned(budget), unsigned(cards), std::uint64_t(seed),
+            trump, bool(misere), pref::ExperimentSampling::Uniform, id, id, id, std::uint64_t(analysis)};
+        auto result = pref::batch_deal(config, unsigned(index), batch_check(env, control, limit_ms));
+        if (env->ExceptionCheck()) return nullptr;
+        return env->NewStringUTF(result.c_str());
+    } catch (const std::exception& error) { experiment_error(env, error); return nullptr; }
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_AutomaticExperiment_evaluateObservation(JNIEnv* env, jclass,
+    jint actor, jint leader, jint declarer, jint trump, jboolean misere, jlong own, jlong unseen,
+    jintArray remaining, jlongArray excluded, jintArray table, jint taken, jint budget, jlong analysis,
+    jstring policy, jobject control, jlong limit_ms) {
+    try {
+        if (!remaining || !excluded || !table || env->GetArrayLength(remaining) != pref::seats ||
+            env->GetArrayLength(excluded) != pref::seats || env->GetArrayLength(table) >= pref::seats ||
+            own < 0 || own > UINT32_MAX || unseen < 0 || unseen > UINT32_MAX)
+            throw std::invalid_argument("invalid batch public observation");
+        std::array<jint, pref::seats> counts{}, cards{};
+        std::array<jlong, pref::seats> masks{};
+        const jsize length = env->GetArrayLength(table);
+        env->GetIntArrayRegion(remaining, 0, pref::seats, counts.data());
+        env->GetLongArrayRegion(excluded, 0, pref::seats, masks.data());
+        env->GetIntArrayRegion(table, 0, length, cards.data());
+        if (env->ExceptionCheck()) return nullptr;
+        pref::InformationSet info{actor, leader, declarer, trump, bool(misere),
+            pref::Mask(own), pref::Mask(unseen), {}, {}, std::vector<int>(cards.begin(), cards.begin() + length)};
+        for (int seat = 0; seat < pref::seats; ++seat) {
+            if (masks[seat] < 0 || masks[seat] > UINT32_MAX)
+                throw std::invalid_argument("invalid batch public exclusion");
+            info.remaining[seat] = counts[seat];
+            info.forbidden[seat] = pref::Mask(masks[seat]);
+        }
+        auto id = experiment_string(env, policy);
+        auto result = pref::batch_decision(info, taken, unsigned(budget), std::uint64_t(analysis),
+            pref::experiment_policy(id), batch_check(env, control, limit_ms));
+        return env->NewStringUTF(result.c_str());
+    } catch (const pref::BatchStop&) { return nullptr; }
+    catch (const std::exception& error) { experiment_error(env, error); return nullptr; }
 }
 
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_PairedExperiment_registry(JNIEnv* env, jclass) {

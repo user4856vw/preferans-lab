@@ -63,7 +63,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingScenario_rand
 
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingScenario_view(JNIEnv* env,jclass,
     jlongArray masks,jintArray config,jintArray tricks,jintArray table,jintArray prefix,jintArray talon,jintArray line,
-    jlong analysis,jint viewer,jboolean open,jint samples,jint action,jobject cancellation){
+    jlong analysis,jint viewer,jboolean open,jint samples,jint action,jobject cancellation,jboolean unknown_discard){
     try{
         if(!masks||env->GetArrayLength(masks)!=9||viewer<0||viewer>=3||samples<1||samples>128||action<0||action>3)
             throw std::invalid_argument("invalid training request");
@@ -73,6 +73,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingScenario_view
         std::array<jlong,9> raw{};
         env->GetLongArrayRegion(masks,0,raw.size(),raw.data());
         TrainingPosition root;
+        root.unknown_synthetic_discard=unknown_discard;
         for(int i=0;i<3;++i){
             root.position.hand[i]=mask(raw[i]);root.voids[i]=mask(raw[i+6]);root.tricks[i]=totals[i];
         }

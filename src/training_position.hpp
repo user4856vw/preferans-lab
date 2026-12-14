@@ -10,6 +10,7 @@ struct TrainingPosition {
     Mask played=0, public_out=0, discard=0;
     int first=0, mode=4, convention=0, level=6, whist_mask=-1;
     std::vector<int> talon, recorded_prefix;
+    bool unknown_synthetic_discard=false;
 };
 
 struct TrainingFrame {

@@ -235,7 +235,7 @@ final class PairedExperimentArchive {
         return payload.put("sha256",hash(payload.toString()));
     }
 
-    private static String hash(String content) {
+    static String hash(String content) {
         try {
             byte[] digest=MessageDigest.getInstance("SHA-256").digest(content.getBytes(StandardCharsets.UTF_8));
             StringBuilder output=new StringBuilder();
@@ -244,7 +244,7 @@ final class PairedExperimentArchive {
         } catch (NoSuchAlgorithmException unavailable) { throw new IllegalStateException(unavailable); }
     }
 
-    private static void write(File target, byte[] bytes) throws IOException {
+    static void write(File target, byte[] bytes) throws IOException {
         if (bytes.length>PortableDeal.MAX_BYTES) throw new IOException("Экспериментальная запись слишком велика");
         AtomicFile file=new AtomicFile(target);
         FileOutputStream stream=file.startWrite();
@@ -259,7 +259,7 @@ final class PairedExperimentArchive {
         }
     }
 
-    private static JSONObject read(File file) throws IOException,JSONException {
+    static JSONObject read(File file) throws IOException,JSONException {
         try (java.io.InputStream input=new AtomicFile(file).openRead()) {
             return PortableDeal.parseDocument(PortableDeal.read(input));
         }
@@ -324,14 +324,11 @@ final class PairedExperimentArchive {
             int[] primary=path(pair.getJSONObject(armB?"b":"a")), alternative=path(pair.getJSONObject(armB?"a":"b"));
             int first=DealArchive.integer(pair,"firstDivergence");
             require(first>=-1&&first<primary.length,"invalid experiment cursor");
-            JSONObject root=TrainingScenario.empty("experiment",runId+"/"+index+"/"+seat,
+            return TrainingScenario.experiment(runId+"/"+index+"/"+seat,
                 "Парный эксперимент · раздача "+(index+1)+" · "+(armB?"B":"A"), config.misere?5:config.trump,
-                0,0,leader,declarer,seat,8,true).put("hands",new JSONArray(hands)).put("hindsight",true)
-                .put(config.cards==10?"discard":"out",unused).put("recorded",new JSONArray(primary))
-                .put("cursor",new JSONArray(Arrays.copyOf(primary,Math.max(0,first))))
-                .put("note","Сохранённое продолжение эксперимента. Открытый расчёт и исторические оценки по сведениям игрока используют разные условия.");
-            if (first>=0) root.put("lines",new JSONArray().put(new JSONArray(alternative)));
-            return TrainingScenario.validate(root);
+                leader,declarer,seat,8,hands,unused,config.cards==10,primary,Math.max(0,first),
+                first<0?null:alternative,true,
+                "Сохранённое продолжение эксперимента. Открытый расчёт и исторические оценки по сведениям игрока используют разные условия.");
         }
 
         private int[] path(JSONObject arm) throws JSONException {

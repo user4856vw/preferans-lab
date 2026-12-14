@@ -52,6 +52,13 @@ std::string experiment_deal(const ExperimentConfig&, const ExperimentTask&, unsi
 SeatDeltas experiment_deltas(const ExperimentConfig&, const ExperimentTask&);
 int experiment_signed_tricks(const Position&, int tested_seat, int declarer_tricks);
 
+// Indexed synthetic deals and an independently keyed analysis stream permit
+// deterministic restart at a deal boundary without replaying earlier deals.
+struct BatchStop { std::string_view reason; };
+std::string batch_deal(const ExperimentConfig&, unsigned index, const std::function<void()>& check = {});
+std::string batch_decision(const InformationSet&, int taken, unsigned budget, std::uint64_t analysis_seed,
+                           const ExperimentPolicy&, const std::function<void()>& check = {});
+
 struct ExperimentSummary {
     unsigned deals = 0, wins = 0, ties = 0, losses = 0;
     double mean = 0;

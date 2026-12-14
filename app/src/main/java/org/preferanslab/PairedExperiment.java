@@ -165,7 +165,7 @@ final class PairedExperiment {
     }
 
     static synchronized Run start(Context context, Config config) throws IOException, JSONException {
-        if (current!=null && current.running) throw new IOException("Эксперимент уже выполняется");
+        if (current!=null && current.running || AutomaticExperiment.busy()) throw new IOException("Эксперимент уже выполняется");
         Run run;
         synchronized(PairedExperimentArchive.class) {
             run=new Run(context.getApplicationContext(),config);

@@ -63,6 +63,54 @@ template<class Values> void write_array(std::ostream& out, const Values& values)
     out << ']';
 }
 
+struct BatchTrace {
+    int taken = 0;
+    std::vector<int> path;
+    std::vector<std::string> steps;
+};
+
+void write_batch_decision(std::ostream& out, const InformationSet& view, int taken, std::uint64_t key,
+                          const ExperimentPolicy& policy, const ExperimentEstimate& result) {
+    const auto legal = actor_legal(view);
+    const auto pick = [&](const ExperimentPolicy& p) {
+        return result.moves.empty() ? std::countr_zero(legal) : experiment_choice(p, view, result.moves);
+    };
+    out << "{\"actor\":" << view.observer << ",\"leader\":" << view.leader
+        << ",\"own\":" << view.own << ",\"unseen\":" << view.unseen << ",\"legal\":" << legal
+        << ",\"taken\":" << taken << ",\"remaining\":";
+    write_array(out, view.remaining);
+    out << ",\"excluded\":";
+    write_array(out, view.forbidden);
+    out << ",\"table\":";
+    write_array(out, view.table);
+    out << ",\"analysisSeed\":\"" << key << "\",\"policy\":\"" << policy.id
+        << "\",\"selected\":" << pick(policy)
+        << ",\"voting\":" << pick(experiment_policy("voting@1"))
+        << ",\"expected\":" << pick(experiment_policy("expected-tricks@1"))
+        << ",\"method\":\"" << result.method << "\",\"support\":" << result.support
+        << ",\"denominator\":" << result.denominator << ",\"moves\":[";
+    bool first = true;
+    for (const auto& estimate : result.moves) {
+        if (!first) out << ',';
+        first = false;
+        out << '[' << estimate.card << ',' << std::lround(estimate.mean * result.denominator)
+            << ',' << estimate.votes << ',' << estimate.zero << ',';
+        write_array(out, estimate.histogram);
+        out << ']';
+    }
+    out << "]}";
+}
+
+void write_json_text(std::ostream& out, std::string_view value) {
+    out << '"';
+    for (unsigned char c : value) {
+        if (c == '"' || c == '\\') out << '\\' << static_cast<char>(c);
+        else if (c >= 32 && c < 127) out << static_cast<char>(c);
+        else out << '?';
+    }
+    out << '"';
+}
+
 struct Arm {
     int taken = 0;
     std::vector<int> path;
@@ -71,7 +119,7 @@ struct Arm {
 
 Arm run_arm(Position position, int tested, const ExperimentPolicy& tested_policy, const ExperimentPolicy& opponent,
             unsigned cards, unsigned budget, ExperimentSampling sampling, std::uint64_t seed, bool record,
-            const std::function<void()>& check) {
+            const std::function<void()>& check, BatchTrace* trace = nullptr) {
     // Both protocols are synthetic post-discard exercises. The unused cards of a
     // short deal are public. The two unused full-deal cards are unknown to all seats.
     Mask remaining_public = cards == 10 ? ~Mask{0} : position.hand[0] | position.hand[1] | position.hand[2];
@@ -89,6 +137,7 @@ Arm run_arm(Position position, int tested, const ExperimentPolicy& tested_policy
         Mask legal_moves = actor_legal(info);
         if (!legal_moves) throw std::logic_error("no legal experiment action");
         int card = std::countr_zero(legal_moves);
+        std::string batch_step;
         if (!record && sampling == ExperimentSampling::LegacyReplacement && !std::has_single_bit(legal_moves)) {
             std::vector<TrainingEstimate> moves;
             for (auto move : compare(info, budget, decision_seed))
@@ -97,7 +146,12 @@ Arm run_arm(Position position, int tested, const ExperimentPolicy& tested_policy
         } else if (record || !std::has_single_bit(legal_moves)) {
             auto evaluation = experiment_estimate(info, arm.taken, budget, decision_seed, sampling, check);
             if (!evaluation.moves.empty()) card = experiment_choice(policy, info, evaluation.moves);
-            if (record) {
+            if (trace) {
+                std::ostringstream step;
+                step.imbue(std::locale::classic());
+                write_batch_decision(step, info, arm.taken, decision_seed, policy, evaluation);
+                batch_step = step.str();
+            } else if (record) {
                 if (!arm.path.empty()) log << ',';
                 log << "{\"actor\":" << actor << ",\"policy\":\"" << policy.id << "\",\"analysisSeed\":\"" << decision_seed
                     << "\",\"method\":\"" << evaluation.method << "\",\"support\":" << evaluation.support
@@ -123,6 +177,11 @@ Arm run_arm(Position position, int tested, const ExperimentPolicy& tested_policy
         auto [after, won] = play(position, card);
         position = std::move(after);
         arm.taken += won;
+        if (trace) {
+            trace->path.push_back(card);
+            trace->steps.push_back(std::move(batch_step));
+            trace->taken = arm.taken;
+        }
     }
     if (record) arm.decisions = log.str();
     return arm;
@@ -305,6 +364,66 @@ std::string experiment_deal(const ExperimentConfig& config, const ExperimentTask
         out << '}';
     }
     out << "]}";
+    return out.str();
+}
+
+std::string batch_deal(const ExperimentConfig& config, unsigned index, const std::function<void()>& check) {
+    if (!config.deals || config.deals > 10000 || index >= config.deals || !config.budget || config.budget > 10000 ||
+        config.cards < 1 || config.cards > 10 || !valid_game(config.trump, config.misere) || !config.analysis_root ||
+        config.sampling != ExperimentSampling::Uniform)
+        throw std::invalid_argument("invalid indexed batch configuration");
+    const auto& policy = experiment_policy(config.reference);
+    Position position;
+    position.trump = config.trump;
+    position.misere = config.misere;
+    position.leader = index % seats;
+    position.declarer = index / seats % seats;
+    std::mt19937_64 deal_rng(experiment_analysis_seed(config.seed + index));
+    std::array<int, deck> ids;
+    std::iota(ids.begin(), ids.end(), 0);
+    for (unsigned i = deck - 1; i > 0; --i) std::swap(ids[i], ids[bounded_random(deal_rng, i + 1)]);
+    for (unsigned i = 0; i < config.cards * seats; ++i) position.hand[i % seats] |= bit(ids[i]);
+    const auto seed = experiment_analysis_seed((*config.analysis_root ^ 0x7d312fc3a5b16b29ull) + index);
+    BatchTrace trace;
+    trace.path.reserve(config.cards * seats);
+    trace.steps.reserve(config.cards * seats);
+    std::string_view status = "complete";
+    std::string diagnostic;
+    try {
+        run_arm(position, position.declarer, policy, policy, config.cards, config.budget,
+                config.sampling, seed, true, check, &trace);
+    } catch (const BatchStop& stop) {
+        status = stop.reason;
+    } catch (const std::logic_error& error) {
+        status = "engine-error";
+        diagnostic = error.what();
+    }
+    std::ostringstream out;
+    out.imbue(std::locale::classic());
+    out << "{\"index\":" << index << ",\"status\":";
+    write_json_text(out, status);
+    out << ",\"diagnostic\":";
+    write_json_text(out, diagnostic);
+    out << ",\"hands\":";
+    write_array(out, position.hand);
+    out << ",\"leader\":" << position.leader << ",\"declarer\":" << position.declarer
+        << ",\"tricks\":" << trace.taken << ",\"path\":";
+    write_array(out, trace.path);
+    out << ",\"decisions\":[";
+    for (std::size_t n = 0; n < trace.steps.size(); ++n) {
+        if (n) out << ',';
+        out << trace.steps[n];
+    }
+    out << "]}";
+    return out.str();
+}
+
+std::string batch_decision(const InformationSet& info, int taken, unsigned budget, std::uint64_t key,
+                           const ExperimentPolicy& policy, const std::function<void()>& check) {
+    const auto result = experiment_estimate(info, taken, budget, key, ExperimentSampling::Uniform, check);
+    std::ostringstream out;
+    out.imbue(std::locale::classic());
+    write_batch_decision(out, info, taken, key, policy, result);
     return out.str();
 }
 

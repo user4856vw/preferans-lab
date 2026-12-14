@@ -165,7 +165,7 @@ Mask training_legal(const TrainingPosition& s,const TrainingFrame& frame){
 
 Mask training_visible_out(const TrainingPosition& s,const TrainingFrame& frame,int observer){
     require(seat(observer),"invalid observer");
-    if(s.mode!=-1)return s.public_out|(observer==s.position.declarer?s.discard:0);
+    if(s.mode!=-1)return s.public_out|(!s.unknown_synthetic_discard&&observer==s.position.declarer?s.discard:0);
     if(competitive::rostov(static_cast<competitive::Convention>(s.convention)))return 0;
     int trick=completed(frame.tricks);
     return bit(s.talon[0])|(trick>0?bit(s.talon[1]):0);

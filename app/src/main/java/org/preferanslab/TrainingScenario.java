@@ -41,7 +41,7 @@ final class TrainingScenario {
     static native String randomHands(long seed, int cards, int mode, int first, int declarer, int profile, int level);
     private static native String view(long[] masks, int[] config, int[] tricks, int[] table, int[] prefix,
                                       int[] talon, int[] line, long analysis, int viewer, boolean open,
-                                      int samples, int action, AtomicBoolean cancellation);
+                                      int samples, int action, AtomicBoolean cancellation, boolean unknownSyntheticDiscard);
 
     private TrainingScenario(JSONObject j) throws JSONException {
         keys(j, "schema", "id", "source", "sourceId", "title", "note", "publicSeed", "first", "leader", "declarer",
@@ -150,6 +150,19 @@ final class TrainingScenario {
                 .put("lines", new JSONArray());
     }
 
+    /** Shared portable projection for immutable completed research lines. */
+    static TrainingScenario experiment(String sourceId, String title, int mode, int first, int declarer,
+                                       int viewer, int budget, long[] hands, long unused, boolean full,
+                                       int[] recorded, int cursor, int[] alternative, boolean open, String note)
+            throws JSONException {
+        JSONObject root=empty("experiment",sourceId,title,mode,0,0,first,declarer,viewer,budget,open)
+                .put("hands",new JSONArray(hands)).put("hindsight",true)
+                .put(full?"discard":"out",unused).put("recorded",new JSONArray(recorded))
+                .put("cursor",new JSONArray(Arrays.copyOf(recorded,cursor))).put("note",note);
+        if(alternative!=null)root.put("lines",new JSONArray().put(new JSONArray(alternative)));
+        return validate(root);
+    }
+
     static TrainingScenario random(int count, int mode, int profile, int level, int first, int declarer,
                                    int viewer, int budget, boolean open, String requestedSeed) throws JSONException {
         if (!open && !requestedSeed.isEmpty()) throw new JSONException("Blind training uses a private random draw");
@@ -192,9 +205,11 @@ final class TrainingScenario {
         return validate(j.put("hindsight", true));
     }
 
+    boolean automaticExperiment() { return source.equals("experiment") && sourceId.startsWith("automatic/"); }
+
     JSONObject at(int[] path, int action, int samples, AtomicBoolean cancel) throws JSONException {
         return new JSONObject(view(masks, new int[]{first, leader, declarer, mode, profile * 16 + level, whistMask},
-                tricks, table, prefix, talon, path, analysisSeed, viewer, open, samples, action, cancel));
+                tricks, table, prefix, talon, path, analysisSeed, viewer, open, samples, action, cancel, automaticExperiment()));
     }
 
     JSONObject document() throws JSONException {
