@@ -221,6 +221,68 @@ void check_information() {
         }
     }
 }
+
+void check_seed_protocol() {
+    for (auto method:{ExperimentSampling::Uniform,ExperimentSampling::LegacyReplacement}) {
+        ExperimentConfig left{3,5,4,6,0,false,method,"voting@1","expected-tricks@1","voting@1",913};
+        auto right=left;
+        right.seed=7;
+        auto a=experiment_tasks(left), b=experiment_tasks(right);
+        for (unsigned i=0;i<a.size();++i) {
+            require(a[i].position.hand!=b[i].position.hand,"different actual deals");
+            require(a[i].analysis==b[i].analysis,"same independent root keeps analysis stream");
+        }
+        right=left;
+        right.analysis_root=914;
+        b=experiment_tasks(right);
+        for (unsigned i=0;i<a.size();++i) {
+            require(a[i].position.hand==b[i].position.hand,"analysis root cannot change generated deal");
+            require(a[i].analysis!=b[i].analysis,"different analysis roots choose distinct streams");
+        }
+    }
+}
+
+void check_worker_records() {
+    for (auto method:{ExperimentSampling::Uniform,ExperimentSampling::LegacyReplacement}) {
+        ExperimentConfig config{9,7,3,378,4,true,method,"voting@1","expected-tricks@1","voting@1",7843};
+        auto tasks=experiment_tasks(config);
+        auto work=[&](unsigned i) {
+            std::array<char,24000> packet{};
+            auto record=experiment_deal(config,tasks[i],i);
+            require(record.size()<packet.size(),"qualification record capacity");
+            std::copy(record.begin(),record.end(),packet.begin());
+            return packet;
+        };
+        auto serial=process_deals<std::array<char,24000>>(config.deals,1,work);
+#if defined(__linux__) && !defined(__ANDROID__)
+        for (unsigned workers:{2u,3u})
+            require(serial==process_deals<std::array<char,24000>>(config.deals,workers,work),"parallel raw numerical parity");
+#endif
+        require(!serial.empty(),"serial record available");
+    }
+}
+
+void check_cancellation_recovery() {
+    enum class Stop { Requested };
+    for (auto mode:{0,4,5}) {
+        auto actual=training_deal(70201,10,mode==5?4:mode,mode==5);
+        auto before=evaluate(actual);
+        reset_solver_metrics(true);
+        unsigned polls=0;
+        bool stopped=false;
+        try {
+            evaluate_interruptible(actual,[&]{if (++polls==16) throw Stop::Requested;});
+        } catch (Stop) {stopped=true;}
+        require(stopped && polls==16,"interruption reached live exact evaluation");
+        auto after=evaluate(actual);
+        auto warm=evaluate(actual);
+        require(before.size()==after.size() && before.size()==warm.size(),"exact candidate cardinality after cancel");
+        for (unsigned i=0;i<before.size();++i)
+            require(before[i].card==after[i].card && before[i].tricks==after[i].tricks
+                && after[i].tricks==warm[i].tricks,"interrupted search cannot contaminate resumed results");
+    }
+}
+
 }
 
 int main(int argc, char** argv) {
@@ -231,6 +293,9 @@ int main(int argc, char** argv) {
         else if (test == "budget") check_budget();
         else if (test == "paired") check_paired();
         else if (test == "information") check_information();
+        else if (test == "seed") check_seed_protocol();
+        else if (test == "worker-records") check_worker_records();
+        else if (test == "cancellation-recovery") check_cancellation_recovery();
         else throw std::invalid_argument("unrecognized case");
         std::cout << test << " passed\n";
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
