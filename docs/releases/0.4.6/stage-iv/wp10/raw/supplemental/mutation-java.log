@@ -1,0 +1,6 @@
+Command bash tests/host-verification/compile-java.sh
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-implement-001/jvm-user
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Exit status 0
+Duration seconds 3

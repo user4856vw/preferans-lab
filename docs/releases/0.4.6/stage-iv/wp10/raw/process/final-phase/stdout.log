@@ -1,0 +1,7 @@
+Actual native utility matches the role/contract sign table for 6534 inputs.
+{"contract": [0, 0], "with_replacement": false, "inspected": 576, "examples": {"defender": {"seed": 56, "deal": 8, "seat": 1, "delta": -1, "first": 6}}}
+{"contract": [0, 0], "with_replacement": true, "inspected": 576, "examples": {"defender": {"seed": 7, "deal": 3, "seat": 0, "delta": -1, "first": 0}}}
+{"contract": [4, 0], "with_replacement": false, "inspected": 576, "examples": {"defender": {"seed": 1, "deal": 6, "seat": 0, "delta": 4, "first": 0}}}
+{"contract": [4, 0], "with_replacement": true, "inspected": 576, "examples": {"defender": {"seed": 2, "deal": 2, "seat": 2, "delta": 3, "first": 0}}}
+{"contract": [4, 1], "with_replacement": false, "inspected": 45, "examples": {"declarer": {"seed": 1, "deal": 8, "seat": 2, "delta": -1, "first": 0}, "defender": {"seed": 5, "deal": 1, "seat": 1, "delta": -1, "first": 3}}}
+{"contract": [4, 1], "with_replacement": true, "inspected": 18, "examples": {"declarer": {"seed": 2, "deal": 0, "seat": 0, "delta": -1, "first": 0}, "defender": {"seed": 2, "deal": 5, "seat": 2, "delta": -1, "first": 3}}}

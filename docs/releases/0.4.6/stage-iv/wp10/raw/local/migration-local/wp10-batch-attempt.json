@@ -1,0 +1,15 @@
+{
+  "schema": "org.preferanslab.automatic-attempt-report\/1",
+  "runId": "1c0de5cb-fa7c-4f33-bcf3-833b34eb7626",
+  "runDigest": "39f506fdcfb77f6fb628a874b35e2aeab6fd7fd0845279b25655276cd4412a5f",
+  "dealIndex": 0,
+  "attempt": 1,
+  "state": "paused",
+  "evaluatedWorlds": 0,
+  "wallMs": 1,
+  "cpuMs": 0,
+  "elapsedMs": 1,
+  "runCpuMs": 0,
+  "budgetReservationMs": null,
+  "recoveredMs": null
+}

@@ -1,0 +1,5 @@
+6c0670454f6fcee9f1b17aa393e81d71bf26e7e6ae7c5777ed3924b062191d5b downloads/android.jar 184872954 verified byte-identical offline cache copy reused (owner-only)
+a6c34d92c990754e5aee076032a36f8e38fcacb5eb878ebe0a324509f3864eef host-deps/nativeruntime-dist-compat-1.0.18.jar 159128857 verified byte-identical offline cache copy reused (owner-only)
+06c4c8602d6db7486266a982bc55834ed6dfebd62a0b88daca204139ecf142cb host-sdk/android-all-instrumented-15-robolectric-13954326-i7.jar 200643142 verified byte-identical offline cache copy reused (owner-only)
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         7.9G  6.7G  824M  90% /workspace

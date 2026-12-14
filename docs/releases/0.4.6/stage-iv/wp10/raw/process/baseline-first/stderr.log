@@ -1,0 +1,216 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-implement-001/baseline-probe/user
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
++ java com.sun.tools.javac.Main -encoding UTF-8 -cp '/workspace/work/otk-wp10-implement-001/baseline-probe/classes:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/*:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/*' -d /workspace/work/otk-wp10-implement-001/baseline-probe/classes tests/host-verification/HostTestRunner.java /workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-implement-001/baseline-probe/user
+tests/host-verification/HostTestRunner.java:5: error: package org.junit.internal does not exist
+import org.junit.internal.TextListener;
+                         ^
+tests/host-verification/HostTestRunner.java:6: error: package org.junit.runner does not exist
+import org.junit.runner.Description;
+                       ^
+tests/host-verification/HostTestRunner.java:7: error: package org.junit.runner does not exist
+import org.junit.runner.JUnitCore;
+                       ^
+tests/host-verification/HostTestRunner.java:8: error: package org.junit.runner does not exist
+import org.junit.runner.Request;
+                       ^
+tests/host-verification/HostTestRunner.java:9: error: package org.junit.runner does not exist
+import org.junit.runner.Result;
+                       ^
+tests/host-verification/HostTestRunner.java:10: error: package org.junit.runner does not exist
+import org.junit.runner.Runner;
+                       ^
+tests/host-verification/HostTestRunner.java:11: error: package org.junit.runner.notification does not exist
+import org.junit.runner.notification.Failure;
+                                    ^
+tests/host-verification/HostTestRunner.java:12: error: package org.junit.runner.notification does not exist
+import org.junit.runner.notification.RunListener;
+                                    ^
+tests/host-verification/HostTestRunner.java:15: error: cannot find symbol
+    private static String id(Description test) {
+                             ^
+  symbol:   class Description
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:19: error: cannot find symbol
+    private static boolean discover(Description test,Set<String> ids) {
+                                    ^
+  symbol:   class Description
+  location: class HostTestRunner
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:3: error: package org.junit does not exist
+import static org.junit.Assert.*;
+                       ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:6: error: package org.json does not exist
+import org.json.JSONObject;
+               ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:7: error: package org.junit does not exist
+import org.junit.Test;
+                ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:8: error: package org.junit.runner does not exist
+import org.junit.runner.RunWith;
+                       ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:9: error: package org.robolectric does not exist
+import org.robolectric.RobolectricTestRunner;
+                      ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:10: error: package org.robolectric does not exist
+import org.robolectric.RuntimeEnvironment;
+                      ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:11: error: package org.robolectric.annotation does not exist
+import org.robolectric.annotation.Config;
+                                 ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:12: error: package org.robolectric.annotation does not exist
+import org.robolectric.annotation.GraphicsMode;
+                                 ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:14: error: cannot find symbol
+@RunWith(RobolectricTestRunner.class)
+ ^
+  symbol: class RunWith
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:15: error: cannot find symbol
+@Config(sdk=35,manifest=Config.NONE)
+ ^
+  symbol: class Config
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:16: error: cannot find symbol
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+ ^
+  symbol: class GraphicsMode
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:14: error: cannot find symbol
+@RunWith(RobolectricTestRunner.class)
+         ^
+  symbol: class RobolectricTestRunner
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:15: error: cannot find symbol
+@Config(sdk=35,manifest=Config.NONE)
+                        ^
+  symbol: variable Config
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:16: error: package GraphicsMode does not exist
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+                          ^
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:18: error: cannot find symbol
+    @Test public void unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume() throws Exception {
+     ^
+  symbol:   class Test
+  location: class StageTenCompatibilityVerification
+tests/host-verification/HostTestRunner.java:22: error: cannot find symbol
+        for (Description child:test.getChildren()) valid=discover(child,ids)&&valid;
+             ^
+  symbol:   class Description
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:29: error: cannot find symbol
+        JUnitCore runner=new JUnitCore();
+        ^
+  symbol:   class JUnitCore
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:29: error: cannot find symbol
+        JUnitCore runner=new JUnitCore();
+                             ^
+  symbol:   class JUnitCore
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:30: error: cannot find symbol
+        Runner suite=Request.classes(classes).getRunner();
+        ^
+  symbol:   class Runner
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:30: error: cannot find symbol
+        Runner suite=Request.classes(classes).getRunner();
+                     ^
+  symbol:   variable Request
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:38: error: cannot find symbol
+        runner.addListener(new TextListener(System.out));
+                               ^
+  symbol:   class TextListener
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:39: error: cannot find symbol
+        runner.addListener(new RunListener() {
+                               ^
+  symbol:   class RunListener
+  location: class HostTestRunner
+tests/host-verification/HostTestRunner.java:40: error: cannot find symbol
+            @Override public void testStarted(Description test) {
+                                              ^
+  symbol: class Description
+tests/host-verification/HostTestRunner.java:44: error: cannot find symbol
+            @Override public void testFinished(Description test) {
+                                               ^
+  symbol: class Description
+tests/host-verification/HostTestRunner.java:47: error: cannot find symbol
+            @Override public void testFailure(Failure failure) {
+                                              ^
+  symbol: class Failure
+tests/host-verification/HostTestRunner.java:51: error: cannot find symbol
+            @Override public void testAssumptionFailure(Failure failure) {
+                                                        ^
+  symbol: class Failure
+tests/host-verification/HostTestRunner.java:55: error: cannot find symbol
+            @Override public void testIgnored(Description test) {
+                                              ^
+  symbol: class Description
+tests/host-verification/HostTestRunner.java:40: error: method does not override or implement a method from a supertype
+            @Override public void testStarted(Description test) {
+            ^
+tests/host-verification/HostTestRunner.java:44: error: method does not override or implement a method from a supertype
+            @Override public void testFinished(Description test) {
+            ^
+tests/host-verification/HostTestRunner.java:47: error: method does not override or implement a method from a supertype
+            @Override public void testFailure(Failure failure) {
+            ^
+tests/host-verification/HostTestRunner.java:51: error: method does not override or implement a method from a supertype
+            @Override public void testAssumptionFailure(Failure failure) {
+            ^
+tests/host-verification/HostTestRunner.java:55: error: method does not override or implement a method from a supertype
+            @Override public void testIgnored(Description test) {
+            ^
+tests/host-verification/HostTestRunner.java:61: error: cannot find symbol
+        Result result=runner.run(suite);
+        ^
+  symbol:   class Result
+  location: class HostTestRunner
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:19: error: cannot find symbol
+        Path root=Files.createTempDirectory(RuntimeEnvironment.getApplication().getCacheDir().toPath(),"wp10-old-");
+                                            ^
+  symbol:   variable RuntimeEnvironment
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:26: error: cannot find symbol
+        JSONObject old=AutomaticExperimentArchive.readSealed(identity.toFile(),AutomaticExperimentArchive.RUN_SCHEMA);
+        ^
+  symbol:   class JSONObject
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:26: error: cannot access JSONObject
+        JSONObject old=AutomaticExperimentArchive.readSealed(identity.toFile(),AutomaticExperimentArchive.RUN_SCHEMA);
+                                                            ^
+  class file for org.json.JSONObject not found
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:28: error: cannot find symbol
+        Files.writeString(identity,new JSONObject(old.toString())
+                                       ^
+  symbol:   class JSONObject
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:30: error: cannot find symbol
+        JSONObject active=AutomaticExperimentArchive.readSealed(checkpoint.toFile(),AutomaticExperimentArchive.CHECKPOINT_SCHEMA);
+        ^
+  symbol:   class JSONObject
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:32: error: cannot find symbol
+        Files.writeString(checkpoint,new JSONObject(active.toString())
+                                         ^
+  symbol:   class JSONObject
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:36: error: cannot find symbol
+        assertEquals("interrupted",read.progress.state);
+        ^
+  symbol:   method assertEquals(String,String)
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:37: error: cannot find symbol
+        assertFalse("Unknown engine provenance cannot be used for continuation",read.canResume());
+        ^
+  symbol:   method assertFalse(String,boolean)
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:38: error: cannot find symbol
+        assertArrayEquals("Inspection cannot repair an unidentified experiment in place",before,Files.readAllBytes(checkpoint));
+        ^
+  symbol:   method assertArrayEquals(String,byte[],byte[])
+  location: class StageTenCompatibilityVerification
+/workspace/work/otk-wp10-implement-001/baseline-probe/StageTenCompatibilityVerification.java:39: error: cannot find symbol
+        assertFalse(Files.exists(directory.resolve("partial-1.json")));
+        ^
+  symbol:   method assertFalse(boolean)
+  location: class StageTenCompatibilityVerification
+53 errors

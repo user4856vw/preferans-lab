@@ -1,0 +1,40 @@
+{
+  "beforeSha256": "33d62b4c184ebbe14b53031c9c52915e53895111f99c0f9757fca1de31b95cda",
+  "afterSha256": "33d62b4c184ebbe14b53031c9c52915e53895111f99c0f9757fca1de31b95cda",
+  "currentSourceSha256": "df2c395cb45fba79d8be0fc2ef265881908e4462f6b276718a36698d733dbaea",
+  "projected": {
+    "schema": "org.preferanslab.statistics\/1",
+    "competitive": [
+      {
+        "profile": 0,
+        "category": "manual",
+        "settled": 1,
+        "unplayed": 1,
+        "declared": 1,
+        "won": 1,
+        "misere": 0,
+        "clean": 0,
+        "defended": 0,
+        "whisted": 0,
+        "raspas": 0,
+        "played": 0,
+        "ownTricks": 0,
+        "meanTricks": null,
+        "pool": 2,
+        "mountain": 0,
+        "netWhists": 0
+      }
+    ],
+    "unidentifiedCurrentLedgerRows": 1,
+    "unreadableIndexRows": 0,
+    "unreadableLedgers": 0,
+    "indexConflicts": 0,
+    "training": [],
+    "research": {
+      "pairedRuns": 0,
+      "automaticRuns": 0,
+      "importedPairedCapsules": 0,
+      "legacyCounters": []
+    }
+  }
+}

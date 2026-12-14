@@ -1,0 +1,6 @@
+{"component":"deal-preparation","polls":64,"progress_ns":204408,"request_ns":212941,"ack_ns":309476,"joined_ns":334584}
+{"component":"feasible-allocation-counting","polls":5,"progress_ns":13931,"request_ns":16515,"ack_ns":28443,"joined_ns":28983}
+{"component":"rank-selection","polls":359,"progress_ns":19068,"request_ns":20190,"ack_ns":28753,"joined_ns":29043}
+{"component":"candidate-move-evaluation","polls":2,"progress_ns":7090,"request_ns":7992,"ack_ns":14241,"joined_ns":14521}
+{"component":"inside-exact-solver","polls":8,"progress_ns":9339791,"request_ns":9349626,"ack_ns":9406462,"joined_ns":9411900}
+{"component":"unfinished-deal-record","polls":4096,"progress_ns":138947401,"request_ns":138977065,"ack_ns":139047902,"joined_ns":139055143}

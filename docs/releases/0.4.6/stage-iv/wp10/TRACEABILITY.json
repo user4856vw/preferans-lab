@@ -1,0 +1,68 @@
+{
+  "schema": "preferans.wp10.traceability/1",
+  "request": "OTK-WP10-IMPLEMENT-001",
+  "candidate": {
+    "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+    "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+  },
+  "independent_acceptance": "pending",
+  "requirements": {
+    "WP10-A": {
+      "controls": ["DESIGN-ACCESSIBILITY", "UX-004", "TRIAGE-REPLAY", "G-LEGACY-PARITY"],
+      "implementation": ["LabUi.java", "LabTranslations.java", "HomeActivity.java", "TrainingSetupActivity.java", "PairedExperimentsActivity.java", "AutomaticExperimentsActivity.java", "TableActivity.java"],
+      "host_tests": [
+        "StageTenLayoutVerification#bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont",
+        "StageTenLayoutVerification#experimentFormSurvivesRecreationWithoutLaunchingAWorker",
+        "StageTenLayoutVerification#englishHomeRoutesToTheUnifiedStatisticsAndSettings",
+        "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor",
+        "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
+      ],
+      "evidence": ["raw/local/migration-local/robolectric.log", "raw/local/migration-local/wp10-training-en-compact.png", "raw/local/migration-local/wp10-paired-en-landscape.png", "raw/local/migration-local/siv-r02-navigation.json"],
+      "remaining": ["Actual Android rendering and accessibility, including device-dependent text scaling and document-provider behavior"]
+    },
+    "WP10-B": {
+      "controls": ["STATS-EXPORT", "G-LEGACY-PARITY"],
+      "implementation": ["LabStats.java", "StatisticsSnapshot.java", "StatisticsActivity.java", "TableActivity.java"],
+      "host_tests": [
+        "StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads",
+        "StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads",
+        "StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact",
+        "StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft"
+      ],
+      "evidence": ["DATA-CONTRACT.md", "raw/local/migration-local/wp10-statistics.json", "raw/local/migration-local/wp10-legacy-preservation.json"],
+      "remaining": ["Genuine prior signed installation and representative mixed user history are WP11 gates"]
+    },
+    "WP10-C": {
+      "controls": ["STATS-EXPORT", "G-PAIRED-EXPERIMENT", "UX-001", "UX-002", "UX-003"],
+      "implementation": ["ExperimentReports.java", "PortableStorage.java", "PairedExperiment.java", "PairedExperimentsActivity.java", "AutomaticExperimentsActivity.java"],
+      "host_tests": [
+        "StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles",
+        "StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts",
+        "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair",
+        "StageOnePortableStorageVerification#ambiguousCompletedRenamePreservesBothTargetAndUnrelatedFile"
+      ],
+      "evidence": ["raw/local/migration-local/wp10-paired-failed.csv", "raw/local/migration-local/wp10-batch-interrupted.csv", "raw/local/migration-local/wp10-batch-attempt.json", "raw/local/migration-local/robolectric.log"],
+      "remaining": ["Provider proof is a host fixture. Genuine Android provider and upgrade tests are pending."]
+    },
+    "WP10-D": {
+      "controls": ["DATA-MIGRATION", "BATCH-PERSISTENCE", "BATCH-ARCHIVE"],
+      "implementation": ["AutomaticExperimentArchive.java", "ExperimentEngineIdentity.java", "AutomaticExperiment.java", "app/build.gradle", "StatisticsSnapshot.java", "LabStats.java"],
+      "host_tests": [
+        "StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume",
+        "StageTenCompatibilityVerification#sameEngineCanRecoverAndContinueWithExactIndexedDeal",
+        "StageTenCompatibilityVerification#incompatibleBuildCannotMutateEvenAfterVerifiedReplay",
+        "StageTenCompatibilityVerification#unfinishedInitializationIsInvisibleAndNeverSubstitutesAnotherRun",
+        "StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads",
+        "StageFourArchiveIntegrityVerification#interruptedReservationIsChargedOnceAcrossBothRecoveryBoundaries"
+      ],
+      "evidence": ["DATA-CONTRACT.md", "raw/process/baseline-corrected/stdout.log", "raw/local/migration-local/wp10-legacy-preservation.json", "raw/retained/batch-crash/five-stage-sequence/result.json"],
+      "remaining": ["Engine descriptors establish a conservative source and runtime compatibility class. Exact APK provenance and genuine signed upgrade remain separate."]
+    },
+    "WP10-E": {
+      "controls": ["AN-OTK-WP10", "WP8-WP9-PERMANENT-REGRESSIONS", "LITERATURE-CORPUS", "REL-01", "REL-02"],
+      "implementation": ["tests/host-verification/run-host.sh", "tests/host-verification/OtkStageFourArchiveProbe.java", "check-inventory.py", "verify-wp10.py"],
+      "evidence": ["INVENTORY.json", "verification.json", "SHA256SUMS", "raw/controls/prior-evidence-seals.log", "raw/supplemental/history.log", "raw/supplemental/mutations/summary.json"],
+      "remaining": ["Independent full execution, actual Android and signed upgrade, REL/FI/B6/B7 independent gates"]
+    }
+  }
+}

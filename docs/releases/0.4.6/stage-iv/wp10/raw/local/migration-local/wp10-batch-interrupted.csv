@@ -1,0 +1,2 @@
+schema,run_id,run_digest,source_revision,policy,sampling,cards,trump,misere,deal_seed,analysis_seed,configured_budget,requested,started,completed,failed,censored,not_started,attempts,evaluated_worlds,elapsed_ms,cpu_ms,lost_reservation_ms,state
+org.preferanslab.automatic-report/1,1c0de5cb-fa7c-4f33-bcf3-833b34eb7626,39f506fdcfb77f6fb628a874b35e2aeab6fd7fd0845279b25655276cd4412a5f,local-unidentified,voting@1,uniform-distinct@1,4,4,true,16,128,8,4,1,0,0,1,3,2,0,3,1,20000,interrupted

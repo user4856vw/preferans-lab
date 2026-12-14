@@ -1,0 +1,51 @@
+.github/workflows/headless-workers.yml:2:on:
+.github/workflows/headless-workers.yml:3:  push:
+.github/workflows/headless-workers.yml:5:  workflow_dispatch:
+.github/workflows/etude-corpus.yml:2:on:
+.github/workflows/etude-corpus.yml:3:  push:
+.github/workflows/etude-corpus.yml:5:  workflow_dispatch:
+.github/workflows/inference-benchmark.yml:2:on:
+.github/workflows/inference-benchmark.yml:3:  push:
+.github/workflows/inference-benchmark.yml:8:  workflow_dispatch:
+.github/workflows/misere-long.yml:2:on:
+.github/workflows/misere-long.yml:3:  push:
+.github/workflows/misere-long.yml:6:  workflow_dispatch:
+.github/workflows/literature.yml:2:on:
+.github/workflows/literature.yml:3:  push:
+.github/workflows/literature.yml:5:  workflow_dispatch:
+.github/workflows/misere-strong.yml:2:on:
+.github/workflows/misere-strong.yml:3:  push:
+.github/workflows/misere-strong.yml:5:  workflow_dispatch:
+.github/workflows/misere-open.yml:2:on:
+.github/workflows/misere-open.yml:3:  push:
+.github/workflows/misere-open.yml:5:  workflow_dispatch:
+.github/workflows/misere.yml:2:on:
+.github/workflows/misere.yml:3:  push:
+.github/workflows/misere.yml:6:  workflow_dispatch:
+.github/workflows/atomic-verification.yml:3:on:
+.github/workflows/atomic-verification.yml:4:  workflow_call:
+.github/workflows/etudes.yml:2:on:
+.github/workflows/etudes.yml:3:  push:
+.github/workflows/etudes.yml:5:  workflow_dispatch:
+.github/workflows/build.yml:2:on:
+.github/workflows/build.yml:3:  push:
+.github/workflows/build.yml:7:  pull_request:
+.github/workflows/build.yml:8:  workflow_dispatch:
+.github/workflows/android-ui.yml:2:on:
+.github/workflows/android-ui.yml:3:  push:
+.github/workflows/android-ui.yml:18:  workflow_dispatch:
+.github/workflows/optimization-pilot.yml:2:on:
+.github/workflows/optimization-pilot.yml:3:  push:
+.github/workflows/optimization-pilot.yml:5:  workflow_dispatch:
+.github/workflows/solver-latency.yml:2:on:
+.github/workflows/solver-latency.yml:3:  push:
+.github/workflows/solver-latency.yml:5:  workflow_dispatch:
+.github/workflows/scale.yml:2:on:
+.github/workflows/scale.yml:3:  push:
+.github/workflows/scale.yml:6:  workflow_dispatch:
+.github/workflows/policy-pilot.yml:2:on:
+.github/workflows/policy-pilot.yml:3:  push:
+.github/workflows/policy-pilot.yml:5:  workflow_dispatch:
+.github/workflows/misere-selected.yml:2:on:
+.github/workflows/misere-selected.yml:3:  push:
+.github/workflows/misere-selected.yml:6:  workflow_dispatch:

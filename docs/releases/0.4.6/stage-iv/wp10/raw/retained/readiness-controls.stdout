@@ -1,0 +1,5 @@
+{"control": "partial-marker", "met_expectation": true, "observation": "partial-marker/partial-marker.json", "expected_reason": "readiness_timeout_partial", "observed_reason": "readiness_timeout_partial", "child_exit_status": -9}
+{"control": "wrong-marker", "met_expectation": true, "observation": "wrong-marker/wrong-marker.json", "expected_reason": "readiness_timeout_wrong", "observed_reason": "readiness_timeout_wrong", "child_exit_status": -9}
+{"control": "premature-child-exit", "met_expectation": true, "observation": "premature-child-exit/premature-child-exit.json", "expected_reason": "premature_child_exit", "observed_reason": "premature_child_exit", "child_exit_status": 7}
+{"control": "no-marker-timeout", "met_expectation": true, "observation": "no-marker-timeout/no-marker-timeout.json", "expected_reason": "readiness_timeout_absent", "observed_reason": "readiness_timeout_absent", "child_exit_status": -9}
+{"control": "original-existence-read-race", "met_expectation": true, "observation": "original-existence-read-race/observation.json", "original_assertion_failed": true, "child_exit_status": 0}

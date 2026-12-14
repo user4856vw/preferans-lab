@@ -429,6 +429,18 @@
         "independent_full_host_execution": false,
         "independent_full_seal_verification": false,
         "scope": "source and selected local host/native evidence for advancement"
+      },
+      "wp10_submission": {
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "starting_evidence_commit": "7383607ef34966f0ca443397994eb20c5511c460",
+        "tested_candidate": {
+          "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+          "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01",
+          "repository": "github.com/user4856vw/preferans-lab#1477926718"
+        },
+        "verification": "stage-iv/wp10/verification.json",
+        "evidence": "stage-iv/wp10/REPORT.md"
       }
     }
   },
@@ -1642,29 +1654,81 @@
     "WP10": {
       "stage": "IV",
       "title": "Presentation, statistics and migration",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "DESIGN-ACCESSIBILITY": {
           "description": "Use shared localized styling appropriate to orientation, form factor and large font.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "verification": "stage-iv/wp10/TRACEABILITY.json",
+          "scope": [
+            "WP10-A"
+          ],
+          "remaining_gates": [
+            "WP10_INDEPENDENT_ACCEPTANCE",
+            "WP11_DEVICE_VERIFICATION",
+            "WP11_SIGNED_UPGRADE"
+          ]
         },
         "STATS-EXPORT": {
           "description": "Unify user and historical statistics with independent experiment records and versioned export.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "verification": "stage-iv/wp10/TRACEABILITY.json",
+          "scope": [
+            "WP10-B",
+            "WP10-C"
+          ],
+          "remaining_gates": [
+            "WP10_INDEPENDENT_ACCEPTANCE",
+            "WP11_DEVICE_VERIFICATION",
+            "WP11_SIGNED_UPGRADE"
+          ]
         },
         "DATA-MIGRATION": {
           "description": "Migrate stored records atomically and idempotently and prove data and replay parity.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "verification": "stage-iv/wp10/TRACEABILITY.json",
+          "scope": [
+            "WP10-D"
+          ],
+          "remaining_gates": [
+            "WP10_INDEPENDENT_ACCEPTANCE",
+            "WP11_DEVICE_VERIFICATION",
+            "WP11_SIGNED_UPGRADE"
+          ]
         }
       },
-      "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716867545"
+      "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716867545",
+      "tested_candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718"
+      },
+      "verification": "stage-iv/wp10/verification.json",
+      "traceability": "stage-iv/wp10/TRACEABILITY.json",
+      "findings": "stage-iv/wp10/FINDINGS.json",
+      "evidence": "stage-iv/wp10/REPORT.md",
+      "delivery_state": "submitted_for_independent_wp10_review",
+      "local_gate": {
+        "registered_passed": 236,
+        "failed": 0,
+        "skipped": 0,
+        "undiscovered": 0,
+        "retained_registered": 218,
+        "new_wp10_regressions": 13,
+        "newly_registered_reviewer_probes": 5,
+        "android_compiled_discovered": 44,
+        "android_device_executed": 0
+      },
+      "implementation_scope": "OTK-WP10-IMPLEMENT-001",
+      "wp11_authorized": false,
+      "independent_full_host_reproduction": "pending"
     },
     "WP11": {
       "stage": "IV",

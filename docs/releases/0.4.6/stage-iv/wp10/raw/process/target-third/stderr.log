@@ -1,0 +1,10 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-implement-001/target-third/user
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-implement-001/target-third/user
+/workspace/work/otk-wp10-implement-001/target-third-clean/tests/host-verification/StageTenDataVerification.java:233: error: scenario has private access in TableActivity
+            assertEquals(replay.sourceId,screen.get().scenario.sourceId);
+                                                     ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error

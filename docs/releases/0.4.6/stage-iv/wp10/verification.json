@@ -1,0 +1,664 @@
+{
+  "schema": "preferans.wp10.verification/1",
+  "request": "OTK-WP10-IMPLEMENT-001",
+  "status": "locally_verified_submitted_for_independent_review",
+  "tested_source": {
+    "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+    "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+  },
+  "baseline_source": {
+    "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+    "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
+  },
+  "baseline_probe": {
+    "discovered": 1,
+    "executed": 1,
+    "failed": 1,
+    "exit_status": 1
+  },
+  "targeted_passed_on_pre_final_source": 32,
+  "registered": {
+    "passed": 236,
+    "failed": 0,
+    "skipped": 0,
+    "undiscovered": 0,
+    "native": 57,
+    "controller_fault": 23,
+    "host": {
+      "jvm": 8,
+      "legacy-guard": 7,
+      "robolectric": 140,
+      "standalone": 1
+    },
+    "retained_host": 138,
+    "new_wp10": 13,
+    "newly_registered_reviewer": 5
+  },
+  "android": {
+    "compiled_and_discovered": 44,
+    "device_executed": 0,
+    "status": "WP11 pending"
+  },
+  "pinned_dependencies_before_after": 54,
+  "local_rehearsal": [
+    "qualification: 721ac1a8ffe3033a0204e6e830161d586514068fe1648e149ca492b7e9f84b88",
+    "implementation: a55315d9d996b5f82176ab1cf201545344ae7ad08e6133365089209addaf3a7f",
+    "readiness: 89ea63a0fb498a9bda4a766fb6b0f4991dedaa0c89024297022b9b22a18be2f0",
+    "build: e41ff42b43e767aa903ed5cf558f46602298742d5d18fb029fbdeeb84f9d438a",
+    "artifact: 70bfcd1dcc2f970eeab791a1f705fe453f1ac137e0bb6fafdfc5dca4e772513d",
+    "device: d9c06aa47c0aad60a3ed34275e8462ec7de8078b85c86cd0446b37a8e149eaee",
+    "delivery: 55ccbaa644fc1567a6b980b0afd65afb6f92452be567e65d7496ac832ac3738a"
+  ],
+  "corpus": {
+    "registered": 331,
+    "playable": 164,
+    "added": 0,
+    "removed": 0,
+    "research_passed": 30
+  },
+  "native_oracle": {
+    "allocations": 196,
+    "isolation": 540,
+    "sampling": 167,
+    "objectives": 6
+  },
+  "paired_oracle": {
+    "replays": 12,
+    "move_estimates": 36
+  },
+  "historical_byte_matches": [
+    "05ba236b6e5a90344e94e2c48533bb7b0d00df2fd94e6fe7f2b38a5f3ab0bb9f",
+    "a44aca21dc20c820d8afb083ad3a166d6fe07c06dd432b0d5944c0338f9fecd0",
+    "4a6f0667001f748545f265699aba4be1774610926eefcaddb0a7cead0a89d9b3",
+    "5c61529889171f9886ec7ee1b51e5b3b090cd9eba2980a9921852785a11f3196",
+    "6b703414f9492bee29528ce35d1f81cd127961f980766dda54272d735832df22",
+    "0d85072c4ba46e38815cb6f4dad1978d7c35762fc992949823d2bd1ba6409a35",
+    "d42e36451568aca71e65d825d269f28b8df8c45d33e63e3f0357d7b920ba6a48",
+    "b2713ad821d46e248e2a5f1bfc91e9172f41a10ab6b2d2b9d83e58b27b00f615",
+    "5307bc191bb6cb865f9bb2588550ed1c20773b7903ba24f8b8ece71a72c0ca6f",
+    "b827ebd54965869bc3c49ab93e6508447e699cea553cd25220c1d91b55dd193e",
+    "8de0e99bcc6cf5512f74f38df56839b42f4378486e20a7128d005963cd3253a3",
+    "5893a26713ee44670da6a06e9be8e233ca610910449def31c3b9b208f8289c96"
+  ],
+  "mutation_detectors": 8,
+  "stage_iii_crash": {
+    "repetitions": 10,
+    "process_exits": 50
+  },
+  "batch_crash": {
+    "process_exits": 5
+  },
+  "archive_performance": {
+    "samples": [
+      {
+        "deals": 1,
+        "repetition": 1,
+        "verifiedMoves": 3,
+        "sampledAllocations": 0,
+        "verifiedReadNs": 12679729,
+        "verifiedReadThreadCpuNs": 5742703,
+        "recoveryNs": 9005967,
+        "recoveryThreadCpuNs": 3701301
+      },
+      {
+        "deals": 1,
+        "repetition": 2,
+        "verifiedMoves": 3,
+        "sampledAllocations": 0,
+        "verifiedReadNs": 2367628,
+        "verifiedReadThreadCpuNs": 1375931,
+        "recoveryNs": 33982060,
+        "recoveryThreadCpuNs": 2735038
+      },
+      {
+        "deals": 1,
+        "repetition": 3,
+        "verifiedMoves": 3,
+        "sampledAllocations": 0,
+        "verifiedReadNs": 1938814,
+        "verifiedReadThreadCpuNs": 1944419,
+        "recoveryNs": 2580409,
+        "recoveryThreadCpuNs": 2583422
+      },
+      {
+        "deals": 1000,
+        "repetition": 1,
+        "verifiedMoves": 3000,
+        "sampledAllocations": 0,
+        "verifiedReadNs": 539939312,
+        "verifiedReadThreadCpuNs": 269467010,
+        "recoveryNs": 466327061,
+        "recoveryThreadCpuNs": 125724124
+      },
+      {
+        "deals": 1000,
+        "repetition": 2,
+        "verifiedMoves": 3000,
+        "sampledAllocations": 0,
+        "verifiedReadNs": 200868061,
+        "verifiedReadThreadCpuNs": 95561778,
+        "recoveryNs": 214940865,
+        "recoveryThreadCpuNs": 113501308
+      },
+      {
+        "deals": 1000,
+        "repetition": 3,
+        "verifiedMoves": 3000,
+        "sampledAllocations": 0,
+        "verifiedReadNs": 206137983,
+        "verifiedReadThreadCpuNs": 94043269,
+        "recoveryNs": 279720846,
+        "recoveryThreadCpuNs": 177556495
+      }
+    ],
+    "median_ns": {
+      "1": {
+        "verifiedReadNs": 2367628,
+        "verifiedReadThreadCpuNs": 1944419,
+        "recoveryNs": 9005967,
+        "recoveryThreadCpuNs": 2735038
+      },
+      "1000": {
+        "verifiedReadNs": 206137983,
+        "verifiedReadThreadCpuNs": 95561778,
+        "recoveryNs": 279720846,
+        "recoveryThreadCpuNs": 125724124
+      }
+    },
+    "resource_usage": {
+      "argv": [
+        "java",
+        "--add-opens=java.base/java.io=ALL-UNNAMED",
+        "-Djava.library.path=/workspace/work/otk-wp10-implement-001/final-supplemental/build-java",
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-sdk",
+        "-cp",
+        "/workspace/work/otk-wp10-implement-001/final-performance-retry/classes:/workspace/work/otk-wp10-implement-001/final-supplemental/build-java/classes:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/annotations-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/asm-9.8.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/asm-commons-9.8.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/asm-tree-9.8.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/auto-value-annotations-1.11.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/bcprov-jdk18on-1.81.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/conscrypt-openjdk-uber-2.5.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/error_prone_annotation-2.41.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/error_prone_annotations-2.36.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/espresso-idling-resource-3.7.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/failureaccess-1.0.3.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/guava-33.4.8-jre.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/icu4j-77.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/j2objc-annotations-3.0.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/javax.annotation-api-1.3.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/javax.inject-1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/jspecify-1.0.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/junit-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/monitor-1.8.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/nativeruntime-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/nativeruntime-dist-compat-1.0.18.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/pluginapi-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/plugins-maven-dependency-resolver-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/resources-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/robolectric-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/sandbox-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/shadowapi-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/shadows-framework-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/snakeyaml-2.4.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/sqlite4java-1.0.392.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/test-parameter-injector-1.18.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/utils-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/utils-reflector-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/aapt2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/android.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/androidx-annotation.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/core-1.13.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/hamcrest-core-1.3.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/json-20250517.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/junit-1.2.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/junit-4.13.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/kotlin-stdlib.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/monitor-1.7.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/runner-1.6.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/uiautomator-2.3.0.jar",
+        "org.preferanslab.HostTestRunner",
+        "org.preferanslab.StageTenRecoveryMeasurement"
+      ],
+      "exit_status": 0,
+      "wall_ns": 12444189645,
+      "user_seconds": 10.156967,
+      "system_seconds": 1.863692,
+      "peak_rss_kib": 600796
+    }
+  },
+  "local_host_resources": {
+    "child_high_water_kib": 1036696,
+    "system_us": 7902586,
+    "user_us": 117948191
+  },
+  "processes": {
+    "final-local": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 191204976548,
+      "pid": 167289,
+      "supervisor": 167285,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/final-local.sh",
+        "/workspace/work/otk-wp10-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/final-local/plan.json",
+      "output": {
+        "raw/process/final-local/stdout.log": "9ec80fe7062e37e76ada948c462cf8bd2403fbdbc06f6969649aff0c0a86a029",
+        "raw/process/final-local/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "final-research": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 72025811105,
+      "pid": 167376,
+      "supervisor": 167352,
+      "command": [
+        "python3",
+        "tools/verify_stage_two_research.py",
+        "/workspace/work/otk-wp10-implement-001/final-research"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/final-research/plan.json",
+      "output": {
+        "raw/process/final-research/stdout.log": "773eff180a18d4594644298aad746455815dfebb3d5794e8557bb7ec09d58ffb",
+        "raw/process/final-research/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "final-supplemental": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 291768539556,
+      "pid": 167492,
+      "supervisor": 167450,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/after-success.sh",
+        "/workspace/work/otk-wp10-implement-001/proc-final/status.json",
+        "800",
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/supplemental.sh",
+        "/workspace/work/otk-wp10-implement-001",
+        "/workspace/work/otk-siv-implement-001/final-stage-ii"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/final-supplemental/plan.json",
+      "output": {
+        "raw/process/final-supplemental/stdout.log": "149c1b689c79d63071143e53671c3501e50565dfba85f651256d41ee3ed458b4",
+        "raw/process/final-supplemental/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "final-retained": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 460845233286,
+      "pid": 171638,
+      "supervisor": 171617,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/after-success.sh",
+        "/workspace/work/otk-wp10-implement-001/final-supplemental-process/status.json",
+        "1550",
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/retained-inputs/run-retained.sh",
+        "/workspace/work/otk-wp10-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/final-retained/plan.json",
+      "output": {
+        "raw/process/final-retained/stdout.log": "ed1e0ab57cd0aadd7525119f76af1fd5cd69d91e505a05f06a64f7217af58e60",
+        "raw/process/final-retained/stderr.log": "67b3904298a05e5e7bad72892c9e11692a96961187e54b6c70517bffe3f8f4cb"
+      }
+    },
+    "final-phase": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 273318775750,
+      "pid": 171702,
+      "supervisor": 171686,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/after-success.sh",
+        "/workspace/work/otk-wp10-implement-001/final-supplemental-process/status.json",
+        "1550",
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/retained-inputs/run-phases.sh",
+        "/workspace/work/otk-wp10-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/final-phase/plan.json",
+      "output": {
+        "raw/process/final-phase/stdout.log": "d727eeffb0484174250bc3930258028f521a05a04040fb4eda5b17ac7ed36ddc",
+        "raw/process/final-phase/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "recovery-performance": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 14181697735,
+      "pid": 180204,
+      "supervisor": 180202,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/candidate/docs/releases/0.4.6/stage-iv/wp10/launchers/measure-recovery.sh",
+        "/workspace/work/otk-wp10-implement-001/candidate/docs/releases/0.4.6/stage-iv/wp10",
+        "/workspace/work/otk-wp10-implement-001/final-supplemental/build-java",
+        "/workspace/work/otk-wp10-implement-001/final-performance-retry"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/recovery-performance/plan.json",
+      "output": {
+        "raw/process/recovery-performance/stdout.log": "b3dc391b5d50b5cb0627ec4b929f02a79334005c733ef4f6155ac2794a7d248d",
+        "raw/process/recovery-performance/stderr.log": "6fa0b5c43b3d19e6bd149bdf8c50c10a2a71b44298a6d004140eef6b009dd9fd"
+      }
+    },
+    "baseline-first": {
+      "candidate": {
+        "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
+      },
+      "exit_status": 1,
+      "elapsed_ns": 4466373238,
+      "pid": 165320,
+      "supervisor": 165319,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/baseline.sh",
+        "/workspace/work/otk-wp10-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-siv-archive-003/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/baseline-first/plan.json",
+      "output": {
+        "raw/process/baseline-first/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw/process/baseline-first/stderr.log": "f139133a5d14038ef5e9e072bdb9d0aab2393ed311aa3ef0331665d35111a3fb"
+      }
+    },
+    "baseline-corrected": {
+      "candidate": {
+        "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
+      },
+      "exit_status": 1,
+      "elapsed_ns": 8759501820,
+      "pid": 165451,
+      "supervisor": 165450,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/baseline.sh",
+        "/workspace/work/otk-wp10-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-siv-archive-003/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/baseline-corrected/plan.json",
+      "output": {
+        "raw/process/baseline-corrected/stdout.log": "5b4a6fedc3c49b2c57d11f38507505bc4abee4d6fa7a913ad5f3e293bfaeea95",
+        "raw/process/baseline-corrected/stderr.log": "58bbcdb8c66d0d64a518fb77a5ae5f85d5194bbb38ab0c6e8d3fbe4223dd1c22"
+      }
+    },
+    "target-initial": {
+      "candidate": {
+        "commit": "32fe29824beb9196304d08c087ebcf4146779c48",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "0a5af6159b08c57725ec1a9d44b8fe2bb8ed2eea"
+      },
+      "exit_status": 1,
+      "elapsed_ns": 18029092175,
+      "pid": 166415,
+      "supervisor": 166414,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/targeted.sh",
+        "/workspace/work/otk-wp10-implement-001/target-tests",
+        "org.preferanslab.StageTenDataVerification",
+        "org.preferanslab.StageTenLayoutVerification",
+        "org.preferanslab.StageTenCompatibilityVerification",
+        "org.preferanslab.OtkStageFourArchiveProbe",
+        "org.preferanslab.StageFourExperimentVerification",
+        "org.preferanslab.PairedExperimentVerification"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/target-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/target-initial/plan.json",
+      "output": {
+        "raw/process/target-initial/stdout.log": "e7e7e86a9234ead363b9852101a26897fd641e88aedb2df2a413184ed12730e4",
+        "raw/process/target-initial/stderr.log": "3407b186534eb2d0743193b7df26e7aba91effcc0da088927fb2ea55f70ca86f"
+      }
+    },
+    "target-retest": {
+      "candidate": {
+        "commit": "74571c1a266c9c45a0fc695eb7cab9b0616f9398",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7d0bd2c06a4b8ceb40df004b84e57c0409e9265d"
+      },
+      "exit_status": 1,
+      "elapsed_ns": 22021429056,
+      "pid": 166606,
+      "supervisor": 166605,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/targeted.sh",
+        "/workspace/work/otk-wp10-implement-001/target-retest",
+        "org.preferanslab.StageTenDataVerification",
+        "org.preferanslab.StageTenLayoutVerification",
+        "org.preferanslab.StageTenCompatibilityVerification",
+        "org.preferanslab.OtkStageFourArchiveProbe",
+        "org.preferanslab.StageFourExperimentVerification",
+        "org.preferanslab.PairedExperimentVerification"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/target-retest-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/target-retest/plan.json",
+      "output": {
+        "raw/process/target-retest/stdout.log": "1e756a975f1f5db2d29b418f3ccd3790b5de5258c44711d418f16061e9b4a3a5",
+        "raw/process/target-retest/stderr.log": "3026cabbb7ea3e3eeb06ad00a492bdf1fb1be67a8ec4e1e65164274144bf3d68"
+      }
+    },
+    "target-third": {
+      "candidate": {
+        "commit": "125fc77ab1047ee824cb6c6279d6d6f49e5a569f",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "2ee3621b70cb08a96085766683481fefa4357d3a"
+      },
+      "exit_status": 1,
+      "elapsed_ns": 6686318751,
+      "pid": 166894,
+      "supervisor": 166893,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/targeted.sh",
+        "/workspace/work/otk-wp10-implement-001/target-third",
+        "org.preferanslab.StageTenDataVerification",
+        "org.preferanslab.StageTenLayoutVerification",
+        "org.preferanslab.StageTenCompatibilityVerification",
+        "org.preferanslab.OtkStageFourArchiveProbe",
+        "org.preferanslab.StageFourExperimentVerification",
+        "org.preferanslab.PairedExperimentVerification"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/target-third-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/target-third/plan.json",
+      "output": {
+        "raw/process/target-third/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw/process/target-third/stderr.log": "2cbfa66968f0de885c9079139b58813afafc6136c6aa71c9842616341b9121a4"
+      }
+    },
+    "target-fourth": {
+      "candidate": {
+        "commit": "7a86b56dc1c02d2b6f91053017e8220c74e3073b",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "f3763ad0fc9628d7847912854b8e8d8dd8408e84"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 22059900593,
+      "pid": 167080,
+      "supervisor": 167079,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/targeted.sh",
+        "/workspace/work/otk-wp10-implement-001/target-fourth",
+        "org.preferanslab.StageTenDataVerification",
+        "org.preferanslab.StageTenLayoutVerification",
+        "org.preferanslab.StageTenCompatibilityVerification",
+        "org.preferanslab.OtkStageFourArchiveProbe",
+        "org.preferanslab.StageFourExperimentVerification",
+        "org.preferanslab.PairedExperimentVerification"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/target-fourth-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/target-fourth/plan.json",
+      "output": {
+        "raw/process/target-fourth/stdout.log": "b90d10ebd60ac900c9f9b4751b29908ffc98dd531fa16d8c84416668d8a531c9",
+        "raw/process/target-fourth/stderr.log": "41eef96f24dc3730a600405cbae2af3e8075f87f6a6e492f8ab025f9b5aa3ee1"
+      }
+    },
+    "engine-targeted": {
+      "candidate": {
+        "commit": "a1e26b94aceafb4b9dcfe872ff44392c12b30ff0",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "e4178b44784ad8c718b6cb7f137945368d07688c"
+      },
+      "exit_status": 0,
+      "elapsed_ns": 9538577670,
+      "pid": 165636,
+      "supervisor": 165635,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/targeted.sh",
+        "/workspace/work/otk-wp10-implement-001/compat-tests",
+        "org.preferanslab.StageTenCompatibilityVerification",
+        "org.preferanslab.OtkStageFourArchiveProbe"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/compat-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/engine-targeted/plan.json",
+      "output": {
+        "raw/process/engine-targeted/stdout.log": "f0471c985f9d66c1e809ad9fbe2f165d7bd24515ad5268974e6a3e00daac0e30",
+        "raw/process/engine-targeted/stderr.log": "8e426f36f3f42b6712e8f164ea926439dada7db58d439c42276e8e4c440dfec4"
+      }
+    },
+    "performance-first": {
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "exit_status": 127,
+      "elapsed_ns": 1550749317,
+      "pid": 179847,
+      "supervisor": 179846,
+      "command": [
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/launchers/after-success.sh",
+        "/workspace/work/otk-wp10-implement-001/final-supplemental-process/status.json",
+        "1000",
+        "bash",
+        "/workspace/work/otk-wp10-implement-001/candidate/docs/releases/0.4.6/stage-iv/wp10/launchers/measure-recovery.sh",
+        "/workspace/work/otk-wp10-implement-001/candidate/docs/releases/0.4.6/stage-iv/wp10",
+        "/workspace/work/otk-wp10-implement-001/final-supplemental/build-java",
+        "/workspace/work/otk-wp10-implement-001/final-performance"
+      ],
+      "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "plan": "raw/process/performance-first/plan.json",
+      "output": {
+        "raw/process/performance-first/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw/process/performance-first/stderr.log": "0f0d175c74d5736257c6a564669f39459c404c405960328f586166e51f274a9d"
+      }
+    }
+  },
+  "independent_wp10_acceptance": "pending",
+  "wp11_authorized": false,
+  "release_authorized": false
+}

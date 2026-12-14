@@ -1,0 +1,10 @@
+HOST_DISCOVERED org.preferanslab.CrashJournalVerification#actualCrashBoundaryThenFreshProcessRecovery
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.CrashJournalVerification#actualCrashBoundaryThenFreshProcessRecovery
+
+Time: 3.195
+
+OK (1 test)
+
+HOST_PASSED org.preferanslab.CrashJournalVerification#actualCrashBoundaryThenFreshProcessRecovery

@@ -1,0 +1,7 @@
+{
+  "paired_unicode_csv_parity": true,
+  "nullable_interval_and_sampling": true,
+  "batch_attempt_and_censored_parity": true,
+  "legacy_before_after_equal": true,
+  "legacy_sha256": "33d62b4c184ebbe14b53031c9c52915e53895111f99c0f9757fca1de31b95cda"
+}

@@ -1,0 +1,868 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 17327b8..f491f79 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -15,6 +15,7 @@
+         <activity android:name=".MainActivity" android:exported="false" />
+         <activity android:name=".AutomaticExperimentsActivity" android:exported="false" />
+         <activity android:name=".PairedExperimentsActivity" android:exported="false" />
++        <activity android:name=".StatisticsActivity" android:exported="false" />
+         <activity android:name=".HomeActivity" android:exported="true">
+             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+         </activity>
+diff --git a/app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java b/app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java
+index b8b3a8c..a269263 100644
+--- a/app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java
++++ b/app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java
+@@ -359,6 +359,28 @@ final class AutomaticExperimentArchive {
+         return data;
+     }
+ 
++    List<Integer> partialAttempts(Run run) throws IOException,JSONException {
++        java.util.TreeSet<Integer> attempts=new java.util.TreeSet<>();
++        for(File file:children(directory(run.id))) {
++            Matcher match=PUBLISHED_RECORD.matcher(file.getName());
++            if(!match.matches()||!match.group(1).equals("partial"))continue;
++            int attempt=Integer.parseInt(match.group(2));
++            require(attempt>0&&attempt<=run.progress.attempts,"Invalid partial attempt");
++            attempts.add(attempt);
++        }
++        return new ArrayList<>(attempts);
++    }
++
++    JSONObject attemptReport(Run run,int attempt) throws IOException,JSONException {
++        require(attempt>0&&attempt<=run.progress.attempts,"Invalid attempt identity");
++        JSONObject data=readSealed(partial(run.id,attempt),PARTIAL_SCHEMA);
++        int index=integer(data,"index");
++        require(Deal.rawIdentity(run,data,index)&&integer(data,"attempt")==attempt,"Invalid attempt record");
++        if(data.has("outcome"))return ExperimentReports.attempt(run,data,verifiedOutcome(run,data,index,false).evaluated);
++        lostReservation(data);
++        return ExperimentReports.attempt(run,data,JSONObject.NULL);
++    }
++
+     private static boolean hasInterruptionResources(JSONObject data) throws JSONException {
+         require(data.has("elapsedMs")==data.has("runCpuMs"),"Неполные ресурсы прерванной попытки");
+         return data.has("elapsedMs");
+@@ -404,7 +426,8 @@ final class AutomaticExperimentArchive {
+         return report;
+     }
+ 
+-    void qualifyComparison(Run run) throws IOException {
++    void qualifyComparison(Run run) throws IOException,JSONException {
++        requireCompatible(run);
+         occupied=size(root);
+         if(comparisons(run).size()>=64)throw new IOException("Достигнут предел сохранённых углублённых расчётов");
+         ensureRecordCapacity();
+@@ -418,7 +441,6 @@ final class AutomaticExperimentArchive {
+ 
+     void saveComparison(Run run,JSONObject report) throws IOException,JSONException {
+         qualifyComparison(run);
+-        requireCompatible(run);
+         require(TRIAGE_SCHEMA.equals(string(report,"schema")) && run.digest.equals(string(report,"identity")),
+                 "Неверная идентичность каталога");
+         File file=new File(directory(run.id),"triage-"+System.currentTimeMillis()+"-"+UUID.randomUUID()+".json");
+diff --git a/app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java b/app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java
+index d2ad655..7b26c38 100644
+--- a/app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java
++++ b/app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java
+@@ -57,20 +57,22 @@ public final class AutomaticExperimentsActivity extends Activity {
+     private DealTriage.Settings settings=DealTriage.Settings.defaults();
+     private String selectedId,exportName;
+     private byte[] exportBytes;
++    private PortableStorage.Format exportFormat=PortableStorage.Format.JSON;
++    private int selectedDeal=-1,selectedStep=-1,selectedSubject=-1;
++    private String selectedReason;
+     private boolean loading;
+     private AutomaticExperiment.Worker shownCompletion;
+ 
+     @Override public void onCreate(Bundle state) {
+         super.onCreate(state);
+         archive=new AutomaticExperimentArchive(this);
+-        scroll=new ScrollView(this);
+-        scroll.setFillViewport(true);
+-        scroll.setBackgroundColor(TableActivity.NAVY);
+-        scroll.setOnApplyWindowInsetsListener((view,insets)->{
+-            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
+-                    insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+-            return insets;
+-        });
++        try {
++            String saved=getSharedPreferences("triage_settings_v1",MODE_PRIVATE).getString("settings",null);
++            if(saved!=null)settings=DealTriage.Settings.read(new JSONObject(saved));
++        } catch(JSONException|IllegalArgumentException invalid) {
++            android.util.Log.w("PreferansLab","Triage settings retained but could not be read");
++        }
++        scroll=LabUi.scroll(this);
+         LinearLayout root=column();
+         root.setPadding(dp(16),dp(14),dp(16),dp(26));
+         scroll.addView(root);
+@@ -120,6 +122,10 @@ public final class AutomaticExperimentsActivity extends Activity {
+             contract.setSelection(state.getInt("contract",4));policy.setSelection(state.getInt("policy",0));
+             selectedId=state.getString("run");
+             exportName=state.getString("exportName");exportBytes=state.getByteArray("exportBytes");
++            exportFormat=PortableStorage.Format.valueOf(state.getString("exportFormat","JSON"));
++            selectedDeal=state.getInt("selectedDeal",-1);selectedStep=state.getInt("selectedStep",-1);
++            selectedSubject=state.getInt("selectedSubject",-1);selectedReason=state.getString("selectedReason");
++            scroll.post(()->scroll.scrollTo(0,state.getInt("scroll")));
+         }
+         renderProgress();
+         if(selectedId!=null)openRun(selectedId);
+@@ -206,6 +212,7 @@ public final class AutomaticExperimentsActivity extends Activity {
+         },run->{
+             selectedId=run.id;selected=run;
+             showRun(run);
++            if(selectedDeal>=0&&selectedDeal<run.progress.next)deal(run,selectedDeal,selectedStep,selectedReason,selectedSubject);
+         });
+     }
+ 
+@@ -217,12 +224,76 @@ public final class AutomaticExperimentsActivity extends Activity {
+         label(box,run.config.policy+" · "+CONTRACTS[run.config.misere?5:run.config.trump]+
+                 " · карт "+run.config.cards+" · предел выборки "+run.config.budget+
+                 "\nЗёрна "+run.config.dealSeed+" / "+run.config.analysisSeed+"\n"+run.id);
++        if(!run.compatible) {
++            label(box,t("Движок не опознан или несовместим. Сохранённые раздачи доступны для просмотра.",
++                    "The engine is unidentified or incompatible. Saved deals remain available for review."));
++            button(box,t("Параметры для нового запуска","Use settings for a new run"),()->apply(run.config),false);
++        }
+         if(run.canResume()) button(box,"Продолжить сохранённый запуск",()->task(()->AutomaticExperiment.open(this,null,run.id),w->{
+             selected=null;details.removeAllViews();renderProgress();
+         }),true);
+         button(box,"Все раздачи и ошибки",()->page(run,0),false);
+         button(box,"Каталог и отбор раздач",()->catalogue(run),true);
+         button(box,"Диагностика ресурсов",()->message(run.progress.device.isEmpty()?"Измерения ещё отсутствуют":run.progress.device),false);
++        button(box,t("Частичные попытки","Partial attempts"),()->partialPage(run,0),false);
++        String reportName="batch-"+run.id.substring(0,8);
++        button(box,t("Копировать JSON отчёта","Copy report JSON"),()->task(()->ExperimentReports.automatic(run).toString(),this::copy),false);
++        button(box,t("Сохранить JSON отчёта…","Save report JSON…"),()->task(()->ExperimentReports.utf8(ExperimentReports.automatic(run).toString()),
++                bytes->pickExport(bytes,reportName)),false);
++        button(box,t("Копировать CSV отчёта","Copy report CSV"),()->task(()->ExperimentReports.automaticCsv(ExperimentReports.automatic(run)),this::copy),false);
++        button(box,t("Сохранить CSV отчёта…","Save report CSV…"),()->task(()->ExperimentReports.utf8(
++                ExperimentReports.automaticCsv(ExperimentReports.automatic(run))),
++                bytes->pickExport(bytes,reportName,PortableStorage.Format.CSV)),false);
++        button(box,t("Читать и копировать отчёт","Read or copy report"),()->{
++            String report=summary(run,run.progress)+"
++"+run.id+"
++"+run.config.policy+" · "+PairedExperiment.UNIFORM;
++            new AlertDialog.Builder(this).setTitle(t("Отчёт","Report")).setMessage(report)
++                .setPositiveButton(t("Копировать","Copy"),(d,n)->copy(report))
++                .setNeutralButton(t("Сохранить текст…","Save text…"),(d,n)->pickExport(ExperimentReports.utf8(report),reportName,PortableStorage.Format.TEXT))
++                .setNegativeButton(t("Закрыть","Close"),null).show();
++        },false);
++    }
++
++    private void apply(AutomaticExperiment.Config config) {
++        count.setText(Integer.toString(config.count));
++        cards.setText(Integer.toString(config.cards));
++        budget.setText(Integer.toString(config.budget));
++        contract.setSelection(config.misere?5:config.trump);
++        seed.setText(Long.toString(config.dealSeed));
++        analysisSeed.setText(Long.toString(config.analysisSeed));
++        for(int i=0;i<policies.length();i++)
++            if(config.policy.equals(policies.optJSONObject(i).optString("id")))policy.setSelection(i);
++        scroll.smoothScrollTo(0,0);
++    }
++
++    private void partialPage(AutomaticExperimentArchive.Run run,int offset) {
++        task(()->archive.partialAttempts(run),ids->{
++            if(ids.isEmpty()){message(t("Нет сохранённых частичных попыток","No saved partial attempts"));return;}
++            int end=Math.min(ids.size(),offset+PAGE);
++            String[] labels=new String[end-offset];
++            for(int i=offset;i<end;i++)labels[i-offset]=t("Попытка ","Attempt ")+ids.get(i);
++            AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(t("Частичные попытки","Partial attempts"))
++                .setItems(labels,(d,n)->task(()->archive.attemptReport(run,ids.get(offset+n)),this::showAttempt))
++                .setNegativeButton(t("Закрыть","Close"),null);
++            if(offset>0)dialog.setNeutralButton(t("Предыдущие","Previous"),(d,n)->partialPage(run,offset-PAGE));
++            if(end<ids.size())dialog.setPositiveButton(t("Следующие","Next"),(d,n)->partialPage(run,end));
++            dialog.show();
++        });
++    }
++
++    private void showAttempt(JSONObject report) {
++        String data=report.toString();
++        new AlertDialog.Builder(this).setTitle(t("Диагностика попытки","Attempt diagnostics")).setMessage(data)
++            .setPositiveButton(t("Сохранить JSON…","Save JSON…"),(d,n)->pickExport(ExperimentReports.utf8(data),
++                    "batch-attempt-"+report.optInt("attempt")))
++            .setNeutralButton(t("Копировать JSON","Copy JSON"),(d,n)->copy(data))
++            .setNegativeButton(t("Закрыть","Close"),null).show();
++    }
++
++    private void copy(String data) {
++        android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
++        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Preferans Lab",data));
+     }
+ 
+     private void page(AutomaticExperimentArchive.Run run,int offset) {
+@@ -236,7 +307,7 @@ public final class AutomaticExperimentsActivity extends Activity {
+             return rows;
+         },rows->{
+             AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Раздачи "+(end==0?0:offset+1)+"–"+end+" из "+run.progress.next)
+-                    .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,0,null,-1))
++                    .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,-1,null,-1))
+                     .setNegativeButton("Закрыть",null);
+             if(end<run.progress.next)dialog.setPositiveButton("Следующие", (d,n)->page(run,end));
+             if(offset>0)dialog.setNeutralButton("Предыдущие",(d,n)->page(run,Math.max(0,offset-PAGE)));
+@@ -246,12 +317,13 @@ public final class AutomaticExperimentsActivity extends Activity {
+ 
+     private void deal(AutomaticExperimentArchive.Run run,int index,int step,String reason,int subjectSeat) {
+         task(()->archive.deal(run,index),d->{
+-            String title="Раздача № "+(d.index+1);
++            String title=t("Раздача № ","Deal ")+(d.index+1);
+             if(!d.complete){
+-                message(title+"\n"+state(d.status)+"\n"+d.outcome.optString("diagnostic")+
+-                        "\nПодтверждённые ходы "+d.path.length+" · оценено раскладов "+d.evaluated);
++                try {showAttempt(ExperimentReports.attempt(run,d.document,d.evaluated));}
++                catch(JSONException invalid){notice(invalid);}
+                 return;
+             }
++            selectedDeal=index;selectedStep=step;selectedReason=reason;selectedSubject=subjectSeat;
+             boolean overview=step<0;
+             int replayStep=overview?0:step;
+             String text=(subjectSeat<0?"":observedSeat(subjectSeat)+"\n")+(reason==null?"":reason+"\n")+"Наблюдение · "+d.taken+" взяток разыгрывающего"+
+@@ -276,7 +348,11 @@ public final class AutomaticExperimentsActivity extends Activity {
+             label(actions,text);
+             AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(body)
+                     .setNegativeButton("Закрыть",null).create();
+-            String replay=overview?"Начало раздачи в учебном столе":"Учебный стол";
++            if(overview)button(actions,t("Решения по ходам","Decisions by move"),()->{
++                dialog.dismiss();
++                decisions(run,d);
++            },true);
++            String replay=overview?t("Начало раздачи в учебном столе","Start of deal in training table"):t("Учебный стол","Training table");
+             button(actions,replay+" · закрытый расчёт",()->{
+                 dialog.dismiss();task(()->d.training(replayStep,false),this::openTable);
+             },true);
+@@ -288,10 +364,24 @@ public final class AutomaticExperimentsActivity extends Activity {
+             button(actions,"Экспорт исходной записи JSON",()->task(()->new JSONObject().put("schema","org.preferanslab.automatic-export/1")
+                     .put("identity",run.identity).put("record",d.document)
+                     .toString().getBytes(StandardCharsets.UTF_8),bytes->pickExport(bytes,"automatic-raw-"+(index+1)+".json")),false);
++            dialog.setOnDismissListener(closed->{selectedDeal=-1;selectedStep=-1;selectedReason=null;selectedSubject=-1;});
+             dialog.show();
+         });
+     }
+ 
++    private void decisions(AutomaticExperimentArchive.Run run,AutomaticExperimentArchive.Deal deal) {
++        try {
++            String[] labels=new String[deal.path.length];
++            for(int i=0;i<labels.length;i++) {
++                AutomaticExperimentArchive.Observation step=deal.observation(i);
++                labels[i]=t("Ход ","Move ")+(i+1)+" · "+t("игрок ","seat ")+(step.actor+1)+" · "+CardOrder.label(step.selected);
++            }
++            new AlertDialog.Builder(this).setTitle(t("Решения по ходам","Decisions by move"))
++                .setItems(labels,(d,n)->deal(run,deal.index,n,null,-1))
++                .setNegativeButton(t("Закрыть","Close"),null).show();
++        } catch(JSONException invalid){notice(invalid);}
++    }
++
+     private static String estimateRows(AutomaticExperimentArchive.Observation step) {
+         StringBuilder text=new StringBuilder("\nИсторическая оценка · средние взятки разыгрывающего, голоса");
+         for(AutomaticExperimentArchive.Move m:step.moves)
+@@ -314,7 +404,7 @@ public final class AutomaticExperimentsActivity extends Activity {
+             label(box,"Осмотрено "+catalogue.scanned+"/"+run.progress.next+
+                     ". Сортировка внутри каждой категории. Модель двойного открытого расчёта использует равновероятные допустимые расклады. Частота выборки не является прогнозом результата.");
+             button(box,"Пороги, категории и пределы",()->triageSettings(run),false);
+-            button(box,"Углубить анализ отмеченных позиций",()->deepen(run,catalogue),true);
++            if(run.compatible)button(box,"Углубить анализ отмеченных позиций",()->deepen(run,catalogue),true);
+             button(box,"Сохранённые углублённые расчёты",()->task(()->archive.comparisons(run),names->{
+                 if(names.isEmpty()){message("Углублённый расчёт ещё не запускался.");return;}
+                 String[] labels=new String[names.size()];
+@@ -327,22 +417,36 @@ public final class AutomaticExperimentsActivity extends Activity {
+                 if(category==DealTriage.Category.BIDDING){label(box,category.label+" · недоступно: старт после сноса");continue;}
+                 if(category==DealTriage.Category.UNSTABLE){label(box,category.label+" · см. углублённый расчёт");continue;}
+                 if(settings.categories.contains(category))
+-                    button(box,category.label+" · "+catalogue.count(category),()->findings(run,category,catalogue.rows.get(category)),false);
++                    button(box,category.label+" · "+catalogue.count(category),()->findings(run,category,catalogue),false);
+             }
+             button(box,"Все раздачи",()->page(run,0),false);
+         });
+     }
+ 
+-    private void findings(AutomaticExperimentArchive.Run run,DealTriage.Category category,List<DealTriage.Finding> rows) {
++    private void findings(AutomaticExperimentArchive.Run run,DealTriage.Category category,DealTriage.Catalogue catalogue) {
++        List<DealTriage.Finding> rows=catalogue.rows.get(category);
+         if(rows.isEmpty()) {message("В категории нет раздач.");return;}
+         new AlertDialog.Builder(this).setTitle(category.label+" · "+rows.size()+" показано")
+-                .setItems(new String[]{"По показателю категории","По номеру раздачи"},(d,i)->{
++                .setItems(new String[]{"По показателю категории","По номеру раздачи",t("Экспорт первой страницы","Export first page")},(d,i)->{
++                    if(i==2){exportCategory(run,category,catalogue);return;}
+                     List<DealTriage.Finding> sorted=new ArrayList<>(rows);
+                     if(i==1)sorted.sort(Comparator.comparingInt(f->f.deal));
+                     findingPage(run,category,sorted,0);
+                 }).setNegativeButton("Закрыть",null).show();
+     }
+ 
++    private void exportCategory(AutomaticExperimentArchive.Run run,DealTriage.Category category,DealTriage.Catalogue catalogue) {
++        task(()->ExperimentReports.catalogue(run,settings,category,catalogue,0,PAGE),report->{
++            String name="batch-"+category.name().toLowerCase(java.util.Locale.ROOT);
++            new AlertDialog.Builder(this).setTitle(t("Экспорт первой страницы","Export first page"))
++                .setItems(new String[]{"JSON","CSV",t("Копировать JSON","Copy JSON"),t("Копировать CSV","Copy CSV")},(d,n)->task(
++                        ()->n%2==0?report.toString():ExperimentReports.catalogueCsv(report),
++                        value->{if(n>=2)copy(value);else pickExport(ExperimentReports.utf8(value),name,
++                                n==0?PortableStorage.Format.JSON:PortableStorage.Format.CSV);}))
++                .setNegativeButton(t("Закрыть","Close"),null).show();
++        });
++    }
++
+     private void findingPage(AutomaticExperimentArchive.Run run,DealTriage.Category category,List<DealTriage.Finding> rows,int offset) {
+         int end=Math.min(rows.size(),offset+PAGE);
+         String[] labels=new String[end-offset];
+@@ -440,13 +544,19 @@ public final class AutomaticExperimentsActivity extends Activity {
+     }
+ 
+     private void pickExport(byte[] bytes,String suggested) {
++        pickExport(bytes,suggested,PortableStorage.Format.JSON);
++    }
++
++    private void pickExport(byte[] bytes,String suggested,PortableStorage.Format format) {
++        if(bytes.length>PortableDeal.MAX_BYTES){message(t("Файл слишком велик","Report exceeds the export limit"));return;}
+         EditText name=new EditText(this);
+         name.setSingleLine(true);name.setText(suggested);name.setContentDescription("Имя файла");
+         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Имя JSON файла").setView(name)
+                 .setPositiveButton("Папка",null).setNegativeButton("Отмена",null).show();
+         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+             try {
+-                exportName=PortableStorage.filename(value(name));
++                exportName=PortableStorage.filename(value(name),format);
++                exportFormat=format;
+                 exportBytes=bytes;
+                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                         |Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PREFIX_URI_PERMISSION),EXPORT);
+@@ -458,10 +568,11 @@ public final class AutomaticExperimentsActivity extends Activity {
+     @Override protected void onActivityResult(int request,int result,Intent data) {
+         super.onActivityResult(request,result,data);
+         if(request!=EXPORT)return;
+-        byte[] bytes=exportBytes;String filename=exportName;exportBytes=null;exportName=null;
++        byte[] bytes=exportBytes;String filename=exportName;PortableStorage.Format format=exportFormat;
++        exportBytes=null;exportName=null;
+         if(result!=RESULT_OK||data==null||data.getData()==null||bytes==null)return;
+         Uri dir=data.getData();
+-        task(()->new PortableStorage(this).publish(dir,filename,bytes),saved->message("Сохранено "+filename+"\n"+saved));
++        task(()->new PortableStorage(this).publish(dir,filename,bytes,format),saved->message("Сохранено "+filename+"\n"+saved));
+     }
+ 
+     private <T> void task(Callable<T> read,Consumer<T> display) {
+@@ -489,8 +600,12 @@ public final class AutomaticExperimentsActivity extends Activity {
+         out.putString("seed",value(seed));out.putString("analysis",value(analysisSeed));
+         out.putInt("contract",contract.getSelectedItemPosition());out.putInt("policy",policy.getSelectedItemPosition());
+         out.putString("run",selectedId);out.putString("exportName",exportName);out.putByteArray("exportBytes",exportBytes);
++        out.putString("exportFormat",exportFormat.name());out.putInt("scroll",scroll.getScrollY());
++        out.putInt("selectedDeal",selectedDeal);out.putInt("selectedStep",selectedStep);
++        out.putInt("selectedSubject",selectedSubject);out.putString("selectedReason",selectedReason);
+     }
+ 
++    private String t(String ru,String en){return LabUi.text(this,ru,en);}
+     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
+     private static String value(EditText input){return input.getText().toString().trim();}
+     private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
+diff --git a/app/src/main/java/org/preferanslab/DealTriage.java b/app/src/main/java/org/preferanslab/DealTriage.java
+index a737bee..b47c57b 100644
+--- a/app/src/main/java/org/preferanslab/DealTriage.java
++++ b/app/src/main/java/org/preferanslab/DealTriage.java
+@@ -65,6 +65,15 @@ final class DealTriage {
+             return new Settings(EnumSet.allOf(Category.class),30,128,0.10,0.25,0.05,6);
+         }
+ 
++        static Settings read(JSONObject data) throws JSONException {
++            EnumSet<Category> selected=EnumSet.noneOf(Category.class);
++            JSONArray tags=data.getJSONArray("categories");
++            for(int i=0;i<tags.length();i++)selected.add(Category.valueOf(tags.getString(i)));
++            return new Settings(selected,DealArchive.integer(data,"limit"),DealArchive.integer(data,"depth"),
++                    data.getDouble("tail"),data.getDouble("regretTricks"),data.getDouble("closeTricks"),
++                    DealArchive.integer(data,"suitLength"));
++        }
++
+         JSONObject document() throws JSONException {
+             JSONArray tags=new JSONArray();
+             for(Category category:categories)tags.put(category.name());
+diff --git a/app/src/main/java/org/preferanslab/HomeActivity.java b/app/src/main/java/org/preferanslab/HomeActivity.java
+index 8d6e950..3547c96 100644
+--- a/app/src/main/java/org/preferanslab/HomeActivity.java
++++ b/app/src/main/java/org/preferanslab/HomeActivity.java
+@@ -68,7 +68,7 @@ public final class HomeActivity extends Activity {
+         add(l,tr("play_table","Игровой стол"),()->new AlertDialog.Builder(this).setTitle(tr("choose_profile","Конвенция")).setItems(new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")},(d,i)->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true).putExtra("profile",i))).show());
+         add(l,tr("practice_table","Учебный стол"),this::practiceMenu);
+         add(l,tr("archive","Архив раздач"),()->startActivity(new Intent(this,DealArchiveActivity.class)));
+-        add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
++        add(l,tr("stats","Статистика"),()->startActivity(new Intent(this,StatisticsActivity.class)));
+         add(l,tr("laboratory","Лаборатория"),this::laboratory);
+         add(l,tr("settings","Настройки"),this::settings);
+         add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
+diff --git a/app/src/main/java/org/preferanslab/LabStats.java b/app/src/main/java/org/preferanslab/LabStats.java
+index e9e1ff5..09299ff 100644
+--- a/app/src/main/java/org/preferanslab/LabStats.java
++++ b/app/src/main/java/org/preferanslab/LabStats.java
+@@ -2,42 +2,38 @@ package org.preferanslab;
+ import android.content.Context;
+ import android.content.SharedPreferences;
+ final class LabStats {
+-    private static SharedPreferences rounds(Context c){return c.getSharedPreferences("competitive_rounds_v1",Context.MODE_PRIVATE);}
+-    static synchronized void recordRound(Context c,org.json.JSONObject row){
+-        if(row==null||!row.has("id"))return; // Old ledger rows lack sufficient provenance.
+-        String id=row.optInt("profile")+":"+row.optString("id");SharedPreferences p=rounds(c);
+-        if(!p.contains(id))p.edit().putString(id,row.toString()).commit();
++    static final String ROUNDS = "competitive_rounds_v1";
++    static final String TRAINING = "cardplay_stats_v1";
++    private static SharedPreferences rounds(Context c){return c.getSharedPreferences(ROUNDS,Context.MODE_PRIVATE);}
++
++    static boolean recordRound(Context c, org.json.JSONObject row) {
++        return recordRounds(c, new org.json.JSONArray().put(row));
+     }
+-    static String competitiveReport(Context c){
+-        // Derive from unique settled-round records, not increments on Activity reopen.
+-        StringBuilder b=new StringBuilder("Игровой стол · статистика\n");
+-        for(int profile=0;profile<3;profile++)for(String category:new String[]{"manual","assisted","auto"}){
+-            int n=0,decl=0,won=0,mis=0,clean=0,def=0,whist=0,raspas=0,unplayed=0,ownTricks=0,played=0;long pool=0,heap=0,net=0;
+-            for(Object item:rounds(c).getAll().values())try{
+-                org.json.JSONObject r=new org.json.JSONObject((String)item);
+-                if(r.optInt("profile")!=profile||!category.equals(r.optString("category")))continue;
+-                n++;int d=r.getInt("declarer"),bid=r.getInt("bid");boolean skip=r.optBoolean("unplayed");
+-                org.json.JSONArray t=r.getJSONArray("tricks");int own=t.getInt(0);
+-                if(skip)unplayed++;else{played++;ownTricks+=own;}
+-                if(d<0)raspas++;else if(d==0){decl++;boolean m=bid==15;int level=6+(bid-(bid>15?1:0))/5;
+-                    if(m){mis++;if(own==0)clean++;}if(skip||(m?own==0:own>=level))won++;
+-                }else{def++;if((r.optInt("whistMask")&1)!=0)whist++;}
+-                org.json.JSONObject l=r.getJSONObject("settlement");pool+=l.getJSONArray("pool").getInt(0);heap+=l.getJSONArray("mountain").getInt(0);
+-                org.json.JSONArray w=l.getJSONArray("whists");for(int i=1;i<3;i++)net+=w.getJSONArray(0).getInt(i)-w.getJSONArray(i).getInt(0);
+-            }catch(Exception ignored){}
+-            if(n==0)continue;
+-            b.append("\n").append(new String[]{"Сочи","Ростов","Ленинград"}[profile]).append(" · ").append(category.equals("manual")?"Ручная игра":category.equals("assisted")?"С подсказками":"Авто").append("\n")
+-                .append("Раздач: ").append(n).append("; без розыгрыша: ").append(unplayed).append("\n")
+-                .append("Игр: ").append(decl).append("; сыграно: ").append(won).append("\n")
+-                .append("Мизеров: ").append(mis).append("; чистых: ").append(clean).append("\n")
+-                .append("Защита: ").append(def).append("; вист: ").append(whist).append("; распасы: ").append(raspas).append("\n")
+-                .append("Среднее взяток (розыгрыш): ").append(played==0?"—":String.format(java.util.Locale.ROOT,"%.2f",ownTricks/(double)played)).append("\n")
+-                .append("Пуля: ").append(pool).append("; гора: ").append(heap).append("; висты ±: ").append(net).append("\n");
++
++    static synchronized boolean recordRounds(Context c, org.json.JSONArray rows) {
++        SharedPreferences store=rounds(c);
++        SharedPreferences.Editor transaction=store.edit();
++        boolean changed=false;
++        try {
++            for(int i=0;i<rows.length();i++) {
++                org.json.JSONObject row=rows.getJSONObject(i);
++                if(!row.has("id")) continue; // History predating stable deal identities.
++                String key=StatisticsSnapshot.roundKey(row);
++                String raw=row.toString();
++                if(store.contains(key)) {
++                    if(!raw.equals(store.getString(key,null))) return false;
++                } else {
++                    transaction.putString(key,raw);
++                    changed=true;
++                }
++            }
++        } catch(org.json.JSONException|ClassCastException invalid) {
++            return false;
+         }
+-        return b.toString();
++        return !changed||transaction.commit();
+     }
+ 
+-    private static SharedPreferences prefs(Context c){return c.getSharedPreferences("cardplay_stats_v1",Context.MODE_PRIVATE);}
++    private static SharedPreferences prefs(Context c){return c.getSharedPreferences(TRAINING,Context.MODE_PRIVATE);}
+     static synchronized void increment(Context c,String key){SharedPreferences p=prefs(c);p.edit().putLong(key,p.getLong(key,0)+1).apply();}
+     static synchronized void trainingOnce(Context c,String identity,String key){
+         SharedPreferences p=prefs(c);
+diff --git a/app/src/main/java/org/preferanslab/MainActivity.java b/app/src/main/java/org/preferanslab/MainActivity.java
+index 83c8178..0b86794 100644
+--- a/app/src/main/java/org/preferanslab/MainActivity.java
++++ b/app/src/main/java/org/preferanslab/MainActivity.java
+@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
+         table.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingSetupActivity.class)));
+         Button train=new Button(this);train.setText("Play / Training · Игра / тренировка");l.addView(train);train.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingActivity.class)));
+         Button auto=new Button(this);auto.setText("Auto / Авто");l.addView(auto);auto.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingActivity.class).putExtra("auto",true)));
+-        Button stats=new Button(this);stats.setText("Personal statistics");l.addView(stats);stats.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("Personal statistics").setMessage(LabStats.report(this)).setPositiveButton("Close",null).show());
++        Button stats=new Button(this);stats.setText("Personal statistics");l.addView(stats);stats.setOnClickListener(v->startActivity(new android.content.Intent(this,StatisticsActivity.class)));
+         TextView intro=new TextView(this);intro.setText("Paired card-play experiment: expected tricks vs optimal-move voting. Synthetic endgames, not a full Preferans game.");l.addView(intro);
+         EditText deals=field(l,"Deals","10"),samples=field(l,"Samples per move","8"),cards=field(l,"Cards per player (1–10)","3"),seed=field(l,"Random seed","2026");
+         Spinner contract=new Spinner(this);contract.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Spades","Hearts","Diamonds","Clubs","No trump","Misère"}));contract.setSelection(4);l.addView(contract);
+diff --git a/app/src/main/java/org/preferanslab/PairedExperiment.java b/app/src/main/java/org/preferanslab/PairedExperiment.java
+index 3805988..59a26d9 100644
+--- a/app/src/main/java/org/preferanslab/PairedExperiment.java
++++ b/app/src/main/java/org/preferanslab/PairedExperiment.java
+@@ -85,13 +85,16 @@ final class PairedExperiment {
+ 
+     static final class Tally {
+         int completed, wins, ties, losses, differentLines;
+-        long sum, squares;
++        long sum, squares, worlds, forced, strategic;
++        boolean knownSamples=true;
+ 
+         void add(JSONObject deal, int cards) throws JSONException {
+             JSONArray seats = deal.getJSONArray("seats");
+             if (seats.length()!=3 || DealArchive.integer(deal,"index")!=completed)
+                 throw new JSONException("invalid complete paired-deal sequence");
+-            int total=0, w=0, t=0, l=0, diverged=0;
++            int total=0, w=0, t=0, l=0, diverged=0, forcedMoves=0, strategicMoves=0;
++            long actualWorlds=0;
++            boolean samples=knownSamples;
+             for (int seat=0;seat<3;seat++) {
+                 JSONObject pair=seats.getJSONObject(seat);
+                 int delta=DealArchive.integer(pair,"delta"), first=DealArchive.integer(pair,"firstDivergence");
+@@ -100,6 +103,17 @@ final class PairedExperiment {
+                 total+=delta;
+                 if (delta>0) w++; else if (delta<0) l++; else t++;
+                 if (first>=0) diverged++;
++                for(String label:new String[]{"a","b"}) {
++                    JSONObject arm=pair.optJSONObject(label);
++                    JSONArray decisions=arm==null?null:arm.optJSONArray("decisions");
++                    if(decisions==null) {samples=false;continue;}
++                    for(int i=0;i<decisions.length();i++) {
++                        int n=DealArchive.integer(decisions.getJSONObject(i),"denominator");
++                        if(n<0||n>10000)throw new JSONException("invalid denominator in paired deal");
++                        if(n==0)forcedMoves++;else strategicMoves++;
++                        actualWorlds+=n;
++                    }
++                }
+             }
+             completed++;
+             wins+=w;
+@@ -108,6 +122,10 @@ final class PairedExperiment {
+             sum+=total;
+             squares+=(long)total*total;
+             differentLines+=diverged;
++            worlds+=actualWorlds;
++            forced+=forcedMoves;
++            strategic+=strategicMoves;
++            knownSamples=samples;
+         }
+ 
+         private static final double Z95=1.959963984540054;
+@@ -144,7 +162,10 @@ final class PairedExperiment {
+                 .put("wins",wins).put("ties",ties).put("losses",losses).put("differentLines",differentLines)
+                 .put("sumSeatDeltas",sum).put("sumSquaredDealTotals",squares)
+                 .put("meanSignedDelta",mean).put("clusterSE",se).put("normal95Low",oldLow).put("normal95High",oldHigh)
+-                .put("interval95Low",low).put("interval95High",high).put("intervalMethod","student-t-on-deal-means@2");
++                .put("interval95Low",low).put("interval95High",high).put("intervalMethod","student-t-on-deal-means@2")
++                .put("evaluatedWorlds",knownSamples?worlds:JSONObject.NULL)
++                .put("forcedDecisions",knownSamples?forced:JSONObject.NULL)
++                .put("strategicDecisions",knownSamples?strategic:JSONObject.NULL);
+         }
+ 
+         static Tally read(JSONObject data) throws JSONException {
+diff --git a/app/src/main/java/org/preferanslab/PairedExperimentsActivity.java b/app/src/main/java/org/preferanslab/PairedExperimentsActivity.java
+index 6885cfd..863e201 100644
+--- a/app/src/main/java/org/preferanslab/PairedExperimentsActivity.java
++++ b/app/src/main/java/org/preferanslab/PairedExperimentsActivity.java
+@@ -59,6 +59,7 @@ public final class PairedExperimentsActivity extends Activity {
+     private boolean watching=true, ioBusy;
+     private byte[] pendingExport;
+     private String pendingName;
++    private PortableStorage.Format pendingFormat=PortableStorage.Format.JSON;
+ 
+     @Override public void onCreate(Bundle state) {
+         super.onCreate(state);
+@@ -122,6 +123,8 @@ public final class PairedExperimentsActivity extends Activity {
+             restoreControls(state);
+             pendingExport=state.getByteArray("pendingExport");
+             pendingName=state.getString("pendingName");
++            pendingFormat=PortableStorage.Format.valueOf(state.getString("pendingFormat","JSON"));
++            scroll.post(()->scroll.scrollTo(0,state.getInt("scroll")));
+             String opened=state.getString("opened");
+             if (opened!=null && !state.getBoolean("watching",true)) openRun(opened);
+         }
+@@ -202,16 +205,56 @@ public final class PairedExperimentsActivity extends Activity {
+                 +"\nВремя "+seconds(manifest,"elapsedMs")+" · процессор "+seconds(manifest,"cpuMs")+" · потоков 1",14,TableActivity.MUTED);
+             String id=manifest.getString("id");
+             if (finished>0) button(pane,"Просмотреть раздачи",()->page(id,finished,0),true);
++            label(pane,t("Оценено раскладов","Evaluated worlds")+" · "+available(summary,"evaluatedWorlds")
++                    +" · "+t("вынужденные ходы","forced moves")+" "+available(summary,"forcedDecisions"),14,TableActivity.MUTED);
+             button(pane,"Копировать JSON отчёта",()->copy("Эксперимент JSON",manifest.toString()),false);
+             button(pane,"Копировать CSV отчёта",()->copy("Эксперимент CSV",csv(manifest)),false);
+-            button(pane,"Сохранить JSON отчёта…",()->chooseExport(manifest,"experiment-"+id.substring(0,8)),false);
++            String filename="experiment-"+id.substring(0,8);
++            button(pane,"Сохранить JSON отчёта…",()->chooseExport(manifest,filename),false);
++            button(pane,"Сохранить CSV отчёта…",()->task(()->csv(manifest),
++                    data->chooseExport(data,filename,PortableStorage.Format.CSV)),false);
++            button(pane,"Читать и копировать отчёт",()->{
++                String report=humanReport(manifest);
++                new AlertDialog.Builder(this).setTitle(t("Отчёт","Report")).setMessage(report)
++                    .setPositiveButton(t("Копировать","Copy"),(d,n)->copy("Preferans Lab",report))
++                    .setNeutralButton(t("Сохранить текст…","Save text…"),(d,n)->chooseExport(report,filename,PortableStorage.Format.TEXT))
++                    .setNegativeButton(t("Закрыть","Close"),null).show();
++            },false);
+             button(pane,"Повторить параметры",()->apply(config),false);
+             if (manifest.has("device")) button(pane,"Условия выполнения",()->new AlertDialog.Builder(this).setTitle("Условия выполнения")
+                 .setMessage(manifest.optString("device")).setPositiveButton("Закрыть",null).show(),false);
+         } catch (JSONException | IllegalArgumentException invalid) { message(invalid); }
+     }
+ 
+-    private static String stateText(String state) {
++    private static String available(JSONObject object,String key) {
++        return object.isNull(key)?"—":object.optString(key);
++    }
++
++    private String humanReport(JSONObject report) {
++        JSONObject c=report.optJSONObject("config"),s=report.optJSONObject("summary");
++        return t("Парные эксперименты","Paired experiments")+" · "+report.optString("id")+"
++"
++            +"A "+c.optString("a")+" / B "+c.optString("b")+" · "+t("соперники","opponents")+" "+c.optString("opponents")+"
++"
++            +t("Выборка","Sampling")+" "+c.optString("sampling")+" · "+t("бюджет на ход","per-move budget")+" "+c.optInt("budget")+"
++"
++            +stateText(report.optString("state"))+" · n="+s.optInt("completed")+"/"+c.optInt("deals")
++            +" · "+t("ошибки","failed")+" "+report.optInt("failed")+" · "+t("прервано","censored")+" "+report.optInt("censored")+"
++"
++            +t("Начато","Started")+" "+available(report,"started")+" · "+t("не начато","not started")+" "+available(report,"notStarted")+"
++"
++            +"B−A "+quantity(s,"meanSignedDelta")+" · SE "+quantity(s,"clusterSE")+" · 95% "
++            +quantity(s,"interval95Low")+" … "+quantity(s,"interval95High")+" · "+s.optString("intervalMethod")+"
++"
++            +t("Победы / ничьи / поражения","Wins / ties / losses")+" "+s.optInt("wins")+"/"+s.optInt("ties")+"/"+s.optInt("losses")+"
++"
++            +t("Оценено раскладов","Evaluated worlds")+" "+available(s,"evaluatedWorlds")+"
++"
++            +t("Сравнение взяток по завершённым раздачам. Трудные раздачи могли остаться без результата.",
++                    "Trick utility for completed deals. Difficult deals may be underrepresented.");
++    }
++
++    private String stateText(String state) {
+         switch(state) {
+             case "complete": return "Завершён";
+             case "cancelled": return "Остановлен · частичный результат";
+@@ -231,21 +274,7 @@ public final class PairedExperimentsActivity extends Activity {
+         return String.format(Locale.ROOT,"%.1f с",data.optLong(key)/1000.0);
+     }
+ 
+-    static String csv(JSONObject manifest) {
+-        JSONObject config=manifest.optJSONObject("config"), summary=manifest.optJSONObject("summary");
+-        return "state,reference,candidate,opponents,sampling,seed,trump,misere,cards,budget,completed,failed,censored,wins,ties,losses,different_lines,mean_signed_delta,cluster_se,normal_95_low,normal_95_high,elapsed_ms,cpu_ms,requested,started,not_started,interval_method,interval_95_low,interval_95_high,deal_protocol,analysis_root\n"
+-            +manifest.optString("state")+","+config.optString("a")+","+config.optString("b")+","+config.optString("opponents")+","
+-            +config.optString("sampling")+","+config.optString("seed")+","+config.optInt("trump")+","+config.optBoolean("misere")+","+config.optInt("cards")+","+config.optInt("budget")+","
+-            +summary.optInt("completed")+","+manifest.optInt("failed")+","+manifest.optInt("censored")+","+summary.optInt("wins")+","
+-            +summary.optInt("ties")+","+summary.optInt("losses")+","+summary.optInt("differentLines")+","+csvValue(summary,"meanSignedDelta")+","
+-            +csvValue(summary,"clusterSE")+","+csvValue(summary,"normal95Low")+","+csvValue(summary,"normal95High")+","
+-            +manifest.optLong("elapsedMs")+","+manifest.optLong("cpuMs")+","+config.optInt("deals")+","
+-            +manifest.optString("started","")+","+manifest.optString("notStarted","")+","+summary.optString("intervalMethod")+","
+-            +csvValue(summary,"interval95Low")+","+csvValue(summary,"interval95High")+","
+-            +config.optString("dealProtocol")+","+config.optString("analysisRoot","")+"\n";
+-    }
+-
+-    private static String csvValue(JSONObject data,String key) {return data.isNull(key)?"":Double.toString(data.optDouble(key));}
++    static String csv(JSONObject manifest) {return ExperimentReports.pairedCsv(manifest);}
+ 
+     private void apply(PairedExperiment.Config config) {
+         deals.setText(Integer.toString(config.deals));
+@@ -402,16 +431,23 @@ public final class PairedExperimentsActivity extends Activity {
+     }
+ 
+     private void chooseExport(JSONObject document,String initial) {
++        task(document::toString,text->chooseExport(text,initial,PortableStorage.Format.JSON));
++    }
++
++    private void chooseExport(String document,String initial,PortableStorage.Format format) {
++        byte[] bytes=ExperimentReports.utf8(document);
++        if(bytes.length>PortableDeal.MAX_BYTES){notice(t("Файл слишком велик","Report exceeds the export limit"));return;}
+         EditText name=new EditText(this);
+         name.setSingleLine(true);
+         name.setText(initial);
+-        name.setContentDescription("Имя JSON файла");
+-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Имя JSON файла").setView(name).setPositiveButton("Выбрать папку",null)
++        name.setContentDescription(t("Имя файла","File name"));
++        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(t("Имя файла","File name")).setView(name).setPositiveButton("Выбрать папку",null)
+             .setNegativeButton("Отмена",null).show();
+         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+             try {
+-                pendingName=PortableStorage.filename(value(name));
+-                pendingExport=document.toString().getBytes(StandardCharsets.UTF_8);
++                pendingName=PortableStorage.filename(value(name),format);
++                pendingFormat=format;
++                pendingExport=bytes;
+                 dialog.dismiss();
+                 picker(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                     |Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+@@ -431,6 +467,7 @@ public final class PairedExperimentsActivity extends Activity {
+         if(request!=EXPORT && request!=IMPORT) return;
+         byte[] payload=pendingExport;
+         String name=pendingName;
++        PortableStorage.Format format=pendingFormat;
+         pendingExport=null;
+         pendingName=null;
+         if(result!=RESULT_OK || data==null || data.getData()==null) return;
+@@ -438,7 +475,7 @@ public final class PairedExperimentsActivity extends Activity {
+         if(request==IMPORT) task(()->archive.importDeal(storage.readDocument(uri)),this::showImportedDeal);
+         else if(payload!=null) task(()->{
+             String destination=storage.location(uri);
+-            Uri published=storage.publish(uri,name,payload);
++            Uri published=storage.publish(uri,name,payload,format);
+             return name+"\n"+destination+"\n"+published;
+         },location->new AlertDialog.Builder(this).setTitle("Файл сохранён").setMessage(location).setPositiveButton("Закрыть",null).show());
+     }
+@@ -477,6 +514,8 @@ public final class PairedExperimentsActivity extends Activity {
+         if(displayed!=null) state.putString("opened",displayed.optString("id"));
+         state.putByteArray("pendingExport",pendingExport);
+         state.putString("pendingName",pendingName);
++        state.putString("pendingFormat",pendingFormat.name());
++        state.putInt("scroll",scroll.getScrollY());
+     }
+ 
+     private void restoreControls(Bundle state) {
+@@ -491,6 +530,7 @@ public final class PairedExperimentsActivity extends Activity {
+             contract.setSelection(positions[3]);sampling.setSelection(positions[4]);}
+     }
+ 
++    private String t(String ru,String en){return LabUi.text(this,ru,en);}
+     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
+     private String value(EditText input){return input.getText().toString().trim();}
+     private LinearLayout column(){LinearLayout result=new LinearLayout(this);result.setOrientation(LinearLayout.VERTICAL);return result;}
+diff --git a/app/src/main/java/org/preferanslab/PortableStorage.java b/app/src/main/java/org/preferanslab/PortableStorage.java
+index e48e5cd..d8c55aa 100644
+--- a/app/src/main/java/org/preferanslab/PortableStorage.java
++++ b/app/src/main/java/org/preferanslab/PortableStorage.java
+@@ -22,9 +22,12 @@ final class PortableStorage {
+     private static final String DIRECTORY = "directory";
+     private static final int ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+     static final int MAX_FILENAME_LENGTH = 84;
+-    private static final String JSON_SUFFIX = ".json";
++    enum Format {
++        JSON(".json","application/json"), CSV(".csv","text/csv"), TEXT(".txt","text/plain");
++        final String suffix,mime;
++        Format(String suffix,String mime) {this.suffix=suffix;this.mime=mime;}
++    }
+     private static final String STAGE_PREFIX = "PreferansLab-export-";
+-    private static final String STAGE_SUFFIX = ".pending.json";
+     private final ContentResolver resolver;
+     private final SharedPreferences preferences;
+ 
+@@ -74,33 +77,47 @@ final class PortableStorage {
+     }
+ 
+     static String filename(String requested) throws IOException {
++        return filename(requested,Format.JSON);
++    }
++
++    static String filename(String requested,Format format) throws IOException {
+         if (requested == null || requested.chars().anyMatch(Character::isISOControl) ||
+                 !StandardCharsets.UTF_8.newEncoder().canEncode(requested)) throw new IOException("invalid filename");
+         String name = requested.trim();
+         if (name.isEmpty() || name.startsWith(".") || name.regionMatches(true, 0, STAGE_PREFIX, 0, STAGE_PREFIX.length()) ||
+                 name.indexOf('/') >= 0 || name.indexOf('\\') >= 0)
+             throw new IOException("invalid filename");
+-        if (!name.regionMatches(true, name.length() - JSON_SUFFIX.length(), JSON_SUFFIX, 0, JSON_SUFFIX.length()))
+-            name += JSON_SUFFIX;
++        String suffix=format.suffix;
++        if (!name.regionMatches(true,name.length()-suffix.length(),suffix,0,suffix.length()))
++            name += suffix;
+         if (name.length() > MAX_FILENAME_LENGTH) throw new FilenameTooLong();
+         return name;
+     }
+ 
+     Uri publish(Uri directory, String name, byte[] payload) throws IOException {
++        return publish(directory,name,payload,Format.JSON);
++    }
++
++    Uri publish(Uri directory, String name, byte[] payload, Format format) throws IOException {
+         Uri parent = root(directory);
+         if ((flags(parent) & Document.FLAG_DIR_SUPPORTS_CREATE) == 0) throw new IOException("directory is read-only");
+         String key = "pending:" + directory;
+-        return publish(new Tree(directory, parent), preferences, key, name, payload);
++        return publish(new Tree(directory,parent,format),preferences,key,name,payload,format);
+     }
+ 
+     /** Stage in the selected tree and verify publication. The provider owns rename semantics. */
+     static synchronized Uri publish(DocumentTree tree, SharedPreferences journal, String key, String requested,
+                                     byte[] payload) throws IOException {
++        return publish(tree,journal,key,requested,payload,Format.JSON);
++    }
++
++    static synchronized Uri publish(DocumentTree tree,SharedPreferences journal,String key,String requested,
++                                    byte[] payload,Format format) throws IOException {
+         if (payload.length > PortableDeal.MAX_BYTES) throw new IOException("portable file exceeds limit");
+-        String target = filename(requested);
++        String target = filename(requested,format);
+         recoverPending(tree, journal, key);
+         if (tree.find(target) != null) throw new NameConflict();
+-        String temporary = STAGE_PREFIX + UUID.randomUUID() + STAGE_SUFFIX;
++        String temporary = STAGE_PREFIX + UUID.randomUUID() + ".pending" + format.suffix;
+         if (tree.find(temporary) != null) throw new IOException("staging name already exists");
+         if (!journal.edit().putString(key, temporary).commit()) throw new IOException("cannot start document recovery journal");
+         Uri staged = null;
+@@ -142,7 +159,7 @@ final class PortableStorage {
+     private static void recoverPending(DocumentTree tree, SharedPreferences journal, String key) throws IOException {
+         String temporary = journal.getString(key, null);
+         if (temporary == null) return;
+-        if (!temporary.matches(STAGE_PREFIX + "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.pending\\.json"))
++        if (!temporary.matches(STAGE_PREFIX + "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.pending\\.(json|csv|txt)"))
+             throw new IOException("invalid document recovery record");
+         String identity = journal.getString(documentKey(key), null);
+         // A name alone, including a reservation written before create, does not identify a document.
+@@ -201,8 +218,13 @@ final class PortableStorage {
+ 
+     private final class Tree implements DocumentTree {
+         private final Uri directory, parent;
++        private final Format format;
+ 
+-        Tree(Uri directory, Uri parent) { this.directory = directory; this.parent = parent; }
++        Tree(Uri directory,Uri parent,Format format) {
++            this.directory=directory;
++            this.parent=parent;
++            this.format=format;
++        }
+ 
+         @Override public Uri find(String name) throws IOException {
+             Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(directory, DocumentsContract.getTreeDocumentId(directory));
+@@ -220,7 +242,7 @@ final class PortableStorage {
+         }
+ 
+         @Override public Uri create(String name) throws IOException {
+-            return DocumentsContract.createDocument(resolver, parent, "application/json", name);
++            return DocumentsContract.createDocument(resolver,parent,format.mime,name);
+         }
+ 
+         @Override public String name(Uri file) throws IOException { return PortableStorage.this.name(file); }
+diff --git a/app/src/main/java/org/preferanslab/TableActivity.java b/app/src/main/java/org/preferanslab/TableActivity.java
+index 3924a02..e06c78f 100644
+--- a/app/src/main/java/org/preferanslab/TableActivity.java
++++ b/app/src/main/java/org/preferanslab/TableActivity.java
+@@ -262,7 +262,7 @@ public final class TableActivity extends Activity {
+         saveSession();startActivity(new Intent(this,TableActivity.class).putExtra("competitive",play).putExtra("profile",convention).putExtra("return_to_other_mode",true));
+     }
+     void showStats(){
+-        new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show();
++        startActivity(new Intent(this,StatisticsActivity.class));
+     }
+     JSONArray adviceLog=new JSONArray();
+     boolean adviceLogTruncated=false;
+@@ -1038,7 +1038,8 @@ public final class TableActivity extends Activity {
+                 throw new IllegalStateException("commit failed");
+             // The score and history are the authority. Rebuild the derived
+             // statistics only after the committed snapshot exists.
+-            if(finishedRecorded&&rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));
++            if(finishedRecorded&&rounds.length()>0&&!LabStats.recordRound(this,rounds.getJSONObject(rounds.length()-1)))
++                android.util.Log.w("PreferansLab","Committed settlement is awaiting statistics indexing");
+         }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
+             status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
+     }
+@@ -1125,7 +1126,10 @@ public final class TableActivity extends Activity {
+             // Legacy and current unfinished sessions open at the committed position.
+             // Rebuilding the UI never queues autoplay, bot turns or analysis.
+             awaitingResume=!done();
+-            sessionReady=true;auto=false;hold=false;render();saveSession();return true;
++            sessionReady=true;auto=false;hold=false;
++            if(!LabStats.recordRounds(this,rounds))
++                android.util.Log.w("PreferansLab","Committed settlements remain available in the ledger");
++            render();saveSession();return true;
+         }catch(Exception e){
+             // Preserve the saved evidence, never replace an unreadable pool silently.
+             cancelDecisions();sessionReady=false;awaitingResume=false;auto=false;model=null;
+@@ -1138,6 +1142,7 @@ public final class TableActivity extends Activity {
+         }
+     }
+     void resetPool(){
++        if(sessionReady&&!indexBeforeClosing())return;
+         Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
+         rounds=new JSONArray();dealNumber=0;leader=0;streak=0;model=null;fresh(false);
+     }
+@@ -1152,8 +1157,13 @@ public final class TableActivity extends Activity {
+             .setNegativeButton(tr("cancel","Отмена"),null)
+             .setPositiveButton(tr("end_pool","Завершить текущую пулю"),(d,w)->endPool()).show();
+     }
++    private boolean indexBeforeClosing(){
++        if(LabStats.recordRounds(this,rounds))return true;
++        Toast.makeText(this,tr("save_failed","Не удалось сохранить раздачу"),Toast.LENGTH_LONG).show();
++        return false;
++    }
+     void endPool(){
+-        if(!competitive)return;
++        if(!competitive||!indexBeforeClosing())return;
+         if(!getSharedPreferences(sessionName(),0).edit().remove("state").commit()){
+             saveSession();
+             Toast.makeText(this,tr("save_failed","Не удалось сохранить раздачу"),Toast.LENGTH_LONG).show();

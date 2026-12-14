@@ -1,0 +1,20 @@
+Command cmake --build /workspace/work/otk-wp10-implement-001/final-supplemental/baseline-build --parallel 2 --target preferans-lab
+[  7%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 14%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 21%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 28%] Linking CXX static library libupstream.a
+[ 28%] Built target upstream
+[ 35%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 42%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 50%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 57%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 64%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 71%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 78%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[ 85%] Linking CXX static library libpref.a
+[ 85%] Built target pref
+[ 92%] Building CXX object CMakeFiles/preferans-lab.dir/src/main.cpp.o
+[100%] Linking CXX executable preferans-lab
+[100%] Built target preferans-lab
+Exit status 0
+Duration seconds 8

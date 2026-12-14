@@ -1,0 +1,79 @@
+app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java:248: error: unclosed string literal
+            String report=summary(run,run.progress)+"
+                                                    ^
+app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java:250: error: illegal character: '\u00b7'
+"+run.config.policy+" · "+PairedExperiment.UNIFORM;
+                      ^
+app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java:250: error: unclosed string literal
+"+run.config.policy+" · "+PairedExperiment.UNIFORM;
+                        ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:235: error: unclosed string literal
+        return t("Парные эксперименты","Paired experiments")+" · "+report.optString("id")+"
+                                                                                          ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:236: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:237: error: unclosed string literal
+            +"A "+c.optString("a")+" / B "+c.optString("b")+" · "+t("соперники","opponents")+" "+c.optString("opponents")+"
+                                                                                                                          ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:237: error: not a statement
+            +"A "+c.optString("a")+" / B "+c.optString("b")+" · "+t("соперники","opponents")+" "+c.optString("opponents")+"
+                                                                                                                         ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:238: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:239: error: unclosed string literal
+            +t("Выборка","Sampling")+" "+c.optString("sampling")+" · "+t("бюджет на ход","per-move budget")+" "+c.optInt("budget")+"
+                                                                                                                                   ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:239: error: not a statement
+            +t("Выборка","Sampling")+" "+c.optString("sampling")+" · "+t("бюджет на ход","per-move budget")+" "+c.optInt("budget")+"
+                                                                                                                                  ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:240: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:242: error: unclosed string literal
+            +" · "+t("ошибки","failed")+" "+report.optInt("failed")+" · "+t("прервано","censored")+" "+report.optInt("censored")+"
+                                                                                                                                 ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:242: error: not a statement
+            +" · "+t("ошибки","failed")+" "+report.optInt("failed")+" · "+t("прервано","censored")+" "+report.optInt("censored")+"
+                                                                                                                                ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:243: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:244: error: unclosed string literal
+            +t("Начато","Started")+" "+available(report,"started")+" · "+t("не начато","not started")+" "+available(report,"notStarted")+"
+                                                                                                                                         ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:244: error: not a statement
+            +t("Начато","Started")+" "+available(report,"started")+" · "+t("не начато","not started")+" "+available(report,"notStarted")+"
+                                                                                                                                        ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:245: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:247: error: unclosed string literal
+            +quantity(s,"interval95Low")+" … "+quantity(s,"interval95High")+" · "+s.optString("intervalMethod")+"
+                                                                                                                ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:247: error: not a statement
+            +quantity(s,"interval95Low")+" … "+quantity(s,"interval95High")+" · "+s.optString("intervalMethod")+"
+                                                                                                               ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:248: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:249: error: unclosed string literal
+            +t("Победы / ничьи / поражения","Wins / ties / losses")+" "+s.optInt("wins")+"/"+s.optInt("ties")+"/"+s.optInt("losses")+"
+                                                                                                                                     ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:249: error: not a statement
+            +t("Победы / ничьи / поражения","Wins / ties / losses")+" "+s.optInt("wins")+"/"+s.optInt("ties")+"/"+s.optInt("losses")+"
+                                                                                                                                    ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:250: error: unclosed string literal
+"
+^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:251: error: unclosed string literal
+            +t("Оценено раскладов","Evaluated worlds")+" "+available(s,"evaluatedWorlds")+"
+                                                                                          ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:251: error: not a statement
+            +t("Оценено раскладов","Evaluated worlds")+" "+available(s,"evaluatedWorlds")+"
+                                                                                         ^
+app/src/main/java/org/preferanslab/PairedExperimentsActivity.java:252: error: unclosed string literal
+"
+^
+26 errors

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/work/otk-wp10-implement-001/final-clean/tests/stage_three_oracle.py",
+    "/workspace/work/otk-wp10-implement-001/final-supplemental/probe",
+    "/workspace/work/otk-wp10-implement-001/final-supplemental/mutations/hidden-allocation/control-raw.json",
+    "--groups",
+    "isolation"
+  ],
+  "elapsed_ns": 121032953,
+  "exit": 0,
+  "stdout": "isolation {'pass': 540}\nTOTAL {'pass': 540}\n",
+  "stderr": ""
+}

@@ -1,0 +1,419 @@
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles
+HOST_DISCOVERED org.preferanslab.StageTenLayoutVerification#bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont
+HOST_DISCOVERED org.preferanslab.StageTenLayoutVerification#experimentFormSurvivesRecreationWithoutLaunchingAWorker
+HOST_DISCOVERED org.preferanslab.StageTenLayoutVerification#englishHomeRoutesToTheUnifiedStatisticsAndSettings
+HOST_DISCOVERED org.preferanslab.StageTenCompatibilityVerification#sameEngineCanRecoverAndContinueWithExactIndexedDeal
+HOST_DISCOVERED org.preferanslab.StageTenCompatibilityVerification#incompatibleBuildCannotMutateEvenAfterVerifiedReplay
+HOST_DISCOVERED org.preferanslab.StageTenCompatibilityVerification#unfinishedInitializationIsInvisibleAndNeverSubstitutesAnotherRun
+HOST_DISCOVERED org.preferanslab.StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected
+HOST_DISCOVERED org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication
+HOST_DISCOVERED org.preferanslab.StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles
+.
+HOST_TEST org.preferanslab.StageTenLayoutVerification#bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont
+E
+HOST_FAILED org.preferanslab.StageTenLayoutVerification#bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont
+.
+HOST_TEST org.preferanslab.StageTenLayoutVerification#experimentFormSurvivesRecreationWithoutLaunchingAWorker
+E
+HOST_FAILED org.preferanslab.StageTenLayoutVerification#experimentFormSurvivesRecreationWithoutLaunchingAWorker
+.
+HOST_TEST org.preferanslab.StageTenLayoutVerification#englishHomeRoutesToTheUnifiedStatisticsAndSettings
+E
+HOST_FAILED org.preferanslab.StageTenLayoutVerification#englishHomeRoutesToTheUnifiedStatisticsAndSettings
+.
+HOST_TEST org.preferanslab.StageTenCompatibilityVerification#sameEngineCanRecoverAndContinueWithExactIndexedDeal
+.
+HOST_TEST org.preferanslab.StageTenCompatibilityVerification#incompatibleBuildCannotMutateEvenAfterVerifiedReplay
+.
+HOST_TEST org.preferanslab.StageTenCompatibilityVerification#unfinishedInitializationIsInvisibleAndNeverSubstitutesAnotherRun
+.
+HOST_TEST org.preferanslab.StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected
+.
+HOST_TEST org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor
+E
+HOST_FAILED org.preferanslab.StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication
+.
+HOST_TEST org.preferanslab.StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont
+E
+HOST_FAILED org.preferanslab.StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+E
+HOST_FAILED org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+E
+HOST_FAILED org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+
+Time: 10.74
+There were 7 failures:
+1) bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(org.preferanslab.StageTenLayoutVerification)
+java.lang.NoClassDefFoundError: androidx/core/R$id
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	... 21 trimmed
+Caused by: java.lang.ClassNotFoundException: androidx.core.R$id
+	at org.robolectric.internal.bytecode.SandboxClassLoader.getByteCode(SandboxClassLoader.java:195)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.maybeInstrumentClass(SandboxClassLoader.java:169)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.lambda$loadClass$0(SandboxClassLoader.java:155)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:52)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.loadClass(SandboxClassLoader.java:155)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+2) experimentFormSurvivesRecreationWithoutLaunchingAWorker(org.preferanslab.StageTenLayoutVerification)
+java.lang.NoClassDefFoundError: androidx/core/R$id
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	... 21 trimmed
+Caused by: java.lang.ClassNotFoundException: androidx.core.R$id
+	at org.robolectric.internal.bytecode.SandboxClassLoader.getByteCode(SandboxClassLoader.java:195)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.maybeInstrumentClass(SandboxClassLoader.java:169)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.lambda$loadClass$0(SandboxClassLoader.java:155)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:52)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.loadClass(SandboxClassLoader.java:155)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+3) englishHomeRoutesToTheUnifiedStatisticsAndSettings(org.preferanslab.StageTenLayoutVerification)
+java.lang.NoClassDefFoundError: androidx/core/R$id
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	... 21 trimmed
+Caused by: java.lang.ClassNotFoundException: androidx.core.R$id
+	at org.robolectric.internal.bytecode.SandboxClassLoader.getByteCode(SandboxClassLoader.java:195)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.maybeInstrumentClass(SandboxClassLoader.java:169)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.lambda$loadClass$0(SandboxClassLoader.java:155)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:52)
+	at org.robolectric.internal.bytecode.SandboxClassLoader.loadClass(SandboxClassLoader.java:155)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+4) dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor(org.preferanslab.StageFourExperimentVerification)
+java.lang.NoClassDefFoundError: Could not initialize class androidx.core.view.ViewCompat
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.AutomaticExperimentsActivity.heading(AutomaticExperimentsActivity.java:615)
+	at org.preferanslab.AutomaticExperimentsActivity.onCreate(AutomaticExperimentsActivity.java:78)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageFourExperimentVerification.dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor(StageFourExperimentVerification.java:331)
+	... 21 trimmed
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: androidx/core/R$id [in thread "SDK 35 Main Thread"]
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+5) laboratoryRoutesToNewScreenAndExecutesAtLargeFont(org.preferanslab.StageFourExperimentVerification)
+java.lang.NoClassDefFoundError: Could not initialize class androidx.core.view.ViewCompat
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.AutomaticExperimentsActivity.heading(AutomaticExperimentsActivity.java:615)
+	at org.preferanslab.AutomaticExperimentsActivity.onCreate(AutomaticExperimentsActivity.java:78)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageFourExperimentVerification.dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor(StageFourExperimentVerification.java:331)
+	... 21 trimmed
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: androidx/core/R$id [in thread "SDK 35 Main Thread"]
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+6) experimentFormRendersAndTheRunButtonIsReachableInBothOrientations(org.preferanslab.PairedExperimentVerification)
+java.lang.NoClassDefFoundError: Could not initialize class androidx.core.view.ViewCompat
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.PairedExperimentsActivity.heading(PairedExperimentsActivity.java:535)
+	at org.preferanslab.PairedExperimentsActivity.onCreate(PairedExperimentsActivity.java:73)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.PairedExperimentVerification.experimentFormRendersAndTheRunButtonIsReachableInBothOrientations(PairedExperimentVerification.java:272)
+	... 21 trimmed
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: androidx/core/R$id [in thread "SDK 35 Main Thread"]
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+7) realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair(org.preferanslab.PairedExperimentVerification)
+java.lang.NoClassDefFoundError: Could not initialize class androidx.core.view.ViewCompat
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.PairedExperimentsActivity.heading(PairedExperimentsActivity.java:535)
+	at org.preferanslab.PairedExperimentsActivity.onCreate(PairedExperimentsActivity.java:73)
+	at android.app.Activity.performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java:8980)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.PairedExperimentVerification.experimentFormRendersAndTheRunButtonIsReachableInBothOrientations(PairedExperimentVerification.java:272)
+	... 21 trimmed
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: androidx/core/R$id [in thread "SDK 35 Main Thread"]
+	at androidx.core.view.ViewCompat.<clinit>(ViewCompat.java:1582)
+	at org.preferanslab.LabUi.heading(LabUi.java:87)
+	at org.preferanslab.TrainingSetupActivity.onCreate(TrainingSetupActivity.java:60)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:9002)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Activity.$$robo$$android_app_Activity$performCreate(Activity.java:8980)
+	at android.app.Activity.performCreate(Activity.java)
+	at android.app.Instrumentation.$$robo$$android_app_Instrumentation$callActivityOnCreate(Instrumentation.java:1526)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java)
+	at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+	at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+	at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+	at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+	at org.robolectric.android.controller.ActivityController.setup(ActivityController.java:340)
+	at org.preferanslab.StageTenLayoutVerification.render(StageTenLayoutVerification.java:53)
+	at org.preferanslab.StageTenLayoutVerification.bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont(StageTenLayoutVerification.java:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	... 21 more
+
+FAILURES!!!
+Tests run: 31,  Failures: 7
+
+HOST_PASSED org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts
+HOST_PASSED org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads
+HOST_PASSED org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact
+HOST_PASSED org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads
+HOST_PASSED org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles
+HOST_PASSED org.preferanslab.StageTenCompatibilityVerification#sameEngineCanRecoverAndContinueWithExactIndexedDeal
+HOST_PASSED org.preferanslab.StageTenCompatibilityVerification#incompatibleBuildCannotMutateEvenAfterVerifiedReplay
+HOST_PASSED org.preferanslab.StageTenCompatibilityVerification#unfinishedInitializationIsInvisibleAndNeverSubstitutesAnotherRun
+HOST_PASSED org.preferanslab.StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume
+HOST_PASSED org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime
+HOST_PASSED org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery
+HOST_PASSED org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime
+HOST_PASSED org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected
+HOST_PASSED org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication
+HOST_PASSED org.preferanslab.StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting
+HOST_PASSED org.preferanslab.StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords
+HOST_PASSED org.preferanslab.StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords
+HOST_PASSED org.preferanslab.StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts
+HOST_PASSED org.preferanslab.StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication
+HOST_PASSED org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+HOST_PASSED org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+HOST_PASSED org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+HOST_PASSED org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+HOST_PASSED org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle

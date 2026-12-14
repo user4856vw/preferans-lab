@@ -1,0 +1,6 @@
+app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java:503: error: non-static method l(String) cannot be referenced from a static context
+        throw new IllegalArgumentException(l("Недоступный предел"));
+                                           ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error

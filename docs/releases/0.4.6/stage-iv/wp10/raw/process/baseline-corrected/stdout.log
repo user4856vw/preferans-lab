@@ -1,0 +1,19 @@
+HOST_DISCOVERED org.preferanslab.StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume
+E
+HOST_FAILED org.preferanslab.StageTenCompatibilityVerification#unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume
+
+Time: 3.657
+There was 1 failure:
+1) unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume(org.preferanslab.StageTenCompatibilityVerification)
+java.lang.AssertionError: Unknown engine provenance cannot be used for continuation
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.preferanslab.StageTenCompatibilityVerification.unidentifiedInterruptedJournalIsInspectableWithoutMutationOrResume(StageTenCompatibilityVerification.java:37)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

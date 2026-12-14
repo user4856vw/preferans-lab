@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/work/otk-wp10-implement-001/final-clean/tests/stage_three_oracle.py",
+    "/workspace/work/otk-wp10-implement-001/final-supplemental/mutations/incorrect-denominator/probe",
+    "/workspace/work/otk-wp10-implement-001/final-supplemental/mutations/incorrect-denominator/mutant-raw.json",
+    "--groups",
+    "sampling"
+  ],
+  "elapsed_ns": 350873697,
+  "exit": 1,
+  "stdout": "sampling {'fail': 6, 'pass': 161}\nFAIL denominator-0-5 [5, 5, 5, 5] [10, 5, 5, 5]\nFAIL denominator-0-6 [6, 6, 6, 6] [12, 6, 6, 6]\nFAIL denominator-0-7 [6, 6, 6, 6] [12, 6, 6, 6]\nFAIL denominator-1-5 [5, 5, 4, 4] [10, 10, 4, 5]\nFAIL denominator-1-6 [6, 6, 4, 4] [12, 12, 4, 6]\nFAIL denominator-1-7 [7, 7, 5, 5] [14, 14, 5, 6]\nTOTAL {'fail': 6, 'pass': 161}\n",
+  "stderr": ""
+}

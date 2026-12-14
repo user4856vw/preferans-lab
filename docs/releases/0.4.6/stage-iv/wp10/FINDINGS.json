@@ -1,0 +1,114 @@
+{
+  "schema": "preferans.wp10.findings/1",
+  "independent_acceptance": "pending",
+  "findings": [
+    {
+      "id": "WP10-F01",
+      "severity": "P0",
+      "requirement": "WP10-D",
+      "original_source": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+      "type": "confirmed_baseline_defect",
+      "procedure": "Run the unchanged-candidate probe in REPRODUCE.md",
+      "expected": "Identify incompatible or unknown engines before allowing continuation while preserving stored records for inspection",
+      "observed": "The original candidate reported canResume=true for an interrupted run with no engine identity",
+      "root_cause": "Continuation depended on progress and resource state alone. The manifest had no independent engine compatibility descriptor.",
+      "corrections": [
+        "a1e26b94aceafb4b9dcfe872ff44392c12b30ff0",
+        "600bb919a559fe1f6410fc1293647c3087501cba",
+        "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a"
+      ],
+      "regression": "StageTenCompatibilityVerification",
+      "evidence": [
+        "raw/process/baseline-corrected/stdout.log",
+        "raw/local/migration-local/robolectric.log"
+      ],
+      "remaining": "The matching, incompatible and legacy build cases are exercised with host archives. Signed Android upgrade and cross-device behavior remain WP11.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "WP10-F02",
+      "severity": "P1",
+      "requirement": "WP10-A",
+      "original_source": "32fe29824beb9196304d08c087ebcf4146779c48",
+      "type": "confirmed_intermediate_regression",
+      "procedure": "Run the pinned target selection recorded in raw/process/target-initial/plan.json",
+      "expected": "Common report headings and their accessible forms load in the offline host lane",
+      "observed": "Seven layout/navigation tests failed after ViewCompat static initialization encountered missing androidx.core resource IDs in the offline host JAR",
+      "root_cause": "A programmatic heading invoked an AndroidX path whose generated resource classes are outside the pinned offline harness",
+      "corrections": [
+        "74571c1a266c9c45a0fc695eb7cab9b0616f9398"
+      ],
+      "regression": "StageTenLayoutVerification#bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont",
+      "evidence": [
+        "raw/process/target-initial/stdout.log",
+        "raw/local/migration-local/robolectric.log"
+      ],
+      "remaining": "Framework heading semantics are enabled from API 28. API 26–27 retain text labels, field relationships and navigation.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "WP10-F03",
+      "severity": "P1",
+      "requirement": "WP10-A",
+      "original_source": "74571c1a266c9c45a0fc695eb7cab9b0616f9398",
+      "type": "confirmed_intermediate_regression",
+      "procedure": "Run the compact and large-font paired form host layout probe",
+      "expected": "Interactive controls meet the 48 dp minimum touch height",
+      "observed": "The historical protocol checkbox fell below the touch-target requirement",
+      "root_cause": "The checkbox inherited framework wrap height without the form minimum",
+      "corrections": [
+        "600bb919a559fe1f6410fc1293647c3087501cba"
+      ],
+      "regression": "StageTenLayoutVerification#bilingualFormsFitCompactPortraitWideLandscapeAndTabletAtLargeFont",
+      "evidence": [
+        "raw/process/target-retest/stdout.log",
+        "raw/local/migration-local/wp10-paired-en-landscape.png"
+      ],
+      "remaining": "Actual Android device layout is pending",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "WP10-F04",
+      "severity": "P1",
+      "requirement": "WP10-B",
+      "original_source": "74571c1a266c9c45a0fc695eb7cab9b0616f9398",
+      "type": "test_oracle_correction",
+      "procedure": "Copy unified statistics JSON from the English Home route",
+      "expected": "The parsed clipboard schema equals org.preferanslab.statistics/1",
+      "observed": "A substring assertion failed on Android JSON slash escaping",
+      "root_cause": "The test inspected a lexical substring where the contract required equality of the decoded identifier",
+      "corrections": [
+        "600bb919a559fe1f6410fc1293647c3087501cba"
+      ],
+      "regression": "StageTenLayoutVerification#englishHomeRoutesToTheUnifiedStatisticsAndSettings",
+      "evidence": [
+        "raw/process/target-retest/stdout.log",
+        "raw/local/migration-local/robolectric.log"
+      ],
+      "remaining": "None within the host model",
+      "independent_acceptance": "pending"
+    }
+  ],
+  "retained_build_attempts": [
+    {
+      "evidence": "raw/process/baseline-first/stderr.log",
+      "disposition": "Probe compiler classpath required explicit JAR expansion. Corrected probe compiled and reproduced F01."
+    },
+    {
+      "evidence": "raw/controls/integration-first-compile.log",
+      "disposition": "Corrected Java newline escaping before the candidate was sealed."
+    },
+    {
+      "evidence": "raw/controls/layout-compile.log",
+      "disposition": "Replaced a static localization call with instance context."
+    },
+    {
+      "evidence": "raw/process/target-third/stderr.log",
+      "disposition": "Changed the test to inspect actual rendered public training state instead of a private field."
+    },
+    {
+      "evidence": "raw/process/performance-first/stderr.log",
+      "disposition": "The environment lacks /usr/bin/time. Replaced only the resource wrapper with Python rusage and preserved the original exit 127."
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "schema": "org.preferanslab.statistics\/1",
+  "competitive": [
+    {
+      "profile": 0,
+      "category": "manual",
+      "settled": 1,
+      "unplayed": 0,
+      "declared": 1,
+      "won": 1,
+      "misere": 0,
+      "clean": 0,
+      "defended": 0,
+      "whisted": 0,
+      "raspas": 0,
+      "played": 1,
+      "ownTricks": 6,
+      "meanTricks": 6,
+      "pool": 2,
+      "mountain": 0,
+      "netWhists": -8
+    },
+    {
+      "profile": 0,
+      "category": "assisted",
+      "settled": 1,
+      "unplayed": 0,
+      "declared": 1,
+      "won": 1,
+      "misere": 0,
+      "clean": 0,
+      "defended": 0,
+      "whisted": 0,
+      "raspas": 0,
+      "played": 1,
+      "ownTricks": 6,
+      "meanTricks": 6,
+      "pool": 2,
+      "mountain": 0,
+      "netWhists": -8
+    },
+    {
+      "profile": 0,
+      "category": "auto",
+      "settled": 1,
+      "unplayed": 0,
+      "declared": 1,
+      "won": 1,
+      "misere": 0,
+      "clean": 0,
+      "defended": 0,
+      "whisted": 0,
+      "raspas": 0,
+      "played": 1,
+      "ownTricks": 6,
+      "meanTricks": 6,
+      "pool": 2,
+      "mountain": 0,
+      "netWhists": -8
+    },
+    {
+      "profile": 0,
+      "category": "unknown",
+      "settled": 1,
+      "unplayed": 0,
+      "declared": 1,
+      "won": 1,
+      "misere": 0,
+      "clean": 0,
+      "defended": 0,
+      "whisted": 0,
+      "raspas": 0,
+      "played": 1,
+      "ownTricks": 6,
+      "meanTricks": 6,
+      "pool": 2,
+      "mountain": 0,
+      "netWhists": -8
+    }
+  ],
+  "unidentifiedCurrentLedgerRows": 0,
+  "unreadableIndexRows": 1,
+  "unreadableLedgers": 0,
+  "indexConflicts": 0,
+  "training": [
+    {
+      "source": "practice_auction",
+      "visibility": "unknown",
+      "method": "manual",
+      "contract": "contract",
+      "metric": "games",
+      "count": 4
+    },
+    {
+      "source": "table",
+      "visibility": "replay",
+      "method": "replay",
+      "contract": "5",
+      "metric": "games",
+      "count": 1
+    },
+    {
+      "source": "table",
+      "visibility": "replay",
+      "method": "replay",
+      "contract": "5",
+      "metric": "tricks",
+      "count": 0,
+      "denominator": 1,
+      "perDeal": 0
+    },
+    {
+      "source": "training",
+      "visibility": "closed",
+      "method": "unknown",
+      "contract": null,
+      "metric": "sessions",
+      "count": 2
+    },
+    {
+      "source": "training",
+      "visibility": "open",
+      "method": "unknown",
+      "contract": null,
+      "metric": "moves",
+      "count": 8
+    },
+    {
+      "source": "pickup",
+      "visibility": "unknown",
+      "method": "unknown",
+      "contract": null,
+      "metric": "analyses",
+      "count": 0
+    }
+  ],
+  "research": {
+    "pairedRuns": 0,
+    "automaticRuns": 0,
+    "importedPairedCapsules": 0,
+    "legacyCounters": [
+      {
+        "source": "auto",
+        "visibility": "unknown",
+        "method": "unknown",
+        "contract": "5",
+        "metric": "games",
+        "count": 5
+      },
+      {
+        "source": "auto",
+        "visibility": "unknown",
+        "method": "unknown",
+        "contract": "5",
+        "metric": "zero",
+        "count": 3,
+        "denominator": 5,
+        "perDeal": 0.6
+      }
+    ]
+  }
+}

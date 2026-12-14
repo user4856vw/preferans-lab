@@ -1,0 +1,21 @@
+{
+  "request": "OTK-WP10-IMPLEMENT-001",
+  "disposition": "OTK-SIV-ACCEPT-004",
+  "disposition_comment": 7716830628,
+  "instruction_comment": 7716867545,
+  "acknowledgement_comment": 7716949051,
+  "reviewer_ref": "f70f3951549dcda4b9b2a3c13cb88ae0be29c6e5",
+  "reviewer_blob": "a10b38a5f254f87fa4d5800f8ed8ee9127819b63",
+  "reviewer_sha256": "e76a03394483a8d899d5addb07a36e141c511e6534c3fbe133eb8b466fef7c2a",
+  "authorized_scope": [
+    "WP10 development",
+    "local execution",
+    "bounded normal fast-forward to engineering branch",
+    "issue 4 handoff"
+  ],
+  "authorized_expenditure_usd": 0,
+  "hosted_dispatched": 0,
+  "signing": false,
+  "publication": false,
+  "wp11": false
+}

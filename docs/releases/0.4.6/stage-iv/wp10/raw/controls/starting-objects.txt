@@ -1,0 +1,15 @@
+commit 7383607ef34966f0ca443397994eb20c5511c460
+Author:     Ariel Burbaickij <ariel.burbaickij@gmail.com>
+AuthorDate: Mon Dec 14 22:55:11 2026 +0000
+Commit:     Ariel Burbaickij <ariel.burbaickij@gmail.com>
+CommitDate: Mon Dec 14 22:55:11 2026 +0000
+
+    Seal OTK archive corrective verification for independent review [skip ci]
+
+commit 5ca6c4ee8cb6de816b492dcdc6607288f1646dd0
+Author:     Ariel Burbaickij <ariel.burbaickij@gmail.com>
+AuthorDate: Mon Dec 14 22:46:56 2026 +0000
+Commit:     Ariel Burbaickij <ariel.burbaickij@gmail.com>
+CommitDate: Mon Dec 14 22:46:56 2026 +0000
+
+    Bind measured interruption reservations to the exact remaining budget [skip ci]
