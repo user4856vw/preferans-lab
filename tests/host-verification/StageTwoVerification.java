@@ -1,5 +1,6 @@
 package org.preferanslab;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -21,6 +22,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -67,6 +69,8 @@ public class StageTwoVerification {
         try(ActivityController<TrainingSetupActivity> activity=Robolectric.buildActivity(TrainingSetupActivity.class).setup()){
             TrainingSetupActivity setup=activity.get();
             View root=setup.getWindow().getDecorView();
+            Button resume=button(root,"Продолжить учебную позицию");
+            assertEquals(View.GONE,resume.getVisibility());
             Spinner count=(Spinner)find(root,"Карт на руку");
             Spinner start=(Spinner)find(root,"Начало");
             Button launch=button(root,"Открыть стол");
@@ -92,6 +96,10 @@ public class StageTwoVerification {
             TrainingScenario expected=TrainingScenario.validate(new JSONObject(intent.getStringExtra(TrainingScenario.EXTRA)));
             assertFalse(expected.open);
             assertEquals(30,expected.actionCount());
+            activity.pause().stop();
+            expected.save(context(),TrainingScenario.DRAFT);
+            activity.restart().start().resume();
+            assertEquals(View.VISIBLE,resume.getVisibility());
         }
     }
 
@@ -414,6 +422,40 @@ public class StageTwoVerification {
         assertTrue(recorded>200);
         assertTrue(ids.containsAll(Arrays.asList("AK-BEAUTY-006","AK-BEAUTY-009/A","AK-BEAUTY-009/B","AK-B-015",
             "AK-R-014a/early-exhaustive","AK-SHREWDNESS-SOURCE","LIT-003","GLOSSARY-RUFF","EXPERIMENT-R014a")));
+    }
+
+    @Test public void namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters() throws Exception {
+        SharedPreferences oldStats=prefs("cardplay_stats_v1");
+        assertTrue(oldStats.edit().putLong("training/open/moves",19).putLong("training/closed/sessions",11)
+            .putLong("auto/results/5/games",3).commit());
+        java.util.Map<String,?> history=oldStats.getAll();
+        TrainingScenario random=seeded(71,5,4,0,0,1,0,true,8);
+        TrainingScenario glossary=TrainingScenario.validate(random.document().put("source","glossary")
+            .put("sourceId","exercise provenance").put("title","Exercise sample").put("note","Source note"));
+        try(ActivityController<TableActivity> activity=Robolectric.buildActivity(TableActivity.class,tableIntent(glossary)).setup()){
+            TableActivity table=activity.get();
+            table.tap(Long.numberOfTrailingZeros(table.model.getLong("legal")));
+            assertEquals(1,table.moves().length);
+            assertTrue(button(table.getWindow().getDecorView(),"Позиция и варианты").performClick());
+            AlertDialog menu=ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(menu.getListView().performItemClick(menu.getListView().getChildAt(0),0,0));
+            AlertDialog save=ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(save.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+        }
+        try(ActivityController<TrainingSetupActivity> activity=Robolectric.buildActivity(TrainingSetupActivity.class).setup()){
+            TrainingSetupActivity setup=activity.get();
+            assertTrue(button(setup.getWindow().getDecorView(),"Мои коллекции").performClick());
+            AlertDialog collection=ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(collection.getListView().performItemClick(collection.getListView().getChildAt(0),0,0));
+            Intent intent=Shadows.shadowOf(setup).getNextStartedActivity();
+            assertEquals(TableActivity.class.getName(),intent.getComponent().getClassName());
+            TrainingScenario reopened=TrainingScenario.validate(new JSONObject(intent.getStringExtra(TrainingScenario.EXTRA)));
+            assertEquals(glossary.sourceId,reopened.sourceId);
+            assertEquals(glossary.note,reopened.note);
+            assertEquals(1,reopened.cursor().length);
+            assertEquals(1,reopened.variations().size());
+        }
+        assertEquals(history,oldStats.getAll());
     }
 
     @Test public void specifiedWhistProducesAnIsolatedScoreForAFullContract() throws Exception {

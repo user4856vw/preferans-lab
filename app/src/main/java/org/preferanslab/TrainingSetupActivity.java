@@ -40,7 +40,7 @@ public final class TrainingSetupActivity extends Activity {
     private Spinner source, visibility, start, viewer, first, contract, profile, level, count, budget, current, nextActor, whist;
     private EditText seed, played, out, discard, talon, table, prefix;
     private final EditText[] hands=new EditText[3], voids=new EditText[3], tricks=new EditText[3];
-    private Button launch;
+    private Button launch, resumePosition, resumeAuction;
     private String archiveEntry;
 
     static void open(Context context, TrainingScenario scenario) throws JSONException {
@@ -70,13 +70,11 @@ public final class TrainingSetupActivity extends Activity {
             return;
         }
         LinearLayout shortcuts=form(root);
-        if(TrainingScenario.storage(this).contains(TrainingScenario.DRAFT))
-            button(shortcuts,tr("training_continue","Продолжить учебную позицию"),()->load(TrainingScenario.DRAFT));
-        if(TrainingScenario.storage(this).contains(TrainingAuction.DRAFT))
-            button(shortcuts,tr("training_auction_continue","Продолжить раздачу с торговлей"),()->{
-                try{TrainingAuction.read(TrainingScenario.storage(this).getString(TrainingAuction.DRAFT,"")).open(this);}
-                catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
-            });
+        resumePosition=button(shortcuts,tr("training_continue","Продолжить учебную позицию"),()->load(TrainingScenario.DRAFT));
+        resumeAuction=button(shortcuts,tr("training_auction_continue","Продолжить раздачу с торговлей"),()->{
+            try{TrainingAuction.read(TrainingScenario.storage(this).getString(TrainingAuction.DRAFT,"")).open(this);}
+            catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
+        });
         button(shortcuts,tr("training_collections","Мои коллекции"),this::collections);
         button(shortcuts,tr("training_archive_import","Архив и загрузка файла"),()->startActivity(new Intent(this,DealArchiveActivity.class)));
         source=choice(root,"source","Источник",TYPES,0);
@@ -409,6 +407,14 @@ public final class TrainingSetupActivity extends Activity {
                     input.setText(out.toString());
                 }).show();
         }catch(IllegalArgumentException invalid){fail(invalid);}
+    }
+
+    @Override protected void onResume(){
+        super.onResume();
+        if(resumePosition!=null){
+            resumePosition.setVisibility(TrainingScenario.storage(this).contains(TrainingScenario.DRAFT)?View.VISIBLE:View.GONE);
+            resumeAuction.setVisibility(TrainingScenario.storage(this).contains(TrainingAuction.DRAFT)?View.VISIBLE:View.GONE);
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle state){

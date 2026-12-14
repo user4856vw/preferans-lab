@@ -65,6 +65,10 @@ final class TrainingAuction {
         return new TrainingAuction(id,hands,talon,leader,profile,samples,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note);
     }
 
+    TrainingAuction withBudget(int budget){
+        return new TrainingAuction(id,hands,talon,leader,profile,budget,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note);
+    }
+
     static TrainingAuction cataloguePosition(JSONObject item, int viewer, int budget, boolean open) throws JSONException {
         JSONObject deal=item.getJSONObject("auction");
         JSONArray cards=deal.getJSONArray("hands");

@@ -1891,6 +1891,7 @@ public final class TableActivity extends Activity {
             readSettings(new TableSettings(this));
             if(trainingPosition())try{scenario=trainingSnapshot();saveSession();}
             catch(JSONException|IllegalArgumentException invalid){trainingSaveError();}
+            if(studyAuction!=null){studyAuction=studyAuction.withBudget(samples);saveSession();}
             // Render preferences against the existing model. Do not reload, settle,
             // or write its snapshot here. Deal rules stay pinned until fresh().
             if(sessionReady&&model!=null)render();
