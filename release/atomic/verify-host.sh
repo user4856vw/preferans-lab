@@ -67,8 +67,8 @@ groups = {
 robo = (out / "robolectric.log").read_text()
 cases = [name.removeprefix("org.preferanslab.") for name in re.findall(
     r"^HOST_TEST ([\w.]+#\w+)$", robo, re.M)]
-match = re.search(r"OK \((\d+) tests?\)", robo)
-assert match and len(cases) == len(set(cases)) == int(match[1]) and cases
+counts = [int(value) for value in re.findall(r"^OK \((\d+) tests?\)$", robo, re.M)]
+assert len(counts) == 2 and len(cases) == len(set(cases)) == sum(counts) and cases
 tests={"robolectric": cases}
 for label, files in groups.items():
     tests[label] = [f"{file.stem}#{name}" for file in files for name in

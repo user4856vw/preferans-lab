@@ -12,14 +12,21 @@ printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar 
     "$harness_dir/AutoAcknowledgementVerification.java" "$harness_dir/StageOneVerification.java" "$harness_dir/StageOneSettingsRendering.java" \
     "$harness_dir/StageOnePortableStorageVerification.java" "$harness_dir/StageTwoVerification.java" "$harness_dir/StageTwoCorrectionsVerification.java" \
     "$harness_dir/PairedExperimentVerification.java"
-if (($# == 0)); then
-    set -- org.preferanslab.LocalTableVerification org.preferanslab.ArchiveBoundaryVerification \
+run_host() {
+    # Robolectric's ParcelFileDescriptor interceptor uses the host JDK's descriptor fields.
+    "$java_cmd" --add-opens=java.base/java.io=ALL-UNNAMED -Djava.library.path="$scratch" \
+        -Drobolectric.offline=true -Drobolectric.dependency.dir="$deps/host-sdk" \
+        -cp "$scratch/classes:$deps/host-deps/*:$deps/downloads/android.jar:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar:$deps/downloads/core-1.13.1.jar:$deps/downloads/kotlin-stdlib.jar" \
+        org.preferanslab.HostTestRunner "$@"
+}
+if (($# > 0)); then
+    run_host "$@"
+else
+    run_host org.preferanslab.LocalTableVerification org.preferanslab.ArchiveBoundaryVerification \
         org.preferanslab.AutoAcknowledgementVerification org.preferanslab.StageOneVerification \
-        org.preferanslab.StageOneSettingsRendering org.preferanslab.StageOnePortableStorageVerification org.preferanslab.StageTwoVerification org.preferanslab.StageTwoCorrectionsVerification \
-        org.preferanslab.PairedExperimentVerification
+        org.preferanslab.StageOneSettingsRendering org.preferanslab.StageOnePortableStorageVerification \
+        org.preferanslab.StageTwoVerification org.preferanslab.StageTwoCorrectionsVerification
+    # This suite uses native graphics and application JNI in the same sandbox.
+    # The host JDK cannot attach the same shared object to two classloaders.
+    run_host org.preferanslab.PairedExperimentVerification
 fi
-# Robolectric's ParcelFileDescriptor interceptor uses the host JDK's descriptor fields.
-"$java_cmd" --add-opens=java.base/java.io=ALL-UNNAMED -Djava.library.path="$scratch" \
-    -Drobolectric.offline=true -Drobolectric.dependency.dir="$deps/host-sdk" \
-    -cp "$scratch/classes:$deps/host-deps/*:$deps/downloads/android.jar:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar:$deps/downloads/core-1.13.1.jar:$deps/downloads/kotlin-stdlib.jar" \
-    org.preferanslab.HostTestRunner "$@"
