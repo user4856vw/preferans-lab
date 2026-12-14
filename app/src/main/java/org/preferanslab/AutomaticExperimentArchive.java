@@ -34,6 +34,7 @@ final class AutomaticExperimentArchive {
     private static final Pattern PUBLISHED_RECORD=Pattern.compile("(deal|partial)-(0|[1-9][0-9]*)\\.json(?:\\.bak)?");
     private final File root;
     private final long quota;
+    private final ExperimentEngineIdentity engine;
     private long occupied;
 
     AutomaticExperimentArchive(Context context) {
@@ -41,8 +42,13 @@ final class AutomaticExperimentArchive {
     }
 
     AutomaticExperimentArchive(File root,long quota) {
+        this(root,quota,ExperimentEngineIdentity.current());
+    }
+
+    AutomaticExperimentArchive(File root,long quota,ExperimentEngineIdentity engine) {
         this.root = root;
         this.quota = quota;
+        this.engine = engine;
     }
 
     static void require(boolean valid,String message) throws JSONException {
@@ -124,7 +130,8 @@ final class AutomaticExperimentArchive {
         List<File> dirs = new ArrayList<>();
         for (File child : children(root)) if (child.isDirectory()) {
             try {
-                if (UUID.fromString(child.getName()).toString().equals(child.getName())) dirs.add(child);
+                if (UUID.fromString(child.getName()).toString().equals(child.getName()) &&
+                        published(identity(child.getName()))) dirs.add(child);
             } catch (IllegalArgumentException ignored) { /* Foreign entries are outside this archive format. */ }
         }
         dirs.sort((a,b)->{
@@ -140,10 +147,12 @@ final class AutomaticExperimentArchive {
         JSONObject data = readSealed(identity(id),RUN_SCHEMA);
         require(id.equals(string(data,"id")) && string(data,"sourceRevision").length()<=64 &&
                 nonnegative(data,"createdMs")>0,"Неверный манифест эксперимента");
-        return new Run(id,AutomaticExperiment.Config.read(data.getJSONObject("config")),hash(data),data);
+        boolean compatible=engine.matches(data.optJSONObject("engine"));
+        return new Run(id,AutomaticExperiment.Config.read(data.getJSONObject("config")),hash(data),data,compatible);
     }
 
     Run create(AutomaticExperiment.Config config) throws IOException,JSONException {
+        if(!engine.identified()) throw new IOException("Unidentified experiment engine");
         mkdir(root);
         occupied = size(root);
         if (runs().size() >= MAX_RUNS || occupied >= quota || root.getUsableSpace() < PairedExperimentArchive.RESERVE)
@@ -152,14 +161,16 @@ final class AutomaticExperimentArchive {
         if (!directory(id).mkdir()) throw new IOException("Не удалось создать запуск");
         JSONObject data = new JSONObject().put("schema",RUN_SCHEMA).put("id",id)
                 .put("sourceRevision",BuildConfig.SOURCE_REVISION).put("createdMs",System.currentTimeMillis())
-                .put("config",config.document());
-        writeSealed(identity(id),data,true);
-        Run run = new Run(id,config,hash(data),data);
+                .put("config",config.document()).put("engine",engine.document());
+        Run run = new Run(id,config,hash(data),data,true);
         run.progress = save(run,new Progress("ready",0,0,0,0,0,0,false,0,0,0,0,""));
+        // The immutable identity is the publication point for a new run.
+        writeSealed(identity(id),data,true);
         return run;
     }
 
     private Progress save(Run run,Progress progress) throws IOException,JSONException {
+        requireCompatible(run);
         writeSealed(checkpoint(run.id),progress.document(run),false);
         run.progress = progress;
         return progress;
@@ -194,6 +205,7 @@ final class AutomaticExperimentArchive {
     // Publication is the commit point. Recovery derives the next checkpoint from this record after interruption.
     Progress appendOutcome(Run run,Progress before,JSONObject outcome,boolean consumed,long wall,long cpu,
                            long elapsed,long totalCpu,String device) throws IOException,JSONException {
+        requireCompatible(run);
         require(before.active,"Нет начатой раздачи");
         JSONObject data = new JSONObject().put("schema",consumed?DEAL_SCHEMA:PARTIAL_SCHEMA)
                 .put("run",run.id).put("identity",run.digest).put("index",before.next).put("attempt",before.attempts)
@@ -221,8 +233,25 @@ final class AutomaticExperimentArchive {
 
     /** Reconcile publication after a process died between record and checkpoint writes. */
     Run recover(String id) throws IOException,JSONException {
-        occupied = size(root);
         Run run = run(id);
+        return reconcile(run,run.compatible);
+    }
+
+    Run resume(String id) throws IOException,JSONException {
+        Run run = run(id);
+        requireCompatible(run);
+        return reconcile(run,true);
+    }
+
+    private void requireCompatible(Run run) throws IOException,JSONException {
+        // Recheck the archive instance's build as well as the bound run identity.
+        if (!run.compatible || !engine.matches(run.identity.optJSONObject("engine")))
+            throw new IOException("Experiment engine is incompatible or unidentified. Open the saved replay or start a new run.");
+    }
+
+    private Run reconcile(Run run,boolean repair) throws IOException,JSONException {
+        if(repair) occupied = size(root);
+        String id = run.id;
         Progress saved = Progress.read(run,readSealed(checkpoint(id),CHECKPOINT_SCHEMA));
         Set<Integer> records=new HashSet<>(), partials=new HashSet<>();
         for(File file:children(directory(id))) {
@@ -311,13 +340,16 @@ final class AutomaticExperimentArchive {
                         .put("status","process-interrupted").put("evaluated",JSONObject.NULL)
                         .put("recoveredMs",System.currentTimeMillis()).put("budgetReservationMs",saved.reserved)
                         .put("elapsedMs",saved.elapsed).put("runCpuMs",saved.cpu);
-                writeSealed(partial(id,saved.attempts),interrupted,true);
+                if(repair) writeSealed(partial(id,saved.attempts),interrupted,true);
                 saved=saved.lostAttempt();
             }
-            save(run,saved.state.equals("running")?saved.interrupted():saved);
+            saved=saved.state.equals("running")?saved.interrupted():saved;
+            if(repair) save(run,saved);
         } else if(saved.state.equals("running")) {
-            save(run,saved.interrupted());
-        } else run.progress=saved;
+            saved=saved.interrupted();
+            if(repair) save(run,saved);
+        }
+        run.progress=saved;
         return run;
     }
 
@@ -386,6 +418,7 @@ final class AutomaticExperimentArchive {
 
     void saveComparison(Run run,JSONObject report) throws IOException,JSONException {
         qualifyComparison(run);
+        requireCompatible(run);
         require(TRIAGE_SCHEMA.equals(string(report,"schema")) && run.digest.equals(string(report,"identity")),
                 "Неверная идентичность каталога");
         File file=new File(directory(run.id),"triage-"+System.currentTimeMillis()+"-"+UUID.randomUUID()+".json");
@@ -396,15 +429,17 @@ final class AutomaticExperimentArchive {
         final String id,digest;
         final AutomaticExperiment.Config config;
         final JSONObject identity;
+        final boolean compatible;
         Progress progress;
-        Run(String id,AutomaticExperiment.Config config,String digest,JSONObject identity) {
+        Run(String id,AutomaticExperiment.Config config,String digest,JSONObject identity,boolean compatible) {
             this.id=id;
             this.config=config;
             this.digest=digest;
             this.identity=identity;
+            this.compatible=compatible;
         }
         boolean canResume() {
-            return progress.next<config.count && progress.elapsed<AutomaticExperiment.RUN_MS-progress.lostBudget &&
+            return compatible && progress.next<config.count && progress.elapsed<AutomaticExperiment.RUN_MS-progress.lostBudget &&
                     progress.attempts<AutomaticExperiment.RUN_ATTEMPT_LIMIT &&
                     !progress.state.equals("stopped")&&!progress.state.equals("budget-exhausted");
         }

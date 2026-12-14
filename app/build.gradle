@@ -1,9 +1,33 @@
 plugins { id 'com.android.application' }
+
+// A UI-only build can resume an archive. Changes to the engine closure are
+// conservative incompatibilities, even if a change happens to be semantic-neutral.
+def experimentEngineFiles = fileTree(rootDir) {
+    include 'CMakeLists.txt', 'src/**/*.cpp', 'src/**/*.h', 'src/**/*.hpp', 'src/**/*.inc'
+    include 'vendor/solver/**/*.cpp', 'vendor/solver/**/*.h', 'vendor/solver/**/*.hpp', 'vendor/solver/**/*.inc'
+    include 'app/src/main/java/org/preferanslab/AutomaticExperiment*.java'
+    exclude '**/AutomaticExperimentsActivity.java'
+    include 'app/src/main/java/org/preferanslab/ExperimentEngineIdentity.java'
+    include 'app/src/main/java/org/preferanslab/PairedExperiment.java'
+    include 'app/src/main/java/org/preferanslab/PairedExperimentArchive.java'
+}
+def engineSources = java.security.MessageDigest.getInstance('SHA-256')
+def experimentEngineFilesByPath = experimentEngineFiles.files.collectEntries {
+    [(rootDir.toPath().relativize(it.toPath()).toString().replace('\\', '/')): it]
+}.sort()
+experimentEngineFilesByPath.each { name, input ->
+    engineSources.update(name.getBytes('UTF-8'))
+    engineSources.update((byte) 0)
+    engineSources.update(java.security.MessageDigest.getInstance('SHA-256').digest(input.bytes))
+}
+def experimentEngineSourceDigest = engineSources.digest().encodeHex().toString()
+def experimentNdk = '27.2.12479018'
+
 android {
     namespace 'org.preferanslab'
     buildFeatures { buildConfig true }
     compileSdk 35
-    ndkVersion '27.2.12479018'
+    ndkVersion experimentNdk
     if (System.getenv('PREFERANS_PERMANENT_SIGNING') == '1') {
         def required = ['PREFERANS_KEYSTORE', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS']
         required.each { if (!System.getenv(it)) throw new GradleException("Missing signing input: " + it) }
@@ -28,6 +52,8 @@ android {
         def revision = System.getenv('GITHUB_SHA') ?: 'local-unidentified'
         if (!(revision == 'local-unidentified' || revision ==~ /[0-9a-f]{40}/)) revision = 'local-unidentified'
         buildConfigField 'String', 'SOURCE_REVISION', '"' + revision + '"'
+        buildConfigField 'String', 'EXPERIMENT_ENGINE_SOURCES', '"' + experimentEngineSourceDigest + '"'
+        buildConfigField 'String', 'EXPERIMENT_ENGINE_PLATFORM', '"android-ndk-' + experimentNdk + '-cxx20-O3"'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
         externalNativeBuild { cmake { cppFlags '-std=c++20' } }
     }

@@ -138,7 +138,7 @@ final class AutomaticExperiment {
             ensureFree();
             Context app = context.getApplicationContext();
             AutomaticExperimentArchive archive = new AutomaticExperimentArchive(app);
-            AutomaticExperimentArchive.Run run = resume == null ? archive.create(config) : archive.recover(resume);
+            AutomaticExperimentArchive.Run run = resume == null ? archive.create(config) : archive.resume(resume);
             if (!run.canResume()) throw new IOException("Запуск завершён или исчерпал лимит");
             Worker worker = new Worker(archive,run,new Control(new DeviceResources(app)::read));
             current = worker;
