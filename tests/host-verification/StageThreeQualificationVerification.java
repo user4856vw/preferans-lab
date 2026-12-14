@@ -242,7 +242,7 @@ public class StageThreeQualificationVerification {
         archive.append(id,0,play(config).get(0),0);
         File deal=new File(folder(id),"deal-0.json");
         byte[] intact=Files.readAllBytes(deal.toPath());
-        byte[] damaged="{"".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] damaged="{".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         Files.write(deal.toPath(),damaged);
         assertThrows(JSONException.class,()->archive.manifest(id));
         assertArrayEquals(damaged,Files.readAllBytes(deal.toPath()));
@@ -282,6 +282,92 @@ public class StageThreeQualificationVerification {
         assertEquals(original.toString(),archive.manifest(id).toString());
         assertEquals("competitive sentinel",competitive.getString("state",""));
         assertEquals("training sentinel",Files.readString(unrelated.toPath()));
+    }
+
+
+    @Test public void actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts() throws Exception {
+        RuntimeEnvironment.setQualifiers("+land-w640dp-h380dp");
+        try (var screen=org.robolectric.Robolectric.buildActivity(PairedExperimentsActivity.class).setup()) {
+            var activity=screen.get();
+            var config=new android.content.res.Configuration(activity.getResources().getConfiguration());
+            config.fontScale=1.6f;
+            screen.configurationChange(config);
+            activity=screen.get();
+            assertEquals(1.6f,activity.getResources().getConfiguration().fontScale,0.01f);
+            var view=activity.getWindow().getDecorView();
+            var labels=new java.util.HashMap<String,android.view.View>();
+            index(view,labels);
+            ((android.widget.Spinner)labels.get("Алгоритм B · Кандидат")).setSelection(0);
+            ((android.widget.Spinner)labels.get("Алгоритм соперников")).setSelection(1);
+            ((android.widget.EditText)labels.get("Независимые раздачи · 1–10 000")).setText("2");
+            ((android.widget.EditText)labels.get("Зерно анализа · пусто для независимой генерации")).setText("586");
+            assertTrue(labels.get("Запустить эксперимент").performClick());
+            PairedExperiment.Run active=PairedExperiment.current();
+            assertNotNull(active);
+            long stop=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
+            while (active.running && System.nanoTime()<stop) Thread.sleep(25);
+            assertFalse(active.running);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(250,java.util.concurrent.TimeUnit.MILLISECONDS);
+            var summary=active.snapshot;
+            assertEquals("complete",summary.getString("state"));
+            assertEquals(2,summary.getInt("requested"));
+            assertEquals(2,summary.getInt("started"));
+            assertEquals(0,summary.getInt("notStarted"));
+            assertEquals(0,summary.getInt("censored"));
+            assertEquals(6,summary.getJSONObject("summary").getInt("ties"));
+            assertEquals(0,summary.getJSONObject("summary").getDouble("meanSignedDelta"),0);
+            assertEquals(0,summary.getJSONObject("summary").getDouble("interval95High"),0);
+            assertEquals("586",summary.getJSONObject("config").getString("analysisRoot"));
+            labels.clear();
+            index(view,labels);
+            assertTrue(labels.keySet().stream().anyMatch(x->x.startsWith("Контроль A/A") || x.contains("Контроль A/A")));
+            assertTrue(labels.keySet().stream().anyMatch(x->x.contains("Запрошено 2, начато 2, не начато 0")));
+            assertTrue(labels.keySet().stream().anyMatch(x->x.contains("95% интервал Стьюдента")));
+            String[] csv=PairedExperimentsActivity.csv(summary).split("\n");
+            String[] keys=csv[0].split(","), fields=csv[1].split(",",-1);
+            assertEquals(keys.length,fields.length);
+            for (int i=0;i<keys.length;i++) if (keys[i].equals("analysis_root")) assertEquals("586",fields[i]);
+            String dir=System.getenv("ATOMIC_EVIDENCE_DIR");
+            if (dir!=null) {
+                int w=640,h=380;
+                view.measure(android.view.View.MeasureSpec.makeMeasureSpec(w,android.view.View.MeasureSpec.EXACTLY),
+                    android.view.View.MeasureSpec.makeMeasureSpec(h,android.view.View.MeasureSpec.EXACTLY));
+                view.layout(0,0,w,h);
+                // The content root may wrap the scroll view depending on the host theme.
+                android.widget.ScrollView body=findScroll(view);
+                assertNotNull(body);
+                body.scrollTo(0,Math.max(0,body.getChildAt(0).getHeight()-h));
+                var bitmap=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
+                view.draw(new android.graphics.Canvas(bitmap));
+                try (var out=new java.io.FileOutputStream(new File(dir,"qualification-large-font.png"))) {
+                    assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out));
+                }
+            }
+        }
+    }
+
+    private static android.widget.ScrollView findScroll(android.view.View view) {
+        if (view instanceof android.widget.ScrollView) return (android.widget.ScrollView)view;
+        if (view instanceof android.view.ViewGroup) {
+            var parent=(android.view.ViewGroup)view;
+            for (int i=0;i<parent.getChildCount();i++) {
+                var scroll=findScroll(parent.getChildAt(i));
+                if (scroll!=null) return scroll;
+            }
+        }
+        return null;
+    }
+
+    private static void index(android.view.View view,java.util.Map<String,android.view.View> labels) {
+        if (view.getContentDescription()!=null) labels.putIfAbsent(view.getContentDescription().toString(),view);
+        if (view instanceof android.widget.TextView) {
+            var label=((android.widget.TextView)view).getText();
+            if (label!=null) labels.putIfAbsent(label.toString(),view);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            var group=(android.view.ViewGroup)view;
+            for (int i=0;i<group.getChildCount();i++) index(group.getChildAt(i),labels);
+        }
     }
 
 }
