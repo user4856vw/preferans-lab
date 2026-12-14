@@ -304,7 +304,7 @@ public final class AutomaticExperimentsActivity extends Activity {
             return rows;
         },rows->{
             AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(l("Раздачи ")+(end==0?0:offset+1)+"–"+end+l(" из ")+run.progress.next)
-                    .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,-1,null,-1))
+                    .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,0,null,-1))
                     .setNegativeButton(l("Закрыть"),null);
             if(end<run.progress.next)dialog.setPositiveButton(l("Следующие"), (d,n)->page(run,end));
             if(offset>0)dialog.setNeutralButton(l("Предыдущие"),(d,n)->page(run,Math.max(0,offset-PAGE)));
@@ -345,7 +345,7 @@ public final class AutomaticExperimentsActivity extends Activity {
             label(actions,text);
             AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(body)
                     .setNegativeButton(l("Закрыть"),null).create();
-            if(overview)button(actions,t("Решения по ходам","Decisions by move"),()->{
+            button(actions,t("Решения по ходам","Decisions by move"),()->{
                 dialog.dismiss();
                 decisions(run,d);
             },true);
