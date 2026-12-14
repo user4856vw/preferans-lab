@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/literature-ak011.dir/link.d "CMakeFiles/literature-ak011.dir/tests/literature/kaplun011.cpp.o" -o literature-ak011  libpref.a libupstream.a

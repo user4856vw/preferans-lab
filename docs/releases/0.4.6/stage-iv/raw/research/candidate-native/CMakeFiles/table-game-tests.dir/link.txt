@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/table-game-tests.dir/link.d "CMakeFiles/table-game-tests.dir/tests/table_game.cpp.o" -o table-game-tests  libpref.a libupstream.a

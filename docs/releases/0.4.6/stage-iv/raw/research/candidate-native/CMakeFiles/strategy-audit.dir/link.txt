@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/strategy-audit.dir/link.d "CMakeFiles/strategy-audit.dir/tests/strategy_audit.cpp.o" -o strategy-audit  libpref.a libupstream.a

@@ -1,0 +1,155 @@
+{
+  "schema": "preferans.stage-iv.traceability.v1",
+  "requirements": {
+    "BATCH-EXECUTION": {
+      "work_package": "WP8",
+      "requirement": "Run bounded configurable experiments with resource protection, pauses, resume and stop.",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "source": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperiment.java",
+        "app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java",
+        "src/experiment.cpp"
+      ],
+      "tests": [
+        "StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting",
+        "StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts",
+        "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont"
+      ],
+      "evidence": [
+        "raw/local/migration-local/wp8-scale.json",
+        "raw/local/migration-local/robolectric.log",
+        "raw/local/migration-local/wp8-portrait-large.png"
+      ]
+    },
+    "BATCH-PERSISTENCE": {
+      "work_package": "WP8",
+      "requirement": "Keep atomic manifests, exact action histories, actor-local evidence and partial outcomes without competitive contamination.",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "source": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java",
+        "tests/verify_stage_four_recovery.py"
+      ],
+      "tests": [
+        "StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication",
+        "StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords",
+        "StageFourCrashVerification#actualProcessBoundary"
+      ],
+      "evidence": [
+        "raw/retained/batch-crash/five-stage-sequence/result.json",
+        "raw/retained/batch-crash/five-stage-sequence/crash-observations.json",
+        "raw/local/migration-local/robolectric.log"
+      ]
+    },
+    "BATCH-ARCHIVE": {
+      "work_package": "WP8",
+      "requirement": "Browse, filter, export and replay stored completed deals without recomputation.",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "source": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java",
+        "app/src/main/java/org/preferanslab/TrainingScenario.java",
+        "app/src/main/java/org/preferanslab/TableActivity.java"
+      ],
+      "tests": [
+        "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
+        "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+        "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed"
+      ],
+      "evidence": [
+        "raw/local/migration-local/robolectric.log",
+        "raw/local/migration-local/paired-oracle.log",
+        "raw/supplemental/history.log"
+      ]
+    },
+    "G-DEAL-TRIAGE": {
+      "work_package": "WP9",
+      "requirement": "Retain categorized predecision diagnostics, transparent ranking, bounded deeper re-analysis and engine errors.",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "source": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "implementation": [
+        "app/src/main/java/org/preferanslab/DealTriage.java",
+        "app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java"
+      ],
+      "tests": [
+        "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
+        "StageFourTriageVerification#errorsBypassFiltersAndLimitsAndHaveStableOrder",
+        "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+      ],
+      "evidence": [
+        "raw/local/migration-local/wp9-deep-positive.json",
+        "raw/local/migration-local/wp9-deep-cancelled.json",
+        "raw/local/migration-local/robolectric.log"
+      ]
+    },
+    "TRIAGE-INTERPRETATION": {
+      "work_package": "WP9",
+      "requirement": "Make model uncertainty, signed regret, disagreement, grouping and unavailable evidence visible without spurious conclusions.",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "source": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "implementation": [
+        "app/src/main/java/org/preferanslab/DealTriage.java",
+        "app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java",
+        "src/experiment.cpp"
+      ],
+      "tests": [
+        "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
+        "StageFourTriageVerification#secondPassCannotReadSubstitutedConcealedHands",
+        "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+      ],
+      "evidence": [
+        "METHOD.md",
+        "raw/local/migration-local/wp9-deep-positive.json",
+        "raw/local/migration-local/wp9-catalogue-landscape-large.png",
+        "raw/local/migration-local/robolectric.log"
+      ]
+    },
+    "TRIAGE-REPLAY": {
+      "work_package": "WP9",
+      "requirement": "Open exact decisions, original replay and alternatives, and promote only independently validated regressions.",
+      "status": "tested",
+      "independent_acceptance": "pending",
+      "source": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java",
+        "app/src/main/java/org/preferanslab/TrainingScenario.java",
+        "src/training_position.cpp",
+        "app/src/main/java/org/preferanslab/TableActivity.java"
+      ],
+      "tests": [
+        "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
+        "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+        "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+      ],
+      "evidence": [
+        "raw/local/migration-local/robolectric.log",
+        "INVENTORY.json",
+        "raw/local/migration-local/wp9-catalogue-landscape-large.png"
+      ]
+    }
+  }
+}

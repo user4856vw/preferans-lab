@@ -1,0 +1,30 @@
+# WP8–WP9 research protocol
+
+The automatic runner uses the existing versioned Voting and Expected Tricks policies with a single selected policy across the three seats. It plays synthetic ordinary trump/no-trump and misère positions after discard. The first leader and declarer follow the existing three-seat rotation. The screen identifies auction, defence decisions and raspas as unavailable. Pair experiments, the former automatic interface and competitive play retain their existing entry points.
+
+## Identity, information and recovery
+
+The sealed run identity records the source revision, policy, protocol, limits, parameters and independent deal and analysis roots. The index enters separate deterministic stream derivations. Changing the requested count or stopping at a deal boundary preserves every already assigned index. Research seeds are reproducible identifiers. Isolation comes from the interface. The full initial hands and eventual action history stay in the local archive, and the strategic evaluator receives only the actor hand, public unseen pool, table, capacities and observed void constraints. The two unused full-deal cards stay unknown to every actor in the synthetic model. Incomplete runs expose no full-hand export. Stored completed positions enter the existing training table with hindsight marked. Open and closed analysis are distinct, and the closed automatic projection uses the same unknown-discard rule. Competitive records, personal counters and the ordinary training draft are outside the batch writer.
+
+An ordinal becomes terminal only when its immutable outcome file is atomically published. A separately replaced checkpoint may lag one file. Recovery rechecks contiguous ordinals, their run and attempt identities, seals, counts and resource totals. Partial decisions contribute only completed decision rows. A process kill with no published partial result records unknown work and charges the reserved wall-time budget. An explicit resume starts the uncommitted deal from the same seed. A terminal engine error or per-deal deadline occupies its ordinal and halts the run for inspection. A later explicit resume can advance to the next ordinal. Pause and resource stop retain the current unfinished ordinal for deterministic retry. Stop is terminal.
+
+A single shared research slot covers pair, batch and deep analysis. Android resource readings are checked cooperatively, with thermal and low-memory stops. Bounds are 20 seconds per deal, 30 minutes per run inclusive of lost reservations, 20,000 attempts, 256 batch runs, 192 MiB archive quota and a 16 MiB free-space reserve. Individual documents use the existing bounded atomic-file implementation and strict JSON reader. The next calculation is refused if its bounded record storage cannot be reserved. SHA-256 detects modified bytes. It does not authenticate a local writer or prove a numerical estimate. No upload or background scheduler is used.
+
+## Categories and interpretation
+
+| Category | Ranking and evidence |
+|---|---|
+| Unexpected outcome | Lower exploratory two-tail model score ranks higher. Use the first non-forced decision per seat, its played-card histogram, observed terminal declarer tricks and at least 16 evaluations. Score is min(1, 2 × (min(inclusive low count, inclusive high count)+1)/(n+1)). The default limit is 0.10. Zero observations still yield a positive smoothed score. |
+| Missed opportunity | Higher best minus played mean signed declarer tricks ranks higher. The default cutoff is 0.25 tricks. The sign follows the acting role and contract. The calculation uses the original actor-local worlds. |
+| Failed misère | Observed declarer tricks above zero. More tricks rank higher. |
+| Bidding mismatch | Unavailable in the post-discard model. |
+| Policy disagreement | Different card recommendations on the same worlds. Rank by the original signed expected-tricks regret, with deterministic ties. |
+| Unstable recommendation | Show the original and deeper event and their realized denominators when the same policy changes its recommended card. Deepening uses the same observation and seed with a larger bound. |
+| Close decision | Smaller difference between the two best signed expected-tricks estimates ranks higher. The default maximum gap is 0.05 tricks. |
+| Unusual distribution | Longest suited hand ranks higher. The default threshold is six cards. This uses full-card hindsight from the completed fixture. |
+| Suspected engine error or deadline | Keep every outcome regardless of selected categories or per-category limits. Keep deeper error reports in the retained analysis history. |
+| Exemplary outcome | Observed favorable extreme plus low expected-tricks regret at the first non-forced decision of that actor. This is a descriptive teaching example. |
+
+Each category keeps the best evidenced decision in a deal. A deal may have several tags. Ties use ordinal, then decision and actor. The catalogue can sort by the category metric or deal number, and the all-deal archive remains available. Category thresholds are proposals for independent review. Category limits are 10, 30, 50, 100 or all. Deeper analysis uses 128, 512 or 1,024 worlds per position with a separate cap of 4,096 reserved allocations, 16 positions and 60 seconds. It skips already exhaustive positions, groups by contract, role, policy, current trick phase, remaining capacity and legal-suit counts, and keeps one deep evaluation per pattern. The recorded result distinguishes reserved and completed evaluations. A cancelled estimate does not carry a complete denominator. The history is capped at 64 deep runs per experiment.
+
+These are modeled trick estimates under uniform feasible allocations and double-dummy continuation. Sample overlap and model error remain. Neither a favorable outcome nor a changed recommendation establishes superior play. The replay can open the same historical position with closed analysis or with explicitly marked open-card hindsight. Variants and collection saves use the training table and leave the original archived record intact. No automatic promotion to the regression corpus is available.

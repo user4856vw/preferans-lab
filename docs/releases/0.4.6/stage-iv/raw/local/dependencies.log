@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record host-dependencies --output /workspace/work/otk-siv-implement-001/final-local/host-dependencies
+host-dependencies: process exit 0; evidence /workspace/work/otk-siv-implement-001/final-local/host-dependencies
+Exit status 0

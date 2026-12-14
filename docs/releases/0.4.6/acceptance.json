@@ -333,7 +333,7 @@
     "IV": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null,
+      "evidence": "stage-iv/REPORT.md",
       "requires_independently_accepted_stage": "III",
       "authorized_work_packages": [
         "WP8",
@@ -343,7 +343,24 @@
       "release_or_deployment_authorized": false,
       "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7712496553",
       "starting_checkpoint": "11b07fae18e46b2cb345e220a2003007c09480fc",
-      "starting_tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4"
+      "starting_tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4",
+      "tested_candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "status": "tested",
+      "review_status": "wp8_wp9_submitted_for_independent_review",
+      "independently_accepted_work_packages": [],
+      "verification": "stage-iv/verification.json",
+      "unresolved": [
+        "WP8_WP9_INDEPENDENT_ACCEPTANCE",
+        "WP10_NOT_YET_AUTHORIZED",
+        "WP11_NOT_YET_AUTHORIZED",
+        "STAGE_III_INDEPENDENT_FULL_HOST_REPRODUCTION",
+        "WP11_DEVICE_VERIFICATION",
+        "WP11_SIGNED_UPGRADE",
+        "REL_FI_B6_B7_INDEPENDENT_RELEASE_GATES"
+      ]
     }
   },
   "work_packages": {
@@ -1356,54 +1373,145 @@
     "WP8": {
       "stage": "IV",
       "title": "Automatic experiments and archive",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "BATCH-EXECUTION": {
           "description": "Run bounded configurable experiments with resource protection, pauses, resume and stop.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iv/raw/local/migration-local/wp8-scale.json",
+            "stage-iv/raw/local/migration-local/robolectric.log",
+            "stage-iv/raw/local/migration-local/wp8-portrait-large.png"
+          ],
+          "candidate": {
+            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+          },
+          "tests": [
+            "StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting",
+            "StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts",
+            "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont"
+          ]
         },
         "BATCH-PERSISTENCE": {
           "description": "Keep atomic manifests, exact action histories, actor-local evidence and partial outcomes without competitive contamination.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iv/raw/retained/batch-crash/five-stage-sequence/result.json",
+            "stage-iv/raw/retained/batch-crash/five-stage-sequence/crash-observations.json",
+            "stage-iv/raw/local/migration-local/robolectric.log"
+          ],
+          "candidate": {
+            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+          },
+          "tests": [
+            "StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication",
+            "StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords",
+            "StageFourCrashVerification#actualProcessBoundary"
+          ]
         },
         "BATCH-ARCHIVE": {
           "description": "Browse, filter, export and replay stored completed deals without recomputation.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iv/raw/local/migration-local/robolectric.log",
+            "stage-iv/raw/local/migration-local/paired-oracle.log",
+            "stage-iv/raw/supplemental/history.log"
+          ],
+          "candidate": {
+            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+          },
+          "tests": [
+            "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
+            "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+            "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed"
+          ]
         }
-      }
+      },
+      "tested_candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "evidence": "stage-iv/REPORT.md",
+      "traceability": "stage-iv/TRACEABILITY.json"
     },
     "WP9": {
       "stage": "IV",
       "title": "Deal triage",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "G-DEAL-TRIAGE": {
           "description": "Retain categorized predecision diagnostics, transparent ranking, bounded deeper re-analysis and engine errors.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iv/raw/local/migration-local/wp9-deep-positive.json",
+            "stage-iv/raw/local/migration-local/wp9-deep-cancelled.json",
+            "stage-iv/raw/local/migration-local/robolectric.log"
+          ],
+          "candidate": {
+            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+          },
+          "tests": [
+            "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
+            "StageFourTriageVerification#errorsBypassFiltersAndLimitsAndHaveStableOrder",
+            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+          ]
         },
         "TRIAGE-INTERPRETATION": {
           "description": "Make model uncertainty, signed regret, disagreement, grouping and unavailable evidence visible without spurious conclusions.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iv/METHOD.md",
+            "stage-iv/raw/local/migration-local/wp9-deep-positive.json",
+            "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png",
+            "stage-iv/raw/local/migration-local/robolectric.log"
+          ],
+          "candidate": {
+            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+          },
+          "tests": [
+            "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
+            "StageFourTriageVerification#secondPassCannotReadSubstitutedConcealedHands",
+            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+          ]
         },
         "TRIAGE-REPLAY": {
           "description": "Open exact decisions, original replay and alternatives, and promote only independently validated regressions.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iv/raw/local/migration-local/robolectric.log",
+            "stage-iv/INVENTORY.json",
+            "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png"
+          ],
+          "candidate": {
+            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+          },
+          "tests": [
+            "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
+            "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+          ]
         }
-      }
+      },
+      "tested_candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "evidence": "stage-iv/REPORT.md",
+      "traceability": "stage-iv/TRACEABILITY.json"
     },
     "WP10": {
       "stage": "IV",

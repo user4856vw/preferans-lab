@@ -1,0 +1,397 @@
+{
+  "schema": "preferans.stage-iv.verification.v1",
+  "request_id": "OTK-SIV-IMPLEMENT-001",
+  "tested_source": {
+    "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+    "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+  },
+  "baseline": {
+    "commit": "11b07fae18e46b2cb345e220a2003007c09480fc",
+    "tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4"
+  },
+  "independent_stage_iii_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7712380180",
+  "verification_scope": "implementation-controlled local Linux native and offline Android host",
+  "status": "locally_tested_submitted_for_independent_wp8_wp9_review",
+  "independent_wp8_wp9_acceptance": "pending",
+  "work_packages": {
+    "WP8": "tested",
+    "WP9": "tested",
+    "WP10": "unauthorized",
+    "WP11": "unauthorized"
+  },
+  "application_release_authorized": false,
+  "registered": {
+    "passed": 211,
+    "failed": 0,
+    "skipped": 0,
+    "undiscovered": 0,
+    "host": {
+      "jvm": 8,
+      "legacy-guard": 7,
+      "robolectric": 115,
+      "standalone": 1
+    },
+    "native": 57,
+    "controller": 23,
+    "added_host": {
+      "jvm": [],
+      "legacy-guard": [],
+      "robolectric": [
+        "StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting",
+        "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+        "StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts",
+        "StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication",
+        "StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords",
+        "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
+        "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
+        "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
+        "StageFourTriageVerification#errorsBypassFiltersAndLimitsAndHaveStableOrder",
+        "StageFourTriageVerification#secondPassCannotReadSubstitutedConcealedHands"
+      ],
+      "standalone": []
+    }
+  },
+  "android": {
+    "compiled_and_discovered": 44,
+    "device_executed": 0
+  },
+  "local_rehearsal": [
+    "qualification: a1b322712e22748d35e1d96b3e3cb47be054887a04ebf18c81df0103d26d74c3",
+    "implementation: 9e1f27465733c406634c958a4afb28cdf83163215a7f520f4afc5d1c8d167556",
+    "readiness: 91e0a7d0914a6d551cd666d6635790d565e71a0e1ac2f3e206054fca40bdea7f",
+    "build: b5e0008ec33e9453273e18fcabc19e314cc7c2ada8e115970ce11a27d3ac158d",
+    "artifact: 554fa64a7ce1489929f2c2446ef872d2331138832727e6cb911246c9152e7b02",
+    "device: 41342b47057ad9f330480473b2bfc3dd5a924c0646ed7159684daa6ae8756bb3",
+    "delivery: e27d6b8b0a8e38f2bbd4fbdc3a339cc9966eeef374b19e56f5ea308ea6d82bf7"
+  ],
+  "resource_measurement": {
+    "host": {
+      "child_high_water_kib": 1054796,
+      "system_us": 6933720,
+      "user_us": 98019444
+    },
+    "scope": "offline host execution including compilation"
+  },
+  "pinned_dependencies_verified_before_after": 54,
+  "pinned_dependency_manifest_sha256": "18868b0a1d6ac3925c94bb1631274aad7a5d6a72c6217472669fa6f1f2d74204",
+  "corpus": {
+    "registered": 331,
+    "playable": 164,
+    "added": 0,
+    "removed": 0,
+    "research_passed": 30
+  },
+  "paired_oracle": {
+    "legal_replays": 12,
+    "exact_estimates": 36,
+    "log": "raw/local/migration-local/paired-oracle.log"
+  },
+  "supplemental_native_oracle": {
+    "allocations": 196,
+    "isolation": 540,
+    "sampling": 167,
+    "objectives": 6
+  },
+  "retained_mutations": {
+    "native": 5,
+    "jvm": 3,
+    "evidence": "raw/supplemental/mutations/summary.json"
+  },
+  "historical_byte_matches": [
+    "05ba236b6e5a90344e94e2c48533bb7b0d00df2fd94e6fe7f2b38a5f3ab0bb9f",
+    "a44aca21dc20c820d8afb083ad3a166d6fe07c06dd432b0d5944c0338f9fecd0",
+    "4a6f0667001f748545f265699aba4be1774610926eefcaddb0a7cead0a89d9b3",
+    "5c61529889171f9886ec7ee1b51e5b3b090cd9eba2980a9921852785a11f3196",
+    "6b703414f9492bee29528ce35d1f81cd127961f980766dda54272d735832df22",
+    "0d85072c4ba46e38815cb6f4dad1978d7c35762fc992949823d2bd1ba6409a35",
+    "d42e36451568aca71e65d825d269f28b8df8c45d33e63e3f0357d7b920ba6a48",
+    "b2713ad821d46e248e2a5f1bfc91e9172f41a10ab6b2d2b9d83e58b27b00f615",
+    "5307bc191bb6cb865f9bb2588550ed1c20773b7903ba24f8b8ece71a72c0ca6f",
+    "b827ebd54965869bc3c49ab93e6508447e699cea553cd25220c1d91b55dd193e",
+    "8de0e99bcc6cf5512f74f38df56839b42f4378486e20a7128d005963cd3253a3",
+    "5893a26713ee44670da6a06e9be8e233ca610910449def31c3b9b208f8289c96"
+  ],
+  "historical_opponent_sensitivity": [
+    {
+      "fixture": [
+        6730303,
+        31
+      ],
+      "changed_outcomes": []
+    },
+    {
+      "fixture": [
+        6,
+        7
+      ],
+      "changed_outcomes": [
+        5
+      ]
+    }
+  ],
+  "reviewer_probe": {
+    "main_passed": 3,
+    "runner_controls_met": 5,
+    "evidence": "raw/retained/reviewer-probe/results.json"
+  },
+  "readiness_controls": [
+    {
+      "control": "partial-marker",
+      "met_expectation": true,
+      "observation": "partial-marker/partial-marker.json",
+      "expected_reason": "readiness_timeout_partial",
+      "observed_reason": "readiness_timeout_partial",
+      "child_exit_status": -9
+    },
+    {
+      "control": "wrong-marker",
+      "met_expectation": true,
+      "observation": "wrong-marker/wrong-marker.json",
+      "expected_reason": "readiness_timeout_wrong",
+      "observed_reason": "readiness_timeout_wrong",
+      "child_exit_status": -9
+    },
+    {
+      "control": "premature-child-exit",
+      "met_expectation": true,
+      "observation": "premature-child-exit/premature-child-exit.json",
+      "expected_reason": "premature_child_exit",
+      "observed_reason": "premature_child_exit",
+      "child_exit_status": 7
+    },
+    {
+      "control": "no-marker-timeout",
+      "met_expectation": true,
+      "observation": "no-marker-timeout/no-marker-timeout.json",
+      "expected_reason": "readiness_timeout_absent",
+      "observed_reason": "readiness_timeout_absent",
+      "child_exit_status": -9
+    },
+    {
+      "control": "original-existence-read-race",
+      "met_expectation": true,
+      "observation": "original-existence-read-race/observation.json",
+      "original_assertion_failed": true,
+      "child_exit_status": 0
+    }
+  ],
+  "crash_stage_iii": {
+    "attempts": 10,
+    "recorded_child_exits": 50,
+    "passed": 10,
+    "evidence": "raw/retained/qualification-crash/campaign.json"
+  },
+  "crash_stage_iv": {
+    "attempt": "five-stage-sequence",
+    "stages_planned": 5,
+    "stages_launched": 5,
+    "stages_with_exit_status": 5,
+    "writer_exit_statuses": [
+      -9,
+      -9,
+      -9
+    ],
+    "recovery_exit_statuses": [
+      0,
+      0
+    ],
+    "recovery_manifest_sha256": [
+      "712299f96122530581317efbe8088a83781d7955aace4dcea329106221e60483",
+      "712299f96122530581317efbe8088a83781d7955aace4dcea329106221e60483"
+    ],
+    "matching_recovery_digests": true,
+    "passed": true
+  },
+  "batch_scale": [
+    {
+      "deals": 1,
+      "positions": 3,
+      "attempts": 1,
+      "hostElapsedNs": 3092096,
+      "hostThreadCpuNs": 2101914,
+      "appClockElapsedMs": 0,
+      "appClockCpuMs": 0,
+      "archiveBytes": 3139,
+      "actualAllocations": 0
+    },
+    {
+      "deals": 1000,
+      "positions": 3000,
+      "attempts": 1000,
+      "hostElapsedNs": 1963005853,
+      "hostThreadCpuNs": 676662096,
+      "appClockElapsedMs": 0,
+      "appClockCpuMs": 0,
+      "archiveBytes": 1762551,
+      "actualAllocations": 0
+    }
+  ],
+  "deep_analysis": {
+    "positions": 15,
+    "reserved_allocations": 1920,
+    "completed_allocations": 1050,
+    "duplicate_patterns": 1,
+    "changed_recommendations": 2
+  },
+  "processes": {
+    "baseline": {
+      "candidate": {
+        "commit": "11b07fae18e46b2cb345e220a2003007c09480fc",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4"
+      },
+      "pid": 116622,
+      "exit_status": 0,
+      "elapsed_ns": 150499458006,
+      "argv": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/otk-siv-implement-001/baseline-results"
+      ],
+      "cwd": "/workspace/work/otk-siv-implement-001/baseline",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/baseline/status.json"
+    },
+    "final-full": {
+      "candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "pid": 121790,
+      "exit_status": 0,
+      "elapsed_ns": 176409774407,
+      "argv": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/otk-siv-implement-001/final-local"
+      ],
+      "cwd": "/workspace/work/otk-siv-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-full/status.json"
+    },
+    "final-research": {
+      "candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "pid": 121836,
+      "exit_status": 0,
+      "elapsed_ns": 69092993279,
+      "argv": [
+        "python3",
+        "tools/verify_stage_two_research.py",
+        "/workspace/work/otk-siv-implement-001/final-research"
+      ],
+      "cwd": "/workspace/work/otk-siv-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-research/status.json"
+    },
+    "final-supplemental": {
+      "candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "pid": 131646,
+      "exit_status": 0,
+      "elapsed_ns": 97975685899,
+      "argv": [
+        "bash",
+        "tests/verify_stage_three_qualification.sh",
+        "/workspace/work/otk-siv-implement-001/final-supplemental",
+        "/workspace/work/otk-siv-implement-001/final-stage-ii",
+        "/workspace/work/otk-siv-implement-001/final-local/migration-local"
+      ],
+      "cwd": "/workspace/work/otk-siv-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-supplemental/status.json"
+    },
+    "final-retained": {
+      "candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "pid": 132641,
+      "exit_status": 0,
+      "elapsed_ns": 198635059942,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-implement-001/retained-inputs/run-retained.sh",
+        "/workspace/work/otk-siv-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-siv-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-retained/status.json"
+    },
+    "final-phase": {
+      "candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      },
+      "pid": 133567,
+      "exit_status": 0,
+      "elapsed_ns": 11654278374,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-implement-001/retained-inputs/run-phases.sh",
+        "/workspace/work/otk-siv-implement-001"
+      ],
+      "cwd": "/workspace/work/otk-siv-implement-001/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-phase/status.json"
+    }
+  },
+  "outstanding": [
+    "Independent WP8–WP9 acceptance",
+    "Reviewer-controlled full-host reproduction infrastructure",
+    "Real Android and document-provider behavior",
+    "Signed in-place upgrade and external release gates",
+    "Independent threshold calibration"
+  ]
+}

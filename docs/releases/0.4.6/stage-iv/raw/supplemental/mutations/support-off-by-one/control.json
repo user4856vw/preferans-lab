@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/work/otk-siv-implement-001/final-clean/tests/stage_three_oracle.py",
+    "/workspace/work/otk-siv-implement-001/final-supplemental/probe",
+    "/workspace/work/otk-siv-implement-001/final-supplemental/mutations/support-off-by-one/control-raw.json",
+    "--groups",
+    "allocations"
+  ],
+  "elapsed_ns": 90917059,
+  "exit": 0,
+  "stdout": "allocations {'pass': 196}\nTOTAL {'pass': 196}\n",
+  "stderr": ""
+}

@@ -1,0 +1,53 @@
+{
+  "mode": "wrong-marker",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-c",
+    "import time; time.sleep(60)"
+  ],
+  "started_utc": "2026-12-14T21:21:22.068108+00:00",
+  "pid": 132665,
+  "exit_status": -9,
+  "readiness": {
+    "outcome": "readiness_timeout_wrong",
+    "expected_marker_hex": "6d616e69666573742d74656d706f72617279",
+    "elapsed_ns": 200118467,
+    "timeout_seconds": 0.2,
+    "deadline_reached": true,
+    "poll_count": 9,
+    "observations": [
+      {
+        "marker_state": "wrong",
+        "marker_hex": "7265636f72642d74656d706f72617279",
+        "elapsed_ns": 558069,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      },
+      {
+        "marker_state": "wrong",
+        "marker_hex": "7265636f72642d74656d706f72617279",
+        "elapsed_ns": 200118467,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      }
+    ]
+  },
+  "marker_after_cleanup": {
+    "marker_state": "wrong",
+    "marker_hex": "7265636f72642d74656d706f72617279"
+  },
+  "intentional_kill_sent": false,
+  "cleanup_kill_sent": true,
+  "child_status_before_cleanup": null,
+  "cleanup_exit_status": -9,
+  "cleanup_error": null,
+  "failure_reason": "readiness_timeout_wrong",
+  "error": null,
+  "readiness_timeout_seconds": 0.2,
+  "exit_timeout_seconds": 20,
+  "cleanup_timeout_seconds": 5,
+  "stdout": "wrong-marker.stdout",
+  "stderr": "wrong-marker.stderr",
+  "elapsed_ns": 201298981,
+  "passed": false
+}

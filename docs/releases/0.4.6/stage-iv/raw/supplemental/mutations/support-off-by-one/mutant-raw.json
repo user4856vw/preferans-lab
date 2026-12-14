@@ -1,0 +1,2966 @@
+[
+  {
+    "group": "allocations",
+    "id": "invalid-capacity-no-table",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "invalid-capacity-partial",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "invalid-seat",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "negative-capacity",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "narrowing-capacity",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "invalid-card",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "duplicate-table",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "impossible-voids",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "singleton",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "simultaneous-public-voids",
+    "result": "fail",
+    "expected": [
+      6,
+      6,
+      6,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "two-support",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "six-support",
+    "result": "fail",
+    "expected": [
+      6,
+      6,
+      6,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-000",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-001",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-002",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-003",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-004",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-005",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-006",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-007",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-008",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-009",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-010",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-011",
+    "result": "fail",
+    "expected": [
+      37,
+      37,
+      37,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-012",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-013",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-014",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-015",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-016",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-017",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-018",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-019",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-020",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-021",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-022",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-023",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-024",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-025",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-026",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-027",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-028",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-029",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-030",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-031",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-032",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-033",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-034",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-035",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-036",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-037",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-038",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-039",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-040",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-041",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-042",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-043",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-044",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-045",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-046",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-047",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-048",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-049",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-050",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-051",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-052",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-053",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-054",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-055",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-056",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-057",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-058",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-059",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-060",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-061",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-062",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-063",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-064",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-065",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-066",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-067",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-068",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-069",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-070",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-071",
+    "result": "fail",
+    "expected": [
+      37,
+      37,
+      37,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-072",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-073",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-074",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-075",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-076",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-077",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-078",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-079",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-080",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-081",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-082",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-083",
+    "result": "fail",
+    "expected": [
+      6,
+      6,
+      6,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-084",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-085",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-086",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-087",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-088",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-089",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-090",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-091",
+    "result": "fail",
+    "expected": [
+      3,
+      3,
+      3,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-092",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-093",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-094",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-095",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-096",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-097",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-098",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-099",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-100",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-101",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-102",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-103",
+    "result": "fail",
+    "expected": [
+      3,
+      3,
+      3,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-104",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-105",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-106",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-107",
+    "result": "fail",
+    "expected": [
+      37,
+      37,
+      37,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-108",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-109",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-110",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-111",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-112",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-113",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-114",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-115",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-116",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-117",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-118",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-119",
+    "result": "fail",
+    "expected": [
+      6,
+      6,
+      6,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-120",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-121",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-122",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-123",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-124",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-125",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-126",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-127",
+    "result": "fail",
+    "expected": [
+      3,
+      3,
+      3,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-128",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-129",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-130",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-131",
+    "result": "fail",
+    "expected": [
+      37,
+      37,
+      37,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-132",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-133",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-134",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-135",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-136",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-137",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-138",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-139",
+    "result": "fail",
+    "expected": [
+      3,
+      3,
+      3,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-140",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-141",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-142",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-143",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-144",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-145",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-146",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-147",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-148",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-149",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-150",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-151",
+    "result": "fail",
+    "expected": [
+      3,
+      3,
+      3,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-152",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-153",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-154",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-155",
+    "result": "fail",
+    "expected": [
+      18,
+      18,
+      18,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-156",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-157",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-158",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-159",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-160",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-161",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-162",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-163",
+    "result": "fail",
+    "expected": [
+      11,
+      11,
+      11,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-164",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-165",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-166",
+    "result": "fail",
+    "expected": [
+      5,
+      5,
+      5,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-167",
+    "result": "fail",
+    "expected": [
+      37,
+      37,
+      37,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-168",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-169",
+    "result": "fail",
+    "expected": [
+      12,
+      12,
+      12,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-170",
+    "result": "fail",
+    "expected": [
+      92,
+      92,
+      92,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-171",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-172",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-173",
+    "result": "fail",
+    "expected": [
+      15,
+      15,
+      15,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-174",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-175",
+    "result": "fail",
+    "expected": [
+      3,
+      3,
+      3,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-176",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": [
+      2,
+      2,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "group": "allocations",
+    "id": "generated-177",
+    "result": "fail",
+    "expected": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-178",
+    "result": "fail",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "generated-179",
+    "result": "fail",
+    "expected": [
+      37,
+      37,
+      37,
+      0,
+      0,
+      1,
+      1
+    ],
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "maximum-full-support",
+    "result": "fail",
+    "expected": 42678636,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "five-forbidden-from-first-opponent",
+    "result": "fail",
+    "expected": 1283568,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "ten-required-in-first-opponent",
+    "result": "fail",
+    "expected": 66,
+    "observed": null
+  },
+  {
+    "group": "allocations",
+    "id": "malformed-forced-decision",
+    "result": "pass",
+    "expected": null,
+    "observed": null
+  }
+]

@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/misere-fixtures.dir/link.d "CMakeFiles/misere-fixtures.dir/tests/misere_fixtures.cpp.o" -o misere-fixtures  libpref.a libupstream.a

@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/literature-gambit.dir/link.d "CMakeFiles/literature-gambit.dir/tests/literature/gambit.cpp.o" -o literature-gambit  libpref.a libupstream.a

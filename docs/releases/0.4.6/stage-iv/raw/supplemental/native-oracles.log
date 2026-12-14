@@ -1,0 +1,8 @@
+Command python3 tests/stage_three_oracle.py /workspace/work/otk-siv-implement-001/final-supplemental/probe /workspace/work/otk-siv-implement-001/final-supplemental/native-oracles.json
+allocations {'pass': 196}
+isolation {'pass': 540}
+objectives {'pass': 6}
+sampling {'pass': 167}
+TOTAL {'pass': 909}
+Exit status 0
+Duration seconds 0

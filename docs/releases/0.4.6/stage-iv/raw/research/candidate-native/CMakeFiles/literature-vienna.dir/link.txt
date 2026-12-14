@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/literature-vienna.dir/link.d "CMakeFiles/literature-vienna.dir/tests/literature/vienna.cpp.o" -o literature-vienna  libpref.a libupstream.a

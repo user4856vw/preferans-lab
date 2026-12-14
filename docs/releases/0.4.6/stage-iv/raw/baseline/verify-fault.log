@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py verify-record fault --output /workspace/work/otk-siv-implement-001/baseline-results/fault
+fault: revalidated 23 verification identifiers
+Exit status 0

@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/preferans-position.dir/link.d "CMakeFiles/preferans-position.dir/src/position_study.cpp.o" -o preferans-position  libpref.a libupstream.a

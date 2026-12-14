@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/training-tests.dir/link.d "CMakeFiles/training-tests.dir/tests/training.cpp.o" -o training-tests  libpref.a libupstream.a

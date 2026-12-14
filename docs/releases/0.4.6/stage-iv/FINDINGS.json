@@ -1,0 +1,49 @@
+{
+  "schema": "preferans.stage-iv.findings.v1",
+  "findings": [
+    {
+      "id": "SIV-TEST-01",
+      "type": "test_fixture_defect",
+      "requirements": [
+        "BATCH-EXECUTION",
+        "TRIAGE-REPLAY"
+      ],
+      "observed": "The first host interaction matched a caption TextView and failed its cast to EditText.",
+      "correction": "Resolve a typed input by its accessibility label, then exercise actual Start, archive, category and training actions.",
+      "expected": "Submit the values through the actual input widgets and open the stored line in TableActivity.",
+      "test": "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+      "status": "closed_locally",
+      "independent_acceptance": "pending",
+      "first_run": "raw/initial-targeted/run.log",
+      "diagnostic": null,
+      "corrected_run": "raw/corrected-targeted/run.log",
+      "candidate_run": "raw/local/migration-local/robolectric.log",
+      "corrected_candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      }
+    },
+    {
+      "id": "SIV-TEST-02",
+      "type": "test_fixture_defect",
+      "requirements": [
+        "G-DEAL-TRIAGE",
+        "TRIAGE-INTERPRETATION"
+      ],
+      "observed": "The first bounded run had no changed choice among the selected three-card positions.",
+      "correction": "Use the fixed four-card one-sample protocol from an independent diagnostic search. Keep the changed-recommendation assertion.",
+      "expected": "At least one changed recommendation with both denominators tied to the same observation.",
+      "test": "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
+      "status": "closed_locally",
+      "independent_acceptance": "pending",
+      "first_run": "raw/initial-targeted/run.log",
+      "diagnostic": "raw/diagnostics/fixture-search.log",
+      "corrected_run": "raw/corrected-targeted/run.log",
+      "candidate_run": "raw/local/migration-local/robolectric.log",
+      "corrected_candidate": {
+        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+      }
+    }
+  ]
+}

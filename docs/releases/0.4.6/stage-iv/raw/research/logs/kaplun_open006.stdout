@@ -1,0 +1,19 @@
+prefix=0 seat=1 already=0 ST=6 S8=6 HA=5 HQ=5 HJ=5 DA=6 DK=6 DT=6 D7=6 CQ=6
+prefix=1 seat=2 already=0 HK=4 HT=6 H9=6 H8=6 H7=6
+prefix=2 seat=3 already=0 DQ=6 D9=6
+prefix=3 seat=2 already=1 SA=6 SK=6 HK=4 HT=5 H9=5 H8=5 C9=6 C8=6 C7=6
+prefix=4 seat=3 already=1 CA=6 CK=6 CJ=6 CT=6
+prefix=5 seat=1 already=1 CQ=6
+forced completion of trick two ST=6 S8=6 HA=6 HQ=6 HJ=6 DK=6 DT=6 D7=6
+alternative opening HQ HK=5 HT=5 H9=5 H8=5 H7=5
+alternative opening HJ HK=5 HT=5 H9=5 H8=5 H7=5
+alternative HQ prefix=1 seat=2 HK=4 HT=5 H9=5 H8=5 H7=5
+alternative HQ prefix=2 seat=3 SQ=5 SJ=5 S9=5 S7=5 DQ=5 D9=5 CA=5 CK=5 CJ=5 CT=5
+alternative HQ prefix=3 seat=1 ST=6 S8=6 HQ=5 HJ=5 DA=6 DK=6 DT=6 D7=6 CQ=6
+alternative HQ prefix=4 seat=2 HK=5 HT=5 H9=5 H8=5
+alternative HQ prefix=5 seat=3 SQ=5 SJ=5 S9=5 DQ=5 D9=5 CA=5 CK=5 CJ=5 CT=5
+alternative HQ prefix=6 seat=2 SA=5 SK=5 HT=5 H9=5 H8=5 C9=5 C8=5 C7=5
+alternative HJ prefix=4 seat=2 HK=5 HT=5 H9=5 H8=5
+alternative HJ prefix=5 seat=3 SQ=5 SJ=5 S9=5 DQ=5 D9=5 CA=5 CK=5 CJ=5 CT=5
+alternative HJ prefix=6 seat=2 SA=5 SK=5 HT=5 H9=5 H8=5 C9=5 C8=5 C7=5
+AK-O-006 verified prefixes=6 forced_next=1 alternative_vectors=11 candidate_values=115 terminal=6/5 defender_composition=2H/3C

@@ -1,0 +1,26 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-siv-implement-001/development-home -Djava.io.tmpdir=/workspace/work/otk-siv-implement-001/development-jvm
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-siv-implement-001/development-home -Djava.io.tmpdir=/workspace/work/otk-siv-implement-001/development-jvm
+HOST_DISCOVERED org.preferanslab.FindUnstableFixture#search
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.FindUnstableFixture#search
+UNSTABLE misere=false policy=voting@1 deal=0 step=2 original=26 deep=29 sample=1/20
+UNSTABLE misere=false policy=voting@1 deal=0 step=4 original=16 deep=21 sample=1/10
+TOTAL misere=false policy=voting@1 changed=16
+UNSTABLE misere=false policy=expected-tricks@1 deal=0 step=2 original=26 deep=29 sample=1/20
+UNSTABLE misere=false policy=expected-tricks@1 deal=0 step=4 original=16 deep=21 sample=1/10
+TOTAL misere=false policy=expected-tricks@1 changed=17
+UNSTABLE misere=true policy=voting@1 deal=0 step=3 original=10 deep=28 sample=1/20
+UNSTABLE misere=true policy=voting@1 deal=1 step=0 original=27 deep=1 sample=1/70
+TOTAL misere=true policy=voting@1 changed=26
+UNSTABLE misere=true policy=expected-tricks@1 deal=0 step=0 original=8 deep=28 sample=1/70
+UNSTABLE misere=true policy=expected-tricks@1 deal=0 step=3 original=10 deep=28 sample=1/20
+TOTAL misere=true policy=expected-tricks@1 changed=28
+
+Time: 3.766
+
+OK (1 test)
+
+HOST_PASSED org.preferanslab.FindUnstableFixture#search

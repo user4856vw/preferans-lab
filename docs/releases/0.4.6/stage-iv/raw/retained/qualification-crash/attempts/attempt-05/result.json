@@ -1,0 +1,21 @@
+{
+  "attempt": "attempt-05",
+  "stages_planned": 5,
+  "stages_launched": 5,
+  "stages_with_exit_status": 5,
+  "writer_exit_statuses": [
+    -9,
+    -9,
+    -9
+  ],
+  "recovery_exit_statuses": [
+    0,
+    0
+  ],
+  "recovery_manifest_sha256": [
+    "2177c50e2996079dba9fcebe17e8a545f5e9219fad7a2fb0f4553a6903a6d2ee",
+    "2177c50e2996079dba9fcebe17e8a545f5e9219fad7a2fb0f4553a6903a6d2ee"
+  ],
+  "matching_recovery_digests": true,
+  "passed": true
+}

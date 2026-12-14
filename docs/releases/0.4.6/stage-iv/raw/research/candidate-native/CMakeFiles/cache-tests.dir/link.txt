@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/cache-tests.dir/link.d "CMakeFiles/cache-tests.dir/tests/cache.cpp.o" -o cache-tests  libpref.a libupstream.a

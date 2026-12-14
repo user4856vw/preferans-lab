@@ -1,0 +1,33 @@
+{
+  "input_revision": "5eb643abf1bc87a799d0ab15265e58d21cd0014d",
+  "case": "AK-BEAUTY-018",
+  "artifact_id": 16344885143,
+  "archive_bytes": 936,
+  "archive_sha256": "12070bfba41c36c5c0cd0e8cc85e7809ef2f51a38e301f9c16bcfa371a76a5f4",
+  "member": "beauty-018.txt",
+  "member_bytes": 5551,
+  "member_compressed_bytes": 794,
+  "member_sha256": "0248768de4cb4938092afc81e8f529a672ce809eae642e030ce7dcbed205ad31",
+  "zip_crc_check": "pass",
+  "inventory": {
+    "ids": 18,
+    "complete_variants": 18,
+    "method": "independent JS structural checks; not Python checker"
+  },
+  "observed": {
+    "roots": [
+      6,
+      6,
+      7
+    ],
+    "heart_branches": 36,
+    "reference_rows": 32,
+    "plain_checks": 128,
+    "audits": 71
+  },
+  "limitations": [
+    "Historical output inspected, not independently rerun",
+    "Original photographs and actor-local validation outstanding",
+    "No acceptance promotion"
+  ]
+}

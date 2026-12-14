@@ -1,0 +1,2 @@
+/usr/bin/ar qc libupstream.a CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o CMakeFiles/upstream.dir/src/orders.cpp.o
+/usr/bin/ranlib libupstream.a
