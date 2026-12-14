@@ -226,6 +226,26 @@ public class StageThreeQualificationVerification {
         assertThrows(IOException.class,()->archive.append(id,0,row,0));
     }
 
+    @Test public void actualPermissionFailureLeavesPreviousCheckpointAndNoPublishedDeal() throws Exception {
+        var archive=new PairedExperimentArchive(app());
+        var settings=settings(1);
+        String id=archive.createId();
+        archive.create(id,settings,new PairedExperiment.Tally());
+        byte[] before=Files.readAllBytes(new File(folder(id),"manifest.json").toPath());
+        var path=folder(id).toPath();
+        var permissions=Files.getPosixFilePermissions(path);
+        String raw=play(settings).get(0);
+        try {
+            Files.setPosixFilePermissions(path,java.nio.file.attribute.PosixFilePermissions.fromString("r-x------"));
+            assertFalse("host must exercise an actually unwritable directory",Files.isWritable(path));
+            assertThrows(IOException.class,()->archive.append(id,0,raw,0));
+            assertFalse(new File(folder(id),"deal-0.json").exists());
+            assertArrayEquals(before,Files.readAllBytes(new File(folder(id),"manifest.json").toPath()));
+        } finally {Files.setPosixFilePermissions(path,permissions);}
+        archive.append(id,0,raw,0);
+        assertEquals(1,archive.manifest(id).getJSONObject("summary").getInt("completed"));
+    }
+
     private static boolean tryCommit(PairedExperimentArchive archive,String id,String row) {
         try {
             archive.append(id,0,row,0);

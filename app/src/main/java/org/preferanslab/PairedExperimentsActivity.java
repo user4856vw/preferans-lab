@@ -308,7 +308,11 @@ public final class PairedExperimentsActivity extends Activity {
         dialog.show();
     }
 
-    private void showDeal(PairedExperimentArchive.Replay replay) {
+    private void showDeal(PairedExperimentArchive.Replay replay) {showDeal(replay,false);}
+
+    private void showImportedDeal(PairedExperimentArchive.Replay replay) {showDeal(replay,true);}
+
+    private void showDeal(PairedExperimentArchive.Replay replay,boolean external) {
         try {
             String[] options=new String[5];
             for(int seat=0;seat<3;seat++) {
@@ -322,16 +326,18 @@ public final class PairedExperimentsActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Раздача "+(replay.index+1)).setItems(options,(dialog,i)->{
                 if(i==3) chooseExport(replay.document,"pair-"+replay.runId.substring(0,8)+"-"+(replay.index+1));
                 else if(i==4) copyDealCsv(replay);
-                else compare(replay,i);
+                else compare(replay,i,external);
             }).setNegativeButton("Закрыть",null).show();
         } catch(JSONException invalid) {message(invalid);}
     }
 
-    private void compare(PairedExperimentArchive.Replay replay,int seat) {
+    private void compare(PairedExperimentArchive.Replay replay,int seat,boolean external) {
         try {
             JSONObject pair=replay.pair(seat), a=pair.getJSONObject("a"), b=pair.getJSONObject("b");
             int first=pair.getInt("firstDivergence");
             StringBuilder description=new StringBuilder("Взятки разыгрывающего · A "+a.getInt("tricks")+" / B "+b.getInt("tricks"));
+            description.append("\nОткрытый разбор завершённой раздачи");
+            if (external) description.append("\nЧисленные оценки из импортированного файла. Пересчёт не выполнялся.");
             if(first>=0) {
                 description.append("\nРасхождение на ходе ").append(first+1).append("\n");
                 decision(description,"A",a,first);
@@ -390,7 +396,7 @@ public final class PairedExperimentsActivity extends Activity {
         task(archive::imported,names->{
             if(names.isEmpty()){notice("Импортированных пар пока нет");return;}
             String[] labels=names.stream().map(name->name.substring(0,12)).toArray(String[]::new);
-            new AlertDialog.Builder(this).setTitle("Импортированные пары").setItems(labels,(d,i)->task(()->archive.readImport(names.get(i)),this::showDeal))
+            new AlertDialog.Builder(this).setTitle("Импортированные пары").setItems(labels,(d,i)->task(()->archive.readImport(names.get(i)),this::showImportedDeal))
                 .setNegativeButton("Закрыть",null).show();
         });
     }
@@ -429,7 +435,7 @@ public final class PairedExperimentsActivity extends Activity {
         pendingName=null;
         if(result!=RESULT_OK || data==null || data.getData()==null) return;
         Uri uri=data.getData();
-        if(request==IMPORT) task(()->archive.importDeal(storage.readDocument(uri)),this::showDeal);
+        if(request==IMPORT) task(()->archive.importDeal(storage.readDocument(uri)),this::showImportedDeal);
         else if(payload!=null) task(()->{
             String destination=storage.location(uri);
             Uri published=storage.publish(uri,name,payload);
