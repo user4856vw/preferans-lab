@@ -166,6 +166,10 @@ def isolation_checks(check):
         first, second = observed[2*i:2*i+2]
         check.verify('isolation',name,second,first)
         check.verify('isolation',name+'-support',first and first['support'],expected_support)
+
+
+
+def sampling_checks(check):
     assess, _ = check.call([encode('estimate', (*fixtures()['six-support'], budget, 109, mode))
                            for mode in (0,1) for budget in (5,6,7)])
     for i,row in enumerate(assess):
@@ -177,9 +181,6 @@ def isolation_checks(check):
         check.verify('sampling',f'report-bounds-{mode}-{budget}',
                      all(0 <= total <= 2*expected and 0 <= votes <= expected and 0 <= zero <= expected
                          for _,total,votes,zero in row['estimates']),True)
-
-
-def sampling_checks(check):
     # Fixed before execution: six standard deviations for each of 15 + 6 + 101 + 20 + 10 cells.
     designs = [(6,2,0,30000),(101,9,180000,30000),(2**64-1,1024,719,3)]
     result, _ = check.call([encode('sample', row) for row in designs])

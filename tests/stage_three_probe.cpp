@@ -197,7 +197,9 @@ void run(std::istream& in, std::ostream& out) {
         rusage usage{};
         getrusage(RUSAGE_SELF,&usage);
         auto m = solver_metrics();
-        out << "{\"checks\":" << checks << ",\"request_ns\":" << requested.load() << ",\"last_progress_ns\":" << last_check
+        out << "{\"probe_origin_ns\":"
+            << std::chrono::duration_cast<std::chrono::nanoseconds>(at.time_since_epoch()).count()
+            << ",\"checks\":" << checks << ",\"request_ns\":" << requested.load() << ",\"last_progress_ns\":" << last_check
             << ",\"longest_poll_gap_ns\":" << std::max(max_gap,end-last_check) << ",\"ack_ns\":" << (interrupted ? end : 0)
             << ",\"wall_ns\":" << end << ",\"cpu_ns\":" << cpu << ",\"peak_rss_kib\":" << usage.ru_maxrss
             << ",\"solves\":" << m.solves << ",\"hits\":" << m.hits << ",\"result\":" << result << '}';

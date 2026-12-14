@@ -18,12 +18,24 @@ def execute(probe, command, folder, deadline):
     (folder/'stdin.txt').write_text(command+'\n')
     start = time.monotonic_ns()
     expired = False
+    monitoring=[]
     with (folder/'stdin.txt').open() as stdin, (folder/'stdout.json').open('w') as stdout, (folder/'stderr.log').open('w') as stderr:
         worker=subprocess.Popen([str(probe.resolve())],stdin=stdin,stdout=stdout,stderr=stderr,start_new_session=True)
         birth=Path(f'/proc/{worker.pid}/stat').read_text().rsplit(')',1)[1].split()[19]
         identity=dict(pid=worker.pid,birth_ticks=birth,argv=worker.args,started_monotonic_ns=start,deadline_s=deadline)
         (folder/'process.json').write_text(json.dumps(identity)+'\n')
+        observed=0
         while True:
+            now=time.monotonic_ns()
+            if now-observed>=250_000_000:
+                proc=Path(f'/proc/{worker.pid}/stat')
+                try:
+                    fields=proc.read_text().rsplit(')',1)[1].split()
+                    monitoring.append(dict(monotonic_ns=now,cpu_ticks=int(fields[11])+int(fields[12]),
+                        rss_pages=int(fields[21]),state=fields[0]))
+                except FileNotFoundError:
+                    pass
+                observed=now
             pid,status,usage=os.wait4(worker.pid,os.WNOHANG)
             if pid:
                 worker.returncode=os.waitstatus_to_exitcode(status)
@@ -39,6 +51,7 @@ def execute(probe, command, folder, deadline):
                     user_s=usage.ru_utime,sys_s=usage.ru_stime,peak_rss_kib=usage.ru_maxrss,
                     reaped=True,termination_monotonic_ns=time.monotonic_ns(),stdout='stdout.json',stderr='stderr.log')
     (folder/'process.json').write_text(json.dumps(identity)+'\n')
+    (folder/'progress.json').write_text(json.dumps(monitoring,indent=2)+'\n')
     if expired or worker.returncode!=0:
         return {'state':'process-timeout' if expired else 'process-failed','resources':identity}
     try:
@@ -51,7 +64,7 @@ def execute(probe, command, folder, deadline):
     summary['resources']=identity
     if row['result'] is None:
         summary.update(state='cancelled',latency_ms=(row['ack_ns']-row['request_ns'])/1e6,
-                       terminated_after_request_ms=(identity['elapsed_ns']-row['request_ns'])/1e6)
+                       terminated_after_request_ms=(identity['termination_monotonic_ns']-row['probe_origin_ns']-row['request_ns'])/1e6)
         assert row['request_ns']>0 and row['last_progress_ns']<=row['ack_ns'] and summary['latency_ms']>=0
         return summary
     steps=[step for pair in row['result']['seats'] for arm in ('a','b') for step in pair[arm]['decisions']]
