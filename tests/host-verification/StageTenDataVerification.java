@@ -208,6 +208,37 @@ public class StageTenDataVerification {
         evidence("batch-interrupted.csv",ExperimentReports.automaticCsv(report));
     }
 
+    @Test public void openingAndImportingPairedReplayNeverReplacesTheTrainingDraft() throws Exception {
+        PairedExperiment.Config c=new PairedExperiment.Config(1,2,2,491L,4,false,PairedExperiment.UNIFORM,
+                PairedExperiment.VOTE,PairedExperiment.MEAN,PairedExperiment.VOTE);
+        PairedExperiment.Run worker=PairedExperiment.start(app(),c);
+        long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        while(worker.running&&System.nanoTime()<deadline)Thread.sleep(10);
+        assertFalse("Paired worker failed to end",worker.running);
+        assertEquals("complete",worker.snapshot.getString("state"));
+        JSONObject summary=worker.snapshot.getJSONObject("summary");
+        assertTrue(summary.getLong("evaluatedWorlds")>0);
+        assertEquals(36,summary.getLong("forcedDecisions")+summary.getLong("strategicDecisions"));
+        PairedExperimentArchive archive=new PairedExperimentArchive(app());
+        JSONObject record=archive.deal(worker.id,0);
+        assertEquals(archive.importDeal(record).digest,archive.importDeal(record).digest);
+        assertEquals(1,archive.imported().size());
+        var replay=archive.importDeal(record).training(0,false);
+        assertTrue(replay.open);
+        assertTrue(replay.hindsight);
+        assertTrue(TrainingScenario.storage(app()).edit().putString(TrainingScenario.DRAFT,"previous training draft").commit());
+        Map<String,?> history=prefs(LabStats.ROUNDS).getAll(),training=prefs(LabStats.TRAINING).getAll();
+        try(ActivityController<TableActivity> screen=Robolectric.buildActivity(TableActivity.class,
+                new Intent(app(),TableActivity.class).putExtra(TrainingScenario.EXTRA,replay.document().toString())).setup()) {
+            assertEquals(replay.sourceId,screen.get().scenario.sourceId);
+            screen.get().saveSession();
+        }
+        assertEquals("previous training draft",TrainingScenario.storage(app()).getString(TrainingScenario.DRAFT,null));
+        assertEquals(history,prefs(LabStats.ROUNDS).getAll());
+        assertEquals(training,prefs(LabStats.TRAINING).getAll());
+        assertEquals(record.toString(),archive.deal(worker.id,0).toString());
+    }
+
     private static final class DocumentTree implements PortableStorage.DocumentTree {
         final Map<Uri,String> names=new HashMap<>();
         final Map<Uri,byte[]> data=new HashMap<>();

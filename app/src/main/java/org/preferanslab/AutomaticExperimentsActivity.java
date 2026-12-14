@@ -244,7 +244,9 @@ public final class AutomaticExperimentsActivity extends Activity {
                 ExperimentReports.automaticCsv(ExperimentReports.automatic(run))),
                 bytes->pickExport(bytes,reportName,PortableStorage.Format.CSV)),false);
         button(box,t("Читать и копировать отчёт","Read or copy report"),()->{
-            String report=summary(run,run.progress)+"\n"+run.id+"\n"+run.config.policy+" · "+PairedExperiment.UNIFORM;
+            String report=summary(run,run.progress)+"\n"+run.id+"\n"+run.config.policy+" · "+PairedExperiment.UNIFORM
+                +"\n"+l(CONTRACTS[run.config.misere?5:run.config.trump])+l(" · карт ")+run.config.cards
+                +l(" · предел выборки ")+run.config.budget+l("\nЗёрна ")+run.config.dealSeed+" / "+run.config.analysisSeed;
             new AlertDialog.Builder(this).setTitle(t("Отчёт","Report")).setMessage(report)
                 .setPositiveButton(t("Копировать","Copy"),(d,n)->copy(report))
                 .setNeutralButton(t("Сохранить текст…","Save text…"),(d,n)->pickExport(ExperimentReports.utf8(report),reportName,PortableStorage.Format.TEXT))
@@ -424,7 +426,7 @@ public final class AutomaticExperimentsActivity extends Activity {
         List<DealTriage.Finding> rows=catalogue.rows.get(category);
         if(rows.isEmpty()) {message(l("В категории нет раздач."));return;}
         new AlertDialog.Builder(this).setTitle(l(category.label)+" · "+rows.size()+l(" показано"))
-                .setItems(new String[]{l("По показателю категории"),l("По номеру раздачи"),t("Экспорт первой страницы","Export first page")},(d,i)->{
+                .setItems(new String[]{l("По показателю категории"),l("По номеру раздачи"),t("Экспорт страницы каталога","Export catalogue page")},(d,i)->{
                     if(i==2){exportCategory(run,category,catalogue);return;}
                     List<DealTriage.Finding> sorted=new ArrayList<>(rows);
                     if(i==1)sorted.sort(Comparator.comparingInt(f->f.deal));
@@ -433,15 +435,42 @@ public final class AutomaticExperimentsActivity extends Activity {
     }
 
     private void exportCategory(AutomaticExperimentArchive.Run run,DealTriage.Category category,DealTriage.Catalogue catalogue) {
-        task(()->ExperimentReports.catalogue(run,settings,category,catalogue,0,PAGE),report->{
-            String name="batch-"+category.name().toLowerCase(java.util.Locale.ROOT);
-            new AlertDialog.Builder(this).setTitle(t("Экспорт первой страницы","Export first page"))
+        int selected=catalogue.rows.get(category).size();
+        if(selected<=PAGE){exportCategoryPage(run,category,catalogue,0);return;}
+        String[] ranges=new String[(selected+PAGE-1)/PAGE];
+        for(int i=0;i<ranges.length;i++)ranges[i]=(i*PAGE+1)+"–"+Math.min(selected,(i+1)*PAGE);
+        new AlertDialog.Builder(this).setTitle(t("Страница каталога для экспорта","Catalogue page to export"))
+            .setItems(ranges,(d,n)->exportCategoryPage(run,category,catalogue,n*PAGE))
+            .setNegativeButton(l("Закрыть"),null).show();
+    }
+
+    private void exportCategoryPage(AutomaticExperimentArchive.Run run,DealTriage.Category category,
+                                    DealTriage.Catalogue catalogue,int offset) {
+        DealTriage.Settings snapshot=settings;
+        task(()->ExperimentReports.catalogue(run,snapshot,category,catalogue,offset,PAGE),report->{
+            String name="batch-"+category.name().toLowerCase(java.util.Locale.ROOT)+"-"+(offset+1);
+            new AlertDialog.Builder(this).setTitle(t("Экспорт страницы каталога","Export catalogue page"))
                 .setItems(new String[]{"JSON","CSV",t("Копировать JSON","Copy JSON"),t("Копировать CSV","Copy CSV")},(d,n)->task(
                         ()->n%2==0?report.toString():ExperimentReports.catalogueCsv(report),
                         value->{if(n>=2)copy(value);else pickExport(ExperimentReports.utf8(value),name,
                                 n==0?PortableStorage.Format.JSON:PortableStorage.Format.CSV);}))
-                .setNegativeButton(t("Закрыть","Close"),null).show();
+                .setNegativeButton(l("Закрыть"),null).show();
         });
+    }
+
+    private String findingReason(DealTriage.Finding finding) {
+        if(!LabUi.english(this))return finding.reason;
+        String quantity=String.format(java.util.Locale.ROOT,"%.4f",finding.quantity);
+        switch(finding.category) {
+        case MISERE:return "Observed declarer tricks · "+(int)finding.quantity;
+        case DISTRIBUTION:return "Cards in one suit · "+(int)finding.quantity+" · revealed after play";
+        case REGRET:return "Best minus played signed mean · "+quantity+" tricks";
+        case CLOSE:return "Gap between the two best signed means · "+quantity+" tricks";
+        case DISAGREEMENT:return "Expected tricks vs voting · signed mean gap "+quantity+" tricks";
+        case SURPRISE:return "Smoothed two-tail model score · "+quantity;
+        case EXEMPLARY:return "Favorable extreme outcome · modeled regret "+quantity+" tricks";
+        default:return finding.reason;
+        }
     }
 
     private void findingPage(AutomaticExperimentArchive.Run run,DealTriage.Category category,List<DealTriage.Finding> rows,int offset) {
@@ -451,12 +480,12 @@ public final class AutomaticExperimentsActivity extends Activity {
             DealTriage.Finding f=rows.get(i);
             String context=f.step>=0?l(" · ход ")+(f.step+1)+l(" · игрок ")+(f.actor+1):
                     f.subjectSeat>=0?" · "+observedSeat(f.subjectSeat):"";
-            labels[i-offset]="№ "+(f.deal+1)+context+"\n"+f.reason+(f.worlds>0?"\nn="+f.worlds+" / N="+f.support:"");
+            labels[i-offset]="№ "+(f.deal+1)+context+"\n"+findingReason(f)+(f.worlds>0?"\nn="+f.worlds+" / N="+f.support:"");
         }
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(l(category.label)+" · "+(offset+1)+"–"+end+" / "+rows.size())
                 .setItems(labels,(d,n)->{
                     DealTriage.Finding f=rows.get(offset+n);
-                    deal(run,f.deal,f.step,f.reason,f.subjectSeat);
+                    deal(run,f.deal,f.step,findingReason(f),f.subjectSeat);
                 }).setNegativeButton(l("Закрыть"),null);
         if(end<rows.size())dialog.setPositiveButton(l("Следующие"),(d,n)->findingPage(run,category,rows,end));
         if(offset>0)dialog.setNeutralButton(l("Предыдущие"),(d,n)->findingPage(run,category,rows,Math.max(0,offset-PAGE)));
