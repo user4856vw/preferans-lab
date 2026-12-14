@@ -1,0 +1,3 @@
+M	app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java
+A	tests/host-verification/StageFourArchiveIntegrityVerification.java
+M	tests/host-verification/run-host.sh

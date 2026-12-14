@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "java",
+    "--add-opens=java.base/java.io=ALL-UNNAMED",
+    "-Djava.library.path=/workspace/work/otk-siv-archive-003/retained-inputs/host-build",
+    "-Drobolectric.offline=true",
+    "-Drobolectric.dependency.dir=/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-sdk",
+    "-cp",
+    "/workspace/work/otk-siv-archive-003/retained-inputs/probe-classes:/workspace/work/otk-siv-archive-003/retained-inputs/host-build/classes:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/*:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/android.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/junit-4.13.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/hamcrest-core-1.3.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/core-1.13.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/kotlin-stdlib.jar",
+    "org.preferanslab.HostTestRunner",
+    "org.preferanslab.OtkStageThreeProbe$Mixed"
+  ],
+  "started_utc": "2026-12-14T22:52:30.974527+00:00",
+  "timeout_seconds": 90,
+  "stdout": "mixed.stdout.log",
+  "stderr": "mixed.stderr.log",
+  "process_id": 163186,
+  "timed_out": false,
+  "exit_status": 1,
+  "elapsed_ns": 169200553,
+  "log_sha256": {
+    "mixed.stdout.log": "66970056c8ace242cc239946778700a2284ee5fca1b65ef05ce9c9e1c8647035",
+    "mixed.stderr.log": "5910dc16108b06dec3577e77bd283c98d700629fd46f5284e65f433e3e0c1732"
+  }
+}

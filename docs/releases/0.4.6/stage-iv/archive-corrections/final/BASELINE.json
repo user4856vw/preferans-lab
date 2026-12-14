@@ -1,0 +1,90 @@
+{
+  "schema": "preferans.stage-iv.archive-probe-baseline.v1",
+  "request_id": "OTK-SIV-ARCHIVE-003",
+  "authorization_comment": 7715759027,
+  "candidate": {
+    "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+  },
+  "provenance": "implementation-controlled Cloud, offline fresh detached source checkout",
+  "probe": {
+    "commit": "f70f3951549dcda4b9b2a3c13cb88ae0be29c6e5",
+    "blob": "a10b38a5f254f87fa4d5800f8ed8ee9127819b63",
+    "path": "review-probes/stage-iv/OtkStageFourArchiveProbe.java",
+    "sha256": "e76a03394483a8d899d5addb07a36e141c511e6534c3fbe133eb8b466fef7c2a"
+  },
+  "candidate_build_exit": 0,
+  "probe_compile_exit": 0,
+  "probe_exit": 1,
+  "executed": 5,
+  "passed": 0,
+  "failed": 5,
+  "skipped": 0,
+  "undiscovered": 0,
+  "cases": [
+    {
+      "id": "org.preferanslab.OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication",
+      "finding": "SIV-R03",
+      "result": "failed",
+      "observed_failure": "Published one declarer trick before any card was played"
+    },
+    {
+      "id": "org.preferanslab.OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery",
+      "finding": "SIV-R03",
+      "result": "failed",
+      "observed_failure": "Recovery accepted terminal trick count contradicting saved play"
+    },
+    {
+      "id": "org.preferanslab.OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected",
+      "finding": "SIV-R04",
+      "result": "failed",
+      "observed_failure": "Recovery ignored an out-of-range committed attempt"
+    },
+    {
+      "id": "org.preferanslab.OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime",
+      "finding": "SIV-R05",
+      "result": "failed",
+      "observed_failure": "Recovery accepted a time budget below the committed cumulative resource counters"
+    },
+    {
+      "id": "org.preferanslab.OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime",
+      "finding": "SIV-R05",
+      "result": "failed",
+      "observed_failure": "Publication accepted decreasing cumulative resource counters"
+    }
+  ],
+  "process": {
+    "birth": "5934406",
+    "candidate": {
+      "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+      "repository": "github.com/user4856vw/preferans-lab#1477926718",
+      "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+    },
+    "elapsed_ns": 25149709803,
+    "exit_status": 1,
+    "pid": 149581,
+    "state": "process-failed",
+    "supervisor": 149580,
+    "supervisor_birth": "5934402",
+    "version": 1
+  },
+  "environment": {
+    "cpu_count": 3,
+    "git": "git version 2.56.1",
+    "machine": "x86_64",
+    "node": "4757767389c0",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14"
+  },
+  "exact_commands": [
+    "raw/compile.command",
+    "raw/probe.command"
+  ],
+  "evidence": [
+    "process/plan.json",
+    "raw/baseline-build.log",
+    "raw/probe.stdout",
+    "raw/probe.stderr"
+  ]
+}

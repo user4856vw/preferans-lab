@@ -333,7 +333,7 @@
     "IV": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": "stage-iv/corrections/REPORT.md",
+      "evidence": "stage-iv/archive-corrections/final/REPORT.md",
       "requires_independently_accepted_stage": "III",
       "authorized_work_packages": [
         "WP8",
@@ -345,13 +345,13 @@
       "starting_checkpoint": "11b07fae18e46b2cb345e220a2003007c09480fc",
       "starting_tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4",
       "tested_candidate": {
-        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+        "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+        "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp8_wp9_corrections_submitted_for_independent_review",
+      "review_status": "wp8_wp9_archive_corrections_submitted_for_independent_review",
       "independently_accepted_work_packages": [],
-      "verification": "stage-iv/corrections/verification.json",
+      "verification": "stage-iv/archive-corrections/final/verification.json",
       "unresolved": [
         "WP8_WP9_INDEPENDENT_ACCEPTANCE",
         "WP10_NOT_YET_AUTHORIZED",
@@ -376,7 +376,41 @@
         "independent_acceptance": "pending",
         "SIV-R01": "corrected_and_locally_tested",
         "SIV-R02": "corrected_and_locally_tested",
-        "traceability": "stage-iv/corrections/TRACEABILITY.json"
+        "traceability": "stage-iv/corrections/TRACEABILITY.json",
+        "independent_disposition": {
+          "scope": "source_and_evaluated_host_scope",
+          "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715676261",
+          "SIV-R01": "closed",
+          "SIV-R02": "closed",
+          "independent_full_host_execution": false
+        }
+      },
+      "previous_wp8_wp9_corrections": {
+        "candidate": {
+          "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+          "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+        },
+        "evidence_commit": "528e08d746da931f29846e9b74875524f8729dfa",
+        "evidence": "stage-iv/corrections/REPORT.md",
+        "verification": "stage-iv/corrections/verification.json"
+      },
+      "archive_corrections": {
+        "request_id": "OTK-SIV-ARCHIVE-003",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715759027",
+        "immutable_probe": "f70f3951549dcda4b9b2a3c13cb88ae0be29c6e5",
+        "unchanged_baseline_evidence": "6a6a4e99d1f8b43bfd63b6d3a99ae1aed10b77ce",
+        "independent_acceptance": "pending",
+        "SIV-R03": "corrected_and_locally_tested",
+        "SIV-R04": "corrected_and_locally_tested",
+        "SIV-R05": "corrected_and_locally_tested",
+        "findings": "stage-iv/archive-corrections/final/FINDINGS.json",
+        "traceability": "stage-iv/archive-corrections/final/TRACEABILITY.json"
+      },
+      "triage_threshold_disposition": {
+        "status": "accepted_as_configurable_initial_research_defaults",
+        "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715759027",
+        "calibrated": false,
+        "method": "stage-iv/archive-corrections/final/METHOD.md"
       }
     }
   },
@@ -1401,16 +1435,18 @@
             "stage-iv/raw/local/migration-local/wp8-scale.json",
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/raw/local/migration-local/wp8-portrait-large.png",
-            "stage-iv/corrections/raw/local/migration-local/robolectric.log"
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log",
+            "stage-iv/archive-corrections/final/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+            "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+            "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
           },
           "tests": [
             "StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting",
             "StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts",
-            "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont"
+            "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
+            "StageFourArchiveIntegrityVerification#resourceFloorAllowsOverheadAndRejectsElapsedOrCpuRollbackIndependently"
           ]
         },
         "BATCH-PERSISTENCE": {
@@ -1421,16 +1457,22 @@
             "stage-iv/raw/retained/batch-crash/five-stage-sequence/result.json",
             "stage-iv/raw/retained/batch-crash/five-stage-sequence/crash-observations.json",
             "stage-iv/raw/local/migration-local/robolectric.log",
-            "stage-iv/corrections/raw/local/migration-local/robolectric.log"
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log",
+            "stage-iv/archive-corrections/final/raw/local/migration-local/robolectric.log",
+            "stage-iv/archive-corrections/final/raw/final-archive-probe/probe.stdout",
+            "stage-iv/archive-corrections/final/raw/retained/batch-crash/five-stage-sequence/result.json"
           ],
           "candidate": {
-            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+            "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+            "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
           },
           "tests": [
             "StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication",
             "StageFourExperimentVerification#rejectsOldCorruptMissingAndOutOfSpaceRecords",
-            "StageFourCrashVerification#actualProcessBoundary"
+            "StageFourCrashVerification#actualProcessBoundary",
+            "StageFourArchiveIntegrityVerification#validatesPartialPrefixAndTrickCountBeforePublicationAndDuringRecovery",
+            "StageFourArchiveIntegrityVerification#completeAttemptInventoryPreservesBackupsAndDistinguishesUncommittedTemps",
+            "StageFourArchiveIntegrityVerification#interruptedReservationIsChargedOnceAcrossBothRecoveryBoundaries"
           ]
         },
         "BATCH-ARCHIVE": {
@@ -1442,23 +1484,25 @@
             "stage-iv/raw/local/migration-local/paired-oracle.log",
             "stage-iv/raw/supplemental/history.log",
             "stage-iv/corrections/raw/local/migration-local/robolectric.log",
-            "stage-iv/corrections/raw/targeted/siv-r02-navigation.json"
+            "stage-iv/corrections/raw/targeted/siv-r02-navigation.json",
+            "stage-iv/archive-corrections/final/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+            "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+            "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
           },
           "tests": [
             "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
             "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
             "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed",
-            "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor"
+            "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor",
+            "StageFourArchiveIntegrityVerification#committedReadDoesNotRepairOrAcceptResealedContradictoryBackup"
           ]
         }
       },
       "tested_candidate": {
-        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+        "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+        "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "evidence": "stage-iv/REPORT.md",
       "traceability": "stage-iv/TRACEABILITY.json",
@@ -1466,7 +1510,12 @@
         "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
         "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
       },
-      "corrective_evidence": "stage-iv/corrections/REPORT.md"
+      "corrective_evidence": "stage-iv/corrections/REPORT.md",
+      "previous_corrected_candidate": {
+        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+      },
+      "archive_corrective_evidence": "stage-iv/archive-corrections/final/REPORT.md"
     },
     "WP9": {
       "stage": "IV",
@@ -1483,11 +1532,12 @@
             "stage-iv/raw/local/migration-local/wp9-deep-cancelled.json",
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/corrections/raw/local/migration-local/robolectric.log",
-            "stage-iv/corrections/raw/targeted/siv-r01-disagreement.json"
+            "stage-iv/corrections/raw/targeted/siv-r01-disagreement.json",
+            "stage-iv/archive-corrections/final/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+            "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+            "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
           },
           "tests": [
             "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
@@ -1506,11 +1556,12 @@
             "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png",
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/corrections/raw/local/migration-local/robolectric.log",
-            "stage-iv/corrections/raw/targeted/siv-r01-disagreement.json"
+            "stage-iv/corrections/raw/targeted/siv-r01-disagreement.json",
+            "stage-iv/archive-corrections/final/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+            "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+            "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
           },
           "tests": [
             "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
@@ -1528,11 +1579,12 @@
             "stage-iv/INVENTORY.json",
             "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png",
             "stage-iv/corrections/raw/local/migration-local/robolectric.log",
-            "stage-iv/corrections/raw/targeted/siv-r02-navigation.json"
+            "stage-iv/corrections/raw/targeted/siv-r02-navigation.json",
+            "stage-iv/archive-corrections/final/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+            "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+            "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
           },
           "tests": [
             "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
@@ -1543,8 +1595,8 @@
         }
       },
       "tested_candidate": {
-        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
-        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+        "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+        "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "evidence": "stage-iv/REPORT.md",
       "traceability": "stage-iv/TRACEABILITY.json",
@@ -1552,7 +1604,12 @@
         "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
         "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
       },
-      "corrective_evidence": "stage-iv/corrections/REPORT.md"
+      "corrective_evidence": "stage-iv/corrections/REPORT.md",
+      "previous_corrected_candidate": {
+        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+      },
+      "archive_corrective_evidence": "stage-iv/archive-corrections/final/REPORT.md"
     },
     "WP10": {
       "stage": "IV",

@@ -1,0 +1,39 @@
+{
+  "schema": "preferans.stage-iv.archive-correction-findings.v1",
+  "request_id": "OTK-SIV-ARCHIVE-003",
+  "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715759027",
+  "baseline_comment": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716332417",
+  "reviewed_source": "19ec48086380358c2f767179fc9e5f70780184ff",
+  "baseline_evidence": "6a6a4e99d1f8b43bfd63b6d3a99ae1aed10b77ce",
+  "tested_source": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+  "independent_acceptance": "pending",
+  "findings": [
+    {
+      "id": "SIV-R03",
+      "status": "corrected_locally",
+      "work_package": "WP8",
+      "baseline": "Both partial publication and committed recovery accepted a logically false trick count.",
+      "correction": "Check legal play prefixes and exact terminal trick count for every persisted outcome before publication, read and recovery.",
+      "reviewer_methods": ["impossiblePartialTrickCountRejectedBeforePublication", "logicallyFalseCommittedOutcomeRejectedOnRecovery"],
+      "controls": ["validatesPartialPrefixAndTrickCountBeforePublicationAndDuringRecovery", "committedReadDoesNotRepairOrAcceptResealedContradictoryBackup"]
+    },
+    {
+      "id": "SIV-R04",
+      "status": "corrected_locally",
+      "work_package": "WP8",
+      "baseline": "Recovery accepted an orphan published partial beyond the checkpoint.",
+      "correction": "Inventory canonical deals and partial attempts, apply committed backup semantics and preserve conflicting or uncommitted files.",
+      "reviewer_methods": ["orphanPublishedPartialOutsideCheckpointRejected"],
+      "controls": ["completeAttemptInventoryPreservesBackupsAndDistinguishesUncommittedTemps"]
+    },
+    {
+      "id": "SIV-R05",
+      "status": "corrected_locally",
+      "work_package": "WP8",
+      "baseline": "Publication and recovery accepted decreasing cumulative resource counters.",
+      "correction": "Validate both resource floors in journal order and reconcile the exact interruption reservation once per attempt.",
+      "reviewer_methods": ["checkpointCannotRollBackRecordedResourceTime", "publicationCannotRollBackReservedResourceTime"],
+      "controls": ["resourceFloorAllowsOverheadAndRejectsElapsedOrCpuRollbackIndependently", "interruptedReservationIsChargedOnceAcrossBothRecoveryBoundaries"]
+    }
+  ]
+}

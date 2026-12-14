@@ -1,0 +1,61 @@
+{
+  "mode": "committed-before-header",
+  "argv": [
+    "java",
+    "-Djava.io.tmpdir=/workspace/work/otk-siv-archive-003/final-retained/qualification-crash/attempts/attempt-03/jvm-j0nirpay",
+    "--add-opens=java.base/java.io=ALL-UNNAMED",
+    "-Djava.library.path=/workspace/work/otk-siv-archive-003/final-supplemental/build-java",
+    "-Drobolectric.offline=true",
+    "-Drobolectric.dependency.dir=/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-sdk",
+    "-cp",
+    "/workspace/work/otk-siv-archive-003/final-retained/qualification-crash/fixture-classes:/workspace/work/otk-siv-archive-003/final-supplemental/build-java/classes:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/annotations-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/asm-9.8.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/asm-commons-9.8.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/asm-tree-9.8.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/auto-value-annotations-1.11.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/bcprov-jdk18on-1.81.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/conscrypt-openjdk-uber-2.5.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/error_prone_annotation-2.41.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/error_prone_annotations-2.36.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/espresso-idling-resource-3.7.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/failureaccess-1.0.3.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/guava-33.4.8-jre.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/icu4j-77.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/j2objc-annotations-3.0.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/javax.annotation-api-1.3.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/javax.inject-1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/jspecify-1.0.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/junit-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/monitor-1.8.0.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/nativeruntime-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/nativeruntime-dist-compat-1.0.18.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/pluginapi-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/plugins-maven-dependency-resolver-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/resources-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/robolectric-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/sandbox-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/shadowapi-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/shadows-framework-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/snakeyaml-2.4.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/sqlite4java-1.0.392.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/test-parameter-injector-1.18.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/utils-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/host-deps/utils-reflector-4.16.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/aapt2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/android.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/androidx-annotation.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/core-1.13.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/hamcrest-core-1.3.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/json-20250517.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/junit-1.2.1.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/junit-4.13.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/kotlin-stdlib.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/monitor-1.7.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/runner-1.6.2.jar:/workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache/downloads/uiautomator-2.3.0.jar",
+    "org.preferanslab.HostTestRunner",
+    "org.preferanslab.CrashJournalVerification"
+  ],
+  "started_utc": "2026-12-14T22:53:03.825430+00:00",
+  "pid": 163511,
+  "exit_status": -9,
+  "readiness": {
+    "outcome": "ready",
+    "expected_marker_hex": "636f6d6d69747465642d6265666f72652d686561646572",
+    "elapsed_ns": 3086678555,
+    "timeout_seconds": 20,
+    "deadline_reached": false,
+    "poll_count": 120,
+    "observations": [
+      {
+        "marker_state": "absent",
+        "marker_hex": null,
+        "elapsed_ns": 517842,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      },
+      {
+        "marker_state": "complete",
+        "marker_hex": "636f6d6d69747465642d6265666f72652d686561646572",
+        "elapsed_ns": 3086678555,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      }
+    ]
+  },
+  "marker_after_cleanup": {
+    "marker_state": "complete",
+    "marker_hex": "636f6d6d69747465642d6265666f72652d686561646572"
+  },
+  "intentional_kill_sent": true,
+  "cleanup_kill_sent": false,
+  "child_status_before_cleanup": -9,
+  "cleanup_exit_status": -9,
+  "cleanup_error": null,
+  "failure_reason": null,
+  "error": null,
+  "readiness_timeout_seconds": 20,
+  "exit_timeout_seconds": 20,
+  "cleanup_timeout_seconds": 5,
+  "stdout": "0-committed-before-header.stdout",
+  "stderr": "0-committed-before-header.stderr",
+  "elapsed_ns": 3102211218,
+  "passed": true,
+  "prior_stages_passed": true
+}

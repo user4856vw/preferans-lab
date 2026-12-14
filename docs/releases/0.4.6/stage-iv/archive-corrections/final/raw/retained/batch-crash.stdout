@@ -1,0 +1,26 @@
+{"attempt": "five-stage-sequence", "stage": "0-batch-before-deal", "pid": 162940, "exit_status": -9, "failure_reason": null, "manifest_sha256": null}
+{"attempt": "five-stage-sequence", "stage": "1-batch-record-temporary", "pid": 162974, "exit_status": -9, "failure_reason": null, "manifest_sha256": null}
+{"attempt": "five-stage-sequence", "stage": "2-batch-record-published", "pid": 162995, "exit_status": -9, "failure_reason": null, "manifest_sha256": null}
+{"attempt": "five-stage-sequence", "stage": "3-recover", "pid": 163016, "exit_status": 0, "failure_reason": null, "manifest_sha256": "4b337f59a5056969338fb0ff144ab73c83b2f9f399c539b71300f19ae09b7ef9"}
+{"attempt": "five-stage-sequence", "stage": "4-recover", "pid": 163042, "exit_status": 0, "failure_reason": null, "manifest_sha256": "4b337f59a5056969338fb0ff144ab73c83b2f9f399c539b71300f19ae09b7ef9"}
+{
+  "attempt": "five-stage-sequence",
+  "stages_planned": 5,
+  "stages_launched": 5,
+  "stages_with_exit_status": 5,
+  "writer_exit_statuses": [
+    -9,
+    -9,
+    -9
+  ],
+  "recovery_exit_statuses": [
+    0,
+    0
+  ],
+  "recovery_manifest_sha256": [
+    "4b337f59a5056969338fb0ff144ab73c83b2f9f399c539b71300f19ae09b7ef9",
+    "4b337f59a5056969338fb0ff144ab73c83b2f9f399c539b71300f19ae09b7ef9"
+  ],
+  "matching_recovery_digests": true,
+  "passed": true
+}

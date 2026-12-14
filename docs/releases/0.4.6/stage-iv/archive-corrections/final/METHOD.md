@@ -1,0 +1,21 @@
+# Archive validation and compatibility
+
+## Archive invariants
+
+A published record is identified by its canonical deal ordinal or attempt number. When a legacy AtomicFile backup exists, the backup contains the committed bytes. A staged `.new` file carries no publication identity. Recovery inventories both committed deal and partial records, rejects out-of-range or noncanonical identities, detects conflicting attempts and reads committed bytes without normalizing the evidence first. A successful recovery may advance the checkpoint through the existing atomic writer. The original conflict remains available for diagnosis after rejection.
+
+There are three separate checks. The SHA-256 envelope detects byte changes within the file format. Structural validation checks schema, run identity, record types, bounds, and the consistency of the recorded decision fields. Semantic replay checks the legal prefix from the stored initial cards and action order, the actor-local observations and the cumulative trick count. It applies to both completed and partial outcomes before publication and again when a published outcome is used. The replay uses stored legal actions. Authentication of a local writer would require separate evidence. The probes deliberately reseal some contradictory writer fixtures to exercise this distinction.
+
+The chronological journal provides lower bounds for elapsed wall time and thread CPU. Each published outcome's cumulative counters include its own attempt measurements. A saved checkpoint may legitimately include additional overhead. If the process disappears, its actual work remains unknown and the reserved budget is charged once by attempt identity. New interruption markers preserve the measured pre-attempt counters and the exact reservation. Earlier v1 markers without those measurements retain their recorded reservation and do not supply timing measurements that were never captured. A valid zero-valued clock remains supported. The existing per-deal, per-run, worker and storage limits apply.
+
+Validation uses the existing training replay engine with zero analysis actions. At most thirty stored card actions are replayed per deal, with prefixes checked against stored actor observations. This adds read and recovery work proportional to the journal size and to the bounded number of prefixes per deal. The reader keeps at most one next committed outcome open while reconciling attempts. The host 1,000-deal fixture consists of forced one-card moves and does not establish full-deal or device throughput.
+
+## Source revision and cross-build resume
+
+Current v1 identities record the build revision and the versioned policy, stream and information-model configuration. Local host compilation produces `sourceRevision=local-unidentified`. The Git commit, tree, clean checkout and recorded process plans bind the local verification to source. The revision string in a host fixture alone does not establish engine provenance. The existing v1 reader checks the configured protocol identity and record semantics. It has no separate attestable engine-compatibility identity for resumable archives across builds.
+
+For WP10/WP11 review, define a recorded compatibility identity over the deal generator, evaluation stream, policy, observation model and replay rules. Permit resume only across an explicitly declared compatible revision. For incompatible or unidentified pre-existing runs, keep their exact stored replay and require a new run for evaluation under a new engine. Validate the rules with actual upgrade and interruption fixtures before signing. This is a proposed compatibility gate for later authorized work.
+
+## Triage interpretation
+
+ОТК accepted 0.10 for the smoothed exploratory tail, 0.25 trick regret, 0.05 trick close gap, and six cards for unusual suit length as configurable initial research defaults. The thresholds lack empirical calibration. Deeper analysis uses coarse similarity grouping and considers categories in a fixed order within its reserved position, time and allocation budgets. The ordering can determine which positions receive deeper analysis. The initial bound and those limits are documented separately from observed decisions. [ОТК disposition and scope](https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715759027)

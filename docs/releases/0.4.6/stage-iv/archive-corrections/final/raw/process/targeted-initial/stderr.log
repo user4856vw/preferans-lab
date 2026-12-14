@@ -1,0 +1,13 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-siv-archive-003/targeted-home -Djava.io.tmpdir=/workspace/work/otk-siv-archive-003/targeted-jvm
+app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java:226: warning: as of release 10, 'var' is a restricted type name and cannot be used for type declarations or as the element type of an array
+            var matcher=PUBLISHED_RECORD.matcher(name);
+                ^
+app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java:226: error: cannot find symbol
+            var matcher=PUBLISHED_RECORD.matcher(name);
+            ^
+  symbol:   class var
+  location: class AutomaticExperimentArchive
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+1 warning

@@ -1,0 +1,12 @@
+Command cmake -S /workspace/work/otk-siv-implement-001/final-stage-ii -B /workspace/work/otk-siv-archive-003/final-supplemental/baseline-build -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/otk-siv-archive-003/final-supplemental/baseline-build
+Exit status 0
+Duration seconds 0

@@ -1,0 +1,4 @@
+Command git show -s --format=%H\ %T\ %P HEAD
+5ca6c4ee8cb6de816b492dcdc6607288f1646dd0 a28b347dcaa322d89447bea34ff1a68c874179c6 87b6b6a098edd99779d74156120af0388e4609aa
+Exit status 0
+Duration seconds 0

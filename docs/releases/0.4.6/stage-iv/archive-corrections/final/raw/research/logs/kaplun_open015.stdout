@@ -1,0 +1,38 @@
+historical prefix=0 seat=1 already=0 value=6 SK=6 SJ=6 HA=6 HQ=6 H8=6 DQ=6 D8=6 CA=7 CQ=8 C8=7
+historical prefix=1 seat=2 already=0 value=6 HK=6 HT=6 H9=6 H7=6
+historical prefix=2 seat=3 already=0 value=6 CK=6 CJ=6 CT=6 C9=6 C7=6
+historical prefix=3 seat=3 already=1 value=6 SA=6 DA=6 DJ=6 DT=6 D7=6 CK=6 CJ=6 CT=6 C9=6
+historical prefix=4 seat=1 already=1 value=6 CA=7 CQ=6 C8=7
+historical prefix=5 seat=2 already=1 value=6 SQ=6 S9=6 S8=6 S7=6 HK=6 HT=6 H7=6 DK=6 D9=6
+historical prefix=6 seat=1 already=1 value=6 SK=6 SJ=6 HQ=6 H8=6 DQ=6 D8=6 CA=6 C8=7
+historical prefix=7 seat=2 already=1 value=6 HK=6 HT=6 H7=6
+historical prefix=8 seat=3 already=1 value=6 CK=6 CT=6 C9=6
+historical prefix=9 seat=3 already=2 value=6 SA=5 DA=6 DJ=6 DT=6 D7=6 CK=5 CT=5
+historical prefix=10 seat=1 already=2 value=5 CA=5 C8=5
+historical prefix=11 seat=2 already=2 value=5 SQ=5 S9=5 S8=5 HK=5 H7=5 DK=5 D9=5
+historical prefix=12 seat=1 already=2 value=5 SK=5 SJ=5 H8=5 DQ=6 D8=6 C8=5
+historical prefix=13 seat=2 already=2 value=5 HK=5 H7=5
+historical prefix=14 seat=3 already=2 value=5 CK=5
+historical prefix=15 seat=3 already=3 value=5 SA=5 DA=5 DJ=5 DT=5 D7=5
+historical prefix=16 seat=1 already=3 value=5 DQ=5 D8=5
+historical prefix=17 seat=2 already=3 value=5 DK=5 D9=5
+historical prefix=18 seat=3 already=4 value=5 SA=5 DJ=5 DT=5 D7=5
+historical prefix=19 seat=1 already=4 value=5 DQ=5
+historical prefix=20 seat=2 already=4 value=5 DK=5
+historical prefix=21 seat=2 already=4 value=5 SQ=5 S9=5 H7=6
+historical prefix=22 seat=3 already=4 value=5 SA=5
+historical prefix=23 seat=1 already=4 value=5 SK=5 SJ=5
+historical prefix=24 seat=3 already=5 value=5 DT=5 D7=5
+historical prefix=25 seat=1 already=5 value=5 C8=5
+historical prefix=26 seat=2 already=5 value=5 SQ=5 H7=5
+historical prefix=27 seat=1 already=5 value=5 SJ=5
+historical prefix=28 seat=2 already=5 value=5 SQ=5
+historical prefix=29 seat=3 already=5 value=5 DT=5
+fourth trick alternative SA seat=1 already=2 value=5 SK=5 SJ=5
+fourth trick alternative DA seat=1 already=2 value=6 DQ=6 D8=6
+fourth trick alternative DJ seat=1 already=2 value=6 DQ=6 D8=6
+fourth trick alternative DT seat=1 already=2 value=6 DQ=6 D8=6
+fourth trick alternative D7 seat=1 already=2 value=6 DQ=6 D8=6
+fourth trick alternative CK seat=1 already=2 value=5 CA=5 C8=5
+fourth trick alternative CT seat=1 already=2 value=5 CA=5 C8=5
+AK-O-015 verified historical_prefixes=31 recorded_cards=30 candidate_values=122 historical=5 optimal=6 diamond_repairs=4 inferior_leads=3

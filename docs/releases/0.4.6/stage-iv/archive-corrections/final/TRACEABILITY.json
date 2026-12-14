@@ -1,0 +1,79 @@
+{
+  "schema": "preferans.stage-iv.archive-correction-traceability.v1",
+  "findings": {
+    "SIV-R03": {
+      "work_package": "WP8",
+      "requirements": [
+        "BATCH-PERSISTENCE",
+        "BATCH-ARCHIVE"
+      ],
+      "source": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+      "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6",
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java"
+      ],
+      "tests": [
+        "OtkStageFourArchiveProbe#impossiblePartialTrickCountRejectedBeforePublication",
+        "OtkStageFourArchiveProbe#logicallyFalseCommittedOutcomeRejectedOnRecovery",
+        "StageFourArchiveIntegrityVerification#validatesPartialPrefixAndTrickCountBeforePublicationAndDuringRecovery",
+        "StageFourArchiveIntegrityVerification#committedReadDoesNotRepairOrAcceptResealedContradictoryBackup"
+      ],
+      "evidence": [
+        "../baseline/BASELINE.json",
+        "raw/final-archive-probe/probe.stdout",
+        "raw/local/migration-local/robolectric.log",
+        "raw/targeted/siv-r03-partial.json"
+      ],
+      "independently_accepted": false
+    },
+    "SIV-R04": {
+      "work_package": "WP8",
+      "requirements": [
+        "BATCH-PERSISTENCE",
+        "BATCH-EXECUTION"
+      ],
+      "source": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+      "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6",
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java"
+      ],
+      "tests": [
+        "OtkStageFourArchiveProbe#orphanPublishedPartialOutsideCheckpointRejected",
+        "StageFourArchiveIntegrityVerification#completeAttemptInventoryPreservesBackupsAndDistinguishesUncommittedTemps"
+      ],
+      "evidence": [
+        "../baseline/BASELINE.json",
+        "raw/final-archive-probe/probe.stdout",
+        "raw/local/migration-local/robolectric.log",
+        "raw/targeted/siv-r04-inventory.json"
+      ],
+      "independently_accepted": false
+    },
+    "SIV-R05": {
+      "work_package": "WP8",
+      "requirements": [
+        "BATCH-PERSISTENCE",
+        "BATCH-EXECUTION"
+      ],
+      "source": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+      "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6",
+      "implementation": [
+        "app/src/main/java/org/preferanslab/AutomaticExperimentArchive.java"
+      ],
+      "tests": [
+        "OtkStageFourArchiveProbe#checkpointCannotRollBackRecordedResourceTime",
+        "OtkStageFourArchiveProbe#publicationCannotRollBackReservedResourceTime",
+        "StageFourArchiveIntegrityVerification#resourceFloorAllowsOverheadAndRejectsElapsedOrCpuRollbackIndependently",
+        "StageFourArchiveIntegrityVerification#interruptedReservationIsChargedOnceAcrossBothRecoveryBoundaries"
+      ],
+      "evidence": [
+        "../baseline/BASELINE.json",
+        "raw/final-archive-probe/probe.stdout",
+        "raw/local/migration-local/robolectric.log",
+        "raw/targeted/siv-r05-overhead.json",
+        "raw/targeted/siv-r05-interruption.json"
+      ],
+      "independently_accepted": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "c++",
+    "-std=c++20",
+    "-O2",
+    "-pthread",
+    "-DCONSOLE",
+    "-DFINAL_RELEASE",
+    "-I",
+    "/workspace/work/otk-siv-archive-003/final-clean/src",
+    "-I",
+    "/workspace/work/otk-siv-archive-003/final-clean/vendor/solver",
+    "/workspace/work/otk-siv-archive-003/final-clean/tests/stage_three_probe.cpp",
+    "/workspace/work/otk-siv-archive-003/final-supplemental/mutations/support-off-by-one/engine.cpp",
+    "/workspace/work/otk-siv-archive-003/final-supplemental/build/libpref.a",
+    "/workspace/work/otk-siv-archive-003/final-supplemental/build/libupstream.a",
+    "-o",
+    "/workspace/work/otk-siv-archive-003/final-supplemental/mutations/support-off-by-one/probe"
+  ],
+  "elapsed_ns": 2585711479,
+  "exit": 0,
+  "stdout": "",
+  "stderr": ""
+}

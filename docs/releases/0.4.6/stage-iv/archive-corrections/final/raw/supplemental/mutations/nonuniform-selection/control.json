@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/work/otk-siv-archive-003/final-clean/tests/stage_three_oracle.py",
+    "/workspace/work/otk-siv-archive-003/final-supplemental/probe",
+    "/workspace/work/otk-siv-archive-003/final-supplemental/mutations/nonuniform-selection/control-raw.json",
+    "--groups",
+    "sampling"
+  ],
+  "elapsed_ns": 378859695,
+  "exit": 0,
+  "stdout": "sampling {'pass': 167}\nTOTAL {'pass': 167}\n",
+  "stderr": ""
+}

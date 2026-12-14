@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-siv-archive-003/final-clean/src/experiment.cpp",
+  "original_sha256": "ab201e5c48999b85098e669d014e65a8e9313563c323d665fd732361b2a23b61",
+  "mutation_sha256": "115e9be9489a9decf52f323b322405e9a3541ec90860e3e4fe60fa4271d11ee0",
+  "original": "return ((tested == position.declarer) != position.misere) ? taken : -taken;",
+  "mutated": "return ((tested == position.declarer) != position.misere) ? -taken : taken;"
+}
