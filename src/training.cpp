@@ -48,13 +48,15 @@ InformationSet training_information(const Position& initial,const std::vector<in
     return x;
 }
 // The caller owns the prepared support; the fallback must not build it again.
-static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,const PreparedSampler& sampler,unsigned n,std::uint64_t seed,int taken){
+static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,const PreparedSampler& sampler,unsigned n,std::uint64_t seed,int taken,
+    const std::function<void()>& check={}){
     std::mt19937_64 rng(seed);
     std::vector<TrainingEstimate> result;
     // Each distinct sampled world is solved once. Repeated draws still count
     // with their original multiplicity; RNG and estimator remain unchanged.
     std::map<std::array<Mask,seats>,std::vector<Move>> worlds;
     if(sampler.world_count()==1){
+        if(check)check();
         auto p=sampler.at(0);auto moves=evaluate(p);if(moves.empty())throw std::invalid_argument("finished position");
         bool max=(x.observer==x.declarer)!=x.misere;int best=max?-1:11;
         for(auto m:moves)best=max?std::max(best,m.tricks):std::min(best,m.tricks);
@@ -62,6 +64,7 @@ static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,c
         return result;
     }
     for(unsigned i=0;i<n;++i){
+        if(check)check();
         auto p=sampler.draw(rng);
         auto it=worlds.find(p.hand);
         if(it==worlds.end())it=worlds.emplace(p.hand,evaluate(p)).first;
@@ -82,10 +85,11 @@ static std::vector<TrainingEstimate> sampled_estimates(const InformationSet& x,c
     for(auto& r:result)r.mean/=n;
     return result;
 }
-std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigned n,std::uint64_t seed,int taken){
+std::vector<TrainingEstimate> training_estimates(const InformationSet& x,unsigned n,std::uint64_t seed,int taken,
+    const std::function<void()>& check){
     if(n==0||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid training evaluation");
     PreparedSampler sampler(x);
-    return sampled_estimates(x,sampler,n,seed,taken);
+    return sampled_estimates(x,sampler,n,seed,taken,check);
 }
 WorldEstimate world_estimates(const InformationSet& x,unsigned budget,std::uint64_t seed,int taken,bool enumerate_small){
     if(!budget||x.observer!=(x.leader+int(x.table.size()))%seats)throw std::invalid_argument("invalid world evaluation");

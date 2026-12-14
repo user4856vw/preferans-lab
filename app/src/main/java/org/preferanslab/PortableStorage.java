@@ -63,9 +63,13 @@ final class PortableStorage {
     }
 
     PortableDeal importFile(Uri document) throws IOException, org.json.JSONException {
+        return PortableDeal.decodeDocument(readDocument(document));
+    }
+
+    org.json.JSONObject readDocument(Uri document) throws IOException, org.json.JSONException {
         if (!ContentResolver.SCHEME_CONTENT.equals(document.getScheme())) throw new IOException("invalid document URI");
         try (InputStream input = resolver.openInputStream(document)) {
-            return PortableDeal.decode(PortableDeal.read(input));
+            return PortableDeal.parseDocument(PortableDeal.read(input));
         }
     }
 

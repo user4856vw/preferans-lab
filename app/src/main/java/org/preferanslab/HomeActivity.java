@@ -26,17 +26,20 @@ public final class HomeActivity extends Activity {
             .setItems(new String[]{tr("practice_closed","Закрытые карты · обычная тренировка"),
                 tr("practice_open","Открытые карты · точный расчёт"),
                 tr("practice_extra","Дополнительные упражнения (переходный режим)"),
-                tr("auto_home","Автоматические эксперименты")},(d,i)->{
+                tr("auto_home","Автоматические эксперименты"),tr("training_sources","Источники и редактор")},(d,i)->{
                 if(i<2)startActivity(new Intent(this,TableActivity.class).putExtra("competitive",false).putExtra(TableActivity.OPEN_TRAINING,i==1));
+                else if(i==4)startActivity(new Intent(this,TrainingSetupActivity.class));
                 else startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",i==3));
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }
     void laboratory(){
         new AlertDialog.Builder(this).setTitle(tr("laboratory","Лаборатория"))
             .setItems(new String[]{tr("device_resources","Устройство и нагрузка"),
-                tr("engine_diagnostics","Диагностика движка"),tr("research","Исследовательская консоль")},(d,i)->{
+                tr("engine_diagnostics","Диагностика движка"),tr("research","Исследовательская консоль"),
+                tr("auto_home","Автоматические эксперименты")},(d,i)->{
                 if(i==0)new AlertDialog.Builder(this).setTitle(tr("device_resources","Устройство и нагрузка"))
                     .setMessage(LabApplication.resources.read().report()).setPositiveButton(tr("close","Закрыть"),null).show();
+                else if(i==3)startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",true));
                 else startActivity(new Intent(this,i==1?EngineDiagnosticsActivity.class:MainActivity.class));
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }

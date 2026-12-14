@@ -19,6 +19,8 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);
         int pad=(int)(20*getResources().getDisplayMetrics().density);l.setPadding(pad,pad*2,pad,pad);scroll.addView(l);setContentView(scroll);
         TextView title=new TextView(this);title.setText("Preferans Lab — playable research 0.2");title.setTextSize(24);l.addView(title);
+        Button table=new Button(this);table.setText("Учебный стол");l.addView(table);
+        table.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingSetupActivity.class)));
         Button train=new Button(this);train.setText("Play / Training · Игра / тренировка");l.addView(train);train.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingActivity.class)));
         Button auto=new Button(this);auto.setText("Auto / Авто");l.addView(auto);auto.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingActivity.class).putExtra("auto",true)));
         Button stats=new Button(this);stats.setText("Personal statistics");l.addView(stats);stats.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("Personal statistics").setMessage(LabStats.report(this)).setPositiveButton("Close",null).show());

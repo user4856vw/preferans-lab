@@ -39,6 +39,11 @@ final class LabStats {
 
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences("cardplay_stats_v1",Context.MODE_PRIVATE);}
     static synchronized void increment(Context c,String key){SharedPreferences p=prefs(c);p.edit().putLong(key,p.getLong(key,0)+1).apply();}
+    static synchronized void trainingOnce(Context c,String identity,String key){
+        SharedPreferences p=prefs(c);
+        String seen="training/study/"+identity;
+        if(!p.contains(seen))p.edit().putBoolean(seen,true).putLong(key,p.getLong(key,0)+1L).commit();
+    }
     static synchronized void completed(Context c,int mode,int taken){
         SharedPreferences p=prefs(c);String k="auto/results/"+mode+"/";
         p.edit().putLong(k+"games",p.getLong(k+"games",0)+1).putLong(k+"tricks",p.getLong(k+"tricks",0)+taken).putLong(k+"zero",p.getLong(k+"zero",0)+(taken==0?1:0)).apply();

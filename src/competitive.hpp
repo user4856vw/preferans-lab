@@ -128,12 +128,23 @@ inline void play_raspas(Raspas& r,int c){
 // Policy input contains only the acting hand and public trick information.
 struct RaspasView {Mask own;int led;std::vector<int> table;};
 inline RaspasView raspas_view(const Raspas& r){return {r.p.hand[r.p.next()],led_suit(r),r.p.table};}
+inline int raspas_move_score(int card,int led,int winner){
+    bool loses=led>=0&&(card/8!=led||(winner>=0&&card>winner));
+    return loses?100+(7-card%8):card%8;
+}
+inline int raspas_leading_card(const RaspasView& view){
+    int winner=-1;
+    for(int card:view.table)if(card/8==view.led&&(winner<0||card<winner))winner=card;
+    return winner;
+}
 inline int raspas_bot(const RaspasView& v){
-    int led=v.led,winner=-1;Mask follow=led<0?0:v.own&(Mask{255}<<(8*led));Mask m=follow?follow:v.own;
-    for(int c:v.table)if(c/8==led&&(winner<0||c<winner))winner=c;
+    int led=v.led,winner=raspas_leading_card(v);
+    Mask follow=led<0?0:v.own&(Mask{255}<<(8*led)),m=follow?follow:v.own;
     int best=-1,score=-1000;
-    for(;m;m&=m-1){int c=std::countr_zero(m);bool loses=led>=0&&(c/8!=led||(winner>=0&&c>winner));int q=loses?100+(7-c%8):c%8;
-        if(q>score){score=q;best=c;}}
+    for(;m;m&=m-1){
+        int card=std::countr_zero(m),value=raspas_move_score(card,led,winner);
+        if(value>score){score=value;best=card;}
+    }
     return best;
 }
 inline Ledger raspas_settlement(const Raspas& r,unsigned streak=0,const std::array<int,3>& mountain={}){

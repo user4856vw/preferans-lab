@@ -1,0 +1,432 @@
+package org.preferanslab;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.GridLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class TrainingSetupActivity extends Activity {
+    static final String ARCHIVE_ENTRY = "practice_archive_source";
+    private static final String[] MODES = {"♠", "♥", "♦", "♣", "БК", "Мизер", "Распасы"};
+    private static final String[] SEATS = {"1", "2", "3"};
+    private static final String[] TYPES = {"Случайная раздача", "Редактор расклада", "Литература", "Учебный словарь", "Позиции экспериментов"};
+    private final Map<String,View> inputs = new LinkedHashMap<>();
+    private LinearLayout root, randomFields, editorFields;
+    private ScrollView scroll;
+    private TextView rules, feedback;
+    private Spinner source, visibility, start, viewer, first, contract, profile, level, count, budget, current, nextActor, whist;
+    private EditText seed, played, out, discard, talon, table, prefix;
+    private final EditText[] hands=new EditText[3], voids=new EditText[3], tricks=new EditText[3];
+    private Button launch;
+    private String archiveEntry;
+
+    static void open(Context context, TrainingScenario scenario) throws JSONException {
+        context.startActivity(new Intent(context,TableActivity.class).putExtra(TrainingScenario.EXTRA,scenario.document().toString()));
+    }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        archiveEntry=getIntent().getStringExtra(ARCHIVE_ENTRY);
+        scroll=new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(TableActivity.NAVY);
+        scroll.setOnApplyWindowInsetsListener((view,insets)->{
+            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int margin=dp(16);
+        root.setPadding(margin,margin,margin,margin);
+        scroll.addView(root);
+        setContentView(scroll);
+        label(root,tr("practice_table","Учебный стол"),24);
+        if(archiveEntry!=null){
+            archiveSetup(state);
+            return;
+        }
+        LinearLayout shortcuts=form(root);
+        if(TrainingScenario.storage(this).contains(TrainingScenario.DRAFT))
+            button(shortcuts,tr("training_continue","Продолжить учебную позицию"),()->load(TrainingScenario.DRAFT));
+        if(TrainingScenario.storage(this).contains(TrainingAuction.DRAFT))
+            button(shortcuts,tr("training_auction_continue","Продолжить раздачу с торговлей"),()->{
+                try{TrainingAuction.read(TrainingScenario.storage(this).getString(TrainingAuction.DRAFT,"")).open(this);}
+                catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
+            });
+        button(shortcuts,tr("training_collections","Мои коллекции"),this::collections);
+        button(shortcuts,tr("training_archive_import","Архив и загрузка файла"),()->startActivity(new Intent(this,DealArchiveActivity.class)));
+        source=choice(root,"source","Источник",TYPES,0);
+        visibility=choice(root,"visibility","Карты",new String[]{"Закрытые","Открытые"},0);
+        viewer=choice(root,"viewer","Место игрока",SEATS,0);
+        start=choice(root,"start","Начало",new String[]{"С розыгрыша","С торговлей"},0);
+        randomFields=form(root);
+        count=choice(randomFields,"count","Карт на руку",new String[]{"1","2","3","4","5","6","7","8","9","10"},9);
+        seed=edit(randomFields,"seed","Зерно открытой раздачи","");
+        seed.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_SIGNED);
+        contract=choice(root,"contract","Контракт",MODES,4);
+        level=choice(root,"level","Заказано взяток",new String[]{"6","7","8","9","10"},0);
+        profile=choice(root,"profile","Конвенция",new String[]{"Сочи","Ростов","Ленинград"},0);
+        first=choice(root,"first","Первая рука",SEATS,0);
+        Spinner declarer=choice(root,"declarer","Разыгрывающий",SEATS,0);
+        budget=choice(root,"budget","Глубина анализа",AnalysisBudget.labels(true),AnalysisBudget.DEFAULT_INDEX);
+
+        editorFields=form(root);
+        label(editorFields,"Укажите все 32 карты по одному разу. S, H, D, C — масти. A, K, Q, J, T, 9, 8, 7 — достоинства. Порядок карт на столе, в прикупе и истории важен.",14);
+        whist=choice(editorFields,"whist","Обязательства защиты",
+            new String[]{"Не указаны","Без виста","Игрок 1","Игрок 2","Игроки 1 и 2","Игрок 3","Игроки 1 и 3","Игроки 2 и 3"},0);
+        current=choice(editorFields,"current","Кто вышел в текущую взятку",SEATS,0);
+        nextActor=choice(editorFields,"actor","Чей ход",new String[]{"Определить по столу","1","2","3"},0);
+        for(int i=0;i<3;i++)hands[i]=cardField(editorFields,"hand"+i,"Осталось у игрока "+(i+1));
+        table=cardField(editorFields,"table","На столе по порядку");
+        played=cardField(editorFields,"played","Разыграно в завершённых взятках");
+        out=cardField(editorFields,"out","Открытые карты вне игры");
+        discard=cardField(editorFields,"discard","Две карты сноса");
+        talon=cardField(editorFields,"talon","Прикуп до торговли или распасов · по порядку");
+        prefix=cardField(editorFields,"prefix","История завершённых взяток · по порядку");
+        for(int i=0;i<3;i++){
+            tricks[i]=edit(editorFields,"tricks"+i,"Взятки игрока "+(i+1),"0");
+            tricks[i].setInputType(InputType.TYPE_CLASS_NUMBER);
+            voids[i]=edit(editorFields,"voids"+i,"Публично отсутствующие масти у игрока "+(i+1),"");
+        }
+        rules=label(root,"",14);
+        feedback=label(root,"",15);
+        launch=button(root,tr("training_launch","Открыть стол"),()->{
+            try{
+                int type=source.getSelectedItemPosition();
+                if(type>=2){library(type);return;}
+                boolean exposed=visibility.getSelectedItemPosition()==1;
+                int seat=viewer.getSelectedItemPosition(), suit=mode(), convention=profile.getSelectedItemPosition();
+                int turns=level.getSelectedItemPosition()+6, opening=first.getSelectedItemPosition();
+                int dec=declarer.getSelectedItemPosition(), worlds=AnalysisBudget.count(budget.getSelectedItemPosition());
+                if(start.getSelectedItemPosition()==1){
+                    launchAuction(type,exposed,seat,convention,opening,worlds);
+                }else if(type==0){
+                    open(this,TrainingScenario.random(count.getSelectedItemPosition()+1,suit,convention,turns,opening,dec,seat,worlds,
+                        exposed,exposed?seed.getText().toString().trim():""));
+                }else open(this,edited(exposed,seat,suit,convention,turns,opening,dec));
+            }catch(JSONException|IllegalArgumentException failure){fail(failure);}
+        });
+        restore(state);
+        AdapterView.OnItemSelectedListener changes=new AdapterView.OnItemSelectedListener(){
+            @Override public void onItemSelected(AdapterView<?> list,View view,int index,long id){update();}
+            @Override public void onNothingSelected(AdapterView<?> list){}
+        };
+        for(Spinner ui:new Spinner[]{source,visibility,start,count,contract,budget})ui.setOnItemSelectedListener(changes);
+        update();
+    }
+
+    private TrainingScenario edited(boolean open,int viewer,int mode,int profile,int level,int first,int declarer) throws JSONException {
+        int leader=current.getSelectedItemPosition();
+        int[] cards=TrainingScenario.cards(value(table));
+        int actor=nextActor.getSelectedItemPosition();
+        if(actor>0&&actor-1!=(leader+cards.length)%3)throw new IllegalArgumentException("Чей ход не соответствует выходу и картам на столе.");
+        JSONObject j=TrainingScenario.empty("editor","user-position","Редактор расклада",mode,profile,level,first,declarer,viewer,
+            AnalysisBudget.count(budget.getSelectedItemPosition()),open);
+        long[] handMasks=new long[3], absences=new long[3];
+        int[] taken=new int[3];
+        for(int i=0;i<3;i++){
+            handMasks[i]=TrainingScenario.cardMask(value(hands[i]));
+            absences[i]=suitMask(value(voids[i]));
+            taken[i]=Integer.parseInt(value(tricks[i]));
+        }
+        int[] talonCards=TrainingScenario.cards(value(talon));
+        long scrap=TrainingScenario.cardMask(value(discard));
+        if(mode==-1){
+            if(scrap!=0)throw new IllegalArgumentException("На распасах сноса нет.");
+            scrap=TrainingScenario.cardMask(value(talon));
+        }else if(talonCards.length>0)throw new IllegalArgumentException("Для розыгрыша контракта укажите снос, для торговли — прикуп.");
+        j.put("leader",leader).put("whistMask",whist.getSelectedItemPosition()-1).put("hands",new JSONArray(handMasks)).put("voids",new JSONArray(absences))
+            .put("tricks",new JSONArray(taken)).put("table",new JSONArray(cards)).put("played",TrainingScenario.cardMask(value(played)))
+            .put("out",TrainingScenario.cardMask(value(out))).put("discard",scrap).put("talon",new JSONArray(talonCards))
+            .put("prefix",new JSONArray(TrainingScenario.cards(value(prefix)))).put("hindsight",true);
+        return TrainingScenario.validate(j);
+    }
+
+    private void update(){
+        int type=source.getSelectedItemPosition();
+        boolean random=type==0, editor=type==1;
+        boolean auction=start.getSelectedItemPosition()==1, open=visibility.getSelectedItemPosition()==1;
+        boolean shortDeal=random&&count.getSelectedItemPosition()!=9;
+        randomFields.setVisibility(random?View.VISIBLE:View.GONE);
+        editorFields.setVisibility(editor?View.VISIBLE:View.GONE);
+        start.setEnabled(type!=3);
+        contract.setEnabled((random||editor)&&!auction);
+        level.setEnabled((random||editor)&&!auction&&mode()>=0&&mode()<5);
+        profile.setEnabled(random||editor);
+        whist.setEnabled(editor&&!auction);
+        first.setEnabled(random||editor);
+        inputs.get("declarer").setEnabled((random||editor)&&!auction&&mode()!=-1);
+        seed.setEnabled(open);
+        launch.setEnabled(!(shortDeal&&(auction||mode()==-1)));
+        String explanation=shortDeal&&(auction||mode()==-1)?"Торговля и распасы требуют по 10 карт и прикуп. Выберите полную раздачу или другой контракт.":
+            type>=2?"Каталог показывает доступные варианты начала для каждого примера.":
+            auction?"Торговля определяет контракт и разыгрывающего. В редакторе для неё нужны три полные руки и прикуп.":
+            editor?"Позиция проверяется перед открытием. Введите историю, чтобы проверить прежние ходы, или укажите известные карты и итог взяток.":"";
+        rules.setText(explanation+"\n"+AnalysisBudget.explanation(budget.getSelectedItemPosition(),true,open));
+    }
+
+    private void launchAuction(int type,boolean open,int viewer,int convention,int first,int worlds) throws JSONException {
+        long[] deal=null;
+        int[] orderedTalon=null;
+        if(type==1){
+            if(!value(table).isEmpty()||!value(played).isEmpty()||!value(out).isEmpty()||!value(discard).isEmpty()||
+                    !value(prefix).isEmpty()||nextActor.getSelectedItemPosition()>0)
+                throw new IllegalArgumentException("Для торговли допустимы только исходные руки и прикуп.");
+            deal=new long[3];
+            for(int i=0;i<3;i++){
+                if(!value(voids[i]).isEmpty()||!"0".equals(value(tricks[i])))throw new IllegalArgumentException("В торговле ещё нет взяток или наблюдаемых ренонсов.");
+                deal[i]=TrainingScenario.cardMask(value(hands[i]));
+            }
+            orderedTalon=TrainingScenario.cards(value(talon));
+            TrainingAuction.validateDeal(deal,orderedTalon);
+        }
+        TrainingAuction practice=TrainingAuction.create(open,viewer,convention,first,worlds,
+            open&&type==0?value(seed):"",deal,orderedTalon);
+        practice.open(this);
+    }
+
+    private void archiveSetup(Bundle state){
+        visibility=choice(root,"visibility","Карты",new String[]{"Закрытые","Открытые"},1);
+        viewer=choice(root,"viewer","Место игрока",SEATS,0);
+        budget=choice(root,"budget","Глубина анализа",AnalysisBudget.labels(true),AnalysisBudget.DEFAULT_INDEX);
+        start=choice(root,"start","Начало",new String[]{"С розыгрыша","С торговлей"},0);
+        label(root,"Расклад уже был раскрыт. Оценка по сведениям игрока доступна отдельно от открытого расчёта.",14);
+        feedback=label(root,"",15);
+        button(root,"Открыть сохранённую позицию",()->{
+            try{
+                DealArchive.Entry entry=new DealArchive(this).read(archiveEntry);
+                DealArchive.Replay replay=DealArchive.Replay.fromEntry(entry);
+                if(replay==null)throw new IllegalArgumentException("Расклад недоступен.");
+                if(start.getSelectedItemPosition()==1){
+                    TrainingAuction.create(visibility.getSelectedItemPosition()==1,viewer.getSelectedItemPosition(),
+                        replay.profile,replay.first,AnalysisBudget.count(budget.getSelectedItemPosition()),"",replay.original,replay.talon)
+                        .sourced(entry.title,entry.id,"Исходный расклад архива уже раскрывался. Торговля проводится заново.").open(this);
+                    return;
+                }
+                int dec=Math.max(0,replay.declarer);
+                int level=replay.terminal.optInt("level",6);
+                if(!entry.contract.isEmpty()&&entry.contract.charAt(0)>='6'&&entry.contract.charAt(0)<='9')
+                    level=entry.contract.charAt(0)-'0';
+                else if(entry.contract.startsWith("10"))level=10;
+                JSONObject j=TrainingScenario.empty("archive",entry.id,entry.title,replay.mode,replay.profile,level,
+                    replay.first,dec,viewer.getSelectedItemPosition(),AnalysisBudget.count(budget.getSelectedItemPosition()),visibility.getSelectedItemPosition()==1);
+                long talon=0;
+                for(int card:replay.talon)talon|=1L<<card;
+                j.put("hands",new JSONArray(replay.playing)).put("discard",replay.mode==-1?talon:replay.discard)
+                    .put("talon",replay.mode==-1?new JSONArray(replay.talon):new JSONArray()).put("hindsight",true)
+                    .put("recorded",new JSONArray(replay.recorded));
+                if(replay.mode>=0&&replay.mode<5){
+                    JSONObject published=DealArchive.portableFixture(entry);
+                    if(published.optInt("whistMask",0)>0)j.put("whistMask",published.optInt("whistMask"));
+                }
+                if(entry.variation!=null)j.put("cursor",new JSONArray(entry.variation));
+                open(this,TrainingScenario.validate(j));
+            }catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
+        });
+        restore(state);
+    }
+
+    private void collections(){
+        List<String> keys=new ArrayList<>(), titles=new ArrayList<>();
+        TrainingScenario.storage(this).getAll().entrySet().stream().filter(e->e.getKey().startsWith("collection:"))
+            .sorted(Map.Entry.comparingByKey()).forEach(entry->{
+                String label=entry.getKey();
+                try{label=new JSONObject((String)entry.getValue()).getString("title");}
+                catch(JSONException|ClassCastException ignored){}
+                keys.add(entry.getKey());titles.add(label);
+            });
+        if(keys.isEmpty()){feedback.setText("В коллекции пока нет позиций.");return;}
+        new AlertDialog.Builder(this).setTitle("Мои коллекции").setItems(titles.toArray(new String[0]),(d,n)->load(keys.get(n)))
+            .setNegativeButton("Отмена",null).show();
+    }
+
+    private void load(String key){
+        try{open(this,TrainingScenario.read(this,key));}
+        catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
+    }
+
+    private void library(int type){
+        try(InputStream input=getAssets().open("training-library.json")){
+            JSONArray catalogue=new JSONArray(new String(PortableDeal.read(input),StandardCharsets.UTF_8));
+            ArrayList<JSONObject> cases=new ArrayList<>();
+            ArrayList<String> labels=new ArrayList<>();
+            String kind=type==2?"literature":type==3?"glossary":"experiment";
+            for(int i=0;i<catalogue.length();++i){
+                JSONObject item=catalogue.getJSONObject(i);
+                if(kind.equals(item.getString("source"))){
+                    boolean auction=item.has("auction"), play=item.has("hands");
+                    cases.add(item);
+                    labels.add(item.getString("title")+(auction&&play?" · торговля и розыгрыш":auction?" · торговля":play?"":" · без расклада"));
+                }
+            }
+            new AlertDialog.Builder(this).setTitle(TYPES[type]).setItems(labels.toArray(new String[0]),(d,n)->openCase(cases.get(n)))
+                .setNegativeButton("Отмена",null).show();
+        }catch(Exception invalid){fail(invalid);}
+    }
+
+    private void openCase(JSONObject item){
+        try{
+            openCase(item,start.getSelectedItemPosition()==1);
+        }catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
+    }
+
+    private void openCase(JSONObject item,boolean auction) throws JSONException {
+            int player=viewer.getSelectedItemPosition(), worlds=AnalysisBudget.count(budget.getSelectedItemPosition());
+            boolean open=visibility.getSelectedItemPosition()==1;
+            if(auction&&item.has("auction")){
+                TrainingAuction.cataloguePosition(item,player,worlds,open).open(this);
+            }else if(!auction&&item.has("hands")){
+                open(this,TrainingScenario.cataloguePosition(item,player,worlds,open));
+            }else{
+                AlertDialog.Builder details=new AlertDialog.Builder(this).setTitle(item.getString("title"))
+                    .setMessage(item.getString("note")).setNegativeButton("Закрыть",null);
+                if(item.has("auction")||item.has("hands"))details.setPositiveButton(
+                    auction?"Начать с розыгрыша":"Начать с торговли",(d,n)->{
+                        start.setSelection(auction?0:1);
+                        try{openCase(item,!auction);}
+                        catch(JSONException|IllegalArgumentException invalid){fail(invalid);}
+                    });
+                details.show();
+            }
+    }
+
+    private int mode(){int n=contract.getSelectedItemPosition();return n==6?-1:n;}
+    private String value(EditText input){return input.getText().toString().trim();}
+    private long suitMask(String text){
+        long result=0;
+        for(char suit:text.toUpperCase(java.util.Locale.ROOT).replaceAll("\\s+","").toCharArray()){
+            int number="SHDC".indexOf(suit);
+            if(number<0)throw new IllegalArgumentException("Введите масти как S H D C.");
+            result|=255L<<(8*number);
+        }
+        return result;
+    }
+
+    private String tr(String key,String text){return getSharedPreferences("words",0).getString(key,text);}
+    private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
+    private void fail(Exception exception){
+        if(feedback!=null){
+            feedback.setText(exception.getMessage());
+            feedback.announceForAccessibility(feedback.getText());
+            scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));
+        }
+    }
+
+    private LinearLayout form(LinearLayout container){
+        LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);
+        container.addView(layout);return layout;
+    }
+
+    private TextView label(LinearLayout container,String title,int size){
+        TextView text=new TextView(this);text.setText(title);text.setTextSize(size);text.setTextColor(TableActivity.IVORY);
+        text.setPadding(0,dp(6),0,dp(4));container.addView(text);return text;
+    }
+
+    private Button button(LinearLayout container,String title,Runnable run){
+        Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(v->run.run());
+        container.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;
+    }
+
+    private Spinner choice(LinearLayout container,String key,String title,String[] values,int defaultIndex){
+        label(container,title,15);
+        Spinner input=new Spinner(this);
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,values){
+            @Override public View getView(int position,View convert,android.view.ViewGroup parent){
+                TextView text=(TextView)super.getView(position,convert,parent);
+                text.setTextColor(TableActivity.IVORY);text.setSingleLine(false);
+                return text;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        input.setAdapter(adapter);input.setSelection(defaultIndex);input.setContentDescription(title);input.setMinimumHeight(dp(48));
+        container.addView(input,new LinearLayout.LayoutParams(-1,-2));inputs.put(key,input);
+        return input;
+    }
+
+    private EditText edit(LinearLayout container,String key,String title,String initial){
+        label(container,title,15);
+        EditText text=new EditText(this);text.setTextColor(TableActivity.IVORY);
+        text.setText(initial);text.setContentDescription(title);text.setSingleLine(true);text.setSelectAllOnFocus(false);
+        container.addView(text,new LinearLayout.LayoutParams(-1,-2));
+        inputs.put(key,text);return text;
+    }
+
+    private EditText cardField(LinearLayout container,String key,String title){
+        EditText text=edit(container,key,title,"");
+        button(container,"Выбрать карты · "+title,()->pickCards(text,title));
+        return text;
+    }
+
+    private void pickCards(EditText input,String title){
+        try{
+            List<Integer> chosen=new ArrayList<>();
+            for(int card:TrainingScenario.cards(value(input)))chosen.add(card);
+            ScrollView sc=new ScrollView(this);
+            GridLayout grid=new GridLayout(this);grid.setColumnCount(4);sc.addView(grid);
+            String[] suits={"♠","♥","♦","♣"};
+            for(int c=0;c<32;++c){
+                int card=c;
+                android.widget.ToggleButton b=new android.widget.ToggleButton(this);
+                String label="AKQJT987".charAt(c%8)+suits[c/8];
+                b.setTextOn(label+" ✓");b.setTextOff(label);
+                b.setContentDescription(label);b.setMinWidth(dp(47));b.setMinimumWidth(dp(47));b.setMinHeight(dp(48));
+                b.setChecked(chosen.contains(c));b.setOnCheckedChangeListener((view,checked)->{
+                    if(checked)chosen.add(card);else chosen.remove(Integer.valueOf(card));
+                });
+                grid.addView(b);
+            }
+            new AlertDialog.Builder(this).setTitle(title).setView(sc).setNegativeButton("Отмена",null)
+                .setPositiveButton("Применить",(d,n)->{
+                    StringBuilder out=new StringBuilder();
+                    for(int card:chosen){
+                        if(out.length()>0)out.append(' ');
+                        out.append("SHDC".charAt(card/8)).append("AKQJT987".charAt(card%8));
+                    }
+                    input.setText(out.toString());
+                }).show();
+        }catch(IllegalArgumentException invalid){fail(invalid);}
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        for(Map.Entry<String,View> input:inputs.entrySet()){
+            View v=input.getValue();
+            if(v instanceof Spinner)state.putInt(input.getKey(),((Spinner)v).getSelectedItemPosition());
+            else state.putString(input.getKey(),((EditText)v).getText().toString());
+        }
+    }
+
+    private void restore(Bundle state){
+        if(state==null)return;
+        for(Map.Entry<String,View> input:inputs.entrySet()){
+            if(!state.containsKey(input.getKey()))continue;
+            View v=input.getValue();
+            if(v instanceof Spinner)((Spinner)v).setSelection(state.getInt(input.getKey()));
+            else ((EditText)v).setText(state.getString(input.getKey()));
+        }
+    }
+}

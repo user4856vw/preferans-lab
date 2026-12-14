@@ -30,7 +30,10 @@ public final class TableActivity extends Activity {
         String key=decisionKey()+":"+competitive+":"+revealUnplayed+":"+model.optBoolean("unplayed");
         try{
             if(!key.equals(reviewKey)||review.distribution==null){
-                review.clear();String raw=auctionMode()?profileReviewVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed,modernBotPolicy):
+                review.clear();String raw=studyAuction!=null
+                    ?TrainingAuction.state(studyAuction.hands,studyAuction.talon,analysis,leader,ints(auction),discard,
+                        declared,ints(defence),moves(),samples,openTraining(),0,profile,true)
+                    :auctionMode()?profileReviewVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed,modernBotPolicy):
                     trainingReview(seed,leader,mode,discard,moves());
                 review.bind(new JSONObject(raw));reviewKey=key;
             }else review.build();
@@ -63,6 +66,12 @@ public final class TableActivity extends Activity {
     private String archiveId;
     private DealArchive.Entry archiveEntry;
     private DealArchive.Replay archiveReplay;
+    private TrainingScenario scenario;
+    private TrainingAuction studyAuction;
+    private final ArrayList<int[]> trainingLeaves=new ArrayList<>();
+    private boolean trainingPosition(){return scenario!=null;}
+    private boolean trainingReplay(){return scenario!=null||archiveReplay!=null;}
+    private boolean canAdviseSeat(){return next()==0||trainingPosition()&&scenario.open;}
     private TextView archiveLabel;
     private Button archiveBack,archiveForward,archiveChoose;
     boolean competitive=true,practiceAuction=false,fullOpenTraining=false,practiceRaspasStart=false;
@@ -104,8 +113,8 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return archiveId!=null?archiveId+":"+path:seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
-    boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&next()==0;}
+    String decisionKey(){return trainingPosition()?scenario.id+":"+scenario.viewer+":"+scenario.open+":"+samples+":"+path:archiveId!=null?archiveId+":"+path:seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
+    boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&canAdviseSeat();}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
         detail.setText(SuitGlyph.text(adviceText+(paused&&usedReplay?"\n\n"+tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."):"")));
@@ -119,7 +128,7 @@ public final class TableActivity extends Activity {
     boolean autoForced=true, autoEquivalent=false;
     int equivalentManualCard(){return equivalentManualCard(-1);}
     int equivalentManualCard(int tapped){
-        if(auto||!autoEquivalent||!humanDecision())return -1;
+        if(trainingPosition()||auto||!autoEquivalent||!humanDecision())return -1;
         long completed=0,current=0;int boundary=path.size()/3*3;
         for(int i=0;i<path.size();i++){if(i<boundary)completed|=1L<<path.get(i);else current|=1L<<path.get(i);}
         // The declarer knows their discard. Only the exposed talon cards
@@ -158,6 +167,7 @@ public final class TableActivity extends Activity {
     boolean adviceWanted(){return auto?autoAdviceMode!=ADVICE_OFF:(pinAnalysis||hintDialog!=null&&hintDialog.isShowing());}
     void refreshAdvice(){
         if(awaitingResume)return;
+        if(trainingPosition()&&!pinAnalysis&&(hintDialog==null||!hintDialog.isShowing()))return;
         pickup.refresh();
         if(!foreground||!sessionReady||model==null||auto||!adviceWanted()||pickup.applicable())return;
         if(!humanDecision()){
@@ -236,7 +246,7 @@ public final class TableActivity extends Activity {
         if(!competitive||paused||awaitingResume)addAction(replayActions);
     }
     void switchMode(boolean targetCompetitive){
-        if(archiveId!=null||targetCompetitive==competitive)return;
+        if(archiveId!=null||trainingPosition()||studyAuction!=null||targetCompetitive==competitive)return;
         // A mode change is a navigation operation, not a rule mutation.
         // Leave the previous activity alive, preserving its deal and variations.
         if(getIntent().getBooleanExtra("return_to_other_mode",false)){finish();return;}
@@ -323,6 +333,7 @@ public final class TableActivity extends Activity {
     }
     void sharePosition(){
         if(model==null)return;
+        if(trainingPosition()){exportTraining();return;}
         if(archiveId!=null){saveArchiveLine(true);return;}
         if(!completeShareAllowed()){sendShare(SHARE_NORMAL);return;}
         new AlertDialog.Builder(this).setTitle(tr("share_deal","Поделиться раздачей"))
@@ -384,6 +395,12 @@ public final class TableActivity extends Activity {
         load();
     }
     String trainingInstructions(){
+        if(studyAuction!=null&&!studyAuction.sourceId.isEmpty())return studyAuction.sourceId+"\n"+studyAuction.note;
+        if(trainingPosition())return (scenario.open
+            ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
+            :tr("training_closed_help_short","Закрытые карты. Показаны ваша рука и общедоступные карты."))+"\n"+
+            tr("training_undo_help","Назад возвращает на один ход. Вперёд показывает записанные продолжения.")+"\n"+
+            tr("training_isolated","Учебные варианты хранятся отдельно от пули.");
         if(archiveId!=null)return tr("archive_train_help","Это учебный повтор уже раскрытого расклада. Стрелки проходят по записанным ходам. Вариант сохраняется отдельно от оригинала и не влияет на пулю.");
         String cards=openTraining()
             ?tr("training_open_help","Открытые карты. Видны руки всех игроков.")
@@ -512,8 +529,27 @@ public final class TableActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         archiveId=getIntent().getStringExtra(ARCHIVE_ID);
-        competitive=archiveId==null&&getIntent().getBooleanExtra("competitive",true);
-        fullOpenTraining=archiveId!=null||!competitive&&getIntent().getBooleanExtra(OPEN_TRAINING,false);
+        String training=b==null?null:b.getString(TrainingScenario.EXTRA);
+        if(training==null)training=getIntent().getStringExtra(TrainingScenario.EXTRA);
+        if(training!=null){
+            try{
+                scenario=TrainingScenario.validate(new JSONObject(training));
+            }catch(JSONException|IllegalArgumentException bad){
+                Toast.makeText(this,tr("training_unreadable","Учебная позиция недоступна."),Toast.LENGTH_LONG).show();
+                finish();return;
+            }
+        }
+        String study=b==null?null:b.getString(TrainingScenario.AUCTION);
+        if(study==null)study=getIntent().getStringExtra(TrainingScenario.AUCTION);
+        if(study!=null){
+            try{studyAuction=TrainingAuction.read(study);}
+            catch(JSONException|IllegalArgumentException bad){
+                Toast.makeText(this,tr("training_unreadable","Учебная позиция недоступна."),Toast.LENGTH_LONG).show();
+                finish();return;
+            }
+        }
+        competitive=archiveId==null&&scenario==null&&studyAuction==null&&getIntent().getBooleanExtra("competitive",true);
+        fullOpenTraining=scenario!=null?scenario.open:studyAuction!=null?studyAuction.open:archiveId!=null||!competitive&&getIntent().getBooleanExtra(OPEN_TRAINING,false);
         profile=Math.max(0,Math.min(2,getIntent().getIntExtra("profile",0)));
         getWindow().getDecorView();
         if(Build.VERSION.SDK_INT>=30){
@@ -547,13 +583,13 @@ public final class TableActivity extends Activity {
                         tr("archive_no_pool","Учебный вариант хранится в архиве. Счёт пули доступен из меню игры."))
                     .setPositiveButton(tr("close","Закрыть"),null).show();
             },this::showStats,this::sharePosition,this::settings);
-        if(archiveId!=null){
+        if(archiveId!=null||trainingPosition()||studyAuction!=null){
             tableHeader.play.setVisibility(View.GONE);
-            tableHeader.home.setText(tr("back_to_deal","К просмотру раздачи"));
+            tableHeader.home.setText(trainingPosition()||studyAuction!=null?tr("back_to_training_setup","К выбору тренировки"):tr("back_to_deal","К просмотру раздачи"));
         }
         tableBar=tableHeader.tableBar;toolRow=tableHeader.toolRow;heading=tableHeader.heading;
         root.addView(tableHeader,new LinearLayout.LayoutParams(-1,-2));
-        if(archiveId!=null){
+        if(archiveId!=null||trainingPosition()){
             archiveLabel=label(tr("archive_hindsight","Повтор · карты уже раскрыты"),13,GOLD);
             archiveLabel.setGravity(Gravity.CENTER);
             root.addView(archiveLabel,new LinearLayout.LayoutParams(-1,-2));
@@ -567,7 +603,7 @@ public final class TableActivity extends Activity {
         controls.addView(status,new LinearLayout.LayoutParams(0,-1,1));
         actions=new LinearLayout(this);controls.addView(actions,new LinearLayout.LayoutParams(0,-1,1.5f));
         hand=new HandStrip();left.addView(hand,new LinearLayout.LayoutParams(-1,dp(88)));
-        if(archiveId!=null)addArchiveNavigation(left);
+        if(archiveId!=null||trainingPosition())addArchiveNavigation(left);
         side=vertical();side.setPadding(dp(9),dp(8),dp(9),dp(8));side.setBackground(bg(PANEL,0xff42566d,10));content.addView(side,new LinearLayout.LayoutParams(dp(sideWidth),-1));
         LinearLayout panelHeader=new LinearLayout(this);panelHeader.setGravity(Gravity.CENTER_VERTICAL);side.addView(panelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
         TextView title=label(tr("kibitzer","Подсказчик"),16,GOLD);title.setTypeface(Typeface.SERIF,Typeface.BOLD);panelHeader.addView(title,new LinearLayout.LayoutParams(0,-1,1));
@@ -589,7 +625,9 @@ public final class TableActivity extends Activity {
         });
         updateAnalysisPanel();
         applyResponsiveLayout();
-        if(archiveId!=null)restoreArchive(b);
+        if(trainingPosition())restoreTraining();
+        else if(studyAuction!=null)restoreTrainingAuction();
+        else if(archiveId!=null)restoreArchive(b);
         else if(!competitive||!restoreSession())fresh(false);
     }
 
@@ -603,6 +641,11 @@ public final class TableActivity extends Activity {
             row.addView(control,new LinearLayout.LayoutParams(0,-2,1));
         }
         parent.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        if(trainingPosition()){
+            Button more=button(tr("training_actions","Позиция и варианты"),this::trainingActions);
+            more.setMinHeight(dp(44));more.setMinimumHeight(dp(44));
+            parent.addView(more,new LinearLayout.LayoutParams(-1,-2));
+        }
     }
 
     private void restoreArchive(Bundle state){
@@ -635,6 +678,217 @@ public final class TableActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);
         if(archiveReplay!=null)state.putIntArray("archive_line",moves());
+        if(studyAuction!=null)try{
+            state.putString(TrainingScenario.AUCTION,studyAuction.document(auctionCheckpoint()).toString());
+        }catch(JSONException failure){trainingSaveError();}
+        if(trainingPosition())try{state.putString(TrainingScenario.EXTRA,trainingSnapshot().document().toString());}
+        catch(JSONException|IllegalArgumentException failure){trainingSaveError();}
+    }
+
+    private JSONObject auctionCheckpoint() throws JSONException{
+        JSONArray lines=new JSONArray();
+        for(int[] line:trainingLeaves)lines.put(new JSONArray(line));
+        return new JSONObject().put("bids",new JSONArray(auction)).put("defence",new JSONArray(defence))
+            .put("path",new JSONArray(path)).put("variants",lines).put("discard",discard).put("declared",declared)
+            .put("selected",selected).put("counted",finishedRecorded).put("replayed",usedReplay)
+            .put("autoUsed",usedAuto).put("hintUsed",usedHint);
+    }
+
+    private void restoreTrainingAuction(){
+        try{
+            practiceAuction=true;paused=true;leader=studyAuction.leader;profile=studyAuction.profile;
+            samples=studyAuction.samples;analysis=studyAuction.analysis;dealNumber=1;
+            JSONObject state=studyAuction.checkpoint;
+            if(state!=null){
+                discard=state.getLong("discard");selected=state.getLong("selected");declared=state.getInt("declared");
+                finishedRecorded=state.getBoolean("counted");usedReplay=state.getBoolean("replayed");
+                usedAuto=state.getBoolean("autoUsed");usedHint=state.getBoolean("hintUsed");
+                for(int bid:DealArchive.integers(state.getJSONArray("bids"),60))auction.add(bid);
+                for(int choice:DealArchive.integers(state.getJSONArray("defence"),2))defence.add(choice);
+                for(int card:DealArchive.integers(state.getJSONArray("path"),30))path.add(card);
+                JSONArray saved=state.getJSONArray("variants");
+                if(saved.length()>TrainingScenario.MAX_BRANCHES)throw new JSONException("Too many auction continuations");
+                for(int i=0;i<saved.length();i++){
+                    int[] line=DealArchive.integers(saved.getJSONArray(i),30);
+                    TrainingAuction.state(studyAuction.hands,studyAuction.talon,analysis,leader,ints(auction),discard,declared,
+                        ints(defence),line,samples,openTraining(),0,profile,false);
+                    trainingLeaves.add(line);rememberArchiveLine(line);
+                }
+                rememberArchiveLine(moves());
+            }
+            model=read(0);syncModel();sessionReady=true;render();saveSession();
+        }catch(JSONException|IllegalArgumentException failure){
+            Toast.makeText(this,tr("training_unreadable","Учебная позиция недоступна."),Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    private String trainingMetric(String name){
+        return (scenario.open?"training/open/":"training/closed/")+name;
+    }
+
+    private void restoreTraining(){
+        try{
+            applyTrainingPerspective();
+            rememberArchiveLine(scenario.recorded());
+            trainingLeaves.addAll(scenario.variations());
+            for(int[] line:trainingLeaves)rememberArchiveLine(line);
+            int[] cursor=scenario.cursor();
+            rememberArchiveLine(cursor);
+            for(int card:cursor)path.add(card);
+            paused=true;usedReplay=scenario.hindsight;
+            model=read(0);sessionReady=true;
+            if(scenario.source.equals("random"))LabStats.trainingOnce(this,scenario.id,trainingMetric("sessions"));
+            render();saveSession();
+        }catch(JSONException|IllegalArgumentException failure){
+            Toast.makeText(this,tr("training_unreadable","Учебная позиция недоступна."),Toast.LENGTH_LONG).show();
+            finish();
+        }
+    }
+
+    private void applyTrainingPerspective(){
+        fullOpenTraining=scenario.open;
+        profile=scenario.profile;level=scenario.level;mode=scenario.mode;
+        leader=(scenario.first-scenario.viewer+3)%3;
+        samples=scenario.sampleBudget;
+    }
+
+    private static boolean prefixOf(int[] prefix,int[] line){
+        if(prefix.length>line.length)return false;
+        for(int i=0;i<prefix.length;i++)if(prefix[i]!=line[i])return false;
+        return true;
+    }
+
+    private void rememberTrainingLeaf(int[] line){
+        if(line.length==0)return;
+        for(int[] leaf:trainingLeaves)if(prefixOf(line,leaf))return;
+        if(studyAuction!=null||!prefixOf(line,scenario.recorded())){
+            trainingLeaves.removeIf(leaf->prefixOf(leaf,line));
+            trainingLeaves.add(line);
+        }
+    }
+
+    private TrainingScenario trainingSnapshot() throws JSONException{
+        return scenario.atCursor(moves(),trainingLeaves,samples,usedReplay);
+    }
+
+    private void renderTrainingPosition(){
+        if(done()){auto=false;hold=false;}
+        String visibility=scenario.open?tr("practice_open_short","Открытые карты"):tr("practice_closed_short","Закрытые карты");
+        heading.setText(tr("practice_table","Учебный стол")+" · "+visibility);
+        archiveLabel.setText(scenario.title+" · "+contract()+(usedReplay||scenario.hindsight?
+            " · "+tr("training_hindsight","С учётом уже известных карт"):""));
+        if(!scenario.publicSeed.isEmpty())archiveLabel.append(" · "+tr("training_seed","Зерно")+" "+scenario.publicSeed);
+        desiredActions.clear();
+        long legal=model.optLong("legal");
+        renderHand(sorted(model.optLong("own"),null),legal,false,next()==0&&!done()&&!hold);
+        JSONArray hands=model.optJSONArray("hands"),remaining=model.optJSONArray("remaining");
+        StringBuilder description=new StringBuilder(tr("tricks","Взятки")+" "+triple(model.optJSONArray("tricks")));
+        for(int seat=0;seat<3;seat++){
+            description.append("\n").append(boardPlayer(seat)).append(" · ").append(handPositionLabel(seat)).append(" · ");
+            description.append(hands.isNull(seat)?tr("training_concealed","Закрыто карт")+" "+remaining.optInt(seat):names(hands.optLong(seat)));
+        }
+        board.setContentDescription(SuitGlyph.text(description.toString()));
+        board.invalidate();
+        status.setText(tr("move_number","Ход")+" "+path.size()+"/"+scenario.actionCount());
+        String current=done()?tr("deal_result","Результат раздачи"):tr("next_player","Сейчас ходит")+" · "+player(next());
+        String result=current+"\n"+tr("tricks","Взятки")+" · "+triple(model.optJSONArray("tricks"))+
+            "\n"+tr("training_known_out","Известные вне игры")+" · "+names(model.optLong("knownOut"));
+        JSONObject score=model.optJSONObject("trainingScore");
+        if(score!=null)result+="\n"+tr("training_score_preview","Учебный расчёт по указанному висту")+
+            "\n"+tr("pool","Пуля")+" · "+triple(score.optJSONArray("pool"))+
+            "\n"+tr("mountain","Гора")+" · "+triple(score.optJSONArray("mountain"));
+        detail.setText(SuitGlyph.text(result));
+        archiveBack.setEnabled(!auto&&!path.isEmpty());
+        archiveForward.setEnabled(!auto&&!busy&&branches.containsKey(path.toString()));
+        archiveChoose.setEnabled(!auto&&!busy&&!hold&&(legal!=0||!done()&&next()!=0));
+        archiveChoose.setText(legal==0&&!done()?tr("training_opponent_step","Ход соперника"):tr("choose_move","Выбрать ход"));
+        if(busy&&!auto)addButton("training_cancel",tr("cancel","Отмена"),()->{cancelDecisions();paused=true;render();});
+        renderAutoActions();finishActions();updateAnalysisPanel();
+        trainingHelp.setText(trainingInstructions());
+        if(currentAutoDecision()&&adviceWanted())presentAutoDecision();
+        else if(autoAdviceMode!=ADVICE_OFF&&(auto||paused)&&recentAutoNotice())detail.setText(SuitGlyph.text(autoNotice));
+        else if(currentAdvice()&&adviceWanted())presentAdvice();
+    }
+
+    private void trainingActions(){
+        if(auto||busy)return;
+        ArrayList<String> labels=new ArrayList<>();
+        ArrayList<Runnable> actions=new ArrayList<>();
+        labels.add(tr("save_variation","Сохранить вариант"));actions.add(this::saveTrainingVariation);
+        labels.add(tr("history","История ходов"));actions.add(this::history);
+        if(!scenario.note.isEmpty()){
+            labels.add(tr("training_origin","Источник позиции"));actions.add(()->new AlertDialog.Builder(this)
+                .setTitle(tr("training_origin","Источник позиции")).setMessage(scenario.sourceId+"\n"+scenario.note)
+                .setPositiveButton(tr("close","Закрыть"),null).show());
+        }
+        if(scenario.open){
+            labels.add(tr("training_change_seat","Выбрать место"));actions.add(this::chooseTrainingSeat);
+            labels.add(tr("export_file","Сохранить в файл…"));actions.add(this::exportTraining);
+            if(!done()&&!raspas()){
+                labels.add(tr("training_actor_local","Расчёт по сведениям игрока"));actions.add(()->{compute(3);showHint();});
+            }
+        }else{
+            labels.add(tr("training_reveal","Раскрыть карты"));actions.add(()->new AlertDialog.Builder(this)
+                .setTitle(tr("training_reveal","Раскрыть карты"))
+                .setMessage(tr("training_reveal_explain","Позиция станет открытой и будет отмечена как просмотренная. Закрытый расчёт по сведениям игрока останется доступен."))
+                .setNegativeButton(tr("cancel","Отмена"),null)
+                .setPositiveButton(tr("training_reveal","Раскрыть карты"),(d,w)->changeTrainingPerspective(scenario.viewer,true)).show());
+        }
+        labels.add(tr("new_deal","Новая раздача"));actions.add(()->{
+            startActivity(new Intent(this,TrainingSetupActivity.class));finish();
+        });
+        new AlertDialog.Builder(this).setTitle(tr("training_actions","Позиция и варианты"))
+            .setItems(labels.toArray(new String[0]),(d,n)->actions.get(n).run())
+            .setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
+
+    private void chooseTrainingSeat(){
+        new AlertDialog.Builder(this).setTitle(tr("training_change_seat","Выбрать место"))
+            .setSingleChoiceItems(new String[]{"1","2","3"},scenario.viewer,(d,seat)->{
+                d.dismiss();changeTrainingPerspective(seat,false);
+            }).setNegativeButton(tr("cancel","Отмена"),null).show();
+    }
+
+    private void changeTrainingPerspective(int seat,boolean reveal){
+        try{
+            cancelDecisions();paused=true;hold=false;
+            scenario=trainingSnapshot().perspective(seat,reveal);
+            usedReplay|=scenario.hindsight;applyTrainingPerspective();load();
+        }catch(JSONException|IllegalArgumentException invalid){trainingSaveError();}
+    }
+
+    private void saveTrainingVariation(){
+        EditText name=new EditText(this);name.setSingleLine(true);name.setText(scenario.title);
+        name.setContentDescription(tr("training_variant_name","Имя варианта"));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("save_variation","Сохранить вариант"))
+            .setView(name).setNegativeButton(tr("cancel","Отмена"),null).setPositiveButton(tr("save","Сохранить"),null).show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            try{
+                String title=name.getText().toString().trim();
+                if(title.isEmpty())throw new IllegalArgumentException(tr("training_variant_name","Имя варианта"));
+                TrainingScenario copy=TrainingScenario.validate(trainingSnapshot().document().put("title",title));
+                copy.save(this,"collection:"+UUID.randomUUID());
+                dialog.dismiss();
+                Toast.makeText(this,tr("training_variation_saved","Вариант сохранён в коллекции"),Toast.LENGTH_SHORT).show();
+            }catch(Exception invalid){name.setError(invalid.getMessage());}
+        });
+    }
+
+    private void exportTraining(){
+        if(busy||auto)return;
+        if(!scenario.open){
+            Toast.makeText(this,tr("training_private_export","Закрытую позицию можно сохранить в приложении. Чтобы экспортировать расклад, раскройте карты явно."),Toast.LENGTH_LONG).show();
+            return;
+        }
+        try{
+            startActivity(new Intent(this,DealArchiveActivity.class).putExtra(DealArchiveActivity.EXPORT_PAYLOAD,trainingSnapshot().export())
+                .putExtra(DealArchiveActivity.EXPORT_TITLE,scenario.title));
+        }catch(Exception invalid){trainingSaveError();}
+    }
+
+    private void trainingSaveError(){
+        Toast.makeText(this,tr("training_save_failed","Не удалось сохранить учебную позицию."),Toast.LENGTH_LONG).show();
     }
 
     private void renderArchive(){
@@ -664,7 +918,10 @@ public final class TableActivity extends Activity {
     }
 
     private void chooseArchiveCard(){
-        if(archiveReplay==null||busy||auto||done())return;
+        if(!trainingReplay()||busy||auto||done())return;
+        if(trainingPosition()&&!scenario.open&&next()!=0){
+            requestAuto(true);return;
+        }
         ArrayList<Integer> cards=sorted(model.optLong("legal"),null);
         String key=decisionKey();
         new AlertDialog.Builder(this).setTitle(player(next())+" · "+tr("choose_move","Выбрать ход"))
@@ -700,7 +957,8 @@ public final class TableActivity extends Activity {
     }
 
     void fresh(boolean rotate){
-        if(archiveId!=null)return;
+        if(archiveId!=null||trainingPosition())return;
+        if(studyAuction!=null){startActivity(new Intent(this,TrainingSetupActivity.class));finish();return;}
         sessionReady=true;awaitingResume=false;
         modernBotPolicy=true;
         TableSettings settings=new TableSettings(this);
@@ -720,8 +978,8 @@ public final class TableActivity extends Activity {
     int[] ints(ArrayList<Integer> a){return a.stream().mapToInt(Integer::intValue).toArray();}
     int[] moves(){return ints(path);}
     int phase(){return model==null?0:model.optInt("phase");}
-    boolean raspas(){return archiveReplay!=null?archiveReplay.mode==-1:auctionMode()&&model!=null&&model.optBoolean("raspas");}
-    int declarer(){return archiveReplay!=null?archiveReplay.declarer:auctionMode()&&model!=null?model.optInt("declarer",-1):0;}
+    boolean raspas(){return trainingPosition()?scenario.mode==-1:archiveReplay!=null?archiveReplay.mode==-1:auctionMode()&&model!=null&&model.optBoolean("raspas");}
+    int declarer(){return trainingPosition()?model.optInt("declarer",-1):archiveReplay!=null?archiveReplay.declarer:auctionMode()&&model!=null?model.optInt("declarer",-1):0;}
     int handPosition(int seat){if(seat<0||seat>=3)throw new IllegalArgumentException("seat");return (seat-leader+3)%3+1;}
     String handPositionLabel(int seat){return handPosition(seat)+"-я рука";}
     String player(int i){return i==0?tr("you","Вы"):tr("opponent","Соперник")+" "+i;}
@@ -735,8 +993,8 @@ public final class TableActivity extends Activity {
     JSONObject read(int action)throws JSONException{return new PositionInput(this).read(action,null);}
     void syncModel(){if(auctionMode()){mode=model.optInt("mode",-1);level=model.optInt("level",6);}}
     void load(){try{model=read(0);syncModel();render();saveSession();schedule();}catch(Exception e){busy=false;auto=false;paused=true;android.util.Log.e("PreferansLab","Table state load failed",e);status.setText(tr("error","Ошибка")+": "+e.getMessage());}}
-    boolean playing(){return archiveReplay!=null||(auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2);}
-    boolean selecting(){return archiveId==null&&(auctionMode()?phase()==1:mode>=0&&!playing());}
+    boolean playing(){return trainingReplay()||(auctionMode()?phase()==2:mode>=0&&Long.bitCount(discard)==2);}
+    boolean selecting(){return archiveId==null&&!trainingPosition()&&(auctionMode()?phase()==1:mode>=0&&!playing());}
     void say(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=0||!allowed(b))return;awaitingResume=false;paused=false;auction.add(b);load();}
     void whist(int b){if(!auctionMode()||busy||auto||next()!=0||phase()!=4||!allowed(b))return;awaitingResume=false;paused=false;defence.add(b);load();}
     void declareContract(int bid){
@@ -754,6 +1012,18 @@ public final class TableActivity extends Activity {
         JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
     }
     void saveSession(){
+        if(trainingPosition()&&sessionReady&&model!=null){
+            try{trainingSnapshot().save(this,TrainingScenario.DRAFT);}
+            catch(Exception failure){trainingSaveError();}
+            return;
+        }
+        if(studyAuction!=null&&sessionReady&&model!=null){
+            try{
+                if(!TrainingScenario.storage(this).edit().putString(TrainingAuction.DRAFT,
+                        studyAuction.document(auctionCheckpoint()).toString()).commit())trainingSaveError();
+            }catch(JSONException failure){trainingSaveError();}
+            return;
+        }
         if(!competitive||!sessionReady||model==null)return;
         try{
             // One transaction: history and ledger cannot be persisted separately.
@@ -932,7 +1202,7 @@ public final class TableActivity extends Activity {
     boolean done(){return model!=null&&model.optBoolean("done");}
     int next(){return model.optInt("next",0);}
     String cardName(int c){return ranks[c%8]+suits[c/8];}
-    String contract(){if(archiveEntry!=null)return archiveEntry.contract;if(auctionMode()){if(model==null)return tr("auction","Торговля");if(raspas())return tr("raspas","Распасовка");if(phase()==0)return tr("auction","Торговля")+" · "+bidName(model.optInt("bid",-1));return bidName(model.optInt("bid",-1));}return mode<0?tr("choose","Выбор контракта"):mode==5?tr("misere","Мизер"):level+" "+(mode==4?tr("nt","без козыря"):suits[mode]);}
+    String contract(){if(trainingPosition()&&raspas())return tr("raspas","Распасовка");if(archiveEntry!=null)return archiveEntry.contract;if(auctionMode()){if(model==null)return tr("auction","Торговля");if(raspas())return tr("raspas","Распасовка");if(phase()==0)return tr("auction","Торговля")+" · "+bidName(model.optInt("bid",-1));return bidName(model.optInt("bid",-1));}return mode<0?tr("choose","Выбор контракта"):mode==5?tr("misere","Мизер"):(level==0?"":level+" ")+(mode==4?tr("nt","без козыря"):suits[mode]);}
     int ink(int c){return SuitGlyph.ink(c/8,four);}
     ArrayList<Integer> sorted(long mask,JSONArray source){
         ArrayList<Integer> a=new ArrayList<>();
@@ -942,8 +1212,13 @@ public final class TableActivity extends Activity {
     }
     void render(){
         if(model==null)return;
+        if(trainingPosition()){renderTrainingPosition();return;}
         if(archiveReplay!=null){renderArchive();return;}
         String context=competitive?profileName():openTraining()?tr("practice_open_short","Открытые карты"):tr("practice_closed_short","Закрытые карты");
+        if(studyAuction!=null){
+            context+=" · "+studyAuction.title;
+            if(!studyAuction.publicSeed.isEmpty())context+=" · "+tr("training_seed","Зерно")+" "+studyAuction.publicSeed;
+        }
         heading.setText(context+" · "+contract()+"  ·  "+tr("deal","Раздача")+" "+dealNumber);
         desiredActions.clear();
         long own=model.optLong("own");long legal=model.optLong("legal");
@@ -1093,7 +1368,7 @@ public final class TableActivity extends Activity {
         if(dialog.getWindow()!=null)dialog.getWindow().setLayout(dialogWidth,-2);
     }
     void tap(int c){
-        if(archiveReplay!=null){if(next()==0)playArchiveCard(c);return;}
+        if(trainingReplay()){if(next()==0)playArchiveCard(c);return;}
         if(busy||auto||c<0||c>=32||model==null||done()||(model.optLong("own")&(1L<<c))==0)return;
         if(selecting()){long b=1L<<c;if((selected&b)!=0)selected^=b;else if(Long.bitCount(selected)<2)selected|=b;render();saveSession();return;}
         if(playing()&&next()==0&&!hold&&(model.optLong("legal")&(1L<<c))!=0){
@@ -1133,12 +1408,14 @@ public final class TableActivity extends Activity {
     // through the normal replay entry point before publishing a move.
     private static final class PositionInput {
         final DealArchive.Replay archive;
+        final TrainingScenario scenario;
+        final TrainingAuction study;
         final long seed,analysis,discard;
         final int leader,mode,samples,declared,profile,streak;
         final int[] auction,defence,path,mountain;
         final boolean withAuction,fullOpen,openMisere,modernPolicy;
         PositionInput(TableActivity table){
-            archive=table.archiveReplay;
+            archive=table.archiveReplay;scenario=table.scenario;study=table.studyAuction;
             seed=table.seed;analysis=table.analysis;discard=table.discard;
             leader=table.leader;mode=table.mode;samples=table.samples;declared=table.declared;
             profile=table.profile;streak=table.streak;mountain=table.initialMountain.clone();
@@ -1152,6 +1429,9 @@ public final class TableActivity extends Activity {
             return next;
         }
         JSONObject read(int action,Decision decision)throws JSONException{
+            return read(action,decision,null);
+        }
+        JSONObject read(int action,Decision decision,AtomicBoolean cancellation)throws JSONException{
             long dead=discard;int bid=declared;
             int[] bids=auction,whists=defence,history=path;
             if(decision!=null)switch(decision.turn){
@@ -1161,6 +1441,9 @@ public final class TableActivity extends Activity {
                 case WHIST:whists=plus(whists,decision.choice);break;
                 case CARD:history=plus(history,decision.choice);break;
             }
+            if(scenario!=null)return scenario.at(history,action,samples,cancellation);
+            if(study!=null)return new JSONObject(TrainingAuction.state(study.hands,study.talon,analysis,leader,bids,dead,bid,whists,
+                history,samples,fullOpen,action,profile,false));
             if(archive!=null)return archive.at(history,action!=0);
             if(withAuction){
                 return new JSONObject(fullOpen
@@ -1199,11 +1482,23 @@ public final class TableActivity extends Activity {
     void append(int card){
         if(!playing()||done())return;
         Decision decision=new Decision(Turn.CARD,card,0,null);
+        if(!trainingBranchAvailable(card))return;
         try{commitDecision(decision,new PositionInput(this).read(0,decision));}
         catch(Exception e){decisionFailed(e);}
     }
 
+    private boolean trainingBranchAvailable(int card){
+        if((!trainingPosition()&&studyAuction==null)||trainingLeaves.size()<TrainingScenario.MAX_BRANCHES)return true;
+        int[] line=PositionInput.plus(moves(),card);
+        if(scenario!=null&&prefixOf(line,scenario.recorded()))return true;
+        for(int[] leaf:trainingLeaves)if(prefixOf(line,leaf)||prefixOf(leaf,line))return true;
+        auto=false;paused=true;render();
+        Toast.makeText(this,tr("training_branch_limit","В этой позиции достигнут лимит вариантов."),Toast.LENGTH_LONG).show();
+        return false;
+    }
+
     private void commitDecision(Decision decision,JSONObject nextModel){
+        if(decision.turn==Turn.CARD&&!trainingBranchAvailable(decision.choice))return;
         boolean localStep=singleAutoStep;
         boolean continuePickup=auto&&!localStep&&decision.turn==Turn.DISCARD&&auctionMode();
         String announcement=auto?automatedAction(next(),decision):"";
@@ -1216,9 +1511,15 @@ public final class TableActivity extends Activity {
             case CARD:
                 if(auto&&forcedHumanMove())logSimpleAdvice("automatic-forced",decision.choice,"Exactly one legal card; no strategic choice or solver call.");
                 branches.computeIfAbsent(path.toString(),k->new LinkedHashSet<>()).add(decision.choice);
-                path.add(decision.choice);break;
+                path.add(decision.choice);
+                if(trainingPosition()||studyAuction!=null)rememberTrainingLeaf(moves());
+                break;
         }
         model=nextModel;syncModel();
+        if(trainingPosition()&&scenario.source.equals("random")){
+            LabStats.increment(this,trainingMetric("moves"));
+            if(done())LabStats.trainingOnce(this,scenario.id+":"+path,trainingMetric("completed variations"));
+        }
         autoNotice=announcement;autoNoticeKey=decisionKey();
         if(continuePickup){
             // Carry the evaluated bid forward with the same discard and
@@ -1228,7 +1529,7 @@ public final class TableActivity extends Activity {
         if(localStep){
             singleAutoStep=false;auto=false;paused=!done();
         }
-        hold=decision.turn==Turn.CARD&&path.size()%3==0&&!done()&&!paused;
+        hold=decision.turn==Turn.CARD&&(trainingPosition()?model.optJSONArray("table").length()==0:path.size()%3==0)&&!done()&&!paused;
         render();saveSession();
         if(hold){
             refreshAdvice();
@@ -1361,6 +1662,8 @@ public final class TableActivity extends Activity {
                 if(currentAutoDecision())executeAutoDecision(autoDecision);
                 else compute(next()==0?1:2);
             });
+        }else if(trainingPosition()){
+            // Manual training advances only through a tap or an explicit step.
         }else if(next()!=0){
             postAtPosition(step==Turn.CARD?250:380,()->{if(!busy&&!settingsShowing())compute(2);});
         }else if(step==Turn.CARD&&autoForced&&forcedHumanMove()){
@@ -1373,7 +1676,7 @@ public final class TableActivity extends Activity {
     }
 
     private void checkHumanDecision(Decision decision){
-        if(next()!=0||decision.turn!=turn())throw new IllegalStateException("Decision no longer applies");
+        if(!canAdviseSeat()||decision.turn!=turn())throw new IllegalStateException("Decision no longer applies");
         boolean legal;
         switch(decision.turn){
             case CARD:
@@ -1444,7 +1747,7 @@ public final class TableActivity extends Activity {
 
     void compute(int action){
         Turn step=turn();
-        if(step==null||busy||hold||!foreground||awaitingResume||(action==1&&next()!=0)||autoResourcePaused())return;
+        if(step==null||busy||hold||!foreground||awaitingResume||((action==1||action==3)&&!canAdviseSeat())||autoResourcePaused())return;
         boolean autoplay=auto;
         if(action==1&&step==Turn.CARD&&forcedHumanMove()){
             if(autoplay){
@@ -1464,7 +1767,7 @@ public final class TableActivity extends Activity {
                     if(cancel.get())return null;
                     decision=new Decision(step,evidence.getInt("recommendedBid"),evidence.getLong("recommendedDiscard"),evidence);
                 }else{
-                    JSONObject evidence=input.read(action,null);
+                    JSONObject evidence=input.read(action,null,cancel);
                     decision=new Decision(step,evidence.getInt("recommendation"),0,evidence);
                 }
                 JSONObject nextModel=action==2&&!cancel.get()?input.read(0,decision):null;
@@ -1522,25 +1825,36 @@ public final class TableActivity extends Activity {
         int count=r.optInt("analysisCount",0);
         boolean exact=r.optBoolean("analysisExact",false);
         StringBuilder text=new StringBuilder(tr("recommended","Рекомендуемый ход")+": "+cardName(card)+"\n");
-        if(count==1&&exact)text.append(tr("one_possible_world","Возможных раскладов: 1")).append(" · ").append(tr("exact_worlds","Все допустимые расклады (точный перебор)")).append("\n\n");
+        if(trainingPosition()&&exact)text.append(tr("training_dd","Двойной открытый расчёт · 1 известный расклад")).append("\n\n");
+        else if(count==1&&exact)text.append(tr("one_possible_world","Возможных раскладов: 1")).append(" · ").append(tr("exact_worlds","Все допустимые расклады (точный перебор)")).append("\n\n");
         else if(count>0)text.append(count).append(" · ").append(exact?tr("exact_worlds","Все допустимые расклады (точный перебор)"):tr("sampled_worlds","Случайная выборка раскладов")).append("\n\n");
         JSONArray estimates=r.optJSONArray("analysis");
         if(estimates==null)estimates=new JSONArray();
         if(raspas())text.append(tr("raspas_heuristic","Эвристика распасов, не точный расчёт.")).append('\n');
         for(int i=0;i<estimates.length();i++){
             JSONObject row=estimates.optJSONObject(i);
-            text.append(cardName(row.optInt("card"))).append("  ·  ")
-                .append(String.format(Locale.ROOT,"%.2f",row.optDouble("mean"))).append(" ").append(tr("expected","вз."));
+            text.append(cardName(row.optInt("card"))).append("  ·  ");
+            if(row.has("heuristic")){
+                text.append(tr("training_raspas_priority","Приоритет")).append(' ').append(row.optInt("heuristic")).append('\n');
+                continue;
+            }
+            text.append(String.format(Locale.ROOT,"%.2f",row.optDouble("mean"))).append(" ").append(tr("expected","вз."));
+            if(trainingPosition()&&count>0)text.append("  ·  ").append(tr("optimal_votes","Оптимален")).append(' ')
+                .append(row.optInt("votes")).append('/').append(count);
+            if(trainingPosition()&&row.has("samplingError"))
+                text.append(String.format(Locale.ROOT,"  ·  SE %.2f",row.optDouble("samplingError")));
             if(mode==5&&count>0)text.append(String.format(Locale.ROOT,"  ·  0: %.0f%%",100.0*row.optInt("zero")/count));
             text.append('\n');
         }
-        if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
+        if(trainingPosition()&&count>0)text.append("\n").append(tr("training_analysis_limits",
+            "Равные по оценке ходы могут получить голос одновременно. SE — стандартная ошибка среднего по выборке заданной модели. Расчёт с оптимальным продолжением не предсказывает фактическую игру."));
+        else if(count==1&&exact)text.append("\n").append(tr("known_world_note","Допустимый расклад единственный. Неопределённости в распределении карт нет; результат зависит от дальнейшей игры."));
         else if(count>0)text.append("\n").append(exact?tr("exact_estimate_note","Перебраны все допустимые расклады с равными весами; дальнейшая игра может отличаться от расчётной."):tr("estimate_note","Оценка по выборке возможных раскладов; дальнейшая игра может отличаться от расчётной."));
         rememberAdvice(card,text.toString());
         try{logAdvice("card-estimates",new JSONObject().put("recommendation",card).put("worlds",count).put("exact",exact).put("estimates",estimates));}
         catch(JSONException e){android.util.Log.e("PreferansLab","Card audit record failed",e);}
         if(!auto)usedHint=true;
-        if(!competitive&&archiveId==null)LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
+        if(!competitive&&archiveId==null&&(!trainingPosition()||scenario.source.equals("random")))LabStats.increment(this,openTraining()?"training/open/analyses":"training/closed/analyses");
     }
 
     private void decisionFailed(Exception e){
@@ -1550,6 +1864,7 @@ public final class TableActivity extends Activity {
     }
     void rewind(){
         if(competitive||path.isEmpty())return;
+        if(trainingPosition()&&scenario.source.equals("random"))LabStats.increment(this,trainingMetric("rewinds"));
         usedReplay=true;cancelDecisions();paused=true;hold=false;auto=false;
         path.remove(path.size()-1);detail.setText(tr("hindsight","Повтор хода: ранее увиденные карты уже известны игроку."));load();
     }
@@ -1574,6 +1889,8 @@ public final class TableActivity extends Activity {
         if(busy||settingsShowing())return;
         AlertDialog dialog=TableSettingsDialog.show(this,profile,()->{
             readSettings(new TableSettings(this));
+            if(trainingPosition())try{scenario=trainingSnapshot();saveSession();}
+            catch(JSONException|IllegalArgumentException invalid){trainingSaveError();}
             // Render preferences against the existing model. Do not reload, settle,
             // or write its snapshot here. Deal rules stay pinned until fresh().
             if(sessionReady&&model!=null)render();
@@ -1589,6 +1906,8 @@ public final class TableActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();foreground=true;
         readSettings(new TableSettings(this));
+        if(trainingPosition())samples=scenario.sampleBudget;
+        if(studyAuction!=null)samples=studyAuction.samples;
         if(side!=null)updateAnalysisPanel();
         if(sessionReady&&model!=null)render();schedule();
     }
@@ -1691,7 +2010,7 @@ public final class TableActivity extends Activity {
             c.drawRoundRect(new RectF(dp(2),dp(2),w-dp(2),h-dp(2)),dp(22),dp(22),p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0xffb2915b);c.drawRoundRect(new RectF(dp(6),dp(6),w-dp(6),h-dp(6)),dp(19),dp(19),p);p.setStyle(Paint.Style.FILL);
             JSONArray remain=model.optJSONArray("remaining"),hands=model.optJSONArray("hands"),tricks=model.optJSONArray("tricks");
             for(int i=1;i<3;i++){float x=w*(i==1?.25f:.75f);int n=remain==null?10:remain.optInt(i);int won=tricks==null?0:tricks.optInt(i);
-                String role=auctionMode()&&declarer()==i&&phase()!=0?" · "+tr("declarer_short","Играет"):auctionMode()&&phase()>=2&&(model.optInt("whistMask")&(1<<i))!=0?" · "+tr("whist","Вист"):"";
+                String role=(auctionMode()||trainingPosition())&&declarer()==i&&phase()!=0?" · "+tr("declarer_short","Играет"):(auctionMode()||trainingPosition())&&phase()>=2&&(model.optInt("whistMask")&(1<<i))!=0?" · "+tr("whist","Вист"):"";
                 if(auctionMode()&&phase()==0){JSONArray calls=model.optJSONArray("calls");role=" · "+bidName(calls==null?-2:calls.optInt(i,-2));}
                 String name=boardPlayer(i)+role+"  ·  "+won;
                 playerLines(c,i,name,x,dp(7),w*.46f,h,next()==i&&!done()?GOLD:IVORY);
@@ -1710,10 +2029,10 @@ public final class TableActivity extends Activity {
             float mid=(top+bottom)/2,stagger=Math.min(dp(12),Math.max(0,(bottom-top-ch)/2));
             if(table!=null)for(int j=0;j<table.length();j++){int s=(lead+j)%3;float x=w*(s==0?.50f:s==1?.28f:.72f);float y=mid+(s==0?stagger:-stagger);paintCard(c,new RectF(x-cw/2,y-ch/2,x+cw/2,y+ch/2),table.optInt(j),true,false);}
             drawTalon(c,w,top,bottom);
-            if(playing()&&(table==null||table.length()==0))text(c,tr("trick","Взятка")+" "+Math.min(10,path.size()/3+1)+" / 10",w/2,h*.55f,dp(15),MUTED);
+            if(playing()&&(table==null||table.length()==0))text(c,tr("trick","Взятка")+" "+Math.min(10,model.optInt("trickNumber",path.size()/3+1))+(trainingPosition()?"":" / 10"),w/2,h*.55f,dp(15),MUTED);
             // Trick winner appears in status, not over the lower name lines.
-            String ownRole=auctionMode()&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):
-                auctionMode()&&phase()>=2&&(model.optInt("whistMask")&1)!=0?" · "+tr("whist","Вист"):"";
+            String ownRole=(auctionMode()||trainingPosition())&&declarer()==0&&phase()!=0?" · "+tr("declarer_short","Играет"):
+                (auctionMode()||trainingPosition())&&phase()>=2&&(model.optInt("whistMask")&1)!=0?" · "+tr("whist","Вист"):"";
             if(auctionMode()&&phase()==0){JSONArray calls=model.optJSONArray("calls");ownRole=" · "+bidName(calls==null?-2:calls.optInt(0,-2));}
             playerLines(c,0,boardPlayer(0)+ownRole+"  ·  "+(tricks==null?0:tricks.optInt(0))+" "+tr("tricks","взяток"),w/2,h-dp(8)-2*labelLine(h),w*.94f,h,turn()!=null&&next()==0?GOLD:IVORY);
         }

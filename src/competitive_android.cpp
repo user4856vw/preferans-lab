@@ -45,7 +45,8 @@ void playing(std::ostream& o,const Position& p,const std::array<int,3>& tricks,c
      <<",\"done\":"<<(done?"true":"false")<<",\"exposed\":"<<(exposed?"true":"false")<<",\"table\":";array(o,p.table);o<<",\"last\":";array(o,last);
 }
 }
-static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,bool reviewOnly,bool allowUnplayed,bool modernPolicy,bool fullOpen=false){
+static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint samples,jboolean open,jint action,jint profile,jint streak,jintArray mountain,bool reviewOnly,bool allowUnplayed,bool modernPolicy,bool fullOpen=false,jlongArray suppliedHands=nullptr,jintArray suppliedTalon=nullptr){
+
     try{
         if(samples<1||samples>512||action<0||action>2||discarded<0||static_cast<std::uint64_t>(discarded)>~Mask{0}||declared< -1||declared>25)throw std::invalid_argument("invalid request");
         if(profile<0||profile>2||streak<0||streak>2)throw std::invalid_argument("invalid convention");
@@ -54,6 +55,25 @@ static jstring profile_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,ji
         std::array<int,3> hills{heap[0],heap[1],heap[2]};
         auto bids=ints(env,auction,60),whists=ints(env,defence,2),moves=ints(env,history,30);
         auto d=table_deal(static_cast<std::uint64_t>(seed),leader);
+        if(suppliedHands){
+            if(env->GetArrayLength(suppliedHands)!=3)throw std::invalid_argument("three auction hands required");
+            auto talon=ints(env,suppliedTalon,2);
+            if(talon.size()!=2||talon[0]<0||talon[0]>=32||talon[1]<0||talon[1]>=32||talon[0]==talon[1])
+                throw std::invalid_argument("invalid training talon");
+            std::array<jlong,3> hands{};
+            env->GetLongArrayRegion(suppliedHands,0,hands.size(),hands.data());
+            d.talon=bit(talon[0])|bit(talon[1]);
+            Mask seen=d.talon;
+            for(int i=0;i<3;i++){
+                if(hands[i]<0||static_cast<std::uint64_t>(hands[i])>~Mask{0}||
+                    std::popcount(Mask(hands[i]))!=10||(seen&Mask(hands[i])))
+                    throw std::invalid_argument("invalid training auction deck");
+                d.hands[i]=Mask(hands[i]);seen|=d.hands[i];
+            }
+            d.own_order.clear();
+            for(Mask hand=d.hands[0];hand;hand&=hand-1)d.own_order.push_back(std::countr_zero(hand));
+            d.own_order.insert(d.own_order.end(),talon.begin(),talon.end());
+        }
         c::Auction a(leader,c::leningrad(convention)?5*streak:0);std::array<int,3> calls{-2,-2,-2};
         for(int b:bids){calls[a.turn]=b;a.say(b);}
         std::ostringstream o;Mask dead=static_cast<Mask>(discarded);
@@ -166,4 +186,17 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_openTra
 }
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TableActivity_profileReviewVersioned(JNIEnv* env,jclass,jlong seed,jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,jint profile,jint streak,jintArray mountain,jboolean allowUnplayed,jboolean modernPolicy){
     return profile_impl(env,seed,analysis,leader,auction,discarded,declared,defence,history,1,false,0,profile,streak,mountain,true,allowUnplayed,modernPolicy);
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingAuction_state(JNIEnv* env,jclass,jlongArray hands,jintArray talon,
+    jlong analysis,jint leader,jintArray auction,jlong discarded,jint declared,jintArray defence,jintArray history,
+    jint samples,jboolean fullOpen,jint action,jint profile,jboolean reviewOnly){
+    if(!hands||!talon){
+        if(auto cls=env->FindClass("java/lang/IllegalArgumentException"))env->ThrowNew(cls,"training auction requires a full deck");
+        return nullptr;
+    }
+    auto mountain=env->NewIntArray(3);
+    if(!mountain)return nullptr;
+    return profile_impl(env,0,analysis,leader,auction,discarded,declared,defence,history,samples,false,action,profile,0,
+        mountain,reviewOnly,true,true,fullOpen,hands,talon);
 }

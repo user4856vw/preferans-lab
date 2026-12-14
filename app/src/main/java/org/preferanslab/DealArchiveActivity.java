@@ -13,6 +13,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.List;
@@ -132,6 +133,8 @@ public final class DealArchiveActivity extends Activity {
             label(tr("archive_inspection", "Просмотр завершённой раздачи"), 16);
             if (replay != null) {
                 button(tr("archive_train", "Тренировка по раздаче"), () -> startTraining(entry.id));
+                button(tr("archive_training_options", "Тренировка · место и видимость"), () ->
+                    startActivity(new Intent(this,TrainingSetupActivity.class).putExtra(TrainingSetupActivity.ARCHIVE_ENTRY,entry.id)));
                 button(tr("export_file", "Сохранить в файл…"), () -> export(entry));
             }
             button(tr("rename_deal", "Переименовать раздачу"), () -> rename(entry));
@@ -293,9 +296,19 @@ public final class DealArchiveActivity extends Activity {
         }
         Uri uri = data.getData();
         if (request == IMPORT) {
-            run(() -> archive.importPortable(storage.importFile(uri)), id -> {
-                open(id);
-                startTraining(id);
+            run(() -> {
+                JSONObject document=storage.readDocument(uri);
+                if(TrainingScenario.SCHEMA.equals(document.optString("schema"))){
+                    TrainingScenario position=TrainingScenario.fromPortable(document);
+                    position.save(this,"collection:"+java.util.UUID.randomUUID());
+                    return new Intent(this,TableActivity.class).putExtra(TrainingScenario.EXTRA,position.document().toString());
+                }
+                String id=archive.importPortable(PortableDeal.decodeDocument(document));
+                return new Intent(this,TableActivity.class).putExtra(TableActivity.ARCHIVE_ID,id);
+            }, intent->{
+                String id=intent.getStringExtra(TableActivity.ARCHIVE_ID);
+                if(id!=null)open(id);
+                startActivity(intent);
             }, ignored -> error(tr("archive_import_failed", "Не удалось загрузить файл раздачи.")));
         } else writeFile(uri, data.getFlags());
     }

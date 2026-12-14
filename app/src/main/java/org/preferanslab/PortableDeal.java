@@ -58,15 +58,11 @@ final class PortableDeal {
     }
 
     static PortableDeal decode(byte[] bytes) throws IOException, JSONException {
-        if (bytes.length > MAX_BYTES) throw new IOException("portable file exceeds limit");
-        String content = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes)).toString();
-        try (JsonReader reader = new JsonReader(new StringReader(content))) {
-            reader.setLenient(false);
-            Object value = readValue(reader, 0);
-            if (!(value instanceof JSONObject) || reader.peek() != JsonToken.END_DOCUMENT)
-                throw new JSONException("portable file must contain one object");
-            JSONObject document = (JSONObject) value;
+        return decodeDocument(parseDocument(bytes));
+    }
+
+    static PortableDeal decodeDocument(JSONObject document) throws IOException, JSONException {
+        try {
             String schema = document.optString("schema");
             if (DealExport.SCHEMA.equals(schema)) return completed(document);
             if (!SCHEMA.equals(schema)) throw new JSONException("unsupported portable format");
@@ -78,6 +74,21 @@ final class PortableDeal {
             return new PortableDeal(document.getJSONObject("deal"), (String) title,
                     training == null ? null : DealArchive.integers(training.getJSONArray("moves"), 30));
         } catch (NumberFormatException | ArithmeticException | IllegalStateException e) {
+            throw new IOException("invalid portable file", e);
+        }
+    }
+
+    static JSONObject parseDocument(byte[] bytes) throws IOException, JSONException {
+        if (bytes.length > MAX_BYTES) throw new IOException("portable file exceeds limit");
+        String content = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes)).toString();
+        try (JsonReader reader = new JsonReader(new StringReader(content))) {
+            reader.setLenient(false);
+            Object value = readValue(reader, 0);
+            if (!(value instanceof JSONObject) || reader.peek() != JsonToken.END_DOCUMENT)
+                throw new JSONException("portable file must contain one object");
+            return (JSONObject) value;
+        } catch (NumberFormatException | IllegalStateException e) {
             throw new IOException("invalid portable file", e);
         }
     }

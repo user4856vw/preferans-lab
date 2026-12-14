@@ -1,5 +1,6 @@
 #pragma once
 #include "engine.hpp"
+#include <functional>
 namespace pref {
 struct Replay { Position position; int taken=0; };
 Position training_deal(std::uint64_t seed,int cards,int trump,bool misere);
@@ -8,7 +9,8 @@ Replay replay(Position initial,const std::vector<int>& path);
 InformationSet training_information(const Position& initial,const std::vector<int>& path,int actor);
 Mask training_known_dead(const Position& initial,int actor);
 struct TrainingEstimate {int card; double mean; unsigned votes; unsigned zero; std::array<unsigned,11> histogram{};};
-std::vector<TrainingEstimate> training_estimates(const InformationSet&,unsigned samples,std::uint64_t seed,int taken);
+std::vector<TrainingEstimate> training_estimates(const InformationSet&,unsigned samples,std::uint64_t seed,int taken,
+    const std::function<void()>& check={});
 enum class DecisionPolicy { Vote, Mean, Zero, ScoreSochi, ScoreLeningrad };
 // Exact enumeration only if support fits budget; result counts use actual denominator.
 struct WorldEstimate {std::vector<TrainingEstimate> estimates;unsigned worlds=0;bool exact=false;};
