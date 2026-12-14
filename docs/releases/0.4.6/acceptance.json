@@ -337,9 +337,10 @@
       "requires_independently_accepted_stage": "III",
       "authorized_work_packages": [
         "WP8",
-        "WP9"
+        "WP9",
+        "WP10"
       ],
-      "wp10_integration_authorized": false,
+      "wp10_integration_authorized": true,
       "release_or_deployment_authorized": false,
       "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7712496553",
       "starting_checkpoint": "11b07fae18e46b2cb345e220a2003007c09480fc",
@@ -349,12 +350,14 @@
         "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp8_wp9_archive_corrections_submitted_for_independent_review",
-      "independently_accepted_work_packages": [],
+      "review_status": "wp8_wp9_accepted_for_local_scope_advancement_wp10_authorized",
+      "independently_accepted_work_packages": [
+        "WP8",
+        "WP9"
+      ],
       "verification": "stage-iv/archive-corrections/final/verification.json",
       "unresolved": [
-        "WP8_WP9_INDEPENDENT_ACCEPTANCE",
-        "WP10_NOT_YET_AUTHORIZED",
+        "WP10_INDEPENDENT_ACCEPTANCE",
         "WP11_NOT_YET_AUTHORIZED",
         "STAGE_III_INDEPENDENT_FULL_HOST_REPRODUCTION",
         "WP11_DEVICE_VERIFICATION",
@@ -399,18 +402,33 @@
         "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715759027",
         "immutable_probe": "f70f3951549dcda4b9b2a3c13cb88ae0be29c6e5",
         "unchanged_baseline_evidence": "6a6a4e99d1f8b43bfd63b6d3a99ae1aed10b77ce",
-        "independent_acceptance": "pending",
-        "SIV-R03": "corrected_and_locally_tested",
-        "SIV-R04": "corrected_and_locally_tested",
-        "SIV-R05": "corrected_and_locally_tested",
+        "independent_acceptance": "independently_accepted",
+        "SIV-R03": "closed_scoped",
+        "SIV-R04": "closed_scoped",
+        "SIV-R05": "closed_scoped",
         "findings": "stage-iv/archive-corrections/final/FINDINGS.json",
-        "traceability": "stage-iv/archive-corrections/final/TRACEABILITY.json"
+        "traceability": "stage-iv/archive-corrections/final/TRACEABILITY.json",
+        "acceptance_evidence": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716830628"
       },
       "triage_threshold_disposition": {
         "status": "accepted_as_configurable_initial_research_defaults",
         "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715759027",
         "calibrated": false,
         "method": "stage-iv/archive-corrections/final/METHOD.md"
+      },
+      "scoped_acceptance": {
+        "decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716830628",
+        "instruction": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716867545",
+        "record": "stage-iv/wp10/INDEPENDENT-WP8-WP9.md",
+        "accepted_source": {
+          "commit": "5ca6c4ee8cb6de816b492dcdc6607288f1646dd0",
+          "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
+        },
+        "evidence_commit": "7383607ef34966f0ca443397994eb20c5511c460",
+        "evidence_tree": "bff594deaef68a2810bee8e59ea776fd2e78f7a3",
+        "independent_full_host_execution": false,
+        "independent_full_seal_verification": false,
+        "scope": "source and selected local host/native evidence for advancement"
       }
     }
   },
@@ -1425,12 +1443,12 @@
       "stage": "IV",
       "title": "Automatic experiments and archive",
       "status": "tested",
-      "independent_acceptance": "pending",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "BATCH-EXECUTION": {
           "description": "Run bounded configurable experiments with resource protection, pauses, resume and stop.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iv/raw/local/migration-local/wp8-scale.json",
             "stage-iv/raw/local/migration-local/robolectric.log",
@@ -1447,12 +1465,13 @@
             "StageFourExperimentVerification#pauseStopThermalDeadlineAndRunBudgetsRetainHonestCounts",
             "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
             "StageFourArchiveIntegrityVerification#resourceFloorAllowsOverheadAndRejectsElapsedOrCpuRollbackIndependently"
-          ]
+          ],
+          "acceptance_scope": "reviewed_local_scope_advancement"
         },
         "BATCH-PERSISTENCE": {
           "description": "Keep atomic manifests, exact action histories, actor-local evidence and partial outcomes without competitive contamination.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iv/raw/retained/batch-crash/five-stage-sequence/result.json",
             "stage-iv/raw/retained/batch-crash/five-stage-sequence/crash-observations.json",
@@ -1473,12 +1492,13 @@
             "StageFourArchiveIntegrityVerification#validatesPartialPrefixAndTrickCountBeforePublicationAndDuringRecovery",
             "StageFourArchiveIntegrityVerification#completeAttemptInventoryPreservesBackupsAndDistinguishesUncommittedTemps",
             "StageFourArchiveIntegrityVerification#interruptedReservationIsChargedOnceAcrossBothRecoveryBoundaries"
-          ]
+          ],
+          "acceptance_scope": "reviewed_local_scope_advancement"
         },
         "BATCH-ARCHIVE": {
           "description": "Browse, filter, export and replay stored completed deals without recomputation.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/raw/local/migration-local/paired-oracle.log",
@@ -1497,7 +1517,8 @@
             "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed",
             "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor",
             "StageFourArchiveIntegrityVerification#committedReadDoesNotRepairOrAcceptResealedContradictoryBackup"
-          ]
+          ],
+          "acceptance_scope": "reviewed_local_scope_advancement"
         }
       },
       "tested_candidate": {
@@ -1515,18 +1536,20 @@
         "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
         "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
       },
-      "archive_corrective_evidence": "stage-iv/archive-corrections/final/REPORT.md"
+      "archive_corrective_evidence": "stage-iv/archive-corrections/final/REPORT.md",
+      "acceptance_scope": "reviewed_local_scope_advancement",
+      "acceptance_evidence": "stage-iv/wp10/INDEPENDENT-WP8-WP9.md"
     },
     "WP9": {
       "stage": "IV",
       "title": "Deal triage",
       "status": "tested",
-      "independent_acceptance": "pending",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "G-DEAL-TRIAGE": {
           "description": "Retain categorized predecision diagnostics, transparent ranking, bounded deeper re-analysis and engine errors.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iv/raw/local/migration-local/wp9-deep-positive.json",
             "stage-iv/raw/local/migration-local/wp9-deep-cancelled.json",
@@ -1544,12 +1567,13 @@
             "StageFourTriageVerification#errorsBypassFiltersAndLimitsAndHaveStableOrder",
             "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
             "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies"
-          ]
+          ],
+          "acceptance_scope": "reviewed_local_scope_advancement"
         },
         "TRIAGE-INTERPRETATION": {
           "description": "Make model uncertainty, signed regret, disagreement, grouping and unavailable evidence visible without spurious conclusions.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iv/METHOD.md",
             "stage-iv/raw/local/migration-local/wp9-deep-positive.json",
@@ -1568,12 +1592,13 @@
             "StageFourTriageVerification#secondPassCannotReadSubstitutedConcealedHands",
             "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
             "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies"
-          ]
+          ],
+          "acceptance_scope": "reviewed_local_scope_advancement"
         },
         "TRIAGE-REPLAY": {
           "description": "Open exact decisions, original replay and alternatives, and promote only independently validated regressions.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/INVENTORY.json",
@@ -1591,7 +1616,8 @@
             "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
             "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
             "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor"
-          ]
+          ],
+          "acceptance_scope": "reviewed_local_scope_advancement"
         }
       },
       "tested_candidate": {
@@ -1609,7 +1635,9 @@
         "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
         "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
       },
-      "archive_corrective_evidence": "stage-iv/archive-corrections/final/REPORT.md"
+      "archive_corrective_evidence": "stage-iv/archive-corrections/final/REPORT.md",
+      "acceptance_scope": "reviewed_local_scope_advancement",
+      "acceptance_evidence": "stage-iv/wp10/INDEPENDENT-WP8-WP9.md"
     },
     "WP10": {
       "stage": "IV",
@@ -1635,7 +1663,8 @@
           "independent_acceptance": "pending",
           "evidence": []
         }
-      }
+      },
+      "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716867545"
     },
     "WP11": {
       "stage": "IV",

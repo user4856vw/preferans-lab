@@ -13,7 +13,8 @@ printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar 
     "$harness_dir/StageOnePortableStorageVerification.java" "$harness_dir/StageTwoVerification.java" "$harness_dir/StageTwoCorrectionsVerification.java" \
     "$harness_dir/PairedExperimentVerification.java" "$harness_dir/StageThreeQualificationVerification.java" \
     "$harness_dir/StageFourExperimentVerification.java" "$harness_dir/StageFourTriageVerification.java" \
-    "$harness_dir/StageFourArchiveIntegrityVerification.java"
+    "$harness_dir/StageFourArchiveIntegrityVerification.java" \
+    "$harness_dir/OtkStageFourArchiveProbe.java"
 run_host() {
     # Robolectric's ParcelFileDescriptor interceptor uses the host JDK's descriptor fields.
     "$java_cmd" --add-opens=java.base/java.io=ALL-UNNAMED -Djava.library.path="$scratch" \
@@ -32,7 +33,7 @@ run_research() {
     # The host JDK cannot attach the same shared object to two classloaders.
     run_host org.preferanslab.PairedExperimentVerification org.preferanslab.StageThreeQualificationVerification \
         org.preferanslab.StageFourExperimentVerification org.preferanslab.StageFourTriageVerification \
-        org.preferanslab.StageFourArchiveIntegrityVerification
+        org.preferanslab.StageFourArchiveIntegrityVerification org.preferanslab.OtkStageFourArchiveProbe
 }
 if [[ "$#" == 1 && "$1" == --reverse-lanes ]]; then
     run_research
