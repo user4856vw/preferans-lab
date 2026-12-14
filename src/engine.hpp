@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include <random>
+#include <functional>
 namespace pref {
 // IDs: suit S,H,D,C; rank A,K,Q,J,T,9,8,7. No-trump = 4.
 using Mask=std::uint32_t;
@@ -37,6 +38,7 @@ struct EngineDiagnostics {
 };
 bool try_engine_diagnostics(EngineDiagnostics&);
 std::vector<Move> evaluate(const Position&);
+std::vector<Move> evaluate_interruptible(const Position&,const std::function<void()>& check);
 std::vector<Move> evaluate_uncached(const Position&);
 // No full position input: only observer hand, public history-derived constraints.
 struct InformationSet {
@@ -54,7 +56,7 @@ class PreparedSampler {
     InformationSet info;std::array<Mask,seats> excluded{};std::vector<int> cards;int a=0,b=0;
     std::uint64_t count[23][11][11]{};
 public:
-    explicit PreparedSampler(const InformationSet&);
+    explicit PreparedSampler(const InformationSet&,const std::function<void()>& check = {});
     std::uint64_t world_count()const;
     Position draw(std::mt19937_64&)const;
     // Lexicographic allocation unranking, identical feasible support as draw.

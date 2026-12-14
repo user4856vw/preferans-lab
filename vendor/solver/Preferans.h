@@ -232,6 +232,10 @@ public:
 	// Opt-in exact trick-boundary probe; null for ordinary production calls.
 	const void* m_endgameContext=nullptr;
 	bool (*m_endgameProbe)(const void*,const int32_t*,int,int,int,int&)=nullptr;
+	// Optional synchronous stop poll at complete trick nodes.
+	const void* m_searchContext=nullptr;
+	void (*m_searchCheck)(const void*)=nullptr;
+	unsigned m_searchNodes=0;
 
 	/* if smallHash=true then one problem counts much faster 0.02 seconds
 	 * but if smallHash=false the one problem counts about 0.3 seconds

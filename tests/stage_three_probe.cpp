@@ -3,6 +3,10 @@
 #include <bit>
 #include <chrono>
 #include <cmath>
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -142,11 +146,11 @@ void run(std::istream& in, std::ostream& out) {
         ExperimentConfig c{1,1,2,seed,4,false,ExperimentSampling::Uniform,"voting@1","voting@1","voting@1"};
         array(out, experiment_tasks(c).front().analysis);
     } else if (kind == "deal") {
-        unsigned cards, budget, stop_at, deal;
+        unsigned cards, budget, cancel_ms, deal;
         std::uint64_t seed;
         int trump, misere, legacy;
         std::string a, b, opponents;
-        in >> seed >> cards >> budget >> trump >> misere >> legacy >> stop_at >> deal >> a >> b >> opponents;
+        in >> seed >> cards >> budget >> trump >> misere >> legacy >> cancel_ms >> deal >> a >> b >> opponents;
         ExperimentConfig c{deal+1,budget,cards,seed,trump,bool(misere),legacy?ExperimentSampling::LegacyReplacement:
             ExperimentSampling::Uniform,a,b,opponents};
         using Clock = std::chrono::steady_clock;
@@ -154,25 +158,47 @@ void run(std::istream& in, std::ostream& out) {
         auto elapsed = [&] { return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-at).count(); };
         auto cpu_start = cpu_ns();
         unsigned checks = 0;
-        std::int64_t max_gap = 0, last_check = 0, requested = 0;
+        std::int64_t max_gap = 0, last_check = 0;
+        std::atomic<std::int64_t> requested{0};
         std::string result = "null";
         reset_solver_metrics(true);
-        const auto tasks = experiment_tasks(c);
+        std::mutex mutex;
+        std::condition_variable done;
+        bool finished = false, interrupted = false;
+        std::jthread requester;
+        if (cancel_ms) requester=std::jthread([&] {
+            std::unique_lock lock(mutex);
+            if (!done.wait_until(lock, at+std::chrono::milliseconds(cancel_ms),[&] { return finished; }))
+                requested=elapsed();
+        });
+        auto check = [&] {
+            auto now = elapsed();
+            max_gap = std::max(max_gap, now-last_check);
+            if (requested.load()) throw 1;
+            ++checks;
+            last_check = now;
+        };
         try {
-            result = experiment_deal(c, tasks.back(), deal, [&] {
-                auto now = elapsed();
-                max_gap = std::max(max_gap, now-last_check);
-                last_check = now;
-                if (++checks == stop_at) { requested = now; throw 1; }
-            });
-        } catch (int) {}
+#ifdef QUALIFICATION_START_CHECK
+            const auto tasks = experiment_tasks(c,check);
+#else
+            const auto tasks = experiment_tasks(c);
+#endif
+            result = experiment_deal(c, tasks.back(), deal, check);
+        } catch (int) { interrupted = true; }
         auto end = elapsed();
         auto cpu = cpu_ns()-cpu_start;
+        {
+            std::lock_guard lock(mutex);
+            finished=true;
+        }
+        done.notify_one();
+        if (requester.joinable()) requester.join();
         rusage usage{};
         getrusage(RUSAGE_SELF,&usage);
         auto m = solver_metrics();
-        out << "{\"checks\":" << checks << ",\"request_ns\":" << requested << ",\"last_progress_ns\":" << last_check
-            << ",\"longest_poll_gap_ns\":" << std::max(max_gap,end-last_check) << ",\"ack_ns\":" << (requested ? end : 0)
+        out << "{\"checks\":" << checks << ",\"request_ns\":" << requested.load() << ",\"last_progress_ns\":" << last_check
+            << ",\"longest_poll_gap_ns\":" << std::max(max_gap,end-last_check) << ",\"ack_ns\":" << (interrupted ? end : 0)
             << ",\"wall_ns\":" << end << ",\"cpu_ns\":" << cpu << ",\"peak_rss_kib\":" << usage.ru_maxrss
             << ",\"solves\":" << m.solves << ",\"hits\":" << m.hits << ",\"result\":" << result << '}';
     } else {

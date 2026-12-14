@@ -4,6 +4,8 @@ USC sc0;
 int j;
 #endif
 
+if (m_searchCheck && (m_searchNodes++ & 1023u) == 0) m_searchCheck(m_searchContext);
+
 #ifdef PREFERANS_NODE_COUNT
 	m_nodes++;
 #endif

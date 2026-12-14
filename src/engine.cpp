@@ -8,6 +8,7 @@
 #include <limits>
 #include <map>
 #include <mutex>
+#include <chrono>
 #include <tuple>
 #include <array>
 #include <cstddef>
@@ -83,7 +84,7 @@ Canonical canonical(const Position& p){
 struct CacheEntry {Canonical key;int value=-1;};
 constexpr std::size_t cache_slots=1u<<16; // bounded memory, not strategic tuning
 std::array<CacheEntry,cache_slots> root_cache{};
-std::mutex solver_lock;
+std::timed_mutex solver_lock;
 SolverMetrics metrics{};
 std::array<std::shared_ptr<const PackedEndgame>,5> production_tables{};
 std::size_t slot(const Canonical& k){
@@ -100,7 +101,8 @@ struct ProbeContext {
     const PackedEndgame* four=nullptr;
 };
 int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=nullptr,
-                 const PackedEndgame* packed=nullptr,bool production=false){
+                 const PackedEndgame* packed=nullptr,bool production=false,
+                 const std::function<void()>* check=nullptr){
     static int previous_context=-1;
     static Preferans solver(true);
     ProbeContext probe;
@@ -124,51 +126,80 @@ int solve_locked(const Position& p,bool reuse=false,const EndgameTable* endgame=
     // pi.h keys full relative suit codes and leader at trick boundaries.
     // Keep generations only within the same physical trump, declarer and objective.
     const int context=p.trump+5*(p.declarer+3*int(p.misere));
-    solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,!reuse||context!=previous_context);
+    solver.m_searchContext=check;
+    solver.m_searchCheck=check?+[](const void* f){(*static_cast<const std::function<void()>*>(f))();}:nullptr;
+    solver.m_searchNodes=0;
+    auto clear_hooks=[&] {
+        solver.m_endgameProbe=nullptr;
+        solver.m_endgameContext=nullptr;
+        solver.m_searchCheck=nullptr;
+        solver.m_searchContext=nullptr;
+    };
+    try {
+        solver.solveEstimateOnly(c,p.trump,players[p.leader],players[p.declarer],p.misere,players,!reuse||context!=previous_context);
+    } catch (...) {
+        // The vendor recursion unwinds without restoring its scratch state.
+        // The next solve reinitializes it and advances the transposition epoch.
+        previous_context=-1;
+        clear_hooks();
+        throw;
+    }
     previous_context=context;
-    solver.m_endgameProbe=nullptr;solver.m_endgameContext=nullptr;
+    clear_hooks();
     return solver.m_playerTricks;
 }
 }
 int optimized_uncached(const Position& p){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
-    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p);
+    std::lock_guard guard(solver_lock);++metrics.solves;return solve_locked(p);
 }
 int optimized_tablebase_experimental(const Position& p,const EndgameTable& table){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
-    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,false,&table);
+    std::lock_guard guard(solver_lock);++metrics.solves;return solve_locked(p,false,&table);
 }
 int optimized_reuse_experimental(const Position& p){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
-    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,true);
+    std::lock_guard guard(solver_lock);++metrics.solves;return solve_locked(p,true);
 }
 int optimized_packed_experimental(const Position& p,const PackedEndgame& table,bool reuse){
     validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
-    std::lock_guard<std::mutex> guard(solver_lock);++metrics.solves;return solve_locked(p,reuse,nullptr,&table);
+    std::lock_guard guard(solver_lock);++metrics.solves;return solve_locked(p,reuse,nullptr,&table);
 }
 void install_packed_endgame(std::shared_ptr<const PackedEndgame> table){
     if(!table||table->depth()<3||table->depth()>4)throw std::invalid_argument("invalid packed table");
-    std::lock_guard<std::mutex> guard(solver_lock);production_tables[table->depth()]=std::move(table);
+    std::lock_guard guard(solver_lock);production_tables[table->depth()]=std::move(table);
     for(auto& entry:root_cache)entry.value=-1;
 }
 void clear_packed_endgames(){
-    std::lock_guard<std::mutex> guard(solver_lock);production_tables={};
+    std::lock_guard guard(solver_lock);production_tables={};
     for(auto& entry:root_cache)entry.value=-1;
 }
-int optimized(const Position& p){
-    validate(p);if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
-    auto key=canonical(p);std::lock_guard<std::mutex> guard(solver_lock);
+namespace {
+int optimized_checked(const Position& p,const std::function<void()>* check){
+    validate(p);
+    if(!p.hand[0]&&!p.hand[1]&&!p.hand[2])return 0;
+    auto key=canonical(p);
+    std::unique_lock guard(solver_lock,std::defer_lock);
+    if(check) {
+        while(!guard.try_lock_for(std::chrono::milliseconds(5)))(*check)();
+        (*check)();
+    } else guard.lock();
     auto& e=root_cache[slot(key)];
     if(e.value>=0&&e.key==key){++metrics.hits;return e.value;}
-    ++metrics.solves;int v=solve_locked(p,true,nullptr,nullptr,true);e={key,v};return v;
+    ++metrics.solves;
+    int v=solve_locked(p,true,nullptr,nullptr,true,check);
+    e={key,v};
+    return v;
 }
+}
+int optimized(const Position& p){return optimized_checked(p,nullptr);}
 void reset_solver_metrics(bool clear_cache){
-    std::lock_guard<std::mutex> guard(solver_lock);metrics={};
+    std::lock_guard guard(solver_lock);metrics={};
     if(clear_cache)for(auto& e:root_cache)e.value=-1;
 }
-SolverMetrics solver_metrics(){std::lock_guard<std::mutex> guard(solver_lock);return metrics;}
+SolverMetrics solver_metrics(){std::lock_guard guard(solver_lock);return metrics;}
 bool try_engine_diagnostics(EngineDiagnostics& out){
-    std::unique_lock<std::mutex> guard(solver_lock,std::try_to_lock);
+    std::unique_lock guard(solver_lock,std::try_to_lock);
     if(!guard.owns_lock())return false;
     EngineDiagnostics s;s.root=metrics;
     for(int depth:{3,4})if(const auto& t=production_tables[depth]){
@@ -177,6 +208,19 @@ bool try_engine_diagnostics(EngineDiagnostics& out){
     out=s;return true;
 }
 std::vector<Move> evaluate(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized(q)});}return out;}
+std::vector<Move> evaluate_interruptible(const Position& p,const std::function<void()>& check){
+    if(!check)return evaluate(p);
+    validate(p);
+    std::vector<Move> out;
+    for(Mask m=legal(p);m;m&=m-1){
+        check();
+        int c=std::countr_zero(m);
+        auto [q,g]=play(p,c);
+        out.push_back({c,g+optimized_checked(q,&check)});
+    }
+    check();
+    return out;
+}
 std::vector<Move> evaluate_uncached(const Position& p){validate(p);std::vector<Move> out;for(Mask m=legal(p);m;m&=m-1){int c=std::countr_zero(m);auto [q,g]=play(p,c);out.push_back({c,g+optimized_uncached(q)});}return out;}
 Position sample_reference(const InformationSet& x,std::mt19937_64& rng){
     require(x.observer>=0&&x.observer<seats,"invalid observer");
@@ -205,7 +249,7 @@ Position sample_reference(const InformationSet& x,std::mt19937_64& rng){
     for(int i=0;i<static_cast<int>(cards.size());++i){Mask v=bit(cards[i]);auto ca=(excluded[a]&v)?0:count(count,i+1,na-1,nb);auto cb=(excluded[b]&v)?0:count(count,i+1,na,nb-1);auto total=count(count,i,na,nb);auto r=std::uniform_int_distribution<std::uint64_t>(0,total-1)(rng);if(r<ca){p.hand[a]|=v;--na;}else if(r<ca+cb){p.hand[b]|=v;--nb;}}
     validate(p);return p;
 }
-PreparedSampler::PreparedSampler(const InformationSet& x):info(x){
+PreparedSampler::PreparedSampler(const InformationSet& x,const std::function<void()>& check):info(x){
     require(x.observer>=0&&x.observer<seats,"invalid observer");
     require(x.leader>=0&&x.leader<seats&&x.declarer>=0&&x.declarer<seats&&x.trump>=0&&x.trump<=no_trump&&(!x.misere||x.trump==no_trump)&&x.table.size()<seats,"invalid public state");
     require(pop(x.own)==x.remaining[x.observer]&&!(x.own&x.unseen)&&!(x.own&x.forbidden[x.observer]),"invalid own cards");
@@ -229,6 +273,7 @@ PreparedSampler::PreparedSampler(const InformationSet& x):info(x){
     // At most 22 unknown cards, 11 capacities per opponent; 23*11*11*8 bytes.
     count[cards.size()][0][0]=1;
     for(int i=int(cards.size())-1;i>=0;--i){
+        if(check)check();
         int left=int(cards.size())-i;Mask v=bit(cards[i]);
         for(int na=0;na<=info.remaining[a];++na)for(int nb=0;nb<=info.remaining[b];++nb){
             if(na+nb>left)continue;

@@ -70,10 +70,11 @@ struct Arm {
 };
 
 Arm run_arm(Position position, int tested, const ExperimentPolicy& tested_policy, const ExperimentPolicy& opponent,
-            const ExperimentConfig& config, std::uint64_t seed, bool record, const std::function<void()>& check) {
+            unsigned cards, unsigned budget, ExperimentSampling sampling, std::uint64_t seed, bool record,
+            const std::function<void()>& check) {
     // Both protocols are synthetic post-discard exercises. The unused cards of a
     // short deal are public. The two unused full-deal cards are unknown to all seats.
-    Mask remaining_public = config.cards == 10 ? ~Mask{0} : position.hand[0] | position.hand[1] | position.hand[2];
+    Mask remaining_public = cards == 10 ? ~Mask{0} : position.hand[0] | position.hand[1] | position.hand[2];
     std::array<Mask, seats> excluded{};
     std::mt19937_64 seeds(seed);
     Arm arm;
@@ -88,13 +89,13 @@ Arm run_arm(Position position, int tested, const ExperimentPolicy& tested_policy
         Mask legal_moves = actor_legal(info);
         if (!legal_moves) throw std::logic_error("no legal experiment action");
         int card = std::countr_zero(legal_moves);
-        if (!record && config.sampling == ExperimentSampling::LegacyReplacement && !std::has_single_bit(legal_moves)) {
+        if (!record && sampling == ExperimentSampling::LegacyReplacement && !std::has_single_bit(legal_moves)) {
             std::vector<TrainingEstimate> moves;
-            for (auto move : compare(info, config.budget, decision_seed))
+            for (auto move : compare(info, budget, decision_seed))
                 moves.push_back({move.card, move.mean_tricks, static_cast<unsigned>(move.votes), 0});
             card = experiment_choice(policy, info, moves);
         } else if (record || !std::has_single_bit(legal_moves)) {
-            auto evaluation = experiment_estimate(info, arm.taken, config.budget, decision_seed, config.sampling, check);
+            auto evaluation = experiment_estimate(info, arm.taken, budget, decision_seed, sampling, check);
             if (!evaluation.moves.empty()) card = experiment_choice(policy, info, evaluation.moves);
             if (record) {
                 if (!arm.path.empty()) log << ',';
@@ -204,7 +205,7 @@ ExperimentEstimate experiment_estimate(const InformationSet& x, int taken, unsig
     if (!budget || budget > 10000 || taken < 0 || taken > 10) throw std::invalid_argument("invalid experiment budget or score");
     sampling_id(method);
     if (check) check();
-    PreparedSampler sampler(x);
+    PreparedSampler sampler(x, check);
     Mask legal_moves = actor_legal(x);
     if (!legal_moves) throw std::invalid_argument("finished experiment decision");
     ExperimentEstimate result;
@@ -220,7 +221,7 @@ ExperimentEstimate experiment_estimate(const InformationSet& x, int taken, unsig
         result.unique = static_cast<unsigned>(ranks.size());
         for (auto rank : ranks) {
             if (check) check();
-            add_world(result, evaluate(sampler.at(rank)), legal_moves, maximize, taken);
+            add_world(result, evaluate_interruptible(sampler.at(rank), check), legal_moves, maximize, taken);
         }
     } else {
         result.method = "legacy-replacement";
@@ -230,11 +231,12 @@ ExperimentEstimate experiment_estimate(const InformationSet& x, int taken, unsig
             if (check) check();
             auto sampled = sampler.draw(rng);
             auto world = solved.find(sampled.hand);
-            if (world == solved.end()) world = solved.emplace(sampled.hand, evaluate(sampled)).first;
+            if (world == solved.end()) world = solved.emplace(sampled.hand, evaluate_interruptible(sampled, check)).first;
             add_world(result, world->second, legal_moves, maximize, taken);
         }
         result.unique = static_cast<unsigned>(solved.size());
     }
+    if (check) check();
     for (auto& move : result.moves) move.mean /= result.denominator;
     return result;
 }
@@ -289,8 +291,8 @@ std::string experiment_deal(const ExperimentConfig& config, const ExperimentTask
     write_array(out, task.position.hand);
     out << ",\"leader\":" << task.position.leader << ",\"declarer\":" << task.position.declarer << ",\"seats\":[";
     for (int seat = 0; seat < seats; ++seat) {
-        auto a = run_arm(task.position, seat, a_policy, opponent, config, task.analysis[seat], true, check);
-        auto b = run_arm(task.position, seat, b_policy, opponent, config, task.analysis[seat], true, check);
+        auto a = run_arm(task.position, seat, a_policy, opponent, config.cards, config.budget, config.sampling, task.analysis[seat], true, check);
+        auto b = run_arm(task.position, seat, b_policy, opponent, config.cards, config.budget, config.sampling, task.analysis[seat], true, check);
         auto mismatch = std::mismatch(a.path.begin(), a.path.end(), b.path.begin(), b.path.end());
         int first = mismatch.first == a.path.end() ? -1 : int(mismatch.first - a.path.begin());
         int delta = experiment_signed_tricks(task.position, seat, b.taken - a.taken);
@@ -312,8 +314,8 @@ SeatDeltas experiment_deltas(const ExperimentConfig& config, const ExperimentTas
     const auto& opponent = experiment_policy(config.opponents);
     SeatDeltas result{};
     for (int seat = 0; seat < seats; ++seat) {
-        auto a = run_arm(task.position, seat, a_policy, opponent, config, task.analysis[seat], false, {});
-        auto b = run_arm(task.position, seat, b_policy, opponent, config, task.analysis[seat], false, {});
+        auto a = run_arm(task.position, seat, a_policy, opponent, config.cards, config.budget, config.sampling, task.analysis[seat], false, {});
+        auto b = run_arm(task.position, seat, b_policy, opponent, config.cards, config.budget, config.sampling, task.analysis[seat], false, {});
         result[seat] = experiment_signed_tricks(task.position, seat, b.taken - a.taken);
     }
     return result;
