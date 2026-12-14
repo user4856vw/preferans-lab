@@ -197,6 +197,7 @@ public class StageThreeQualificationVerification {
             for (int i=0;i<5;i++) raw.put(new JSONObject(records.get(i)));
             Files.writeString(new File(output,"qualification-aggregation.json").toPath(),
                 new JSONObject().put("manifest",restored).put("raw",raw).toString()+"\n");
+            Files.writeString(new File(output,"qualification-summary.csv").toPath(),PairedExperimentsActivity.csv(restored));
         }
     }
 
@@ -368,6 +369,28 @@ public class StageThreeQualificationVerification {
             var group=(android.view.ViewGroup)view;
             for (int i=0;i<group.getChildCount();i++) index(group.getChildAt(i),labels);
         }
+    }
+
+
+    @Test public void aggregatedFixturesCoverSmallDependentAndZeroVarianceSamples() throws Exception {
+        int[][] mixed={{3,0,0},{-2,-2,-2},{3,3,3}};
+        int[][] dependent={{2,2,2},{-2,-2,-2}};
+        int[][] zeroVariance={{1,1,1},{0,1,2},{3,0,0}};
+        int[][][] fixtures={ {}, {{1,-3,1}}, dependent, mixed, zeroVariance, {{0,0,0},{0,0,0}} };
+        JSONArray reports=new JSONArray();
+        for (int[][] rows:fixtures) {
+            var tally=new PairedExperiment.Tally();
+            JSONArray inputs=new JSONArray();
+            for (int i=0;i<rows.length;i++) {
+                tally.add(outcome(i,rows[i]),4);
+                inputs.put(new JSONArray(rows[i]));
+            }
+            JSONObject report=tally.document();
+            assertEquals(rows.length,report.getInt("completed"));
+            reports.put(new JSONObject().put("rawSeatDeltas",inputs).put("summary",report));
+        }
+        String output=System.getenv("ATOMIC_EVIDENCE_DIR");
+        if (output!=null) Files.writeString(new File(output,"qualification-statistics-fixtures.json").toPath(),reports.toString()+"\n");
     }
 
 }
