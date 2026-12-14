@@ -12,7 +12,8 @@ printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar 
     "$harness_dir/AutoAcknowledgementVerification.java" "$harness_dir/StageOneVerification.java" "$harness_dir/StageOneSettingsRendering.java" \
     "$harness_dir/StageOnePortableStorageVerification.java" "$harness_dir/StageTwoVerification.java" "$harness_dir/StageTwoCorrectionsVerification.java" \
     "$harness_dir/PairedExperimentVerification.java" "$harness_dir/StageThreeQualificationVerification.java" \
-    "$harness_dir/StageFourExperimentVerification.java" "$harness_dir/StageFourTriageVerification.java"
+    "$harness_dir/StageFourExperimentVerification.java" "$harness_dir/StageFourTriageVerification.java" \
+    "$harness_dir/StageFourArchiveIntegrityVerification.java"
 run_host() {
     # Robolectric's ParcelFileDescriptor interceptor uses the host JDK's descriptor fields.
     "$java_cmd" --add-opens=java.base/java.io=ALL-UNNAMED -Djava.library.path="$scratch" \
@@ -30,7 +31,8 @@ run_research() {
     # These tests use native graphics and application JNI in the same sandbox.
     # The host JDK cannot attach the same shared object to two classloaders.
     run_host org.preferanslab.PairedExperimentVerification org.preferanslab.StageThreeQualificationVerification \
-        org.preferanslab.StageFourExperimentVerification org.preferanslab.StageFourTriageVerification
+        org.preferanslab.StageFourExperimentVerification org.preferanslab.StageFourTriageVerification \
+        org.preferanslab.StageFourArchiveIntegrityVerification
 }
 if [[ "$#" == 1 && "$1" == --reverse-lanes ]]; then
     run_research
