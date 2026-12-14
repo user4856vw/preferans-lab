@@ -215,6 +215,12 @@ PreparedSampler::PreparedSampler(const InformationSet& x):info(x){
     require(!(x.own&excluded[x.observer]),"own hand contradicts public play");
     a=(x.observer+1)%seats;b=(x.observer+2)%seats;
     for(int k:x.remaining)require(k>=0&&k<=10,"invalid capacity");
+    // Completing a partial trick restores one card to each seat that
+    // already played. All reconstructed hands must then have equal size.
+    auto before_trick=x.remaining;
+    for(unsigned i=0;i<x.table.size();++i)++before_trick[(x.leader+i)%seats];
+    require(before_trick[0]==before_trick[1]&&before_trick[1]==before_trick[2]&&before_trick[0]<=10,
+            "unequal hand counts");
     for(Mask m=x.unseen;m;m&=m-1)cards.push_back(std::countr_zero(m));
     int dead=static_cast<int>(cards.size())-x.remaining[a]-x.remaining[b];require(dead>=0&&dead<=2,"invalid unknown discard count");
 
