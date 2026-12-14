@@ -6,14 +6,18 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /** App-private, append-only outcomes. Checkpoints can lag a single published outcome. */
 final class AutomaticExperimentArchive {
@@ -26,6 +30,7 @@ final class AutomaticExperimentArchive {
     static final long MAX_BYTES = 192L * 1024 * 1024;
     private static final List<String> STATES = Arrays.asList("ready","running","paused","interrupted","stopped","complete",
             "deadline","budget-exhausted","resource-stop","engine-error");
+    private static final Pattern PUBLISHED_RECORD=Pattern.compile("(deal|partial)-(0|[1-9][0-9]*)\\.json(?:\\.bak)?");
     private final File root;
     private final long quota;
     private long occupied;
@@ -75,9 +80,9 @@ final class AutomaticExperimentArchive {
         if (!dir.isDirectory()&&!dir.mkdirs()&&!dir.isDirectory()) throw new IOException("Не удалось создать каталог экспериментов");
     }
 
-    private static boolean published(File file) {
-        return file.isFile() || new File(file.getPath()+".bak").isFile();
-    }
+    private static File backup(File file) { return new File(file.getPath()+".bak"); }
+
+    private static boolean published(File file) { return file.isFile() || backup(file).isFile(); }
 
     private File directory(String id) { return new File(root,UUID.fromString(id).toString()); }
     private File identity(String id) { return new File(directory(id),"identity.json"); }
@@ -88,7 +93,14 @@ final class AutomaticExperimentArchive {
     private static String hash(JSONObject data) { return PairedExperimentArchive.hash(data.toString()); }
 
     static JSONObject readSealed(File target,String schema) throws IOException,JSONException {
-        JSONObject data = PairedExperimentArchive.read(target);
+        // AtomicFile's legacy backup is the committed version. Inspect it
+        // without renaming it over the base or removing staged bytes on failure.
+        File legacy=backup(target);
+        File committed=legacy.exists()?legacy:target;
+        JSONObject data;
+        try (FileInputStream input=new FileInputStream(committed)) {
+            data=PortableDeal.parseDocument(PortableDeal.read(input));
+        }
         String digest = string(data,"sha256");
         data.remove("sha256");
         require(schema.equals(string(data,"schema")) && hash(data).equals(digest),"Неизвестная версия или повреждённая запись: "+target.getName());
@@ -155,7 +167,8 @@ final class AutomaticExperimentArchive {
     Progress begin(Run run,Progress before,long elapsed,long cpu,String device) throws IOException,JSONException {
         if (before.active || before.next >= run.config.count || before.attempts >= AutomaticExperiment.RUN_ATTEMPT_LIMIT)
             throw new IOException("Нельзя начать следующую раздачу");
-        long reservation=Math.min(AutomaticExperiment.DEAL_MS,AutomaticExperiment.RUN_MS-elapsed-before.lostBudget);
+        requireResourceFloor(before.elapsed,before.cpu,elapsed,cpu);
+        long reservation=Math.min(AutomaticExperiment.DEAL_MS,AutomaticExperiment.RUN_MS-before.lostBudget-elapsed);
         if(reservation<=0)throw new IOException("Исчерпан лимит времени");
         return save(run,new Progress("running",before.next,before.complete,before.failed,before.evaluated,
                 before.attempts+1,before.next+1,true,elapsed,cpu,before.lostBudget,reservation,device));
@@ -163,6 +176,7 @@ final class AutomaticExperimentArchive {
 
     Progress finish(Run run,Progress before,String state,long elapsed,long cpu,String device) throws IOException,JSONException {
         if (before.active) throw new IOException("Требуется исход начатой раздачи");
+        requireResourceFloor(before.elapsed,before.cpu,elapsed,cpu);
         return save(run,new Progress(state,before.next,before.complete,before.failed,before.evaluated,
                 before.attempts,before.started,false,elapsed,cpu,before.lostBudget,0,device));
     }
@@ -180,13 +194,18 @@ final class AutomaticExperimentArchive {
                 .put("run",run.id).put("identity",run.digest).put("index",before.next).put("attempt",before.attempts)
                 .put("wallMs",wall).put("cpuMs",cpu).put("elapsedMs",elapsed).put("runCpuMs",totalCpu)
                 .put("device",device).put("outcome",outcome);
-        Deal deal = new Deal(run,data,before.next,consumed);
-        if (deal.complete) deal.verifyReplay();
+        Deal deal=verifiedOutcome(run,data,before.next,consumed);
+        Progress next=after(run,before,deal,consumed);
         writeSealed(consumed?record(run.id,before.next):partial(run.id,before.attempts),data,true);
-        return after(run,before,deal,consumed);
+        return next;
     }
 
-    private static Progress after(Run run,Progress before,Deal deal,boolean consumed) {
+    private static void requireResourceFloor(long earlierWall,long earlierCpu,long elapsed,long cpu) throws JSONException {
+        require(elapsed>=earlierWall && cpu>=earlierCpu,"Накопленные время и ЦП меньше подтверждённых значений");
+    }
+
+    private static Progress after(Run run,Progress before,Deal deal,boolean consumed) throws JSONException {
+        deal.requireResourcesAfter(before.elapsed,before.cpu);
         int next = before.next + (consumed?1:0);
         String state = deal.complete ? next == run.config.count ? "complete" : "running" : deal.status;
         if (state.equals("deadline") && !consumed) state = "budget-exhausted";
@@ -200,70 +219,110 @@ final class AutomaticExperimentArchive {
         occupied = size(root);
         Run run = run(id);
         Progress saved = Progress.read(run,readSealed(checkpoint(id),CHECKPOINT_SCHEMA));
-        int files = 0;
-        for (File file : children(directory(id))) {
-            String name = file.getName();
-            if (!name.matches("deal-[0-9]+\\.json(\\.bak)?")) continue;
-            if (name.endsWith(".bak") && new File(file.getPath().substring(0,file.getPath().length()-4)).exists()) continue;
-            int index = Integer.parseInt(name.substring(5,name.indexOf('.')));
-            require(index >= 0 && index < run.config.count &&
-                    (name.equals("deal-"+index+".json")||name.equals("deal-"+index+".json.bak")),"Неверный номер записи");
-            files++;
+        Set<Integer> records=new HashSet<>(), partials=new HashSet<>();
+        for(File file:children(directory(id))) {
+            String name=file.getName();
+            if((!name.startsWith("deal-")&&!name.startsWith("partial-"))||name.endsWith(".json.new"))continue;
+            var matcher=PUBLISHED_RECORD.matcher(name);
+            require(file.isFile()&&matcher.matches(),"Неканоническая запись журнала: "+name);
+            long number;
+            try { number=Long.parseLong(matcher.group(2)); }
+            catch(NumberFormatException invalid) { throw new JSONException("Неверный номер записи: "+name); }
+            boolean isDeal=matcher.group(1).equals("deal");
+            require(isDeal?number<run.config.count:number>=1&&number<=saved.attempts,
+                    "Опубликованная запись вне контрольной точки: "+name);
+            // Base and legacy backup are two physical files for one committed identity.
+            (isDeal?records:partials).add((int)number);
         }
-        require(files >= saved.next && files <= saved.next+(saved.active?1:0),"Неполная последовательность опубликованных раздач");
-        int completed = 0, failed = 0, lastAttempt = 0;
-        int[] consumedAtAttempt=new int[saved.attempts+1];
-        Arrays.fill(consumedAtAttempt,-1);
-        long evaluated = 0,lostBudget=0;
-        for (int index=0;index<saved.next;index++) {
-            Deal deal = deal(run,index);
-            require(deal.attempt>lastAttempt && deal.attempt<=saved.attempts,"Повтор или пропуск идентификатора попытки");
-            lastAttempt = deal.attempt;
-            consumedAtAttempt[deal.attempt]=index;
-            if (deal.complete) completed++; else failed++;
-            evaluated += deal.evaluated;
-        }
-        int priorOrdinal=0;
-        for(int attempt=1;attempt<=saved.attempts-(saved.active?1:0);attempt++) {
-            File item=partial(id,attempt);
-            if(consumedAtAttempt[attempt]>=0) {
-                require(consumedAtAttempt[attempt]==priorOrdinal++&&!published(item),"Конфликт попытки и опубликованного исхода");
+        int files=records.size();
+        require(files>=saved.next&&files<=saved.next+(saved.active?1:0),"Неполная последовательность опубликованных раздач");
+        for(int ordinal=0;ordinal<files;ordinal++)
+            require(records.contains(ordinal),"Пропущена опубликованная раздача "+ordinal);
+
+        // Visit attempts in journal order and keep only the next committed deal in memory.
+        int ordinal=0,completed=0,failed=0;
+        long evaluated=0,lostBudget=0,elapsed=0,cpu=0;
+        Deal next=files==0?null:deal(run,0);
+        int closedAttempts=saved.attempts-(saved.active?1:0);
+        for(int attempt=1;attempt<=closedAttempts;attempt++) {
+            require(next==null||next.attempt>=attempt,"Повтор или пропуск номера попытки раздачи "+ordinal);
+            if(next!=null&&next.attempt==attempt) {
+                require(ordinal<saved.next&&!partials.contains(attempt),"Конфликт попытки и опубликованного исхода: "+attempt);
+                next.requireResourcesAfter(elapsed,cpu);
+                elapsed=next.elapsed;
+                cpu=next.runCpu;
+                if(next.complete)completed++;else failed++;
+                evaluated+=next.evaluated;
+                ordinal++;
+                next=ordinal<files?deal(run,ordinal):null;
                 continue;
             }
-            JSONObject raw=readSealed(item,PARTIAL_SCHEMA);
-            require(Deal.rawIdentity(run,raw,priorOrdinal)&&integer(raw,"attempt")==attempt,"Неверная частичная попытка");
-            if(raw.has("outcome"))evaluated+=new Deal(run,raw,priorOrdinal,false).evaluated;
-            else lostBudget+=lostReservation(raw);
+            require(partials.contains(attempt),"Пропущена частичная попытка "+attempt);
+            JSONObject raw=readPartial(run,ordinal,attempt);
+            if(raw.has("outcome")) {
+                Deal outcome=verifiedOutcome(run,raw,ordinal,false);
+                outcome.requireResourcesAfter(elapsed,cpu);
+                elapsed=outcome.elapsed;
+                cpu=outcome.runCpu;
+                evaluated+=outcome.evaluated;
+                continue;
+            }
+            // Older process-interrupted markers retain the reservation alone.
+            // New markers also bind the last measured pre-attempt counters.
+            if(hasInterruptionResources(raw)) {
+                long beforeElapsed=nonnegative(raw,"elapsedMs"),beforeCpu=nonnegative(raw,"runCpuMs");
+                requireResourceFloor(elapsed,cpu,beforeElapsed,beforeCpu);
+                elapsed=beforeElapsed;
+                cpu=beforeCpu;
+            }
+            long reservation=lostReservation(raw);
+            require(reservation<=AutomaticExperiment.RUN_MS-lostBudget-elapsed,"Неверный резерв времени попытки "+attempt);
+            lostBudget+=reservation;
         }
-        require(completed==saved.complete && failed==saved.failed && evaluated==saved.evaluated &&
+        require(ordinal==saved.next&&completed==saved.complete&&failed==saved.failed&&evaluated==saved.evaluated&&
                 lostBudget==saved.lostBudget,"Контрольная точка расходится с журналом раздач");
-        if (saved.active) {
-            if (files>saved.next) {
-                Deal extra=deal(run,saved.next);
-                require(extra.attempt==saved.attempts&&!published(partial(id,saved.attempts)),"Неверная опубликованная попытка");
-                saved=after(run,saved,extra,true);
-            } else if (published(partial(id,saved.attempts))) {
-                JSONObject interrupted=readSealed(partial(id,saved.attempts),PARTIAL_SCHEMA);
-                require(Deal.rawIdentity(run,interrupted,saved.next) &&
-                        integer(interrupted,"attempt")==saved.attempts,"Не совпала попытка частичной записи");
-                if (interrupted.has("outcome")) saved=after(run,saved,new Deal(run,interrupted,saved.next,false),false);
-                else {
+        // A later checkpoint may include elapsed overhead outside any deal.
+        requireResourceFloor(elapsed,cpu,saved.elapsed,saved.cpu);
+        if(saved.active) {
+            if(next!=null) {
+                require(next.attempt==saved.attempts&&!partials.contains(saved.attempts),"Неверная опубликованная попытка");
+                saved=after(run,saved,next,true);
+            } else if(partials.contains(saved.attempts)) {
+                JSONObject interrupted=readPartial(run,saved.next,saved.attempts);
+                if(interrupted.has("outcome")) {
+                    saved=after(run,saved,verifiedOutcome(run,interrupted,saved.next,false),false);
+                } else {
                     require(lostReservation(interrupted)==saved.reserved,"Неверный резерв времени прерванного процесса");
+                    if(hasInterruptionResources(interrupted))
+                        require(nonnegative(interrupted,"elapsedMs")==saved.elapsed&&nonnegative(interrupted,"runCpuMs")==saved.cpu,
+                                "Ресурсы прерванного процесса расходятся с начатой попыткой");
                     saved=saved.lostAttempt();
                 }
             } else {
-                JSONObject interrupted = new JSONObject().put("schema",PARTIAL_SCHEMA).put("run",id)
+                JSONObject interrupted=new JSONObject().put("schema",PARTIAL_SCHEMA).put("run",id)
                         .put("identity",run.digest).put("index",saved.next).put("attempt",saved.attempts)
                         .put("status","process-interrupted").put("evaluated",JSONObject.NULL)
-                        .put("recoveredMs",System.currentTimeMillis()).put("budgetReservationMs",saved.reserved);
+                        .put("recoveredMs",System.currentTimeMillis()).put("budgetReservationMs",saved.reserved)
+                        .put("elapsedMs",saved.elapsed).put("runCpuMs",saved.cpu);
                 writeSealed(partial(id,saved.attempts),interrupted,true);
-                saved = saved.lostAttempt();
+                saved=saved.lostAttempt();
             }
             save(run,saved.state.equals("running")?saved.interrupted():saved);
-        } else if (saved.state.equals("running")) {
+        } else if(saved.state.equals("running")) {
             save(run,saved.interrupted());
         } else run.progress=saved;
         return run;
+    }
+
+    private JSONObject readPartial(Run run,int index,int attempt) throws IOException,JSONException {
+        JSONObject data=readSealed(partial(run.id,attempt),PARTIAL_SCHEMA);
+        require(Deal.rawIdentity(run,data,index)&&integer(data,"attempt")==attempt,"Неверная частичная попытка "+attempt);
+        return data;
+    }
+
+    private static boolean hasInterruptionResources(JSONObject data) throws JSONException {
+        require(data.has("elapsedMs")==data.has("runCpuMs"),"Неполные ресурсы прерванной попытки");
+        return data.has("elapsedMs");
     }
 
     private static long lostReservation(JSONObject raw) throws JSONException {
@@ -274,8 +333,14 @@ final class AutomaticExperimentArchive {
         return reservation;
     }
 
+    private static Deal verifiedOutcome(Run run,JSONObject data,int index,boolean consumed) throws JSONException {
+        Deal result=new Deal(run,data,index,consumed);
+        result.verifyReplay();
+        return result;
+    }
+
     Deal deal(Run run,int index) throws IOException,JSONException {
-        return new Deal(run,readSealed(record(run.id,index),DEAL_SCHEMA),index,true);
+        return verifiedOutcome(run,readSealed(record(run.id,index),DEAL_SCHEMA),index,true);
     }
 
     List<String> comparisons(Run run) throws IOException {
@@ -378,7 +443,8 @@ final class AutomaticExperimentArchive {
                     p.attempts>=p.next+(p.active?1:0) && p.attempts<=AutomaticExperiment.RUN_ATTEMPT_LIMIT &&
                     p.started>=p.next+(p.active?1:0) && p.started<=Math.min(p.next+1,run.config.count) &&
                     p.lostBudget<=AutomaticExperiment.RUN_MS &&
-                    (p.active?p.reserved>0&&p.reserved<=AutomaticExperiment.DEAL_MS:p.reserved==0) &&
+                    (p.active?p.reserved>0&&p.reserved<=AutomaticExperiment.DEAL_MS&&
+                        p.reserved<=AutomaticExperiment.RUN_MS-p.lostBudget-p.elapsed:p.reserved==0) &&
                     (!p.active || p.state.equals("running")&&p.next<run.config.count) &&
                     (!p.state.equals("complete") || p.next==run.config.count) && p.device.length()<4096,
                     "Повреждена контрольная точка эксперимента");
@@ -402,7 +468,7 @@ final class AutomaticExperimentArchive {
         final String status,device;
         final boolean complete;
         final long[] hands=new long[3];
-        final long unused, evaluated, elapsed, runCpu;
+        final long unused,evaluated,elapsed,runCpu,wall,cpu;
         final int[] path;
         final JSONArray decisions;
 
@@ -414,8 +480,10 @@ final class AutomaticExperimentArchive {
             elapsed=nonnegative(data,"elapsedMs");
             runCpu=nonnegative(data,"runCpuMs");
             device=string(data,"device");
+            wall=nonnegative(data,"wallMs");
+            cpu=nonnegative(data,"cpuMs");
             require(rawIdentity(run,data,expected)&&attempt>0&&attempt<=AutomaticExperiment.RUN_ATTEMPT_LIMIT
-                    && device.length()<4096 && nonnegative(data,"wallMs")<=elapsed && nonnegative(data,"cpuMs")<=runCpu,
+                    && device.length()<4096 && wall<=elapsed && cpu<=runCpu,
                     "Конфликт идентичности или ресурсов раздачи");
             outcome=data.getJSONObject("outcome");
             status=string(outcome,"status");
@@ -466,17 +534,25 @@ final class AutomaticExperimentArchive {
         TrainingScenario training(int step,boolean open) throws JSONException {
             require(complete && step>=0 && step<=path.length,"Не завершена раздача или нет позиции");
             int viewer=step<path.length?observation(step).actor:declarer;
+            return replay(step,viewer,open);
+        }
+
+        private TrainingScenario replay(int step,int viewer,boolean open) throws JSONException {
             return TrainingScenario.experiment("automatic/"+run.id+"/"+index,"Автоматический эксперимент · раздача "+(index+1),
                     run.config.misere?5:run.config.trump,leader,declarer,viewer,Math.min(run.config.budget,128),hands,unused,
                     run.config.cards==10,path,step,null,open,
                     "Исходная линия сохранена. Открытый расчёт использует полный расклад. Историческая модель использовала только сведения действующего игрока.");
         }
 
+        void requireResourcesAfter(long earlierWall,long earlierCpu) throws JSONException {
+            requireResourceFloor(earlierWall,earlierCpu,elapsed-wall,runCpu-cpu);
+        }
+
         void verifyReplay() throws JSONException {
-            TrainingScenario root=training(0,true);
+            TrainingScenario root=replay(0,leader,true);
             JSONObject terminal=root.at(path,0,1,null);
             int seat=root.viewer, relativeDeclarer=(declarer-seat+3)%3;
-            require(terminal.getBoolean("done") && terminal.getJSONArray("tricks").getInt(relativeDeclarer)==taken,
+            require(terminal.getBoolean("done")==complete && terminal.getJSONArray("tricks").getInt(relativeDeclarer)==taken,
                     "Результат не соответствует сохранённым ходам");
             long publicCards=run.config.cards==10?TrainingScenario.DECK:TrainingScenario.DECK^unused;
             long[] voids=new long[3];
