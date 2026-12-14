@@ -75,15 +75,16 @@ final class DealTriage {
 
     static final class Finding {
         final Category category;
-        final int deal,step,actor,worlds;
+        final int deal,step,actor,subjectSeat,worlds;
         final long support;
         final double priority,quantity;
         final String reason;
-        Finding(Category category,int deal,int step,int actor,int worlds,long support,double priority,double quantity,String reason) {
+        Finding(Category category,int deal,int step,int actor,int subjectSeat,int worlds,long support,double priority,double quantity,String reason) {
             this.category=category;
             this.deal=deal;
             this.step=step;
             this.actor=actor;
+            this.subjectSeat=subjectSeat;
             this.worlds=worlds;
             this.support=support;
             this.priority=priority;
@@ -91,8 +92,9 @@ final class DealTriage {
             this.reason=reason;
         }
         JSONObject document() throws JSONException {
-            return new JSONObject().put("category",category.name()).put("deal",deal).put("step",step).put("actor",actor)
-                    .put("worlds",worlds).put("support",support).put("quantity",quantity).put("reason",reason);
+            return new JSONObject().put("category",category.name()).put("deal",deal)
+                    .put("step",step>=0?step:JSONObject.NULL).put("actor",actor>=0?actor:JSONObject.NULL)
+                    .put("subjectSeat",subjectSeat>=0?subjectSeat:JSONObject.NULL).put("worlds",worlds).put("support",support).put("quantity",quantity).put("reason",reason);
         }
     }
 
@@ -136,7 +138,7 @@ final class DealTriage {
     }
 
     static List<Finding> classify(AutomaticExperimentArchive.Deal deal,Settings settings) throws JSONException {
-        if(!deal.complete) return Collections.singletonList(new Finding(Category.ERROR,deal.index,-1,-1,0,0,
+        if(!deal.complete) return Collections.singletonList(new Finding(Category.ERROR,deal.index,-1,-1,-1,0,0,
                 0,0,deal.status+" · "+AutomaticExperimentArchive.string(deal.outcome,"diagnostic")));
         EnumMap<Category,Finding> hits=new EnumMap<>(Category.class);
         boolean misere=deal.run.config.misere;
@@ -157,13 +159,12 @@ final class DealTriage {
             int sign=(step.actor==deal.declarer)!=misere?1:-1;
             AutomaticExperimentArchive.Move played=step.move(step.selected);
             AutomaticExperimentArchive.Move best=step.move(step.expected);
-            double regret=sign*(best.sum-played.sum)/(double)step.denominator;
+            double regret=signedMeanGap(step,step.selected,sign);
             if(regret>=settings.regret && regret>0)
                 keep(hits,estimated(Category.REGRET,deal,i,step,regret,regret,
                         "Средняя подписанная оценка · лучший минус сыгранный, "+decimal(regret)+" взятки"));
-            if(step.voting!=step.expected)
-                keep(hits,estimated(Category.DISAGREEMENT,deal,i,step,regret,regret,
-                        "Одна выборка · голосование "+(step.voting+1)+", среднее "+(step.expected+1)+" (идентификаторы карт)"));
+            Finding disagreement=disagreement(deal.index,i,step,sign);
+            if(disagreement!=null) keep(hits,disagreement);
             int second=Integer.MIN_VALUE;
             for(AutomaticExperimentArchive.Move move:step.moves)if(move.card!=best.card)second=Math.max(second,sign*move.sum);
             double gap=(sign*best.sum-second)/(double)step.denominator;
@@ -190,17 +191,29 @@ final class DealTriage {
         return new ArrayList<>(hits.values());
     }
 
+    static double signedMeanGap(AutomaticExperimentArchive.Observation view,int card,int sign) {
+        return sign*(view.move(view.expected).sum-view.move(card).sum)/(double)view.denominator;
+    }
+
+    static Finding disagreement(int deal,int step,AutomaticExperimentArchive.Observation view,int sign) {
+        if(view.voting==view.expected)return null;
+        double gap=signedMeanGap(view,view.voting,sign);
+        String reason="Голосование · "+CardOrder.label(view.voting)+" / Ожидаемые взятки · "+CardOrder.label(view.expected)+
+                "\nРазность подписанных средних (ожидание − голосование) · "+decimal(gap)+" взятки · n="+view.denominator;
+        return new Finding(Category.DISAGREEMENT,deal,step,view.actor,-1,view.denominator,view.support,gap,gap,reason);
+    }
+
     static double smoothedTail(int low,int high,int denominator) {
         return Math.min(1,2.0*(Math.min(low,high)+1)/(denominator+1));
     }
 
     private static Finding estimated(Category c,AutomaticExperimentArchive.Deal deal,int step,
                                      AutomaticExperimentArchive.Observation observation,double rank,double value,String reason) {
-        return new Finding(c,deal.index,step,observation.actor,observation.denominator,observation.support,rank,value,reason);
+        return new Finding(c,deal.index,step,observation.actor,-1,observation.denominator,observation.support,rank,value,reason);
     }
 
     private static Finding observed(Category c,AutomaticExperimentArchive.Deal deal,int seat,double value,String reason) {
-        return new Finding(c,deal.index,-1,seat,0,0,value,value,reason);
+        return new Finding(c,deal.index,-1,-1,seat,0,0,value,value,reason);
     }
 
     private static void keep(EnumMap<Category,Finding> hits,Finding candidate) {

@@ -236,7 +236,7 @@ public final class AutomaticExperimentsActivity extends Activity {
             return rows;
         },rows->{
             AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Раздачи "+(end==0?0:offset+1)+"–"+end+" из "+run.progress.next)
-                    .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,0,null))
+                    .setItems(rows.toArray(new String[0]),(d,n)->deal(run,offset+n,0,null,-1))
                     .setNegativeButton("Закрыть",null);
             if(end<run.progress.next)dialog.setPositiveButton("Следующие", (d,n)->page(run,end));
             if(offset>0)dialog.setNeutralButton("Предыдущие",(d,n)->page(run,Math.max(0,offset-PAGE)));
@@ -244,7 +244,7 @@ public final class AutomaticExperimentsActivity extends Activity {
         });
     }
 
-    private void deal(AutomaticExperimentArchive.Run run,int index,int step,String reason) {
+    private void deal(AutomaticExperimentArchive.Run run,int index,int step,String reason,int subjectSeat) {
         task(()->archive.deal(run,index),d->{
             String title="Раздача № "+(d.index+1);
             if(!d.complete){
@@ -252,14 +252,20 @@ public final class AutomaticExperimentsActivity extends Activity {
                         "\nПодтверждённые ходы "+d.path.length+" · оценено раскладов "+d.evaluated);
                 return;
             }
-            String text=(reason==null?"":reason+"\n")+"Наблюдение · "+d.taken+" взяток разыгрывающего"+
+            boolean overview=step<0;
+            int replayStep=overview?0:step;
+            String text=(subjectSeat<0?"":observedSeat(subjectSeat)+"\n")+(reason==null?"":reason+"\n")+"Наблюдение · "+d.taken+" взяток разыгрывающего"+
                     "\nСохранено ходов "+d.path.length+" · оценено раскладов "+d.evaluated;
             try {
-                AutomaticExperimentArchive.Observation view=d.observation(step);
-                text+="\nХод "+(step+1)+" · игрок "+(view.actor+1)+"\nСведения игрока · "+view.method+
-                        " · N="+view.support+" · n="+view.denominator;
-                if(view.denominator>0)text+="\nГолосование · "+card(view.voting)+" / Ожидаемые взятки · "+card(view.expected)
-                        +"\nСыграно "+card(view.selected)+" · "+view.policy+estimateRows(view);
+                if(overview) {
+                    text+="\nНачало исходной раздачи · первый ход у игрока "+(d.leader+1);
+                } else {
+                    AutomaticExperimentArchive.Observation view=d.observation(step);
+                    text+="\nХод "+(step+1)+" · игрок "+(view.actor+1)+"\nСведения игрока · "+view.method+
+                            " · N="+view.support+" · n="+view.denominator;
+                    if(view.denominator>0)text+="\nГолосование · "+CardOrder.label(view.voting)+" / Ожидаемые взятки · "+CardOrder.label(view.expected)
+                            +"\nСыграно "+CardOrder.label(view.selected)+" · "+view.policy+estimateRows(view);
+                }
                 List<String> tags=new ArrayList<>();
                 for(DealTriage.Finding hit:DealTriage.classify(d,settings))tags.add(hit.category.label);
                 if(!tags.isEmpty())text+="\nКатегории · "+String.join(" · ",tags);
@@ -270,13 +276,14 @@ public final class AutomaticExperimentsActivity extends Activity {
             label(actions,text);
             AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(body)
                     .setNegativeButton("Закрыть",null).create();
-            button(actions,"Учебный стол · закрытый расчёт",()->{
-                dialog.dismiss();task(()->d.training(step,false),this::openTable);
+            String replay=overview?"Начало раздачи в учебном столе":"Учебный стол";
+            button(actions,replay+" · закрытый расчёт",()->{
+                dialog.dismiss();task(()->d.training(replayStep,false),this::openTable);
             },true);
-            button(actions,"Учебный стол · открытый расчёт и варианты",()->{
-                dialog.dismiss();task(()->d.training(step,true),this::openTable);
+            button(actions,replay+" · открытый расчёт и варианты",()->{
+                dialog.dismiss();task(()->d.training(replayStep,true),this::openTable);
             },false);
-            button(actions,"Экспорт учебной позиции",()->task(()->d.training(step,true).export(),
+            button(actions,"Экспорт учебной позиции",()->task(()->d.training(replayStep,true).export(),
                     bytes->pickExport(bytes,"automatic-"+(index+1)+".json")),false);
             button(actions,"Экспорт исходной записи JSON",()->task(()->new JSONObject().put("schema","org.preferanslab.automatic-export/1")
                     .put("identity",run.identity).put("record",d.document)
@@ -288,12 +295,12 @@ public final class AutomaticExperimentsActivity extends Activity {
     private static String estimateRows(AutomaticExperimentArchive.Observation step) {
         StringBuilder text=new StringBuilder("\nИсторическая оценка · средние взятки разыгрывающего, голоса");
         for(AutomaticExperimentArchive.Move m:step.moves)
-            text.append("\n").append(card(m.card)).append(" · ").append(m.sum).append('/').append(step.denominator)
+            text.append("\n").append(CardOrder.label(m.card)).append(" · ").append(m.sum).append('/').append(step.denominator)
                     .append(" · ").append(m.votes).append('/').append(step.denominator);
         return text.toString();
     }
 
-    private static String card(int id) {return "AKQJT987".substring(id%8,id%8+1)+"♠♥♦♣".substring(id/8,id/8+1);}
+    private static String observedSeat(int seat) {return "Наблюдение по раздаче · игрок "+(seat+1);}
 
     private void openTable(TrainingScenario scenario) {
         try{TrainingSetupActivity.open(this,scenario);}
@@ -341,13 +348,14 @@ public final class AutomaticExperimentsActivity extends Activity {
         String[] labels=new String[end-offset];
         for(int i=offset;i<end;i++) {
             DealTriage.Finding f=rows.get(i);
-            labels[i-offset]="№ "+(f.deal+1)+(f.step<0?"":" · ход "+(f.step+1)+" · игрок "+(f.actor+1))
-                    +"\n"+f.reason+(f.worlds>0?"\nn="+f.worlds+" / N="+f.support:"");
+            String context=f.step>=0?" · ход "+(f.step+1)+" · игрок "+(f.actor+1):
+                    f.subjectSeat>=0?" · "+observedSeat(f.subjectSeat):"";
+            labels[i-offset]="№ "+(f.deal+1)+context+"\n"+f.reason+(f.worlds>0?"\nn="+f.worlds+" / N="+f.support:"");
         }
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(category.label+" · "+(offset+1)+"–"+end+" / "+rows.size())
                 .setItems(labels,(d,n)->{
                     DealTriage.Finding f=rows.get(offset+n);
-                    deal(run,f.deal,Math.max(0,f.step),f.reason);
+                    deal(run,f.deal,f.step,f.reason,f.subjectSeat);
                 }).setNegativeButton("Закрыть",null);
         if(end<rows.size())dialog.setPositiveButton("Следующие",(d,n)->findingPage(run,category,rows,end));
         if(offset>0)dialog.setNeutralButton("Предыдущие",(d,n)->findingPage(run,category,rows,Math.max(0,offset-PAGE)));
@@ -414,7 +422,7 @@ public final class AutomaticExperimentsActivity extends Activity {
             actions[i]="№ "+(row.optInt("deal")+1)+" · ход "+(row.optInt("step")+1)+" · игрок "+(row.optInt("actor")+1)+
                     " · "+(unstable?"выбор изменился":row.optString("status"))+
                     "\nИсходное n="+row.optInt("originalWorlds")+" · углублённое n="+row.optString("actualWorlds","нет");
-            if(row.has("selected"))actions[i]+=" · "+card(row.optInt("originalCard"))+" → "+card(row.optInt("selected"));
+            if(row.has("selected"))actions[i]+=" · "+CardOrder.label(row.optInt("originalCard"))+" → "+CardOrder.label(row.optInt("selected"));
             if(row.has("diagnostic"))actions[i]+=" · "+row.optString("diagnostic");
         }
         LinearLayout box=panel(details);
@@ -427,7 +435,7 @@ public final class AutomaticExperimentsActivity extends Activity {
         for(int i=0;i<actions.length;i++){
             JSONObject row=rows.optJSONObject(i);
             String reason=actions[i];
-            button(box,reason,()->deal(run,row.optInt("deal"),row.optInt("step"),reason),false);
+            button(box,reason,()->deal(run,row.optInt("deal"),row.optInt("step"),reason,-1),false);
         }
     }
 

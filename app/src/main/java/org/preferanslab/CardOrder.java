@@ -2,6 +2,10 @@ package org.preferanslab;
 import java.util.*;
 /** Stable ordering; suit and rank order are independent. IDs remain engine IDs. */
 final class CardOrder {
+    static String label(int card) {
+        return "AKQJT987".substring(card%8,card%8+1)+"♠♥♦♣".substring(card/8,card/8+1);
+    }
+
     static ArrayList<Integer> sort(List<Integer> dealt,int[] suits,boolean grouped,int rankMode){
         if(suits.length!=4||rankMode<0||rankMode>2)throw new IllegalArgumentException("Invalid sort mode");
         int[] priority=new int[4];boolean[] seen=new boolean[4];
