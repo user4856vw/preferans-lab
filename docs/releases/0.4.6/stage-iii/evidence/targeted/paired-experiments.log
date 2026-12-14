@@ -1,0 +1,20 @@
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+
+Time: 21.04
+
+OK (7 tests)
+

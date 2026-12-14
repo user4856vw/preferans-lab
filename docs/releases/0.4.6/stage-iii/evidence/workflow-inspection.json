@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "observed_remote_ref": "refs/heads/engineering/0.4.6-implementation",
+  "expected_old": "21a5030cb7e8811a2f7a2dcf9102aad16268abaf",
+  "ref_update": "expected-head fast-forward via Git receive-pack",
+  "manual_dispatch_allowed": false,
+  "review": {
+    "default": {
+      "revision": "b37151842d7a589c5378947fe220897e80567773",
+      "workflow_tree_sha256": "8b007e0edb350a6fc3867d82b68672db601bcb5b69e63075c72143a05e0ffa83",
+      "triggers": {
+        ".github/workflows/android-ui.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/android-ui.yml'\n      - '.github/scripts/android-ui-tests.sh'\n      - 'app/**'\n      - 'src/table*'\n      - 'src/competitive*'\n      - 'src/*endgame*'\n      - 'src/engine.cpp'\n      - 'vendor/solver/**'\n  workflow_dispatch:",
+        ".github/workflows/build.yml": "on:\n  push:\n  pull_request:\n  workflow_dispatch:\n    inputs:\n      deals:\n        description: Headless benchmark deals\n        default: '10'\n      samples:\n        description: Samples per decision\n        default: '8'\n      cards:\n        description: Cards per player\n        default: '3'\n      seed:\n        description: Random seed\n        default: '2026'\n      trump:\n        description: Trump suit (spades, hearts, diamonds, clubs, nt)\n        default: 'nt'\n        type: choice\n        options: [spades, hearts, diamonds, clubs, nt]\n      misere:\n        description: Misere (requires nt)\n        type: boolean\n        default: false",
+        ".github/workflows/etude-corpus.yml": "on:\n  push:\n    paths: ['tests/literature/corpus.cpp','tests/literature/preferans-de.psv','tests/literature/preferans-de-reference.psv','.github/workflows/etude-corpus.yml']\n  workflow_dispatch:",
+        ".github/workflows/etudes.yml": "on:\n  push:\n    paths: ['tests/literature/etudes.cpp','.github/workflows/etudes.yml']\n  workflow_dispatch:",
+        ".github/workflows/headless-workers.yml": "on:\n  push:\n    paths: ['.github/workflows/headless-workers.yml']\n  workflow_dispatch:",
+        ".github/workflows/inference-benchmark.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/inference-benchmark.yml'\n      - 'tests/inference_study.cpp'\n      - 'scripts/summarize_inference.py'\n  workflow_dispatch:",
+        ".github/workflows/literature.yml": "on:\n  push:\n    paths: ['tests/literature/**','.github/workflows/literature.yml']\n  workflow_dispatch:",
+        ".github/workflows/misere-long.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/misere-long.yml'\n  workflow_dispatch:\n    inputs:\n      deals_per_shard:\n        description: Independent deals per shard (positive multiple of 9)\n        default: '108'\n      seed:\n        description: Base seed; use a different value for independent replication\n        default: '2026121500'",
+        ".github/workflows/misere-open.yml": "on:\n  push:\n    paths: ['.github/workflows/misere-open.yml']\n  workflow_dispatch:",
+        ".github/workflows/misere-selected.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/misere-selected.yml'\n  workflow_dispatch:\n    inputs:\n      deals_per_shard:\n        description: Independent deals per shard (positive multiple of nine)\n        default: '180'\n      seed:\n        description: Base seed, change for independent replication\n        default: '2026122900'",
+        ".github/workflows/misere-strong.yml": "on:\n  push:\n    paths: ['.github/workflows/misere-strong.yml']\n  workflow_dispatch:",
+        ".github/workflows/misere.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/misere.yml'\n  workflow_dispatch:\n    inputs:\n      seed:\n        description: Base seed (same deals across sample budgets)\n        default: '2026120100'",
+        ".github/workflows/optimization-pilot.yml": "on:\n  push:\n    paths: ['.github/workflows/optimization-pilot.yml']\n  workflow_dispatch:",
+        ".github/workflows/policy-pilot.yml": "on:\n  push:\n    paths: ['.github/workflows/policy-pilot.yml']\n  workflow_dispatch:",
+        ".github/workflows/scale.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/scale.yml'\n  workflow_dispatch:\n    inputs:\n      endgame_deals:\n        description: Independent deals per mode and endgame size\n        default: '83334'\n      full_deals:\n        description: Independent ten-card deals per mode\n        default: '100'\n      samples:\n        description: Hypothetical deals per non-forced decision\n        default: '8'",
+        ".github/workflows/solver-latency.yml": "on:\n  push:\n    paths: ['.github/workflows/solver-latency.yml']\n  workflow_dispatch:"
+      }
+    },
+    "candidate": {
+      "revision": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+      "workflow_tree_sha256": "3e371d2b3ec64c0b3ce820a8cab52f728ea3b4195971a1cfb29f767543e27050",
+      "triggers": {
+        ".github/workflows/android-ui.yml": "on:\n  push:\n    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']\n    paths:\n      - '.github/workflows/android-ui.yml'\n      - '.github/scripts/android-ui-tests.sh'\n      - '.github/scripts/android-build-preflight.sh'\n      - '.github/scripts/verify-apk-certificate.sh'\n      - '.github/scripts/VerifySigningKey.java'\n      - 'settings.gradle'\n      - 'build.gradle'\n      - 'gradle.properties'\n      - 'app/**'\n      - 'src/**'\n      - 'CMakeLists.txt'\n      - 'vendor/**'\n  workflow_dispatch:\n    inputs:\n      candidate:\n        description: Exact 40-character commit for the dedicated 0.4.5 integration ref\n        type: string\n      retry_run:\n        description: Previous failed or cancelled run ID for an authorized retry of the same candidate\n        type: string",
+        ".github/workflows/atomic-verification.yml": "on:\n  workflow_call:\n    inputs:\n      candidate:\n        required: true\n        type: string\n      scope:\n        required: true\n        type: string\n      retry_of:\n        default: 0\n        type: number",
+        ".github/workflows/build.yml": "on:\n  push:\n    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']\n    paths-ignore:\n      - '.github/workflows/kaplun-beauty-*.yml'\n  pull_request:\n  workflow_dispatch:\n    inputs:\n      deals:\n        description: Headless benchmark deals\n        default: '10'\n      samples:\n        description: Samples per decision\n        default: '8'\n      cards:\n        description: Cards per player\n        default: '3'\n      seed:\n        description: Random seed\n        default: '2026'\n      trump:\n        description: Trump suit (spades, hearts, diamonds, clubs, nt)\n        default: 'nt'\n        type: choice\n        options: [spades, hearts, diamonds, clubs, nt]\n      misere:\n        description: Misere (requires nt)\n        type: boolean\n        default: false",
+        ".github/workflows/etude-corpus.yml": "on:\n  push:\n    paths: ['tests/literature/corpus.cpp','tests/literature/preferans-de.psv','tests/literature/preferans-de-reference.psv','.github/workflows/etude-corpus.yml']\n  workflow_dispatch:",
+        ".github/workflows/etudes.yml": "on:\n  push:\n    paths: ['tests/literature/etudes.cpp','.github/workflows/etudes.yml']\n  workflow_dispatch:",
+        ".github/workflows/headless-workers.yml": "on:\n  push:\n    paths: ['.github/workflows/headless-workers.yml']\n  workflow_dispatch:",
+        ".github/workflows/inference-benchmark.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/inference-benchmark.yml'\n      - 'tests/inference_study.cpp'\n      - 'scripts/summarize_inference.py'\n  workflow_dispatch:",
+        ".github/workflows/literature.yml": "on:\n  push:\n    paths: ['tests/literature/**','.github/workflows/literature.yml']\n  workflow_dispatch:",
+        ".github/workflows/misere-long.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/misere-long.yml'\n  workflow_dispatch:\n    inputs:\n      deals_per_shard:\n        description: Independent deals per shard (positive multiple of 9)\n        default: '108'\n      seed:\n        description: Base seed; use a different value for independent replication\n        default: '2026121500'",
+        ".github/workflows/misere-open.yml": "on:\n  push:\n    paths: ['.github/workflows/misere-open.yml']\n  workflow_dispatch:",
+        ".github/workflows/misere-selected.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/misere-selected.yml'\n  workflow_dispatch:\n    inputs:\n      deals_per_shard:\n        description: Independent deals per shard (positive multiple of nine)\n        default: '180'\n      seed:\n        description: Base seed, change for independent replication\n        default: '2026122900'",
+        ".github/workflows/misere-strong.yml": "on:\n  push:\n    paths: ['.github/workflows/misere-strong.yml']\n  workflow_dispatch:",
+        ".github/workflows/misere.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/misere.yml'\n  workflow_dispatch:\n    inputs:\n      seed:\n        description: Base seed (same deals across sample budgets)\n        default: '2026120100'",
+        ".github/workflows/optimization-pilot.yml": "on:\n  push:\n    paths: ['.github/workflows/optimization-pilot.yml']\n  workflow_dispatch:",
+        ".github/workflows/policy-pilot.yml": "on:\n  push:\n    paths: ['.github/workflows/policy-pilot.yml']\n  workflow_dispatch:",
+        ".github/workflows/scale.yml": "on:\n  push:\n    paths:\n      - '.github/workflows/scale.yml'\n  workflow_dispatch:\n    inputs:\n      endgame_deals:\n        description: Independent deals per mode and endgame size\n        default: '83334'\n      full_deals:\n        description: Independent ten-card deals per mode\n        default: '100'\n      samples:\n        description: Hypothetical deals per non-forced decision\n        default: '8'",
+        ".github/workflows/solver-latency.yml": "on:\n  push:\n    paths: ['.github/workflows/solver-latency.yml']\n  workflow_dispatch:"
+      }
+    }
+  }
+}

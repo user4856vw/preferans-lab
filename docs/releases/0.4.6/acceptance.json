@@ -213,12 +213,25 @@
     "III": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": null,
+      "evidence": "stage-iii/REPORT.md",
       "requires_independently_accepted_stage": "II",
       "starting_checkpoint": "21a5030cb7e8811a2f7a2dcf9102aad16268abaf",
       "starting_tree": "b180b29da5659b10b9ce20e7bdbb686838e085c8",
       "stage_iv_authorized": false,
-      "release_or_deployment_authorized": false
+      "release_or_deployment_authorized": false,
+      "review_status": "submitted_for_independent_review",
+      "tested_candidate": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "verification": "stage-iii/verification.json",
+      "functional_parity": "stage-iii/METHOD.md",
+      "acceptance_scope": "local_native_and_gui_host",
+      "unresolved": [
+        "STAGE_III_INDEPENDENT_ACCEPTANCE",
+        "WP11_DEVICE_VERIFICATION"
+      ]
     },
     "IV": {
       "independent_acceptance": "pending",
@@ -972,67 +985,183 @@
     "WP5": {
       "stage": "III",
       "title": "Policy registry and protocol",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "POLICY-IDENTITY": {
           "description": "Use versioned selectable Voting and Expected tricks policies with independent opponent configuration and legacy parity.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/parity/process/stdout.log",
+            "stage-iii/evidence/local/native/ctest.xml"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "src/experiment.cpp"
+          ],
+          "local_test_ids": [
+            "paired_policy_and_statistics",
+            "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
+            "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         },
         "POLICY-FAIRNESS": {
           "description": "Use legal common samples and deterministic tie handling with isolated deal, scheduling and decision random streams.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/local/native/ctest.xml",
+            "stage-iii/evidence/targeted/paired-experiments.log"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "src/experiment.cpp"
+          ],
+          "local_test_ids": [
+            "paired_public_information",
+            "paired_policy_and_statistics",
+            "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         }
+      },
+      "tested_candidate": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
       }
     },
     "WP6": {
       "stage": "III",
       "title": "Paired experiments",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "G-PAIRED-EXPERIMENT": {
           "description": "Run A and B against fixed opponents on paired deals and balanced seats with bounded configurable GUI execution.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/targeted/paired-experiments.log",
+            "stage-iii/evidence/targeted/paired-results.png"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/PairedExperimentsActivity.java"
+          ],
+          "local_test_ids": [
+            "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
+            "PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations",
+            "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         },
         "PAIR-METRICS": {
           "description": "Report signed utility, comparisons, deal-cluster uncertainty, provenance, failures and limitations.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/local/native/ctest.xml",
+            "stage-iii/evidence/targeted/paired-experiments.log"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/PairedExperiment.java"
+          ],
+          "local_test_ids": [
+            "paired_policy_and_statistics",
+            "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
+            "PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         },
         "PAIR-ARCHIVE": {
           "description": "Export, retain and inspect exact paired replays and divergences with cancellation and legacy parity.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/targeted/paired-experiments.log",
+            "stage-iii/REPRODUCE.md"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "app/src/main/java/org/preferanslab/PairedExperimentArchive.java"
+          ],
+          "local_test_ids": [
+            "PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal",
+            "PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay",
+            "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         }
+      },
+      "tested_candidate": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
       }
     },
     "WP7": {
       "stage": "III",
       "title": "Sampling budget",
-      "status": "pending",
+      "status": "tested",
       "independent_acceptance": "pending",
       "requirements": {
         "G-SAMPLING-BUDGET": {
           "description": "Enumerate or sample distinct ranks up to K uniformly and share the worlds across moves.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/local/native/ctest.xml",
+            "stage-iii/evidence/targeted/paired-oracle.log"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "src/experiment.cpp"
+          ],
+          "local_test_ids": [
+            "paired_world_enumeration",
+            "paired_sampling_budget",
+            "paired-oracle",
+            "PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         },
         "SAMPLING-COMPATIBILITY": {
           "description": "Keep the versioned legacy with-replacement runs and validate ranks, totals, performance and cancellation.",
-          "status": "pending",
+          "status": "tested",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [
+            "stage-iii/evidence/parity/process/stdout.log",
+            "stage-iii/evidence/local/native/ctest.xml",
+            "stage-iii/evidence/targeted/paired-experiments.log"
+          ],
+          "implementation_status": "implemented",
+          "acceptance_scope": "local_native_and_gui_host",
+          "implementation_references": [
+            "src/benchmark.cpp"
+          ],
+          "local_test_ids": [
+            "paired_sampling_budget",
+            "paired_policy_and_statistics",
+            "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed",
+            "PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal"
+          ],
+          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
         }
+      },
+      "tested_candidate": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
       }
     },
     "WP8": {
@@ -1161,6 +1290,11 @@
         "plan": "stage-ii/REPRODUCE.md",
         "evidence": "stage-ii/evidence/local/migration-local/discovery.txt",
         "latest_compile_discovery": "stage-ii/corrections/evidence/local/migration-local/discovery.txt"
+      },
+      "mandatory_stage_three_android_scope": {
+        "status": "pending",
+        "evidence": "stage-iii/REPRODUCE.md",
+        "test_scope": "paired UI, cancel and lifecycle, SAF, signed predecessor upgrade and record isolation"
       }
     }
   }

@@ -1,0 +1,31 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/work/046-siii/final/parity-build
+[  6%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 13%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 20%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 26%] Linking CXX static library libupstream.a
+[ 26%] Built target upstream
+[ 33%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 40%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 46%] Building CXX object CMakeFiles/pref.dir/src/experiment.cpp.o
+[ 53%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 60%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 66%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 73%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 80%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[ 86%] Linking CXX static library libpref.a
+[ 86%] Built target pref
+[ 93%] Building CXX object CMakeFiles/preferans-lab.dir/src/main.cpp.o
+[100%] Linking CXX executable preferans-lab
+[100%] Built target preferans-lab
+{"baseline": {"argv": ["/workspace/work/046-siii/baseline-build/preferans-lab", "benchmark", "3", "5", "3", "2026", "4", "0"], "exit": 0, "stdout": "{\"deals\":3,\"paired_seat_runs\":9,\"samples_per_move\":5,\"cards_per_hand\":3,\"seed\":2026,\"trump\":4,\"misere\":false,\"mean_signed_trick_delta\":0.00000,\"cluster_standard_error\":0.00000,\"wins\":0,\"ties\":9,\"losses\":0}\n", "stderr": "", "elapsed_s": 0.062079}, "candidate": {"argv": ["/workspace/work/046-siii/final/parity-build/preferans-lab", "benchmark", "3", "5", "3", "2026", "4", "0"], "exit": 0, "stdout": "{\"deals\":3,\"paired_seat_runs\":9,\"samples_per_move\":5,\"cards_per_hand\":3,\"seed\":2026,\"trump\":4,\"misere\":false,\"mean_signed_trick_delta\":0.00000,\"cluster_standard_error\":0.00000,\"wins\":0,\"ties\":9,\"losses\":0}\n", "stderr": "", "elapsed_s": 0.025831}, "byte_equal": true}
+{"baseline": {"argv": ["/workspace/work/046-siii/baseline-build/preferans-lab", "benchmark", "2", "23", "4", "6730303", "4", "1"], "exit": 0, "stdout": "{\"deals\":2,\"paired_seat_runs\":6,\"samples_per_move\":23,\"cards_per_hand\":4,\"seed\":6730303,\"trump\":4,\"misere\":true,\"mean_signed_trick_delta\":-0.50000,\"cluster_standard_error\":0.50000,\"wins\":0,\"ties\":5,\"losses\":1}\n", "stderr": "", "elapsed_s": 0.081335}, "candidate": {"argv": ["/workspace/work/046-siii/final/parity-build/preferans-lab", "benchmark", "2", "23", "4", "6730303", "4", "1"], "exit": 0, "stdout": "{\"deals\":2,\"paired_seat_runs\":6,\"samples_per_move\":23,\"cards_per_hand\":4,\"seed\":6730303,\"trump\":4,\"misere\":true,\"mean_signed_trick_delta\":-0.50000,\"cluster_standard_error\":0.50000,\"wins\":0,\"ties\":5,\"losses\":1}\n", "stderr": "", "elapsed_s": 0.029605}, "byte_equal": true}
+{"baseline": {"argv": ["/workspace/work/046-siii/baseline-build/preferans-lab", "benchmark", "1", "9", "10", "23856", "0", "0"], "exit": 0, "stdout": "{\"deals\":1,\"paired_seat_runs\":3,\"samples_per_move\":9,\"cards_per_hand\":10,\"seed\":23856,\"trump\":0,\"misere\":false,\"mean_signed_trick_delta\":-0.33333,\"cluster_standard_error\":null,\"wins\":0,\"ties\":2,\"losses\":1}\n", "stderr": "", "elapsed_s": 0.384236}, "candidate": {"argv": ["/workspace/work/046-siii/final/parity-build/preferans-lab", "benchmark", "1", "9", "10", "23856", "0", "0"], "exit": 0, "stdout": "{\"deals\":1,\"paired_seat_runs\":3,\"samples_per_move\":9,\"cards_per_hand\":10,\"seed\":23856,\"trump\":0,\"misere\":false,\"mean_signed_trick_delta\":-0.33333,\"cluster_standard_error\":null,\"wins\":0,\"ties\":2,\"losses\":1}\n", "stderr": "", "elapsed_s": 0.374895}, "byte_equal": true}
+{"baseline": {"argv": ["/workspace/work/046-siii/baseline-build/preferans-lab", "benchmark", "9", "17", "4", "34847", "2", "0"], "exit": 0, "stdout": "{\"deals\":9,\"paired_seat_runs\":27,\"samples_per_move\":17,\"cards_per_hand\":4,\"seed\":34847,\"trump\":2,\"misere\":false,\"mean_signed_trick_delta\":-0.03704,\"cluster_standard_error\":0.03704,\"wins\":0,\"ties\":26,\"losses\":1}\n", "stderr": "", "elapsed_s": 0.042827}, "candidate": {"argv": ["/workspace/work/046-siii/final/parity-build/preferans-lab", "benchmark", "9", "17", "4", "34847", "2", "0"], "exit": 0, "stdout": "{\"deals\":9,\"paired_seat_runs\":27,\"samples_per_move\":17,\"cards_per_hand\":4,\"seed\":34847,\"trump\":2,\"misere\":false,\"mean_signed_trick_delta\":-0.03704,\"cluster_standard_error\":0.03704,\"wins\":0,\"ties\":26,\"losses\":1}\n", "stderr": "", "elapsed_s": 0.089992}, "byte_equal": true}
