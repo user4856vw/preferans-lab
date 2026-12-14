@@ -1,0 +1,11 @@
+--- AutomaticExperimentsActivity.java/candidate
++++ AutomaticExperimentsActivity.java/temporary-var
+@@ -355,7 +355,7 @@
+         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(category.label+" · "+(offset+1)+"–"+end+" / "+rows.size())
+                 .setItems(labels,(d,n)->{
+                     DealTriage.Finding f=rows.get(offset+n);
+-                    deal(run,f.deal,f.step,f.reason,f.subjectSeat);
++                    deal(run,f.deal,Math.max(0,f.step),f.reason,f.subjectSeat);
+                 }).setNegativeButton("Закрыть",null);
+         if(end<rows.size())dialog.setPositiveButton("Следующие",(d,n)->findingPage(run,category,rows,end));
+         if(offset>0)dialog.setNeutralButton("Предыдущие",(d,n)->findingPage(run,category,rows,Math.max(0,offset-PAGE)));

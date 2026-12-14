@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "baseline": "b82010107c1bc0779a6562f7100b9e599f3a908d",
+  "expected_ids": [
+    "AK-BEAUTY-001",
+    "AK-BEAUTY-002",
+    "AK-BEAUTY-003",
+    "AK-BEAUTY-004",
+    "AK-BEAUTY-005",
+    "AK-BEAUTY-006",
+    "AK-BEAUTY-007",
+    "AK-BEAUTY-008",
+    "AK-BEAUTY-009",
+    "AK-BEAUTY-010",
+    "AK-BEAUTY-011",
+    "AK-BEAUTY-012",
+    "AK-BEAUTY-013",
+    "AK-BEAUTY-014",
+    "AK-BEAUTY-015",
+    "AK-BEAUTY-016",
+    "AK-BEAUTY-017",
+    "AK-BEAUTY-018"
+  ],
+  "cases": [
+    {
+      "id": "AK-BEAUTY-001",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-002",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-003",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-004",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-005",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-006",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; fixture absent"
+      },
+      "transcription": {
+        "status": "blocked"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-007",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-008",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-009",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-010",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-011",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-012",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-013",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-014",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-015",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-016",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-017",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "pending"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "AK-BEAUTY-018",
+      "intake": {
+        "status": "blocked",
+        "reason": "Original byte hash and private recoverable locator not established"
+      },
+      "inventory": {
+        "status": "pass",
+        "evidence": "Expected ID present; complete deck structural check"
+      },
+      "transcription": {
+        "status": "partial"
+      },
+      "replay": {
+        "status": "pending"
+      },
+      "mathematics": {
+        "status": "partial"
+      },
+      "editorial": {
+        "status": "pending"
+      },
+      "acceptance": {
+        "status": "pending"
+      }
+    }
+  ]
+}

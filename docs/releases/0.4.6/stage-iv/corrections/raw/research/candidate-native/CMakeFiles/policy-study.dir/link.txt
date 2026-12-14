@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/policy-study.dir/link.d "CMakeFiles/policy-study.dir/src/policy_study.cpp.o" -o policy-study  libpref.a libupstream.a

@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/misere-exposure-tests.dir/link.d "CMakeFiles/misere-exposure-tests.dir/tests/misere_exposure.cpp.o" -o misere-exposure-tests  libpref.a libupstream.a

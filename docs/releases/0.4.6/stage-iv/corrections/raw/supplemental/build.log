@@ -1,0 +1,26 @@
+Command cmake --build /workspace/work/otk-siv-correct-002/final-supplemental/build --parallel 2 --target preferans-lab paired-tests
+[ 13%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 13%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 20%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 26%] Linking CXX static library libupstream.a
+[ 26%] Built target upstream
+[ 33%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 40%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 46%] Building CXX object CMakeFiles/pref.dir/src/experiment.cpp.o
+[ 53%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 60%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 66%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 73%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 80%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[ 86%] Linking CXX static library libpref.a
+[ 86%] Built target pref
+[ 93%] Building CXX object CMakeFiles/preferans-lab.dir/src/main.cpp.o
+[100%] Linking CXX executable preferans-lab
+[100%] Built target preferans-lab
+[ 26%] Built target upstream
+[ 86%] Built target pref
+[ 93%] Building CXX object CMakeFiles/paired-tests.dir/tests/paired_experiment.cpp.o
+[100%] Linking CXX executable paired-tests
+[100%] Built target paired-tests
+Exit status 0
+Duration seconds 11

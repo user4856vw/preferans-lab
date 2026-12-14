@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/worker-tests.dir/link.d "CMakeFiles/worker-tests.dir/tests/workers.cpp.o" -o worker-tests  libpref.a libupstream.a

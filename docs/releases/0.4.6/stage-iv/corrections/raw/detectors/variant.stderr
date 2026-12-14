@@ -1,0 +1,6 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-siv-correct-002/mutation-home -Djava.io.tmpdir=/workspace/work/otk-siv-correct-002/mutation-build/jvm
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-siv-correct-002/mutation-home -Djava.io.tmpdir=/workspace/work/otk-siv-correct-002/mutation-build/jvm
+Invalid ID 0x000007d0.
+HOST_INVALID incomplete or unsuccessful test execution

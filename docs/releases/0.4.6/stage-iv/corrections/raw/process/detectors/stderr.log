@@ -1,0 +1,3 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-siv-correct-002/mutation-home
+Note: /workspace/work/otk-siv-correct-002/mutation-build/source/AutomaticExperimentsActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.

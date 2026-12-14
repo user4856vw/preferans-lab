@@ -1,0 +1,2 @@
+/usr/bin/ar qc libpref.a CMakeFiles/pref.dir/src/engine.cpp.o CMakeFiles/pref.dir/src/benchmark.cpp.o CMakeFiles/pref.dir/src/experiment.cpp.o CMakeFiles/pref.dir/src/training.cpp.o CMakeFiles/pref.dir/src/training_position.cpp.o CMakeFiles/pref.dir/src/endgame.cpp.o CMakeFiles/pref.dir/src/packed_endgame.cpp.o CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+/usr/bin/ranlib libpref.a

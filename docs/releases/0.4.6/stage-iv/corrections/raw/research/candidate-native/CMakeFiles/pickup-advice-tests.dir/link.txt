@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/pickup-advice-tests.dir/link.d "CMakeFiles/pickup-advice-tests.dir/tests/pickup_advice.cpp.o" -o pickup-advice-tests  libpref.a libupstream.a

@@ -1,0 +1,25 @@
+{
+  "input_commit": "4ea00f8669bdd780023f71a638c3ee029b1bc0eb",
+  "method": "Independent executable JavaScript translation of inventory predicates in connector runtime; Python checker itself not executed",
+  "complete_deck_variants": 18,
+  "expected_ids": 18,
+  "negative_tests": [
+    {
+      "name": "missing ID",
+      "actual": "inventory mismatch"
+    },
+    {
+      "name": "duplicate card",
+      "actual": "invalid deck"
+    },
+    {
+      "name": "unsupported acceptance",
+      "actual": "unsupported acceptance"
+    },
+    {
+      "name": "broken workflow",
+      "actual": "missing workflow"
+    }
+  ],
+  "acceptance_advanced": false
+}

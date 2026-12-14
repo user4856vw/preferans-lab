@@ -1,0 +1,223 @@
+{
+  "attempts_requested": 10,
+  "stages_per_attempt": 5,
+  "stages_planned": 50,
+  "timeouts_seconds": {
+    "readiness": 20,
+    "process_exit": 20,
+    "cleanup": 5
+  },
+  "compile_exit_status": 0,
+  "attempts": [
+    {
+      "attempt": "attempt-01",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "b5418b493ba1ec4e61a1bd62338090710bf5fb99738a851504e6712eacf1baca",
+        "b5418b493ba1ec4e61a1bd62338090710bf5fb99738a851504e6712eacf1baca"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-02",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "f56dc4c7ed4b7c053ffa8695e3afbe643d26c2118e8aeb2f83255c2aa780fd21",
+        "f56dc4c7ed4b7c053ffa8695e3afbe643d26c2118e8aeb2f83255c2aa780fd21"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-03",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "9e038814faa3e52e2ec86bbbf567b6d414da871ca057286dd404c858d5e747db",
+        "9e038814faa3e52e2ec86bbbf567b6d414da871ca057286dd404c858d5e747db"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-04",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "7fc71ca253065cd86789df5c2ef68b71507691bd88ce878b558e8f4661b57d6c",
+        "7fc71ca253065cd86789df5c2ef68b71507691bd88ce878b558e8f4661b57d6c"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-05",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "833e1286ba21e345f27b390e4c9e06c7246f5f5e97258bada8d0bb6c0e00a026",
+        "833e1286ba21e345f27b390e4c9e06c7246f5f5e97258bada8d0bb6c0e00a026"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-06",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "185e8e6a4ee11ce99460aa565eee741dc4b1808b7a3d85b7d60753bcbdec9f43",
+        "185e8e6a4ee11ce99460aa565eee741dc4b1808b7a3d85b7d60753bcbdec9f43"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-07",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "1f5455d7b9b3df93c0b07de8689e0fd94f475c5fe9ab6eca85fb0089bccbc5cd",
+        "1f5455d7b9b3df93c0b07de8689e0fd94f475c5fe9ab6eca85fb0089bccbc5cd"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-08",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "23dd910371af18c2cb110bedd3767a99e2661cbfb493279b0e8df4797466d4e1",
+        "23dd910371af18c2cb110bedd3767a99e2661cbfb493279b0e8df4797466d4e1"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-09",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "af635a3d0e55959be8f29dc06e41d847baa75354d1aad844a7871221e9c4f300",
+        "af635a3d0e55959be8f29dc06e41d847baa75354d1aad844a7871221e9c4f300"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    },
+    {
+      "attempt": "attempt-10",
+      "stages_planned": 5,
+      "stages_launched": 5,
+      "stages_with_exit_status": 5,
+      "writer_exit_statuses": [
+        -9,
+        -9,
+        -9
+      ],
+      "recovery_exit_statuses": [
+        0,
+        0
+      ],
+      "recovery_manifest_sha256": [
+        "6733b66de5db671fc3bde456d306ec0a550cf7f91b44d2fe339e38e19e39d62e",
+        "6733b66de5db671fc3bde456d306ec0a550cf7f91b44d2fe339e38e19e39d62e"
+      ],
+      "matching_recovery_digests": true,
+      "passed": true
+    }
+  ]
+}

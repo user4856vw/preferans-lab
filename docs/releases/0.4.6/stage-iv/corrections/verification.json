@@ -1,0 +1,282 @@
+{
+  "schema": "preferans.stage-iv.corrective-verification.v1",
+  "request_id": "OTK-SIV-CORRECT-002",
+  "tested_source": {
+    "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+    "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+  },
+  "reviewed_source": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+  "prior_evidence": "ce97f2b6725518d16e3a8793ac4cbc0fb8d5e2f7",
+  "prior_evidence_verified_files": 970,
+  "status": "both_corrections_locally_tested_submitted_for_independent_review",
+  "independent_wp8_wp9_acceptance": "pending",
+  "provenance": "implementation-controlled local Linux and offline Robolectric host",
+  "targeted_passed": 12,
+  "targeted_variants": {
+    "executed": 12,
+    "expected_defect_failures": 2,
+    "other_tests_passed": 10,
+    "expected_failures": {
+      "dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor": "java.lang.AssertionError: Asynchronous host action did not finish",
+      "disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies": "java.lang.AssertionError: expected:<0.2> but was:<0.0>"
+    },
+    "variant_exit": 1
+  },
+  "registered": {
+    "passed": 213,
+    "failed": 0,
+    "skipped": 0,
+    "undiscovered": 0,
+    "native": 57,
+    "controller": 23,
+    "host": {
+      "jvm": 8,
+      "legacy-guard": 7,
+      "robolectric": 117,
+      "standalone": 1
+    },
+    "host_added": [
+      "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor",
+      "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies"
+    ]
+  },
+  "android": {
+    "compiled_and_discovered": 44,
+    "device_executed": 0
+  },
+  "pinned_dependencies_verified_before_after": 54,
+  "pinned_manifest_sha256": "18868b0a1d6ac3925c94bb1631274aad7a5d6a72c6217472669fa6f1f2d74204",
+  "local_rehearsal": [
+    "qualification: fc69355c1d4463060489c2baa3efc4a7cb2282ad8da28c36bffd98cb22ef2596",
+    "implementation: 96f365f2217acddd3783cff6e659750fcebf86b88a1d7909a3ade139ba060818",
+    "readiness: ed40582ef3eb0e0241a9c5a25001bb172a765ac93c0b4e6920c8afc265bc90af",
+    "build: 71667c290a331c2d3604a743faa30f8c535ef460ccd63025c0e1357e26b2f7c5",
+    "artifact: 60f3e966a29a1d8cdcca8d8db62f403afe1247cea36c67d0e07d533947d2fce8",
+    "device: 66ea9ead55c19de0d8970358b13d1bae06a6d4f03c2124066070ee5fea685f57",
+    "delivery: 36600b3e3ba3867124f1b37cd3aac77c4e3f7ea942d9b112ea75c0c0807e15c0"
+  ],
+  "corpus": {
+    "registered": 331,
+    "playable": 164,
+    "added": 0,
+    "removed": 0,
+    "research_passed": 30
+  },
+  "supplemental_native_oracle": {
+    "allocations": 196,
+    "isolation": 540,
+    "sampling": 167,
+    "objectives": 6
+  },
+  "retained_mutations": {
+    "native": 5,
+    "jvm": 3
+  },
+  "historical_byte_matches": [
+    "05ba236b6e5a90344e94e2c48533bb7b0d00df2fd94e6fe7f2b38a5f3ab0bb9f",
+    "a44aca21dc20c820d8afb083ad3a166d6fe07c06dd432b0d5944c0338f9fecd0",
+    "4a6f0667001f748545f265699aba4be1774610926eefcaddb0a7cead0a89d9b3",
+    "5c61529889171f9886ec7ee1b51e5b3b090cd9eba2980a9921852785a11f3196",
+    "6b703414f9492bee29528ce35d1f81cd127961f980766dda54272d735832df22",
+    "0d85072c4ba46e38815cb6f4dad1978d7c35762fc992949823d2bd1ba6409a35",
+    "d42e36451568aca71e65d825d269f28b8df8c45d33e63e3f0357d7b920ba6a48",
+    "b2713ad821d46e248e2a5f1bfc91e9172f41a10ab6b2d2b9d83e58b27b00f615",
+    "5307bc191bb6cb865f9bb2588550ed1c20773b7903ba24f8b8ece71a72c0ca6f",
+    "b827ebd54965869bc3c49ab93e6508447e699cea553cd25220c1d91b55dd193e",
+    "8de0e99bcc6cf5512f74f38df56839b42f4378486e20a7128d005963cd3253a3",
+    "5893a26713ee44670da6a06e9be8e233ca610910449def31c3b9b208f8289c96"
+  ],
+  "reviewer_probe": {
+    "main_passed": 3,
+    "runner_controls_met": 5,
+    "readiness_controls_met": 5
+  },
+  "crash_stage_iii": {
+    "passed": 10,
+    "recorded_child_exits": 50
+  },
+  "crash_stage_iv": {
+    "attempt": "five-stage-sequence",
+    "stages_planned": 5,
+    "stages_launched": 5,
+    "stages_with_exit_status": 5,
+    "writer_exit_statuses": [
+      -9,
+      -9,
+      -9
+    ],
+    "recovery_exit_statuses": [
+      0,
+      0
+    ],
+    "recovery_manifest_sha256": [
+      "f567f0a3aa0cda69c991a82863543c72ae91b8f071b21ff805cb3d9ceb702d4b",
+      "f567f0a3aa0cda69c991a82863543c72ae91b8f071b21ff805cb3d9ceb702d4b"
+    ],
+    "matching_recovery_digests": true,
+    "passed": true
+  },
+  "processes": {
+    "targeted-01": {
+      "pid": 135260,
+      "exit_status": 0,
+      "elapsed_ns": 18759971865,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-correct-002/targeted.sh"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/candidate",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/targeted-01/status.json"
+    },
+    "detectors": {
+      "pid": 140741,
+      "exit_status": 0,
+      "elapsed_ns": 42264218055,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-correct-002/launchers/check-regression-detectors.sh",
+        "/workspace/work/otk-siv-correct-002"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/detectors/status.json"
+    },
+    "final-full": {
+      "pid": 135428,
+      "exit_status": 0,
+      "elapsed_ns": 192207405870,
+      "argv": [
+        "bash",
+        "release/atomic/verify-local.sh",
+        "/workspace/work/otk-siv-correct-002/final-local"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-full/status.json"
+    },
+    "final-research": {
+      "pid": 135465,
+      "exit_status": 0,
+      "elapsed_ns": 78911462222,
+      "argv": [
+        "python3",
+        "tools/verify_stage_two_research.py",
+        "/workspace/work/otk-siv-correct-002/final-research"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-research/status.json"
+    },
+    "final-supplemental": {
+      "pid": 135585,
+      "exit_status": 0,
+      "elapsed_ns": 290755420573,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-correct-002/launchers/after-success.sh",
+        "/workspace/work/otk-siv-correct-002/final-full-process/status.json",
+        "845",
+        "bash",
+        "tests/verify_stage_three_qualification.sh",
+        "/workspace/work/otk-siv-correct-002/final-supplemental",
+        "/workspace/work/otk-siv-implement-001/final-stage-ii",
+        "/workspace/work/otk-siv-correct-002/final-local/migration-local"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-supplemental/status.json"
+    },
+    "final-retained": {
+      "pid": 135701,
+      "exit_status": 0,
+      "elapsed_ns": 479214696574,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-correct-002/launchers/after-success.sh",
+        "/workspace/work/otk-siv-correct-002/final-supplemental-process/status.json",
+        "1575",
+        "bash",
+        "/workspace/work/otk-siv-correct-002/retained-inputs/run-retained.sh",
+        "/workspace/work/otk-siv-correct-002"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-retained/status.json"
+    },
+    "final-phase": {
+      "pid": 135880,
+      "exit_status": 0,
+      "elapsed_ns": 301947221029,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-siv-correct-002/launchers/after-success.sh",
+        "/workspace/work/otk-siv-correct-002/final-supplemental-process/status.json",
+        "1575",
+        "bash",
+        "/workspace/work/otk-siv-correct-002/retained-inputs/run-phases.sh",
+        "/workspace/work/otk-siv-correct-002"
+      ],
+      "cwd": "/workspace/work/otk-siv-correct-002/final-clean",
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "4757767389c0",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/process/final-phase/status.json"
+    }
+  },
+  "host_resources": {
+    "child_high_water_kib": 1003196,
+    "system_us": 7536751,
+    "user_us": 105264677
+  },
+  "wp10_integration_authorized": false,
+  "wp11_authorized": false,
+  "release_authorized": false
+}

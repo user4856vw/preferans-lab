@@ -1,0 +1,32 @@
+{
+  "schema": "preferans.stage-iv.correction-findings.v1",
+  "request_id": "OTK-SIV-CORRECT-002",
+  "review": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7714716063",
+  "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715171248",
+  "reviewed_source": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+  "prior_evidence": "ce97f2b6725518d16e3a8793ac4cbc0fb8d5e2f7",
+  "correction": "a83b185435899721f3797c74472fc6c9fde979a4",
+  "tested_source": "19ec48086380358c2f767179fc9e5f70780184ff",
+  "findings": [
+    {
+      "id": "SIV-R01",
+      "status": "corrected_locally",
+      "original_behavior": "Disagreement reused the played-card regret. Expected Tricks selected its own recommendation, so disagreeing rows ranked at zero.",
+      "correction": "Rank by the signed expected-tricks numerator difference between the Expected Tricks and Voting cards on one common sample. Preserve the separate played-card regret.",
+      "files": ["app/src/main/java/org/preferanslab/DealTriage.java", "app/src/main/java/org/preferanslab/CardOrder.java"],
+      "test": "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies",
+      "evidence": ["raw/targeted/siv-r01-disagreement.json", "raw/detectors/variant.stdout"],
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIV-R02",
+      "status": "corrected_locally",
+      "original_behavior": "The catalogue omitted the subject seat of deal-level findings and substituted step zero in the detail view.",
+      "correction": "Label deal-level subject and replay opening actor separately. A deal-level finding has no decision index or decision actor. A real decision retains its exact actor and cursor.",
+      "files": ["app/src/main/java/org/preferanslab/DealTriage.java", "app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java"],
+      "test": "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor",
+      "evidence": ["raw/targeted/siv-r02-navigation.json", "raw/targeted/siv-r02-deal-overview.png", "raw/detectors/variant.stdout"],
+      "independent_acceptance": "pending"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "monotonic_ns": 57507985114426,
+    "cpu_ticks": 0,
+    "rss_pages": 0,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 57508237037638,
+    "cpu_ticks": 23,
+    "rss_pages": 12620,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 57508491443807,
+    "cpu_ticks": 49,
+    "rss_pages": 12620,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 57508746160258,
+    "cpu_ticks": 74,
+    "rss_pages": 12620,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 57509000817323,
+    "cpu_ticks": 100,
+    "rss_pages": 12620,
+    "state": "R"
+  }
+]

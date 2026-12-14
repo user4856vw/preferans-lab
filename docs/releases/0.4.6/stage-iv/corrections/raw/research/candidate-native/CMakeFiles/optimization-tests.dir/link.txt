@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/optimization-tests.dir/link.d "CMakeFiles/optimization-tests.dir/tests/optimization.cpp.o" -o optimization-tests  libpref.a libupstream.a

@@ -1,0 +1,53 @@
+{
+  "mode": "partial-marker",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-c",
+    "import time; time.sleep(60)"
+  ],
+  "started_utc": "2026-12-14T22:07:43.297054+00:00",
+  "pid": 147205,
+  "exit_status": -9,
+  "readiness": {
+    "outcome": "readiness_timeout_partial",
+    "expected_marker_hex": "6d616e69666573742d74656d706f72617279",
+    "elapsed_ns": 200265987,
+    "timeout_seconds": 0.2,
+    "deadline_reached": true,
+    "poll_count": 9,
+    "observations": [
+      {
+        "marker_state": "partial",
+        "marker_hex": "6d616e69666573742d",
+        "elapsed_ns": 309859,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      },
+      {
+        "marker_state": "partial",
+        "marker_hex": "6d616e69666573742d",
+        "elapsed_ns": 200265987,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      }
+    ]
+  },
+  "marker_after_cleanup": {
+    "marker_state": "partial",
+    "marker_hex": "6d616e69666573742d"
+  },
+  "intentional_kill_sent": false,
+  "cleanup_kill_sent": true,
+  "child_status_before_cleanup": null,
+  "cleanup_exit_status": -9,
+  "cleanup_error": null,
+  "failure_reason": "readiness_timeout_partial",
+  "error": null,
+  "readiness_timeout_seconds": 0.2,
+  "exit_timeout_seconds": 20,
+  "cleanup_timeout_seconds": 5,
+  "stdout": "partial-marker.stdout",
+  "stderr": "partial-marker.stderr",
+  "elapsed_ns": 201545537,
+  "passed": false
+}

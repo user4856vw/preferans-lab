@@ -333,7 +333,7 @@
     "IV": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
-      "evidence": "stage-iv/REPORT.md",
+      "evidence": "stage-iv/corrections/REPORT.md",
       "requires_independently_accepted_stage": "III",
       "authorized_work_packages": [
         "WP8",
@@ -345,13 +345,13 @@
       "starting_checkpoint": "11b07fae18e46b2cb345e220a2003007c09480fc",
       "starting_tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4",
       "tested_candidate": {
-        "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-        "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
       },
       "status": "tested",
-      "review_status": "wp8_wp9_submitted_for_independent_review",
+      "review_status": "wp8_wp9_corrections_submitted_for_independent_review",
       "independently_accepted_work_packages": [],
-      "verification": "stage-iv/verification.json",
+      "verification": "stage-iv/corrections/verification.json",
       "unresolved": [
         "WP8_WP9_INDEPENDENT_ACCEPTANCE",
         "WP10_NOT_YET_AUTHORIZED",
@@ -360,7 +360,24 @@
         "WP11_DEVICE_VERIFICATION",
         "WP11_SIGNED_UPGRADE",
         "REL_FI_B6_B7_INDEPENDENT_RELEASE_GATES"
-      ]
+      ],
+      "previous_wp8_wp9_submission": {
+        "candidate": {
+          "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
+          "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+        },
+        "evidence_commit": "ce97f2b6725518d16e3a8793ac4cbc0fb8d5e2f7",
+        "evidence": "stage-iv/REPORT.md",
+        "verification": "stage-iv/verification.json"
+      },
+      "corrections": {
+        "request_id": "OTK-SIV-CORRECT-002",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7715171248",
+        "independent_acceptance": "pending",
+        "SIV-R01": "corrected_and_locally_tested",
+        "SIV-R02": "corrected_and_locally_tested",
+        "traceability": "stage-iv/corrections/TRACEABILITY.json"
+      }
     }
   },
   "work_packages": {
@@ -1383,11 +1400,12 @@
           "evidence": [
             "stage-iv/raw/local/migration-local/wp8-scale.json",
             "stage-iv/raw/local/migration-local/robolectric.log",
-            "stage-iv/raw/local/migration-local/wp8-portrait-large.png"
+            "stage-iv/raw/local/migration-local/wp8-portrait-large.png",
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
           },
           "tests": [
             "StageFourExperimentVerification#actualOneAndThousandIndexedDealsUseExactlyOnceAccounting",
@@ -1402,11 +1420,12 @@
           "evidence": [
             "stage-iv/raw/retained/batch-crash/five-stage-sequence/result.json",
             "stage-iv/raw/retained/batch-crash/five-stage-sequence/crash-observations.json",
-            "stage-iv/raw/local/migration-local/robolectric.log"
+            "stage-iv/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log"
           ],
           "candidate": {
-            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
           },
           "tests": [
             "StageFourExperimentVerification#processCheckpointRecoveryKeepsCompletedRecordsAndRejectsDuplicatePublication",
@@ -1421,25 +1440,33 @@
           "evidence": [
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/raw/local/migration-local/paired-oracle.log",
-            "stage-iv/raw/supplemental/history.log"
+            "stage-iv/raw/supplemental/history.log",
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/targeted/siv-r02-navigation.json"
           ],
           "candidate": {
-            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
           },
           "tests": [
             "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
             "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
-            "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed"
+            "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed",
+            "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor"
           ]
         }
       },
       "tested_candidate": {
+        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+      },
+      "evidence": "stage-iv/REPORT.md",
+      "traceability": "stage-iv/TRACEABILITY.json",
+      "previous_tested_candidate": {
         "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
         "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
       },
-      "evidence": "stage-iv/REPORT.md",
-      "traceability": "stage-iv/TRACEABILITY.json"
+      "corrective_evidence": "stage-iv/corrections/REPORT.md"
     },
     "WP9": {
       "stage": "IV",
@@ -1454,16 +1481,19 @@
           "evidence": [
             "stage-iv/raw/local/migration-local/wp9-deep-positive.json",
             "stage-iv/raw/local/migration-local/wp9-deep-cancelled.json",
-            "stage-iv/raw/local/migration-local/robolectric.log"
+            "stage-iv/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/targeted/siv-r01-disagreement.json"
           ],
           "candidate": {
-            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
           },
           "tests": [
             "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
             "StageFourTriageVerification#errorsBypassFiltersAndLimitsAndHaveStableOrder",
-            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
+            "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies"
           ]
         },
         "TRIAGE-INTERPRETATION": {
@@ -1474,16 +1504,19 @@
             "stage-iv/METHOD.md",
             "stage-iv/raw/local/migration-local/wp9-deep-positive.json",
             "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png",
-            "stage-iv/raw/local/migration-local/robolectric.log"
+            "stage-iv/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/targeted/siv-r01-disagreement.json"
           ],
           "candidate": {
-            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
           },
           "tests": [
             "StageFourTriageVerification#categoryEvidenceUsesSignedModelRegretSmoothedTailsAndObservedMisere",
             "StageFourTriageVerification#secondPassCannotReadSubstitutedConcealedHands",
-            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
+            "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies"
           ]
         },
         "TRIAGE-REPLAY": {
@@ -1493,25 +1526,33 @@
           "evidence": [
             "stage-iv/raw/local/migration-local/robolectric.log",
             "stage-iv/INVENTORY.json",
-            "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png"
+            "stage-iv/raw/local/migration-local/wp9-catalogue-landscape-large.png",
+            "stage-iv/corrections/raw/local/migration-local/robolectric.log",
+            "stage-iv/corrections/raw/targeted/siv-r02-navigation.json"
           ],
           "candidate": {
-            "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
-            "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
+            "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+            "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
           },
           "tests": [
             "StageFourExperimentVerification#storedActorObservationAndPortableReplayDoNotTouchOtherRecords",
             "StageFourExperimentVerification#laboratoryRoutesToNewScreenAndExecutesAtLargeFont",
-            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation"
+            "StageFourTriageVerification#deeperAnalysisIsBoundedCancellableAndBoundToTheRecordedObservation",
+            "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor"
           ]
         }
       },
       "tested_candidate": {
+        "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+        "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+      },
+      "evidence": "stage-iv/REPORT.md",
+      "traceability": "stage-iv/TRACEABILITY.json",
+      "previous_tested_candidate": {
         "commit": "b5c5f0d868362d9b5c24bc6963b5008e1666d8e1",
         "tree": "4e2c6ec74ef76682ea20153079ebc06e564354e5"
       },
-      "evidence": "stage-iv/REPORT.md",
-      "traceability": "stage-iv/TRACEABILITY.json"
+      "corrective_evidence": "stage-iv/corrections/REPORT.md"
     },
     "WP10": {
       "stage": "IV",

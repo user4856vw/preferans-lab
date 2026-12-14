@@ -1,0 +1,24 @@
+{
+  "schema": "preferans.stage-iv.correction-traceability.v1",
+  "source": {
+    "commit": "19ec48086380358c2f767179fc9e5f70780184ff",
+    "tree": "b6f60e098f04b4ffcc1c1d22d534b4b6ae54e079"
+  },
+  "findings": {
+    "SIV-R01": {
+      "work_package": "WP9",
+      "requirements": ["G-DEAL-TRIAGE", "TRIAGE-INTERPRETATION"],
+      "test": "StageFourTriageVerification#disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies",
+      "checks": ["identical actor-local estimates under both policies", "0.20 and 0.60 rank ordering", "minimizing-role mirror", "zero gap with distinct cards", "stable ordinal tie order", "separate played-card regret", "recommendation labels and actual N"],
+      "evidence": ["raw/targeted/siv-r01-disagreement.json", "raw/detectors/SIV-R01.diff", "raw/detectors/variant.stdout", "raw/local/migration-local/robolectric.log"]
+    },
+    "SIV-R02": {
+      "work_package": "WP9",
+      "requirements": ["TRIAGE-REPLAY", "BATCH-ARCHIVE"],
+      "test": "StageFourExperimentVerification#dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor",
+      "checks": ["misère subject differs from opening actor", "distribution subject differs from opening actor", "catalogue and overview labels", "explicit start-of-deal replay", "exact real-decision actor and cursor", "archive bytes and competitive/personal statistics unchanged"],
+      "evidence": ["raw/targeted/siv-r02-navigation.json", "raw/targeted/siv-r02-deal-overview.png", "raw/detectors/SIV-R02.diff", "raw/detectors/variant.stdout", "raw/local/migration-local/robolectric.log"]
+    }
+  },
+  "independent_acceptance": "pending"
+}

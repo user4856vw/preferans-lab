@@ -1,0 +1,11 @@
+--- DealTriage.java/candidate
++++ DealTriage.java/temporary-var
+@@ -197,7 +197,7 @@
+ 
+     static Finding disagreement(int deal,int step,AutomaticExperimentArchive.Observation view,int sign) {
+         if(view.voting==view.expected)return null;
+-        double gap=signedMeanGap(view,view.voting,sign);
++        double gap=signedMeanGap(view,view.selected,sign);
+         String reason="Голосование · "+CardOrder.label(view.voting)+" / Ожидаемые взятки · "+CardOrder.label(view.expected)+
+                 "\nРазность подписанных средних (ожидание − голосование) · "+decimal(gap)+" взятки · n="+view.denominator;
+         return new Finding(Category.DISAGREEMENT,deal,step,view.actor,-1,view.denominator,view.support,gap,gap,reason);

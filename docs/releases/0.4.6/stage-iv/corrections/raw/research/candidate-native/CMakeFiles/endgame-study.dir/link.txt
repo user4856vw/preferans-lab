@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/endgame-study.dir/link.d "CMakeFiles/endgame-study.dir/src/endgame_study.cpp.o" -o endgame-study  libpref.a libupstream.a

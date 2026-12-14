@@ -1,0 +1,26 @@
+{
+  "input_revision": "2e0945768431933354a62f1db2b2a70426e73d03",
+  "case": "AK-BEAUTY-018",
+  "source_commit": "3418f7330ab1b50fbfe1ec21eed7287949e4a663",
+  "workflow": ".github/workflows/kaplun-beauty-018.yml",
+  "source_blob": "5c761299b8eaf64e89ce9e2efda20e975aacb908",
+  "current_blob": "5c761299b8eaf64e89ce9e2efda20e975aacb908",
+  "artifact": {
+    "id": 16344885143,
+    "expired": false,
+    "size_in_bytes": 936,
+    "digest": "sha256:12070bfba41c36c5c0cd0e8cc85e7809ef2f51a38e301f9c16bcfa371a76a5f4",
+    "workflow_run": {
+      "id": 48424200759,
+      "repository_id": 1477926718,
+      "head_repository_id": 1477926718,
+      "head_branch": "research/kaplun-beauty-008",
+      "head_sha": "3418f7330ab1b50fbfe1ec21eed7287949e4a663"
+    }
+  },
+  "limitations": [
+    "Metadata only; artifact bytes not validated",
+    "No original photographs verified",
+    "No acceptance promotion"
+  ]
+}

@@ -1,0 +1,1 @@
+deal 9025 10 1024 0 0 1 12 0 voting@1 expected-tricks@1 voting@1

@@ -1,0 +1,14 @@
+[
+  {
+    "identifier": "SIV-R01",
+    "path": "app/src/main/java/org/preferanslab/DealTriage.java",
+    "original_sha256": "d48ba0d0f24b590baa88cb6befbac980d23fd9e6bd8a60b4ad06d8af11101abc",
+    "variant_sha256": "dfb24b6c07233a6bb3955dc25d6683959dceff4912effe50cf8712661e82895f"
+  },
+  {
+    "identifier": "SIV-R02",
+    "path": "app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java",
+    "original_sha256": "ae134144cb9991bfe28ed3c65b733ce406030b1ef02f72dd02580573f31b1dae",
+    "variant_sha256": "33da12b6c133298bdf860e0187f7886202b620a15a6d12a4f533f69b3a3e0a38"
+  }
+]

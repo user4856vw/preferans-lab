@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/paired-tests.dir/link.d "CMakeFiles/paired-tests.dir/tests/paired_experiment.cpp.o" -o paired-tests  libpref.a libupstream.a

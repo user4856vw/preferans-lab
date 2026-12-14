@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/preferans-misere.dir/link.d "CMakeFiles/preferans-misere.dir/src/misere_study.cpp.o" -o preferans-misere  libpref.a libupstream.a

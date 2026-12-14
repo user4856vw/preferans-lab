@@ -1,0 +1,10 @@
+{
+  "executed": 12,
+  "expected_defect_failures": 2,
+  "other_tests_passed": 10,
+  "expected_failures": {
+    "dealFindingsPreserveSubjectAndOpeningSeatWhileDecisionReplayKeepsActor": "java.lang.AssertionError: Asynchronous host action did not finish",
+    "disagreementUsesSharedEstimatesAcrossPoliciesAndRetainsDeterministicTies": "java.lang.AssertionError: expected:<0.2> but was:<0.0>"
+  },
+  "variant_exit": 1
+}

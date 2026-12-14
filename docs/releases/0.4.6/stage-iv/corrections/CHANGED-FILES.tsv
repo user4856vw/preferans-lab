@@ -1,0 +1,5 @@
+M	app/src/main/java/org/preferanslab/AutomaticExperimentsActivity.java
+M	app/src/main/java/org/preferanslab/CardOrder.java
+M	app/src/main/java/org/preferanslab/DealTriage.java
+M	tests/host-verification/StageFourExperimentVerification.java
+M	tests/host-verification/StageFourTriageVerification.java

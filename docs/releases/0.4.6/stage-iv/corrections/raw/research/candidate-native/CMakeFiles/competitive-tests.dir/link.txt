@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/competitive-tests.dir/link.d "CMakeFiles/competitive-tests.dir/tests/competitive.cpp.o" -o competitive-tests  libpref.a libupstream.a
