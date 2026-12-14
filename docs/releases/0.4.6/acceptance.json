@@ -211,15 +211,15 @@
       }
     },
     "III": {
-      "independent_acceptance": "pending",
-      "accepted_commit": null,
+      "independent_acceptance": "independently_accepted",
+      "accepted_commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
       "evidence": "stage-iii/REPORT.md",
       "requires_independently_accepted_stage": "II",
       "starting_checkpoint": "21a5030cb7e8811a2f7a2dcf9102aad16268abaf",
       "starting_tree": "b180b29da5659b10b9ce20e7bdbb686838e085c8",
-      "stage_iv_authorized": false,
+      "stage_iv_authorized": true,
       "release_or_deployment_authorized": false,
-      "review_status": "qualification_submitted_for_independent_review",
+      "review_status": "accepted_for_local_scope_advancement",
       "tested_candidate": {
         "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
@@ -229,8 +229,10 @@
       "functional_parity": "stage-iii/METHOD.md",
       "acceptance_scope": "local_native_and_gui_host",
       "unresolved": [
-        "STAGE_III_INDEPENDENT_ACCEPTANCE",
-        "WP11_DEVICE_VERIFICATION"
+        "STAGE_III_INDEPENDENT_FULL_HOST_REPRODUCTION",
+        "WP11_DEVICE_VERIFICATION",
+        "WP11_SIGNED_UPGRADE",
+        "REL_FI_B6_B7_INDEPENDENT_RELEASE_GATES"
       ],
       "historical_tested_candidate": {
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
@@ -240,7 +242,7 @@
       "historical_verification": "stage-iii/verification.json",
       "qualification": {
         "status": "tested",
-        "independent_acceptance": "pending",
+        "independent_acceptance": "independently_accepted",
         "starting_evidence_commit": "af82825939a26e6347af21a96a5bc2fceea08e07",
         "report": "stage-iii/qualification/REPORT.md",
         "findings": "stage-iii/qualification/FINDINGS.json",
@@ -249,66 +251,99 @@
         "requirements": {
           "SIII-01": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-02": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-03": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-04": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-05": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-06": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-07": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-08": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-09": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-10": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-11": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           },
           "SIII-12": {
             "status": "tested",
-            "independent_acceptance": "pending"
+            "independent_acceptance": "independently_accepted",
+            "acceptance_scope": "local evidence scope"
           }
         },
         "unresolved": [
-          "STAGE_III_INDEPENDENT_ACCEPTANCE",
-          "P1_LIMITATIONS_INDEPENDENT_DISPOSITION",
+          "STAGE_III_INDEPENDENT_FULL_HOST_REPRODUCTION",
           "WP11_DEVICE_VERIFICATION",
-          "WP11_SIGNED_UPGRADE"
-        ]
-      }
+          "WP11_SIGNED_UPGRADE",
+          "REL_FI_B6_B7_INDEPENDENT_RELEASE_GATES"
+        ],
+        "independent_review": "stage-iii/INDEPENDENT-ACCEPTANCE.md",
+        "corrective_patch": "341ae4cda686168db98a7521ad6ef942c42cfd23",
+        "original_failed_probe_evidence": "fe2d00df4330db4fb7920ad0fc0dff6dd7c408c8",
+        "corrective_evidence": "cab4bf6d63cf62ede02d6dfba9e2c3ede0a2083e"
+      },
+      "authorized_work_packages": [
+        "WP8",
+        "WP9"
+      ],
+      "wp10_integration_authorized": false,
+      "independent_full_host_execution": false,
+      "independent_review": "stage-iii/INDEPENDENT-ACCEPTANCE.md",
+      "acceptance_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7712380180"
     },
     "IV": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
       "evidence": null,
-      "requires_independently_accepted_stage": "III"
+      "requires_independently_accepted_stage": "III",
+      "authorized_work_packages": [
+        "WP8",
+        "WP9"
+      ],
+      "wp10_integration_authorized": false,
+      "release_or_deployment_authorized": false,
+      "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7712496553",
+      "starting_checkpoint": "11b07fae18e46b2cb345e220a2003007c09480fc",
+      "starting_tree": "744de094f7292f8e50a9878d7e2dcd8fad90ebc4"
     }
   },
   "work_packages": {
@@ -1056,13 +1091,13 @@
     "WP5": {
       "stage": "III",
       "title": "Policy registry and protocol",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "POLICY-IDENTITY": {
           "description": "Use versioned selectable Voting and Expected tricks policies with independent opponent configuration and legacy parity.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/parity/process/stdout.log",
             "stage-iii/evidence/local/native/ctest.xml",
@@ -1078,7 +1113,7 @@
             "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
             "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-07",
             "SIII-08",
@@ -1089,8 +1124,8 @@
         },
         "POLICY-FAIRNESS": {
           "description": "Use legal common samples and deterministic tie handling with isolated deal, scheduling and decision random streams.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/local/native/ctest.xml",
             "stage-iii/evidence/targeted/paired-experiments.log",
@@ -1106,7 +1141,7 @@
             "paired_policy_and_statistics",
             "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-01",
             "SIII-02",
@@ -1126,18 +1161,20 @@
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
         "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
-      }
+      },
+      "independent_review": "stage-iii/INDEPENDENT-ACCEPTANCE.md",
+      "acceptance_scope": "local-native-and-host evidence only"
     },
     "WP6": {
       "stage": "III",
       "title": "Paired experiments",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "G-PAIRED-EXPERIMENT": {
           "description": "Run A and B against fixed opponents on paired deals and balanced seats with bounded configurable GUI execution.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/targeted/paired-experiments.log",
             "stage-iii/evidence/targeted/paired-results.png",
@@ -1153,7 +1190,7 @@
             "PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations",
             "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-01",
             "SIII-04",
@@ -1166,8 +1203,8 @@
         },
         "PAIR-METRICS": {
           "description": "Report signed utility, comparisons, deal-cluster uncertainty, provenance, failures and limitations.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/local/native/ctest.xml",
             "stage-iii/evidence/targeted/paired-experiments.log",
@@ -1183,7 +1220,7 @@
             "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
             "PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-04",
             "SIII-08",
@@ -1194,8 +1231,8 @@
         },
         "PAIR-ARCHIVE": {
           "description": "Export, retain and inspect exact paired replays and divergences with cancellation and legacy parity.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/targeted/paired-experiments.log",
             "stage-iii/REPRODUCE.md",
@@ -1211,7 +1248,7 @@
             "PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay",
             "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-01",
             "SIII-06",
@@ -1231,18 +1268,20 @@
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
         "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
-      }
+      },
+      "independent_review": "stage-iii/INDEPENDENT-ACCEPTANCE.md",
+      "acceptance_scope": "local-native-and-host evidence only"
     },
     "WP7": {
       "stage": "III",
       "title": "Sampling budget",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "G-SAMPLING-BUDGET": {
           "description": "Enumerate or sample distinct ranks up to K uniformly and share the worlds across moves.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/local/native/ctest.xml",
             "stage-iii/evidence/targeted/paired-oracle.log",
@@ -1259,7 +1298,7 @@
             "paired-oracle",
             "PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-02",
             "SIII-03",
@@ -1271,8 +1310,8 @@
         },
         "SAMPLING-COMPATIBILITY": {
           "description": "Keep the versioned legacy with-replacement runs and validate ranks, totals, performance and cancellation.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-iii/evidence/parity/process/stdout.log",
             "stage-iii/evidence/local/native/ctest.xml",
@@ -1290,7 +1329,7 @@
             "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed",
             "PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal"
           ],
-          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "outstanding": "Independent full-host reproduction infrastructure, real Android, signed upgrade and release gates remain outstanding.",
           "qualification_ids": [
             "SIII-01",
             "SIII-02",
@@ -1310,7 +1349,9 @@
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
         "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
-      }
+      },
+      "independent_review": "stage-iii/INDEPENDENT-ACCEPTANCE.md",
+      "acceptance_scope": "local-native-and-host evidence only"
     },
     "WP8": {
       "stage": "IV",
