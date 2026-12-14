@@ -3,7 +3,7 @@
 set -euo pipefail
 out="${1:?Provide an evidence directory outside the checkout}"
 selection="${2:-}"
-if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only && "$selection" != --training-corrections-only && "$selection" != --paired-only ]]; then
+if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only && "$selection" != --training-corrections-only && "$selection" != --paired-only && "$selection" != --reverse-lanes ]]; then
     printf 'Unknown verification selection: %s\n' "$selection" >&2
     exit 2
 fi
@@ -35,7 +35,7 @@ if [[ "$selection" == --training-corrections-only ]]; then
     exit
 fi
 if [[ "$selection" == --paired-only ]]; then
-    ATOMIC_EVIDENCE_DIR="$out" bash tests/host-verification/run-host.sh org.preferanslab.PairedExperimentVerification | tee "$out/paired-experiments.log"
+    ATOMIC_EVIDENCE_DIR="$out" bash tests/host-verification/run-host.sh org.preferanslab.PairedExperimentVerification org.preferanslab.StageThreeQualificationVerification | tee "$out/paired-experiments.log"
     python3 tests/paired_oracle.py "$out/paired-oracle-input.json" | tee "$out/paired-oracle.log"
     exit
 fi
@@ -48,10 +48,12 @@ java -Djava.library.path="$scratch" -cp "${discovery_classpath%:}" \
     org.preferanslab.MigrationDiscovery --fixture-seeds > "$out/fixture-seed-search.log"
 grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||
     grep '^app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt"
-ATOMIC_EVIDENCE_DIR="$out" bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"
+lanes=()
+if [[ "$selection" == --reverse-lanes ]]; then lanes+=("$selection"); fi
+ATOMIC_EVIDENCE_DIR="$out" bash tests/host-verification/run-host.sh "${lanes[@]}" | tee "$out/robolectric.log"
 python3 tests/paired_oracle.py "$out/paired-oracle-input.json" | tee "$out/paired-oracle.log"
 java -cp "$scratch/classes:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar" \
-    org.junit.runner.JUnitCore org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest \
+    org.preferanslab.HostTestRunner org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest \
     org.preferanslab.WorkerLimitsTest | tee "$out/jvm.log"
 java -cp "$scratch/classes" org.preferanslab.EquivalentCardsTest | tee "$out/equivalent-cards.log"
 python3 -m unittest discover -s tests -p test_release_guard.py -v 2>&1 | tee "$out/legacy-guard.log"
@@ -68,13 +70,24 @@ robo = (out / "robolectric.log").read_text()
 cases = [name.removeprefix("org.preferanslab.") for name in re.findall(
     r"^HOST_TEST ([\w.]+#\w+)$", robo, re.M)]
 counts = [int(value) for value in re.findall(r"^OK \((\d+) tests?\)$", robo, re.M)]
+def verified_ids(log):
+    def ids(label):
+        return [name.removeprefix("org.preferanslab.") for name in re.findall(
+            rf"^HOST_{label} ([\w.]+#\w+)$", log, re.M)]
+    discovered, started, passed=map(ids,("DISCOVERED","TEST","PASSED"))
+    assert discovered and len(discovered)==len(started)==len(passed)==len(set(discovered))
+    assert set(discovered)==set(started)==set(passed)
+    assert not re.search(r"^HOST_(ABORTED|FAILED|SKIPPED|INVALID)", log, re.M)
+    return started
 assert len(counts) == 2 and len(cases) == len(set(cases)) == sum(counts) and cases
+assert verified_ids(robo)==cases
 tests={"robolectric": cases}
 for label, files in groups.items():
     tests[label] = [f"{file.stem}#{name}" for file in files for name in
                     re.findall(r"@Test\s+public\s+void\s+(\w+)", file.read_text())]
     match = re.search(r"OK \((\d+) tests?\)", (out / f"{label}.log").read_text())
     assert match and len(tests[label]) == int(match[1]) and len(tests[label]) > 0
+    assert set(verified_ids((out / f"{label}.log").read_text()))==set(tests[label])
 legacy = (out / "legacy-guard.log").read_text()
 tests["legacy-guard"] = re.findall(r"^(test_\w+)\s+\([^)]+\) \.\.\. ok$", legacy, re.M)
 assert len(tests["legacy-guard"]) == 7

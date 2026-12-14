@@ -182,14 +182,23 @@ public final class PairedExperimentsActivity extends Activity {
             label(pane,stateText(manifest.getString("state"))+(explanation.isEmpty()?"":" · "+explanation),16,TableActivity.GOLD);
             label(pane,"A · "+namedPolicy(config.a)+"\nB · "+namedPolicy(config.b)+"\nСоперники · "+namedPolicy(config.opponents)
                 +"\nВыборка · "+config.sampling,14,TableActivity.IVORY);
-            label(pane,"Зерно "+config.seed+" · "+CONTRACTS[config.misere?5:config.trump]+" · карт "+config.cards+" · бюджет "+config.budget,14,TableActivity.MUTED);
-            label(pane,"Раздачи · завершено "+finished+", с ошибкой "+failed+", без результата "+censored+"\n"
-                +"Победы / ничьи / поражения B · "+summary.getInt("wins")+" / "+summary.getInt("ties")+" / "+summary.getInt("losses")
+            label(pane,"Зерно раздач "+config.seed+" · "+CONTRACTS[config.misere?5:config.trump]+" · карт "+config.cards+" · бюджет "+config.budget
+                +"\nЗерно анализа · "+(config.analysisRoot==null?"исторический протокол":config.analysisRoot),14,TableActivity.MUTED);
+            String outcomes=manifest.has("started")?
+                "Запрошено "+config.deals+", начато "+manifest.getInt("started")+", не начато "+manifest.getInt("notStarted")
+                +"\nЗавершено "+finished+", с ошибкой "+failed+", прервано "+censored:
+                "Запрошено "+config.deals+", завершено "+finished+", с ошибкой "+failed+", без результата "+censored
+                +"\nИсторическая запись без числа начатых раздач";
+            label(pane,outcomes+"\nПобеды / ничьи / поражения B · "+summary.getInt("wins")+" / "+summary.getInt("ties")+" / "+summary.getInt("losses")
                 +"\nРазные продолжения · "+summary.getInt("differentLines")+" из "+summary.getInt("comparisons"),15,TableActivity.IVORY);
+            boolean student=summary.has("interval95Low");
+            String low=student?"interval95Low":"normal95Low", high=student?"interval95High":"normal95High";
             label(pane,"Средняя разница B−A · "+quantity(summary,"meanSignedDelta")+"\n"
-                +"Ошибка по раздачам · "+quantity(summary,"clusterSE")+"\n95% интервал · "+
-                (summary.isNull("normal95Low")?"меньше двух полных раздач":quantity(summary,"normal95Low")+" … "+quantity(summary,"normal95High")),17,TableActivity.GOLD);
-            label(pane,"Плюс означает улучшение по цели проверяемого игрока. Интервал приближённый по завершённым раздачам и нестабилен при малой выборке."
+                +"Ошибка по раздачам · "+quantity(summary,"clusterSE")+"\n95% интервал "+(student?"Стьюдента":"(исторический)")+" · "+
+                (summary.isNull(low)?"меньше двух полных раздач":quantity(summary,low)+" … "+quantity(summary,high)),17,TableActivity.GOLD);
+            label(pane,"Плюс означает улучшение по цели проверяемого игрока. Результат измеряет взятки, а счёт в пуле зависит от контракта."
+                +(config.a.equals(config.b)?"\nКонтроль A/A: ожидаются одинаковые ходы и нулевая разница.":"")
+                +(finished<config.deals?"\nЧастичный результат по завершённым раздачам. Трудные раздачи могли остаться без результата.":"")
                 +"\nВремя "+seconds(manifest,"elapsedMs")+" · процессор "+seconds(manifest,"cpuMs")+" · потоков 1",14,TableActivity.MUTED);
             String id=manifest.getString("id");
             if (finished>0) button(pane,"Просмотреть раздачи",()->page(id,finished,0),true);
@@ -224,13 +233,16 @@ public final class PairedExperimentsActivity extends Activity {
 
     static String csv(JSONObject manifest) {
         JSONObject config=manifest.optJSONObject("config"), summary=manifest.optJSONObject("summary");
-        return "state,reference,candidate,opponents,sampling,seed,trump,misere,cards,budget,completed,failed,censored,wins,ties,losses,different_lines,mean_signed_delta,cluster_se,normal_95_low,normal_95_high,elapsed_ms,cpu_ms\n"
+        return "state,reference,candidate,opponents,sampling,seed,trump,misere,cards,budget,completed,failed,censored,wins,ties,losses,different_lines,mean_signed_delta,cluster_se,normal_95_low,normal_95_high,elapsed_ms,cpu_ms,requested,started,not_started,interval_method,interval_95_low,interval_95_high,deal_protocol,analysis_root\n"
             +manifest.optString("state")+","+config.optString("a")+","+config.optString("b")+","+config.optString("opponents")+","
             +config.optString("sampling")+","+config.optString("seed")+","+config.optInt("trump")+","+config.optBoolean("misere")+","+config.optInt("cards")+","+config.optInt("budget")+","
             +summary.optInt("completed")+","+manifest.optInt("failed")+","+manifest.optInt("censored")+","+summary.optInt("wins")+","
             +summary.optInt("ties")+","+summary.optInt("losses")+","+summary.optInt("differentLines")+","+csvValue(summary,"meanSignedDelta")+","
             +csvValue(summary,"clusterSE")+","+csvValue(summary,"normal95Low")+","+csvValue(summary,"normal95High")+","
-            +manifest.optLong("elapsedMs")+","+manifest.optLong("cpuMs")+"\n";
+            +manifest.optLong("elapsedMs")+","+manifest.optLong("cpuMs")+","+config.optInt("deals")+","
+            +manifest.optString("started","")+","+manifest.optString("notStarted","")+","+summary.optString("intervalMethod")+","
+            +csvValue(summary,"interval95Low")+","+csvValue(summary,"interval95High")+","
+            +config.optString("dealProtocol")+","+config.optString("analysisRoot","")+"\n";
     }
 
     private static String csvValue(JSONObject data,String key) {return data.isNull(key)?"":Double.toString(data.optDouble(key));}
