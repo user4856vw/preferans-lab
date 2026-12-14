@@ -3,7 +3,7 @@
 set -euo pipefail
 out="${1:?Provide an evidence directory outside the checkout}"
 selection="${2:-}"
-if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only && "$selection" != --training-corrections-only ]]; then
+if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only && "$selection" != --training-corrections-only && "$selection" != --paired-only ]]; then
     printf 'Unknown verification selection: %s\n' "$selection" >&2
     exit 2
 fi
@@ -34,6 +34,11 @@ if [[ "$selection" == --training-corrections-only ]]; then
     bash tests/host-verification/run-host.sh org.preferanslab.StageTwoCorrectionsVerification | tee "$out/training-corrections.log"
     exit
 fi
+if [[ "$selection" == --paired-only ]]; then
+    ATOMIC_EVIDENCE_DIR="$out" bash tests/host-verification/run-host.sh org.preferanslab.PairedExperimentVerification | tee "$out/paired-experiments.log"
+    python3 tests/paired_oracle.py "$out/paired-oracle-input.json" | tee "$out/paired-oracle.log"
+    exit
+fi
 printf -v discovery_classpath '%s:' "$scratch/classes" "$deps"/downloads/*.jar
 java com.sun.tools.javac.Main -cp "${discovery_classpath%:}" -d "$scratch/classes" tests/host-verification/MigrationDiscovery.java
 java -cp "${discovery_classpath%:}" org.preferanslab.MigrationDiscovery \
@@ -43,7 +48,8 @@ java -Djava.library.path="$scratch" -cp "${discovery_classpath%:}" \
     org.preferanslab.MigrationDiscovery --fixture-seeds > "$out/fixture-seed-search.log"
 grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||
     grep '^app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt"
-bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"
+ATOMIC_EVIDENCE_DIR="$out" bash tests/host-verification/run-host.sh | tee "$out/robolectric.log"
+python3 tests/paired_oracle.py "$out/paired-oracle-input.json" | tee "$out/paired-oracle.log"
 java -cp "$scratch/classes:$deps/downloads/junit-4.13.2.jar:$deps/downloads/hamcrest-core-1.3.jar" \
     org.junit.runner.JUnitCore org.preferanslab.AnalysisBudgetTest org.preferanslab.CardOrderTest \
     org.preferanslab.WorkerLimitsTest | tee "$out/jvm.log"

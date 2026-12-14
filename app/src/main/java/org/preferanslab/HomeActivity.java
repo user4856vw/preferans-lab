@@ -36,10 +36,11 @@ public final class HomeActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(tr("laboratory","Лаборатория"))
             .setItems(new String[]{tr("device_resources","Устройство и нагрузка"),
                 tr("engine_diagnostics","Диагностика движка"),tr("research","Исследовательская консоль"),
-                tr("auto_home","Автоматические эксперименты")},(d,i)->{
+                tr("auto_home","Автоматические эксперименты"),tr("paired_experiments","Парные эксперименты")},(d,i)->{
                 if(i==0)new AlertDialog.Builder(this).setTitle(tr("device_resources","Устройство и нагрузка"))
                     .setMessage(LabApplication.resources.read().report()).setPositiveButton(tr("close","Закрыть"),null).show();
                 else if(i==3)startActivity(new Intent(this,TrainingActivity.class).putExtra("auto",true));
+                else if(i==4)startActivity(new Intent(this,PairedExperimentsActivity.class));
                 else startActivity(new Intent(this,i==1?EngineDiagnosticsActivity.class:MainActivity.class));
             }).setNegativeButton(tr("cancel","Отмена"),null).show();
     }

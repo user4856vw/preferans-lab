@@ -1,9 +1,77 @@
 #include "benchmark.hpp"
+#include "experiment.hpp"
 #include "training.hpp"
 #include <jni.h>
 #include <bit>
+#include <chrono>
 #include <sstream>
 #include <stdexcept>
+
+namespace {
+std::string experiment_string(JNIEnv* env, jstring input) {
+    if (!input) throw std::invalid_argument("missing experiment selector");
+    const char* bytes = env->GetStringUTFChars(input, nullptr);
+    if (!bytes) throw std::runtime_error("experiment selector unavailable");
+    std::string value(bytes);
+    env->ReleaseStringUTFChars(input, bytes);
+    return value;
+}
+void experiment_error(JNIEnv* env, const std::exception& error) {
+    if (!env->ExceptionCheck()) if (auto cls = env->FindClass("java/lang/IllegalArgumentException"))
+        env->ThrowNew(cls, error.what());
+}
+enum class ExperimentStop { Cancelled = 1, Deadline = 2 };
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_PairedExperiment_registry(JNIEnv* env, jclass) {
+    std::ostringstream json;
+    json << '[';
+    bool first = true;
+    for (const auto& policy : pref::experiment_policies()) {
+        if (!first) json << ',';
+        json << "{\"id\":\"" << policy.id << "\",\"label\":\"" << policy.label
+             << "\",\"description\":\"" << policy.description << "\",\"contracts\":[\"ordinary\",\"misere\"]}";
+        first = false;
+    }
+    json << ']';
+    return env->NewStringUTF(json.str().c_str());
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_org_preferanslab_PairedExperiment_execute(JNIEnv* env, jclass,
+    jint deals, jint budget, jint cards, jlong seed, jint trump, jboolean misere, jstring mode,
+    jstring reference, jstring candidate, jstring opponents, jobject cancel, jlong limit_ms, jobject sink) {
+    try {
+        if (deals < 1 || deals > 10000 || budget < 1 || budget > 10000 || cards < 1 || cards > 10 ||
+            !sink || !cancel || limit_ms <= 0 || limit_ms > 30 * 60 * 1000)
+            throw std::invalid_argument("invalid experiment workload or deadline");
+        auto a = experiment_string(env, reference), b = experiment_string(env, candidate), against = experiment_string(env, opponents);
+        pref::ExperimentConfig config{unsigned(deals), unsigned(budget), unsigned(cards), std::uint64_t(seed), trump,
+            bool(misere), pref::experiment_sampling(experiment_string(env, mode)), a, b, against};
+        auto accept = env->GetMethodID(env->GetObjectClass(sink), "accept", "(Ljava/lang/String;)V");
+        auto stopped = env->GetMethodID(env->GetObjectClass(cancel), "get", "()Z");
+        if (!accept || !stopped) return -1;
+        using Clock = std::chrono::steady_clock;
+        const auto deadline = Clock::now() + std::chrono::milliseconds(limit_ms);
+        const auto check = [&] {
+            if (env->CallBooleanMethod(cancel, stopped)) throw ExperimentStop::Cancelled;
+            if (Clock::now() >= deadline) throw ExperimentStop::Deadline;
+        };
+        check();
+        auto tasks = pref::experiment_tasks(config);
+        for (unsigned index = 0; index < tasks.size(); ++index) {
+            auto result = pref::experiment_deal(config, tasks[index], index, check);
+            check();
+            auto payload = env->NewStringUTF(result.c_str());
+            if (!payload) return -1;
+            env->CallVoidMethod(sink, accept, payload);
+            env->DeleteLocalRef(payload);
+            if (env->ExceptionCheck()) return -1;
+        }
+        return 0;
+    } catch (ExperimentStop reason) { return static_cast<jint>(reason); }
+    catch (const std::exception& error) { experiment_error(env, error); return -1; }
+}
+
 extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_MainActivity_runBenchmark(JNIEnv* env,jclass,jint deals,jint samples,jint cards,jlong seed,jint trump,jboolean misere){
     try{if(deals<=0||samples<=0||cards<=0)throw std::invalid_argument("positive counts required");auto s=pref::benchmark(deals,samples,cards,static_cast<std::uint64_t>(seed),trump,misere);return env->NewStringUTF(s.c_str());}catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}
 }
