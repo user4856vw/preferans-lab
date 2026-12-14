@@ -1,0 +1,306 @@
+{
+  "schema": "preferans.stage-iii.handoff.v1",
+  "type": "probe_result",
+  "request_id": "OTK-SIII-PROBE-001",
+  "in_reply_to": 7707582933,
+  "status": "executed_with_failure",
+  "generated_at": "2026-12-14T17:42:57.252236+00:00",
+  "provenance": {
+    "execution_control": "implementation-controlled Cloud",
+    "checkout": "fresh detached candidate from the verified Git bundle",
+    "probe_authorship": "submitted by OTK through issue #4",
+    "independently_executed": false,
+    "source_changed": false,
+    "probe_changed": false
+  },
+  "candidate": {
+    "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+  },
+  "prior_evidence_commit": "11b07fae18e46b2cb345e220a2003007c09480fc",
+  "probe": {
+    "commit": "2528df290ead35b5e9b4ce117e8e2174a935dbdf",
+    "tree": "aabafab81f383085e89f3d1cc490c0d7bec1c2c2",
+    "path": "review-probes/stage-iii/OtkStageThreeProbe.java",
+    "blob": "0b17d6c1a464ff99d4c94fd4a459e5ca9962fd97",
+    "sha256": "90a7d1bac8f720212b0e7bb7b4cd12e3a8e766ad7898631013bcb2cbf02cbe66",
+    "compile_exit_status": 0,
+    "invocations": {
+      "main": {
+        "exit_status": 0,
+        "met_expectation": true,
+        "events": {
+          "discovered": [
+            "org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication",
+            "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas",
+            "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest"
+          ],
+          "test": [
+            "org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication",
+            "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas",
+            "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest"
+          ],
+          "passed": [
+            "org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication",
+            "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas",
+            "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest"
+          ],
+          "failed": [],
+          "aborted": [],
+          "skipped": []
+        },
+        "runner_invalid": [],
+        "stdout": "reviewer-probe/main.stdout.log",
+        "stderr": "reviewer-probe/main.stderr.log",
+        "elapsed_ns": 8293029847
+      },
+      "pass": {
+        "exit_status": 0,
+        "met_expectation": true,
+        "events": {
+          "discovered": [
+            "org.preferanslab.OtkStageThreeProbe$Pass#normal"
+          ],
+          "test": [
+            "org.preferanslab.OtkStageThreeProbe$Pass#normal"
+          ],
+          "passed": [
+            "org.preferanslab.OtkStageThreeProbe$Pass#normal"
+          ],
+          "failed": [],
+          "aborted": [],
+          "skipped": []
+        },
+        "runner_invalid": [],
+        "stdout": "reviewer-probe/pass.stdout.log",
+        "stderr": "reviewer-probe/pass.stderr.log",
+        "elapsed_ns": 351922408
+      },
+      "abort": {
+        "exit_status": 1,
+        "met_expectation": true,
+        "events": {
+          "discovered": [
+            "org.preferanslab.OtkStageThreeProbe$Abort#aborted"
+          ],
+          "test": [
+            "org.preferanslab.OtkStageThreeProbe$Abort#aborted"
+          ],
+          "passed": [],
+          "failed": [],
+          "aborted": [
+            "org.preferanslab.OtkStageThreeProbe$Abort#aborted"
+          ],
+          "skipped": []
+        },
+        "runner_invalid": [],
+        "stdout": "reviewer-probe/abort.stdout.log",
+        "stderr": "reviewer-probe/abort.stderr.log",
+        "elapsed_ns": 399663815
+      },
+      "skip": {
+        "exit_status": 1,
+        "met_expectation": true,
+        "events": {
+          "discovered": [
+            "org.preferanslab.OtkStageThreeProbe$Skip#ignored"
+          ],
+          "test": [],
+          "passed": [],
+          "failed": [],
+          "aborted": [],
+          "skipped": [
+            "org.preferanslab.OtkStageThreeProbe$Skip#ignored"
+          ]
+        },
+        "runner_invalid": [],
+        "stdout": "reviewer-probe/skip.stdout.log",
+        "stderr": "reviewer-probe/skip.stderr.log",
+        "elapsed_ns": 164076822
+      },
+      "mixed": {
+        "exit_status": 1,
+        "met_expectation": true,
+        "events": {
+          "discovered": [
+            "org.preferanslab.OtkStageThreeProbe$Mixed#aborted",
+            "org.preferanslab.OtkStageThreeProbe$Mixed#normal"
+          ],
+          "test": [
+            "org.preferanslab.OtkStageThreeProbe$Mixed#aborted",
+            "org.preferanslab.OtkStageThreeProbe$Mixed#normal"
+          ],
+          "passed": [
+            "org.preferanslab.OtkStageThreeProbe$Mixed#normal"
+          ],
+          "failed": [],
+          "aborted": [
+            "org.preferanslab.OtkStageThreeProbe$Mixed#aborted"
+          ],
+          "skipped": []
+        },
+        "runner_invalid": [],
+        "stdout": "reviewer-probe/mixed.stdout.log",
+        "stderr": "reviewer-probe/mixed.stderr.log",
+        "elapsed_ns": 164216162
+      },
+      "duplicate": {
+        "exit_status": 2,
+        "met_expectation": true,
+        "events": {
+          "discovered": [],
+          "test": [],
+          "passed": [],
+          "failed": [],
+          "aborted": [],
+          "skipped": []
+        },
+        "runner_invalid": [
+          "empty or duplicate test discovery"
+        ],
+        "stdout": "reviewer-probe/duplicate.stdout.log",
+        "stderr": "reviewer-probe/duplicate.stderr.log",
+        "elapsed_ns": 166197654
+      }
+    }
+  },
+  "cache": {
+    "files_verified_before": 54,
+    "files_verified_after": 54,
+    "manifest_sha256": "18868b0a1d6ac3925c94bb1631274aad7a5d6a72c6217472669fa6f1f2d74204",
+    "archive_sha256": "cf6c07896fe48a5a59be12f67f7738b662bb62d6bd028af210a8e5b196d455a0"
+  },
+  "full_host_suite": {
+    "exit_status": 0,
+    "counts": {
+      "jvm": 8,
+      "legacy-guard": 7,
+      "robolectric": 105,
+      "standalone": 1
+    },
+    "total_passed": 121,
+    "android_methods_compiled_and_discovered": 44,
+    "android_methods_executed": 0,
+    "test_inventory": "full-host/test-inventory.json"
+  },
+  "java_mutation_controls": {
+    "exit_status": 0,
+    "original_control_exit_status": 0,
+    "cases": {
+      "independent-seat-variance": {
+        "exit_status": 1,
+        "expected_detector_observed": true,
+        "failure_ids": [
+          "org.preferanslab.StageThreeQualificationVerification#smallSampleIntervalUsesIndependentDealClusters"
+        ],
+        "log": "java-mutations/independent-seat-variance/executed.json"
+      },
+      "duplicate-recovered-record": {
+        "exit_status": 1,
+        "expected_detector_observed": true,
+        "failure_ids": [
+          "org.preferanslab.StageThreeQualificationVerification#validRawCapsuleRecoversWhenManifestWasLost",
+          "org.preferanslab.StageThreeQualificationVerification#formatQuotaAndTargetFailureCannotPublishOrDuplicateDeals",
+          "org.preferanslab.StageThreeQualificationVerification#retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce",
+          "org.preferanslab.StageThreeQualificationVerification#recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader",
+          "org.preferanslab.StageThreeQualificationVerification#actualPermissionFailureLeavesPreviousCheckpointAndNoPublishedDeal",
+          "org.preferanslab.StageThreeQualificationVerification#rejectedAndRepeatedImportsLeaveOtherUserDataAndStatisticsUntouched"
+        ],
+        "log": "java-mutations/duplicate-recovered-record/executed.json"
+      },
+      "publish-partial-record": {
+        "exit_status": 1,
+        "expected_detector_observed": true,
+        "failure_ids": [
+          "org.preferanslab.StageThreeQualificationVerification#rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible"
+        ],
+        "log": "java-mutations/publish-partial-record/executed.json"
+      }
+    }
+  },
+  "crash_recovery": {
+    "exit_status": 1,
+    "state": "readiness_assertion_failed",
+    "failed_boundary": "manifest-temporary",
+    "error": "AssertionError: manifest-temporary",
+    "runner_source": "docs/releases/0.4.6/stage-iii/qualification/check-crash-recovery.py:47",
+    "recorded_writer_exit_statuses": {
+      "committed-before-header": -9,
+      "record-temporary": -9
+    },
+    "manifest_temporary_writer_exit_status": null,
+    "manifest_temporary_exit_status_reason": "The original driver aborted before recording the child outcome.",
+    "recovery_vms_executed": 0,
+    "post_failure_marker": "manifest-temporary",
+    "post_failure_staged_manifest_present": true,
+    "raw_stdout": "process/crash-recovery/stdout.log",
+    "raw_stderr": "process/crash-recovery/stderr.log",
+    "raw_child_observations": "crash-recovery/crash-observations.json",
+    "fixture_metadata": "crash-recovery/fixture-state-after-failure.json",
+    "reruns": 0
+  },
+  "processes": {
+    "full-host": {
+      "birth": "4135891",
+      "candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "elapsed_ns": 118941112523,
+      "exit_status": 0,
+      "pid": 112074,
+      "state": "success",
+      "supervisor": 112072,
+      "supervisor_birth": "4135885",
+      "version": 1
+    },
+    "compile-and-otk-probe": {
+      "birth": "4143766",
+      "candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "elapsed_ns": 39708236034,
+      "exit_status": 0,
+      "pid": 112440,
+      "state": "success",
+      "supervisor": 112439,
+      "supervisor_birth": "4143763",
+      "version": 1
+    },
+    "java-mutations": {
+      "birth": "4148127",
+      "candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "elapsed_ns": 38196528043,
+      "exit_status": 0,
+      "pid": 112960,
+      "state": "success",
+      "supervisor": 112958,
+      "supervisor_birth": "4148124",
+      "version": 1
+    },
+    "crash-recovery": {
+      "birth": "4148133",
+      "candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "elapsed_ns": 20123994216,
+      "exit_status": 1,
+      "pid": 113002,
+      "state": "process-failed",
+      "supervisor": 112985,
+      "supervisor_birth": "4148130",
+      "version": 1
+    }
+  },
+  "stage_iv_authorized": false
+}

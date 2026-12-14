@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-siii-probe-001.96I29l/candidate/app/src/main/java/org/preferanslab/PairedExperimentArchive.java",
+  "original_sha256": "8317c4d1863db41196baf74c028259f86e7e5b7686435d09093eb52609abd5a8",
+  "mutation_sha256": "88cdf0731ef0863ee37224c20e507441282a284d608168e822ae395bebafdba4",
+  "original": "                Replay incoming=new Replay(capsule(manifest,new JSONObject(payload)));\n                require(incoming.index==ordinal,\"invalid deal identity\");\n                byte[] bytes=incoming.document.toString().getBytes(StandardCharsets.UTF_8);",
+  "mutated": "                JSONObject incoming=capsule(manifest,new JSONObject(payload));\n                require(DealArchive.integer(incoming.getJSONObject(\"deal\"),\"index\")==ordinal,\"invalid deal identity\");\n                byte[] bytes=incoming.toString().getBytes(StandardCharsets.UTF_8);"
+}

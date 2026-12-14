@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-siii-probe-001.96I29l/candidate/app/src/main/java/org/preferanslab/PairedExperiment.java",
+  "original_sha256": "e9ab1c76ee46c880a015329fac94040ab0e3a5a38aaf381a8f9f62830f7da606",
+  "mutation_sha256": "86d8ab5f8818492baa28cb40d4a072a0f983bdcc3ffe79b9bc34bfff0568e0de",
+  "original": "double error=Math.sqrt((completed*squares-sum*sum)/(double)completed/(completed-1)/completed)/3;",
+  "mutated": "double error=Math.sqrt((completed*squares-sum*sum)/(double)completed/(completed-1)/completed)/Math.sqrt(27);"
+}

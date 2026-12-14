@@ -1,0 +1,7 @@
+{
+  "java_mutations_detected": [
+    "independent-seat-variance",
+    "duplicate-recovered-record",
+    "publish-partial-record"
+  ]
+}

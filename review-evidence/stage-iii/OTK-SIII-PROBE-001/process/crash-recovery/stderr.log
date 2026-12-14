@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/work/otk-siii-probe-001.96I29l/candidate/docs/releases/0.4.6/stage-iii/qualification/check-crash-recovery.py", line 47, in <module>
+    assert p.poll() is None and marker.read_text()==boundary,boundary
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: manifest-temporary

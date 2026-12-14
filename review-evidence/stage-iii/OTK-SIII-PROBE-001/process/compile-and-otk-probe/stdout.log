@@ -1,0 +1,31 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/otk-siii-probe-001.96I29l/host-build/native
+[  7%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 15%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 23%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 30%] Linking CXX static library libupstream.a
+[ 30%] Built target upstream
+[ 38%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 46%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 53%] Building CXX object CMakeFiles/pref.dir/src/experiment.cpp.o
+[ 61%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 69%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 76%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 84%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 92%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[100%] Linking CXX static library libpref.a
+[100%] Built target pref
+[100%] Built target upstream
+{"case": "main", "exit_status": 0, "events": {"discovered": ["org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication", "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas", "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest"], "test": ["org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication", "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas", "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest"], "passed": ["org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication", "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas", "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest"], "failed": [], "aborted": [], "skipped": []}, "met_expectation": true}
+{"case": "pass", "exit_status": 0, "events": {"discovered": ["org.preferanslab.OtkStageThreeProbe$Pass#normal"], "test": ["org.preferanslab.OtkStageThreeProbe$Pass#normal"], "passed": ["org.preferanslab.OtkStageThreeProbe$Pass#normal"], "failed": [], "aborted": [], "skipped": []}, "met_expectation": true}
+{"case": "abort", "exit_status": 1, "events": {"discovered": ["org.preferanslab.OtkStageThreeProbe$Abort#aborted"], "test": ["org.preferanslab.OtkStageThreeProbe$Abort#aborted"], "passed": [], "failed": [], "aborted": ["org.preferanslab.OtkStageThreeProbe$Abort#aborted"], "skipped": []}, "met_expectation": true}
+{"case": "skip", "exit_status": 1, "events": {"discovered": ["org.preferanslab.OtkStageThreeProbe$Skip#ignored"], "test": [], "passed": [], "failed": [], "aborted": [], "skipped": ["org.preferanslab.OtkStageThreeProbe$Skip#ignored"]}, "met_expectation": true}
+{"case": "mixed", "exit_status": 1, "events": {"discovered": ["org.preferanslab.OtkStageThreeProbe$Mixed#aborted", "org.preferanslab.OtkStageThreeProbe$Mixed#normal"], "test": ["org.preferanslab.OtkStageThreeProbe$Mixed#aborted", "org.preferanslab.OtkStageThreeProbe$Mixed#normal"], "passed": ["org.preferanslab.OtkStageThreeProbe$Mixed#normal"], "failed": [], "aborted": ["org.preferanslab.OtkStageThreeProbe$Mixed#aborted"], "skipped": []}, "met_expectation": true}
+{"case": "duplicate", "exit_status": 2, "events": {"discovered": [], "test": [], "passed": [], "failed": [], "aborted": [], "skipped": []}, "met_expectation": true}

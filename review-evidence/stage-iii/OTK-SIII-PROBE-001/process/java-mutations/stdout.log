@@ -1,0 +1,4 @@
+independent-seat-variance positive control passed, defective implementation detected
+duplicate-recovered-record positive control passed, defective implementation detected
+publish-partial-record positive control passed, defective implementation detected
+strict discovery passed positive control and rejected ignored, aborted, duplicate and empty cases

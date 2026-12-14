@@ -1,0 +1,11 @@
+HOST_DISCOVERED org.preferanslab.OtkStageThreeProbe$Abort#aborted
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.OtkStageThreeProbe$Abort#aborted
+
+HOST_ABORTED org.preferanslab.OtkStageThreeProbe$Abort#aborted
+
+Time: 0.007
+
+OK (1 test)
+

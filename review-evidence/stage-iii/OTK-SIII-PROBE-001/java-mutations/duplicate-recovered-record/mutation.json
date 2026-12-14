@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-siii-probe-001.96I29l/candidate/app/src/main/java/org/preferanslab/PairedExperimentArchive.java",
+  "original_sha256": "8317c4d1863db41196baf74c028259f86e7e5b7686435d09093eb52609abd5a8",
+  "mutation_sha256": "44c9df2d834d3dd1add0f174ba4a6b47a6c43c08ada0492578633ffdeb6b6328",
+  "original": "            require(tally.completed>=previous.completed,\"missing committed deal\");",
+  "mutated": "            if (tally.completed==1) {\n                tally.completed*=2;tally.wins*=2;tally.ties*=2;tally.losses*=2;\n                tally.sum*=2;tally.squares*=2;tally.differentLines*=2;\n            }\n            require(tally.completed>=previous.completed,\"missing committed deal\");"
+}

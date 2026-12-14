@@ -1,0 +1,25 @@
+{
+  "issue": 4,
+  "mailbox_comment_id": 7707582933,
+  "mailbox_comment_url": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7707582933",
+  "schema": "preferans.stage-iii.handoff.v1",
+  "type": "probe_request",
+  "request_id": "OTK-SIII-PROBE-001",
+  "source_commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+  "probe_repository": "user4856vw/preferans-lab",
+  "probe_commit": "2528df290ead35b5e9b4ce117e8e2174a935dbdf",
+  "probe_paths": [
+    "review-probes/stage-iii/OtkStageThreeProbe.java"
+  ],
+  "expected_test_ids": [
+    "org.preferanslab.OtkStageThreeProbe#rejectsForeignRunCapsuleEvenWithValidDigest",
+    "org.preferanslab.OtkStageThreeProbe#rejectsAlteredTerminalTrickCountBeforePublication",
+    "org.preferanslab.OtkStageThreeProbe#clusterVarianceWithNonidenticalSeatDeltas",
+    "org.preferanslab.OtkStageThreeProbe$Pass#normal",
+    "org.preferanslab.OtkStageThreeProbe$Abort#aborted",
+    "org.preferanslab.OtkStageThreeProbe$Skip#ignored",
+    "org.preferanslab.OtkStageThreeProbe$Mixed#normal",
+    "org.preferanslab.OtkStageThreeProbe$Mixed#aborted"
+  ],
+  "stage_iv_authorized": false
+}

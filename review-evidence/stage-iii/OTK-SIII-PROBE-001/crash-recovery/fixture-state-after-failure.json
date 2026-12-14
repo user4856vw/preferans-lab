@@ -1,0 +1,38 @@
+{
+  "observation": "Read only after the pinned crash process exited. This does not establish what the parent saw at the readiness assertion.",
+  "files": {
+    "paired-experiments-v1/a9c83653-1be0-4f6d-90ef-a56d8243585c/deal-0.json": {
+      "bytes": 14388,
+      "sha256": "5e68a8bf1c06ffdde0f7d9aa9b8f14f96be026e9a550bf58e277cf7b197d230c",
+      "mtime_ns": 1797269968874115937
+    },
+    "paired-experiments-v1/a9c83653-1be0-4f6d-90ef-a56d8243585c/deal-1.json.new": {
+      "bytes": 3,
+      "sha256": "a93d9608571fd0f8362a1b7d48cf62a2cff96e070f0e8e1c09c735b91daac824",
+      "mtime_ns": 1797269975340129556,
+      "content_hex": "7b2262"
+    },
+    "paired-experiments-v1/a9c83653-1be0-4f6d-90ef-a56d8243585c/manifest.json": {
+      "bytes": 849,
+      "sha256": "23005e225951215887eaa77a90d00edac597cd7eb5f2c5996ac9bbec65e03145",
+      "mtime_ns": 1797269968834827930
+    },
+    "paired-experiments-v1/a9c83653-1be0-4f6d-90ef-a56d8243585c/manifest.json.new": {
+      "bytes": 3,
+      "sha256": "a93d9608571fd0f8362a1b7d48cf62a2cff96e070f0e8e1c09c735b91daac824",
+      "mtime_ns": 1797269981141136810,
+      "content_hex": "7b2262"
+    },
+    "ready": {
+      "bytes": 18,
+      "sha256": "86a58be8a69096df42950048b6eb7716ff3f0a07485786d473ab4be4af875e3c",
+      "mtime_ns": 1797269981143122497,
+      "content_hex": "6d616e69666573742d74656d706f72617279"
+    },
+    "run-id": {
+      "bytes": 36,
+      "sha256": "e9b68dc0d6c8d4554fc84b438b290698507945ed81719803299a7d92bd8ee8d0",
+      "mtime_ns": 1797269968877049179
+    }
+  }
+}
