@@ -165,11 +165,15 @@ final class AutomaticExperimentArchive {
         return progress;
     }
 
+    private static long reservationAt(long elapsed,long lostBudget) {
+        return Math.max(0,Math.min(AutomaticExperiment.DEAL_MS,AutomaticExperiment.RUN_MS-lostBudget-elapsed));
+    }
+
     Progress begin(Run run,Progress before,long elapsed,long cpu,String device) throws IOException,JSONException {
         if (before.active || before.next >= run.config.count || before.attempts >= AutomaticExperiment.RUN_ATTEMPT_LIMIT)
             throw new IOException("Нельзя начать следующую раздачу");
         requireResourceFloor(before.elapsed,before.cpu,elapsed,cpu);
-        long reservation=Math.min(AutomaticExperiment.DEAL_MS,AutomaticExperiment.RUN_MS-before.lostBudget-elapsed);
+        long reservation=reservationAt(elapsed,before.lostBudget);
         if(reservation<=0)throw new IOException("Исчерпан лимит времени");
         return save(run,new Progress("running",before.next,before.complete,before.failed,before.evaluated,
                 before.attempts+1,before.next+1,true,elapsed,cpu,before.lostBudget,reservation,device));
@@ -270,14 +274,16 @@ final class AutomaticExperimentArchive {
             }
             // Older process-interrupted markers retain the reservation alone.
             // New markers also bind the last measured pre-attempt counters.
-            if(hasInterruptionResources(raw)) {
+            boolean measured=hasInterruptionResources(raw);
+            if(measured) {
                 long beforeElapsed=nonnegative(raw,"elapsedMs"),beforeCpu=nonnegative(raw,"runCpuMs");
                 requireResourceFloor(elapsed,cpu,beforeElapsed,beforeCpu);
                 elapsed=beforeElapsed;
                 cpu=beforeCpu;
             }
             long reservation=lostReservation(raw);
-            require(reservation<=AutomaticExperiment.RUN_MS-lostBudget-elapsed,"Неверный резерв времени попытки "+attempt);
+            long available=reservationAt(elapsed,lostBudget);
+            require(measured?reservation==available:reservation<=available,"Неверный резерв времени попытки "+attempt);
             lostBudget+=reservation;
         }
         require(ordinal==saved.next&&completed==saved.complete&&failed==saved.failed&&evaluated==saved.evaluated&&
@@ -444,8 +450,7 @@ final class AutomaticExperimentArchive {
                     p.attempts>=p.next+(p.active?1:0) && p.attempts<=AutomaticExperiment.RUN_ATTEMPT_LIMIT &&
                     p.started>=p.next+(p.active?1:0) && p.started<=Math.min(p.next+1,run.config.count) &&
                     p.lostBudget<=AutomaticExperiment.RUN_MS &&
-                    (p.active?p.reserved>0&&p.reserved<=AutomaticExperiment.DEAL_MS&&
-                        p.reserved<=AutomaticExperiment.RUN_MS-p.lostBudget-p.elapsed:p.reserved==0) &&
+                    (p.active?p.reserved>0&&p.reserved==reservationAt(p.elapsed,p.lostBudget):p.reserved==0) &&
                     (!p.active || p.state.equals("running")&&p.next<run.config.count) &&
                     (!p.state.equals("complete") || p.next==run.config.count) && p.device.length()<4096,
                     "Повреждена контрольная точка эксперимента");

@@ -211,6 +211,13 @@ public class StageFourArchiveIntegrityVerification {
         var reserved=archive.begin(run,run.progress,3500,200,"fixture");
         Path journal=dir.resolve(run.id),checkpoint=journal.resolve("checkpoint.json"),record=journal.resolve("partial-1.json");
         byte[] active=Files.readAllBytes(checkpoint);
+        JSONObject undersized=new JSONObject(Files.readString(checkpoint)).put("reservedMs",reserved.reserved-1);
+        seal(checkpoint,undersized);
+        byte[] forged=Files.readAllBytes(checkpoint);
+        rejected(()->store(dir).recover(run.id));
+        assertArrayEquals(forged,Files.readAllBytes(checkpoint));
+        assertFalse(Files.exists(record));
+        Files.write(checkpoint,active);
         var first=store(dir).recover(run.id);
         assertEquals(reserved.reserved,first.progress.lostBudget);
         var marker=new JSONObject(Files.readString(record));
@@ -236,6 +243,7 @@ public class StageFourArchiveIntegrityVerification {
         assertEquals(reserved.reserved,store(dir).recover(run.id).progress.lostBudget);
         artifact("siv-r05-interruption.json",new JSONObject().put("reservationMs",reserved.reserved)
                 .put("chargedMs",repeated.progress.lostBudget).put("recoveredAttempts",repeated.progress.attempts)
-                .put("actualAllocations",JSONObject.NULL).put("recoveryIdempotent",true).put("legacyMarkerAccepted",true).toString()+"\n");
+                .put("actualAllocations",JSONObject.NULL).put("recoveryIdempotent",true).put("legacyMarkerAccepted",true)
+                .put("undersizedReservationRejected",true).toString()+"\n");
     }
 }
