@@ -244,7 +244,7 @@ public class StageThreeQualificationVerification {
         byte[] intact=Files.readAllBytes(deal.toPath());
         byte[] damaged="{".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         Files.write(deal.toPath(),damaged);
-        assertThrows(JSONException.class,()->archive.manifest(id));
+        assertThrows(java.io.EOFException.class,()->archive.manifest(id));
         assertArrayEquals(damaged,Files.readAllBytes(deal.toPath()));
         Files.write(deal.toPath(),intact);
         JSONObject altered=new JSONObject(header.toString()).put("schema","org.preferanslab.paired-run/500");
@@ -286,7 +286,7 @@ public class StageThreeQualificationVerification {
 
 
     @Test public void actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts() throws Exception {
-        RuntimeEnvironment.setQualifiers("+land-w640dp-h380dp");
+        RuntimeEnvironment.setQualifiers("+w640dp-h380dp-land");
         try (var screen=org.robolectric.Robolectric.buildActivity(PairedExperimentsActivity.class).setup()) {
             var activity=screen.get();
             var config=new android.content.res.Configuration(activity.getResources().getConfiguration());
