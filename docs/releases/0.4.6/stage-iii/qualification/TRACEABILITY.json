@@ -1,0 +1,79 @@
+{
+  "schema": "preferans-stage-iii-qualification-traceability/1",
+  "starting_source": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+  "starting_evidence": "af82825939a26e6347af21a96a5bc2fceea08e07",
+  "requirements": {
+    "SIII-01": {
+      "priority": "P0",
+      "scope": "Actor-local observations, seed protocol, engine and replay isolation",
+      "verification_id": "isolation",
+      "status": "pending"
+    },
+    "SIII-02": {
+      "priority": "P0",
+      "scope": "Independent allocation enumeration and rank bijection",
+      "verification_id": "allocations",
+      "status": "pending"
+    },
+    "SIII-03": {
+      "priority": "P1",
+      "scope": "Floyd subset distribution and decision accounting",
+      "verification_id": "sampling",
+      "status": "pending"
+    },
+    "SIII-04": {
+      "priority": "P1",
+      "scope": "Reconstruct signed outcomes and deal-cluster uncertainty",
+      "verification_id": "statistics",
+      "status": "pending"
+    },
+    "SIII-05": {
+      "priority": "P1",
+      "scope": "Measure cooperative stops and resource use",
+      "verification_id": "cancellation",
+      "status": "pending"
+    },
+    "SIII-06": {
+      "priority": "P0",
+      "scope": "Reconstruct durable records and test publication boundaries",
+      "verification_id": "persistence",
+      "status": "pending"
+    },
+    "SIII-07": {
+      "priority": "P1",
+      "scope": "Repeat accepted Stage II numerical and corpus parity",
+      "verification_id": "history",
+      "status": "pending"
+    },
+    "SIII-08": {
+      "priority": "P0",
+      "scope": "Bind completed test IDs and artifacts to immutable source",
+      "verification_id": "integrity",
+      "status": "pending"
+    },
+    "SIII-09": {
+      "priority": "P1",
+      "scope": "Distinguish policy objectives with discriminating fixtures",
+      "verification_id": "objectives",
+      "status": "pending"
+    },
+    "SIII-10": {
+      "priority": "P1",
+      "scope": "Exercise and render graphical and export paths",
+      "verification_id": "gui",
+      "status": "pending"
+    },
+    "SIII-11": {
+      "priority": "P1",
+      "scope": "Measure completed research work under bounds",
+      "verification_id": "performance",
+      "status": "pending"
+    },
+    "SIII-12": {
+      "priority": "P1",
+      "scope": "Verify critical tests reject controlled mutations",
+      "verification_id": "mutations",
+      "status": "pending"
+    }
+  }
+}
