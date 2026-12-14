@@ -1,0 +1,3 @@
+{"checks":1027,"request_ns":1069756,"last_progress_ns":471921,"longest_poll_gap_ns":97562362,"ack_ns":98034283,"wall_ns":98034283,"cpu_ns":97744803,"peak_rss_kib":50524,"solves":10,"hits":0,"result":null}
+{"checks":1038,"request_ns":20096129,"last_progress_ns":18092512,"longest_poll_gap_ns":3687244,"ack_ns":20349912,"wall_ns":20349912,"cpu_ns":20350556,"peak_rss_kib":50524,"solves":120,"hits":0,"result":null}
+{"checks":7,"request_ns":12087226,"last_progress_ns":10387967,"longest_poll_gap_ns":4034457,"ack_ns":12224133,"wall_ns":12224133,"cpu_ns":12224909,"peak_rss_kib":50664,"solves":50,"hits":0,"result":null}

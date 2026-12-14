@@ -7,73 +7,307 @@
       "priority": "P0",
       "scope": "Actor-local observations, seed protocol, engine and replay isolation",
       "verification_id": "isolation",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/experiment.cpp",
+        "src/engine.cpp",
+        "src/android.cpp",
+        "app/src/main/java/org/preferanslab/PairedExperiment.java",
+        "app/src/main/java/org/preferanslab/PairedExperimentArchive.java"
+      ],
+      "test_ids": [
+        "paired_public_information",
+        "paired_independent_streams",
+        "paired_worker_record_identity",
+        "actualTrackedJniSeparatesSeedDomainsAndPairsTheArms",
+        "rejectedAndRepeatedImportsLeaveOtherUserDataAndStatisticsUntouched",
+        "stage_three_oracle.py:isolation"
+      ],
+      "evidence": [
+        "INFORMATION-BOUNDARY.md",
+        "raw/full/native/ctest.xml",
+        "raw/supplemental/native-oracles.json",
+        "raw/full/migration-local/robolectric.log"
+      ],
+      "independently_accepted": false,
+      "limitations": "Explicit historical protocols retain their original streams. On-device verification is under WP11."
     },
     "SIII-02": {
       "priority": "P0",
       "scope": "Independent allocation enumeration and rank bijection",
       "verification_id": "allocations",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/engine.cpp",
+        "src/experiment.cpp"
+      ],
+      "test_ids": [
+        "paired_world_enumeration",
+        "stage_three_oracle.py:allocations",
+        "malformed-forced-decision"
+      ],
+      "evidence": [
+        "STATISTICS.md",
+        "raw/baseline/oracle.stdout.log",
+        "raw/supplemental/native-oracles.json"
+      ],
+      "independently_accepted": false,
+      "limitations": "Large support verified by independent combinatorial identities and bounded rank probes."
     },
     "SIII-03": {
       "priority": "P1",
       "scope": "Floyd subset distribution and decision accounting",
       "verification_id": "sampling",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/experiment.cpp",
+        "src/engine.cpp"
+      ],
+      "test_ids": [
+        "paired_sampling_budget",
+        "stage_three_oracle.py:sampling",
+        "cancelAndDeadlineNeverPublishAnUnfinishedDeal"
+      ],
+      "evidence": [
+        "STATISTICS.md",
+        "raw/supplemental/native-oracles.json",
+        "raw/full/migration-local/paired-oracle.log"
+      ],
+      "independently_accepted": false,
+      "limitations": "Finite statistical tests complement the mathematical invariants."
     },
     "SIII-04": {
       "priority": "P1",
       "scope": "Reconstruct signed outcomes and deal-cluster uncertainty",
       "verification_id": "statistics",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/experiment.cpp",
+        "app/src/main/java/org/preferanslab/PairedExperiment.java",
+        "app/src/main/java/org/preferanslab/PairedExperimentsActivity.java"
+      ],
+      "test_ids": [
+        "smallSampleIntervalUsesIndependentDealClusters",
+        "aggregatedFixturesCoverSmallDependentAndZeroVarianceSamples",
+        "recoversActualTrackedArchiveAndReconstructsTheCountsAndStatistics",
+        "stage_three_records.py:aggregation",
+        "check-discriminating-roles.py"
+      ],
+      "evidence": [
+        "STATISTICS.md",
+        "raw/supplemental/aggregation.log",
+        "raw/full/migration-local/qualification-summary.csv",
+        "raw/extra/discriminating.json"
+      ],
+      "independently_accepted": false,
+      "limitations": "Inference conditions on completed deals. The bounded raw experiment search did not find a nonzero ordinary-declarer example. The exact native role matrix covers every role and contract."
     },
     "SIII-05": {
       "priority": "P1",
       "scope": "Measure cooperative stops and resource use",
       "verification_id": "cancellation",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/engine.cpp",
+        "vendor/solver/Preferans.h",
+        "vendor/solver/pi.h",
+        "src/experiment.cpp",
+        "src/android.cpp",
+        "app/src/main/java/org/preferanslab/PairedExperiment.java"
+      ],
+      "test_ids": [
+        "paired_solver_cancellation_recovery",
+        "check-component-stops.cpp",
+        "stage_three_performance.py",
+        "cancellationRecordsStartedWithoutPublishingPartialDeal"
+      ],
+      "evidence": [
+        "PERFORMANCE.md",
+        "raw/extra/component-stops.jsonl",
+        "raw/supplemental/performance/measurements.json",
+        "raw/full/migration-local/robolectric.log"
+      ],
+      "independently_accepted": false,
+      "limitations": "Cooperative checks and host timings. Full timing by individual storage and summary interleaving, and Android provider and power-loss timings, remain unmeasured."
     },
     "SIII-06": {
       "priority": "P0",
       "scope": "Reconstruct durable records and test publication boundaries",
       "verification_id": "persistence",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "app/src/main/java/org/preferanslab/PairedExperimentArchive.java",
+        "app/src/main/java/org/preferanslab/PairedExperiment.java",
+        "app/src/main/java/org/preferanslab/PortableStorage.java"
+      ],
+      "test_ids": [
+        "rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible",
+        "missingFinalizedRawDealCannotLeaveASuccessfulSummary",
+        "validRawCapsuleRecoversWhenManifestWasLost",
+        "formatQuotaAndTargetFailureCannotPublishOrDuplicateDeals",
+        "actualPermissionFailureLeavesPreviousCheckpointAndNoPublishedDeal",
+        "recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader",
+        "CrashJournalVerification#actualCrashBoundaryThenFreshProcessRecovery",
+        "StageOnePortableStorageVerification"
+      ],
+      "evidence": [
+        "raw/baseline/host/stdout.log",
+        "raw/full/migration-local/robolectric.log",
+        "raw/crash/crash-observations.json"
+      ],
+      "independently_accepted": false,
+      "limitations": "Legacy records whose only header was already lost cannot be reconstructed. Quota exhaustion was injected at the application limit. Physical Android storage and document providers remain WP11."
     },
     "SIII-07": {
       "priority": "P1",
       "scope": "Repeat accepted Stage II numerical and corpus parity",
       "verification_id": "history",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "tools/stage_two_corpus.py",
+        "tools/verify_stage_two_research.py",
+        "src/benchmark.cpp"
+      ],
+      "test_ids": [
+        "check-inventory.py",
+        "stage_three_records.py:history",
+        "verify_stage_two_research.py",
+        "paired_policy_and_statistics"
+      ],
+      "evidence": [
+        "raw/inventory.json",
+        "raw/research/results.json",
+        "raw/supplemental/history.log",
+        "raw/accepted-stage-ii-seal.log"
+      ],
+      "independently_accepted": false,
+      "limitations": "Historical byte equality is scoped to the recorded local compiler and standard library."
     },
     "SIII-08": {
       "priority": "P0",
       "scope": "Bind completed test IDs and artifacts to immutable source",
       "verification_id": "integrity",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "tests/host-verification/HostTestRunner.java",
+        "tests/host-verification/run-host.sh",
+        "release/atomic/verify-host.sh",
+        "tools/verify_process.py"
+      ],
+      "test_ids": [
+        "forward and reverse host lanes",
+        "HostRunnerChecks",
+        "check-inventory.py",
+        "local acceptance record checks",
+        "MigrationDiscovery"
+      ],
+      "evidence": [
+        "verification.json",
+        "raw/reverse/robolectric.log",
+        "raw/full/migration-local/test-inventory.json",
+        "raw/supplemental/mutations/test-discovery",
+        "raw/previous-stage-iii-seal.log",
+        "raw/reordered/inventory.json"
+      ],
+      "independently_accepted": false,
+      "limitations": "Evidence binds executed work to the recorded local environment. Independent replay and acceptance belong to the reviewer."
     },
     "SIII-09": {
       "priority": "P1",
       "scope": "Distinguish policy objectives with discriminating fixtures",
       "verification_id": "objectives",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/experiment.cpp",
+        "src/training.cpp",
+        "app/src/main/java/org/preferanslab/PairedExperimentsActivity.java"
+      ],
+      "test_ids": [
+        "stage_three_oracle.py:objectives",
+        "paired_policy_and_statistics",
+        "check-role-sign.cpp",
+        "check-discriminating-roles.py"
+      ],
+      "evidence": [
+        "STATISTICS.md",
+        "raw/supplemental/native-oracles.json",
+        "raw/extra/discriminating.json"
+      ],
+      "independently_accepted": false,
+      "limitations": "The objectives are research trick utility as specified."
     },
     "SIII-10": {
       "priority": "P1",
       "scope": "Exercise and render graphical and export paths",
       "verification_id": "gui",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "app/src/main/java/org/preferanslab/PairedExperimentsActivity.java",
+        "app/src/main/java/org/preferanslab/PairedExperimentArchive.java"
+      ],
+      "test_ids": [
+        "realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair",
+        "experimentFormRendersAndTheRunButtonIsReachableInBothOrientations",
+        "actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts",
+        "interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay"
+      ],
+      "evidence": [
+        "raw/full/migration-local/robolectric.log",
+        "raw/full/migration-local/qualification-large-font.png",
+        "raw/full/migration-local/paired-results.png",
+        "raw/full/migration-local/qualification-summary.csv"
+      ],
+      "independently_accepted": false,
+      "limitations": "Host graphical integration verified. Android layout, document provider, process lifetime and signed migration remain mandatory WP11 gates."
     },
     "SIII-11": {
       "priority": "P1",
       "scope": "Measure completed research work under bounds",
       "verification_id": "performance",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "src/experiment.cpp",
+        "src/engine.cpp",
+        "tests/stage_three_performance.py"
+      ],
+      "test_ids": [
+        "stage_three_performance.py",
+        "check-component-stops.cpp"
+      ],
+      "evidence": [
+        "PERFORMANCE.md",
+        "raw/supplemental/performance/measurements.json",
+        "raw/extra/component-stops.jsonl"
+      ],
+      "independently_accepted": false,
+      "limitations": "Fixed time limits censor slow full deals. Native throughput is measured on the shown hardware and does not predict every Android device."
     },
     "SIII-12": {
       "priority": "P1",
       "scope": "Verify critical tests reject controlled mutations",
       "verification_id": "mutations",
-      "status": "pending"
+      "status": "tested",
+      "implementation_files": [
+        "tests/stage_three_mutations.py",
+        "tests/stage_three_oracle.py",
+        "tests/host-verification/StageThreeQualificationVerification.java"
+      ],
+      "test_ids": [
+        "stage_three_mutations.py:native",
+        "stage_three_mutations.py:jvm",
+        "HostRunnerChecks"
+      ],
+      "evidence": [
+        "MUTATION-TESTS.md",
+        "raw/supplemental/mutations/summary.json",
+        "raw/attempts/review-mutations-failure.log"
+      ],
+      "independently_accepted": false,
+      "limitations": "All defective copies remain outside the checked-in source."
     }
+  },
+  "candidate": {
+    "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+    "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
   }
 }

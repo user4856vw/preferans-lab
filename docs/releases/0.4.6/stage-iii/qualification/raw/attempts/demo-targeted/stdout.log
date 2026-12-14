@@ -1,0 +1,143 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/046-qualification/demo-targeted/jni-work.Dp5Goh/native
+[  7%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[ 15%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[ 23%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[ 30%] Linking CXX static library libupstream.a
+[ 30%] Built target upstream
+[ 38%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[ 46%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[ 53%] Building CXX object CMakeFiles/pref.dir/src/experiment.cpp.o
+[ 61%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 69%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 76%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 84%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 92%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[100%] Linking CXX static library libpref.a
+[100%] Built target pref
+[100%] Built target upstream
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle
+HOST_DISCOVERED org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#smallSampleIntervalUsesIndependentDealClusters
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#validRawCapsuleRecoversWhenManifestWasLost
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#actualTrackedJniSeparatesSeedDomainsAndPairsTheArms
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#recoversActualTrackedArchiveAndReconstructsTheCountsAndStatistics
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#formatQuotaAndTargetFailureCannotPublishOrDuplicateDeals
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#missingFinalizedRawDealCannotLeaveASuccessfulSummary
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#cancellationRecordsStartedWithoutPublishingPartialDeal
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts
+HOST_DISCOVERED org.preferanslab.StageThreeQualificationVerification#rejectedAndRepeatedImportsLeaveOtherUserDataAndStatisticsUntouched
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle
+.
+HOST_TEST org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#smallSampleIntervalUsesIndependentDealClusters
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#validRawCapsuleRecoversWhenManifestWasLost
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#actualTrackedJniSeparatesSeedDomainsAndPairsTheArms
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#recoversActualTrackedArchiveAndReconstructsTheCountsAndStatistics
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#formatQuotaAndTargetFailureCannotPublishOrDuplicateDeals
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#missingFinalizedRawDealCannotLeaveASuccessfulSummary
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#cancellationRecordsStartedWithoutPublishingPartialDeal
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader
+E
+HOST_FAILED org.preferanslab.StageThreeQualificationVerification#recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts
+E
+HOST_FAILED org.preferanslab.StageThreeQualificationVerification#actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts
+.
+HOST_TEST org.preferanslab.StageThreeQualificationVerification#rejectedAndRepeatedImportsLeaveOtherUserDataAndStatisticsUntouched
+
+Time: 7.627
+There were 2 failures:
+1) recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader(org.preferanslab.StageThreeQualificationVerification)
+java.lang.AssertionError: unexpected exception type thrown; expected:<org.json.JSONException> but was:<java.io.EOFException>
+	at org.junit.Assert.assertThrows(Assert.java:1020)
+	at org.junit.Assert.assertThrows(Assert.java:981)
+	at org.preferanslab.StageThreeQualificationVerification.recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader(StageThreeQualificationVerification.java:247)
+	... 22 trimmed
+Caused by: java.io.EOFException: End of input
+	at android.util.JsonReader.nextNonWhitespace(JsonReader.java:836)
+	at android.util.JsonReader.nextInObject(JsonReader.java:634)
+	at android.util.JsonReader.peek(JsonReader.java:348)
+	at android.util.JsonReader.hasNext(JsonReader.java:322)
+	at org.preferanslab.PortableDeal.readValue(PortableDeal.java:114)
+	at org.preferanslab.PortableDeal.parseDocument(PortableDeal.java:87)
+	at org.preferanslab.PairedExperimentArchive.read(PairedExperimentArchive.java:264)
+	at org.preferanslab.PairedExperimentArchive.storedRecord(PairedExperimentArchive.java:131)
+	at org.preferanslab.PairedExperimentArchive.manifest(PairedExperimentArchive.java:170)
+	at org.preferanslab.StageThreeQualificationVerification.lambda$recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader$6(StageThreeQualificationVerification.java:247)
+	at org.junit.Assert.assertThrows(Assert.java:1001)
+	at org.junit.Assert.assertThrows(Assert.java:981)
+	at org.preferanslab.StageThreeQualificationVerification.recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader(StageThreeQualificationVerification.java:247)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	... 21 more
+2) actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts(org.preferanslab.StageThreeQualificationVerification)
+java.lang.IllegalArgumentException: failed to parse qualifiers 'land-w640dp-h380dp'. See https://developer.android.com/guide/topics/resources/providing-resources.html#QualifierRules for expected format.
+	at org.robolectric.res.Qualifiers.parse(Qualifiers.java:28)
+	at org.robolectric.res.Qualifiers.parse(Qualifiers.java:21)
+	at org.robolectric.android.Bootstrap.applyQualifiers(Bootstrap.java:102)
+	at org.robolectric.shadows.ShadowDisplayManager.createDisplayInfo(ShadowDisplayManager.java:214)
+	at org.robolectric.shadows.ShadowDisplayManager.createDisplayInfo(ShadowDisplayManager.java:183)
+	at org.robolectric.shadows.ShadowDisplayManager.changeDisplay(ShadowDisplayManager.java:247)
+	at org.robolectric.RuntimeEnvironment.setQualifiers(RuntimeEnvironment.java:196)
+	at org.preferanslab.StageThreeQualificationVerification.actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts(StageThreeQualificationVerification.java:289)
+
+FAILURES!!!
+Tests run: 19,  Failures: 2
+
+HOST_PASSED org.preferanslab.PairedExperimentVerification#actualJniAAControlsAndAlignedStreams
+HOST_PASSED org.preferanslab.PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed
+HOST_PASSED org.preferanslab.PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations
+HOST_PASSED org.preferanslab.PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal
+HOST_PASSED org.preferanslab.PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay
+HOST_PASSED org.preferanslab.PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle
+HOST_PASSED org.preferanslab.PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#smallSampleIntervalUsesIndependentDealClusters
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#validRawCapsuleRecoversWhenManifestWasLost
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#actualTrackedJniSeparatesSeedDomainsAndPairsTheArms
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#recoversActualTrackedArchiveAndReconstructsTheCountsAndStatistics
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#formatQuotaAndTargetFailureCannotPublishOrDuplicateDeals
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#missingFinalizedRawDealCannotLeaveASuccessfulSummary
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#cancellationRecordsStartedWithoutPublishingPartialDeal
+HOST_PASSED org.preferanslab.StageThreeQualificationVerification#rejectedAndRepeatedImportsLeaveOtherUserDataAndStatisticsUntouched

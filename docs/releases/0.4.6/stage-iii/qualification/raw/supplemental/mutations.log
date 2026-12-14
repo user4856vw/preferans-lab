@@ -1,0 +1,12 @@
+Command python3 tests/stage_three_mutations.py /workspace/work/046-qualification/qualified-supplemental /workspace/work/046-qualification/qualified-supplement/build /workspace/work/046-qualification/qualified-supplement/probe /workspace/work/046-qualification/qualified-supplement/build-java/classes /workspace/work/release-baseline/deps /workspace/work/046-qualification/qualified-supplement/mutations
+hidden-allocation positive control passed, defective implementation detected
+support-off-by-one positive control passed, defective implementation detected
+nonuniform-selection positive control passed, defective implementation detected
+incorrect-denominator positive control passed, defective implementation detected
+reversed-b-minus-a positive control passed, defective implementation detected
+independent-seat-variance positive control passed, defective implementation detected
+duplicate-recovered-record positive control passed, defective implementation detected
+publish-partial-record positive control passed, defective implementation detected
+strict discovery passed positive control and rejected ignored, aborted, duplicate and empty cases
+Exit status 0
+Duration seconds 67

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/work/046-implementation/docs/releases/0.4.6/stage-iii/qualification/check-inventory.py", line 76, in <module>
+    verify(load(opt.initial_inventory),opt.source,opt.full,opt.reverse,opt.research)
+  File "/workspace/work/046-implementation/docs/releases/0.4.6/stage-iii/qualification/check-inventory.py", line 54, in verify
+    assert f'AK-BEAUTY-{i:03d}' in cases
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,338 @@
+{
+  "schema": "preferans-stage-iii-qualification-findings/1",
+  "findings": [
+    {
+      "id": "SIII-01-F01",
+      "severity": "P0",
+      "requirement": "SIII-01",
+      "classification": "protocol_weakness",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Trace experiment_tasks through experiment_analysis_seed and run the paired root substitution fixture.",
+      "expected": "The ordinary research mode draws the analysis root independently of deal generation.",
+      "observed": "The original separate-streams@1 computed the analysis root from the deal seed.",
+      "root_cause": "The root was a deterministic function of the deal seed through a SplitMix64 finalizer. A guessed input can reproduce the corresponding stream.",
+      "correction_commit": "847bd8b8fd054f2d6de4ced217ed316331f32d0f",
+      "regression_tests": [
+        "paired_independent_streams",
+        "StageThreeQualificationVerification#actualTrackedJniSeparatesSeedDomainsAndPairsTheArms"
+      ],
+      "evidence": [
+        "INFORMATION-BOUNDARY.md",
+        "raw/full/native/ctest.xml",
+        "raw/full/migration-local/robolectric.log"
+      ],
+      "limitations": "Explicit historical protocols retain their original streams. User-provided roots are reproducibility inputs.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-02-F01",
+      "severity": "P0",
+      "requirement": "SIII-02",
+      "classification": "confirmed_defect",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Run the malformed forced-decision fixture with pre-trick hand capacities 1, 1, 2 and no cards on the table.",
+      "expected": "Reject the impossible observation during construction.",
+      "observed": "The immutable original returned method forced with support 3.",
+      "root_cause": "The sampler validated individual capacities but left the common pre-trick capacity invariant to Position validation. The forced path never reconstructed a position.",
+      "correction_commit": "73da59cbd3a101e865389bda11969fa8c10c0c08",
+      "regression_tests": [
+        "malformed-forced-decision",
+        "invalid-capacity-no-table",
+        "invalid-capacity-partial"
+      ],
+      "evidence": [
+        "raw/baseline/oracle.stdout.log",
+        "raw/supplemental/native-oracles.json"
+      ],
+      "limitations": "",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-04-F01",
+      "severity": "P1",
+      "requirement": "SIII-04",
+      "classification": "methodological_deficiency",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Compare two clusters of perfectly dependent seat outcomes +2 and −2 and review an interrupted run.",
+      "expected": "Use a small-sample cluster interval and disclose which requested deals were attempted.",
+      "observed": "The original exposed only a normal interval and counted unstarted work with censored outcomes.",
+      "root_cause": "The Java summary used a fixed normal multiplier and run metadata omitted the start boundary.",
+      "correction_commit": "847bd8b8fd054f2d6de4ced217ed316331f32d0f",
+      "regression_tests": [
+        "StageThreeQualificationVerification#smallSampleIntervalUsesIndependentDealClusters",
+        "StageThreeQualificationVerification#recoversActualTrackedArchiveAndReconstructsTheCountsAndStatistics",
+        "stage_three_records.py aggregation"
+      ],
+      "evidence": [
+        "raw/baseline/host/stdout.log",
+        "raw/supplemental/aggregation.log",
+        "STATISTICS.md"
+      ],
+      "limitations": "Completed-deal inference remains susceptible to selective incompletion.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-05-F01",
+      "severity": "P1",
+      "requirement": "SIII-05",
+      "classification": "observed_resource_limitation",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Request cancellation from a separate thread on a full synthetic hand.",
+      "expected": "Observe stops inside a strategic evaluation with recoverable cache state.",
+      "observed": "One original run took about 97 ms after the request and continued through a batch of candidate moves. The original implementation had no recursion poll.",
+      "root_cause": "Polling surrounded whole evaluations and omitted solver lock waits and internal exact search.",
+      "correction_commit": "f6678bc9e7df03d289ad9c762c693ac87559e40d",
+      "regression_tests": [
+        "paired_solver_cancellation_recovery",
+        "stage_three_performance.py"
+      ],
+      "evidence": [
+        "raw/baseline/cancellation.jsonl",
+        "PERFORMANCE.md"
+      ],
+      "limitations": "Cancellation is cooperative. Initial memory allocation, atomic storage synchronization and platform scheduling can delay acknowledgement.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-06-F01",
+      "severity": "P0",
+      "requirement": "SIII-06",
+      "classification": "confirmed_defect",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Append a raw record with three totals and six absent arm objects.",
+      "expected": "Reject before the record becomes durable or contributes to the summary.",
+      "observed": "The original archive published the incomplete record.",
+      "root_cause": "Publication validated storage limits and filenames without validating replay completeness.",
+      "correction_commit": "af95b682d28da9fb24e5f41b6c74dea856ccb789",
+      "regression_tests": [
+        "StageThreeQualificationVerification#rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible"
+      ],
+      "evidence": [
+        "raw/baseline/host/stdout.log",
+        "raw/full/migration-local/robolectric.log"
+      ],
+      "limitations": "",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-06-F02",
+      "severity": "P0",
+      "requirement": "SIII-06",
+      "classification": "confirmed_defect",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Finalize a two-deal run and remove its first durable record.",
+      "expected": "Reject the claimed complete result and retain the other raw records for recovery.",
+      "observed": "The original manifest still reported complete.",
+      "root_cause": "The recovery code trusted finalized summary totals without reconciling all raw record identities.",
+      "correction_commit": "af95b682d28da9fb24e5f41b6c74dea856ccb789",
+      "regression_tests": [
+        "StageThreeQualificationVerification#missingFinalizedRawDealCannotLeaveASuccessfulSummary"
+      ],
+      "evidence": [
+        "raw/baseline/host/stdout.log",
+        "raw/full/migration-local/robolectric.log"
+      ],
+      "limitations": "",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-06-F03",
+      "severity": "P0",
+      "requirement": "SIII-06",
+      "classification": "confirmed_defect",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Commit one raw deal, remove only the run header, then reopen the archive.",
+      "expected": "Rediscover and reconcile the committed record exactly once.",
+      "observed": "The original archive omitted the run when the header was missing.",
+      "root_cause": "The raw deal did not carry its run configuration and the list only returned folders with a manifest.",
+      "correction_commit": "af95b682d28da9fb24e5f41b6c74dea856ccb789",
+      "regression_tests": [
+        "StageThreeQualificationVerification#validRawCapsuleRecoversWhenManifestWasLost",
+        "StageThreeQualificationVerification#retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce"
+      ],
+      "evidence": [
+        "raw/baseline/host/stdout.log",
+        "raw/full/migration-local/robolectric.log"
+      ],
+      "limitations": "A legacy raw-only archive whose original header was already lost cannot be reconstructed without its configuration.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-08-F01",
+      "severity": "P0",
+      "requirement": "SIII-08",
+      "classification": "confirmed_defect",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Run the host listener with one test that aborts by JUnit assumption, and with an ignored test.",
+      "expected": "Discover the intended test and reject an execution without completed assertions.",
+      "observed": "The original HostTestRunner returned exit 0 for an actual aborted assumption and an ignored method. It printed OK (1 test) for the abort and OK (0 tests) for the ignored case.",
+      "root_cause": "Start records and JUnit aggregate status did not establish completed assertions or reconcile all discovered methods.",
+      "correction_commit": "21a53dfaff184b03d6ac70fd4917d77fa654532e",
+      "regression_tests": [
+        "HostRunnerChecks$Abort",
+        "HostRunnerChecks$Skip",
+        "HostRunnerChecks$Empty",
+        "HostRunnerChecks$Pass"
+      ],
+      "evidence": [
+        "raw/baseline/discovery/stdout.log",
+        "raw/supplemental/mutations/test-discovery",
+        "raw/full/migration-local/test-inventory.json"
+      ],
+      "limitations": "",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-08-F02",
+      "severity": "P1",
+      "requirement": "SIII-08",
+      "classification": "historical_corrected_defect",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Use the previously logged combined JVM failure and compare forward and reverse separate-JVM inventories.",
+      "expected": "Preserve every inherited assertion with isolated native library owners.",
+      "observed": "The original Stage III development log shows a native library classloader collision before the starting candidate isolated JVM lanes.",
+      "root_cause": "One process cannot load the same JNI library into two Robolectric sandboxes with different classloaders.",
+      "correction_commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+      "regression_tests": [
+        "reverse-lane-discovery",
+        "full-host-test-inventory"
+      ],
+      "evidence": [
+        "../evidence/previous-attempt/robolectric.log",
+        "raw/reverse/robolectric.log"
+      ],
+      "limitations": "Pre-existing correction in the candidate.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-08-T01",
+      "severity": "P1",
+      "requirement": "SIII-08",
+      "classification": "historical_fixture_investigation",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Replay the retained historical opponent fixture and the replacement on identical A/B policies and different opponents.",
+      "expected": "The replacement must change a measured outcome, rather than only changing provenance strings.",
+      "observed": "The historical failed assertion appears in the original evidence. The replacement fixture is seed 6, budget 7, with nine deal rotations.",
+      "root_cause": "A sensitivity fixture must include a deal where changing the opponent policy affects the terminal result.",
+      "correction_commit": "9a1747ce011827e0b76ba89b9b34fb5820f55e54",
+      "regression_tests": [
+        "paired_policy_and_statistics",
+        "stage_three_records.py history"
+      ],
+      "evidence": [
+        "../evidence/development/initial-native.stdout.log",
+        "raw/supplemental/history"
+      ],
+      "limitations": "The original failed log does not carry its parameters. The preselected comparison case in the new replay is a control.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-10-T01",
+      "severity": "P1",
+      "requirement": "SIII-10",
+      "classification": "qualification_fixture_error",
+      "original_source": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "reproduction": "Replay Android host layout test with 1.6 font scale in landscape.",
+      "expected": "Select the accessible spinner and edit controls and exercise actual completion.",
+      "observed": "Trial runs exposed a qualifier-order error and an incorrect cast of a visual label to its corresponding spinner.",
+      "root_cause": "The new test fixture needed the platform qualifier order and to prioritize content-description targets.",
+      "correction_commit": "c718d33b3a9449421767fdcee31087a0d340de1c",
+      "regression_tests": [
+        "StageThreeQualificationVerification#actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts"
+      ],
+      "evidence": [
+        "raw/attempts/demo-targeted/stdout.log",
+        "raw/attempts/sealed-reverse/stdout.log",
+        "raw/full/migration-local/qualification-large-font.png"
+      ],
+      "limitations": "Test setup corrections only. Genuine Android layout still requires WP11.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-12-T01",
+      "severity": "P1",
+      "requirement": "SIII-12",
+      "classification": "qualification_orchestration_error",
+      "original_source": {
+        "commit": "c718d33b3a9449421767fdcee31087a0d340de1c",
+        "tree": "8e34da5c254a2f9cebaa772e0cccf78bb1bf4b4d"
+      },
+      "reproduction": "Build the incorrect-denominator mutant and run only the sampling group.",
+      "expected": "The selected group contains both world-count accounting and frequency checks.",
+      "observed": "The provisional selector ran the frequency checks only and did not detect the injected denominator fault.",
+      "root_cause": "Denominator checks were registered inside the isolation entry point.",
+      "correction_commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+      "regression_tests": [
+        "denominator-0-5",
+        "denominator-0-6",
+        "denominator-0-7",
+        "denominator-1-5",
+        "denominator-1-6",
+        "denominator-1-7"
+      ],
+      "evidence": [
+        "raw/attempts/review-mutations-failure.log",
+        "raw/supplemental/mutations/incorrect-denominator"
+      ],
+      "limitations": "The production denominator invariant was already exercised by the registered native suite. This correction ensures the independent mutation selector exercises it.",
+      "independent_acceptance": "pending"
+    },
+    {
+      "id": "SIII-07-T01",
+      "severity": "P1",
+      "requirement": "SIII-07",
+      "classification": "qualification_inventory_fixture_error",
+      "original_source": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "reproduction": "Run the evidence reconciliation script on the accepted catalogue.",
+      "expected": "Account for every registered identity, including both Beauty 009 variants and the specific limitation of CALC 004.",
+      "observed": "A provisional check expected an unsuffixed Beauty 009 and the same information label for CALC 001–008.",
+      "root_cause": "The review probe inferred a single identifier and subtype from a display number rather than checking the accepted inventory.",
+      "correction_ref": "check-inventory.py in the evidence commit",
+      "regression_tests": [
+        "check-inventory.py"
+      ],
+      "evidence": [
+        "raw/attempts/inventory-beauty-009-alias.stderr.log",
+        "raw/inventory.json"
+      ],
+      "limitations": "Beauty 009/A and 009/B remain separate registered identities. CALC 004 is source-only with exact discard unknown.",
+      "independent_acceptance": "pending"
+    }
+  ]
+}

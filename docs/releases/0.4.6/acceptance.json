@@ -219,19 +219,90 @@
       "starting_tree": "b180b29da5659b10b9ce20e7bdbb686838e085c8",
       "stage_iv_authorized": false,
       "release_or_deployment_authorized": false,
-      "review_status": "submitted_for_independent_review",
+      "review_status": "qualification_submitted_for_independent_review",
       "tested_candidate": {
-        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
-        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
       },
-      "verification": "stage-iii/verification.json",
+      "verification": "stage-iii/qualification/verification.json",
       "functional_parity": "stage-iii/METHOD.md",
       "acceptance_scope": "local_native_and_gui_host",
       "unresolved": [
         "STAGE_III_INDEPENDENT_ACCEPTANCE",
         "WP11_DEVICE_VERIFICATION"
-      ]
+      ],
+      "historical_tested_candidate": {
+        "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
+      },
+      "historical_verification": "stage-iii/verification.json",
+      "qualification": {
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "starting_evidence_commit": "af82825939a26e6347af21a96a5bc2fceea08e07",
+        "report": "stage-iii/qualification/REPORT.md",
+        "findings": "stage-iii/qualification/FINDINGS.json",
+        "traceability": "stage-iii/qualification/TRACEABILITY.json",
+        "verification": "stage-iii/qualification/verification.json",
+        "requirements": {
+          "SIII-01": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-02": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-03": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-04": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-05": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-06": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-07": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-08": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-09": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-10": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-11": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          },
+          "SIII-12": {
+            "status": "tested",
+            "independent_acceptance": "pending"
+          }
+        },
+        "unresolved": [
+          "STAGE_III_INDEPENDENT_ACCEPTANCE",
+          "P1_LIMITATIONS_INDEPENDENT_DISPOSITION",
+          "WP11_DEVICE_VERIFICATION",
+          "WP11_SIGNED_UPGRADE"
+        ]
+      }
     },
     "IV": {
       "independent_acceptance": "pending",
@@ -994,7 +1065,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-iii/evidence/parity/process/stdout.log",
-            "stage-iii/evidence/local/native/ctest.xml"
+            "stage-iii/evidence/local/native/ctest.xml",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1006,7 +1078,14 @@
             "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
             "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-07",
+            "SIII-08",
+            "SIII-09",
+            "SIII-10",
+            "SIII-12"
+          ]
         },
         "POLICY-FAIRNESS": {
           "description": "Use legal common samples and deterministic tie handling with isolated deal, scheduling and decision random streams.",
@@ -1014,7 +1093,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-iii/evidence/local/native/ctest.xml",
-            "stage-iii/evidence/targeted/paired-experiments.log"
+            "stage-iii/evidence/targeted/paired-experiments.log",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1026,10 +1106,23 @@
             "paired_policy_and_statistics",
             "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-01",
+            "SIII-02",
+            "SIII-03",
+            "SIII-07",
+            "SIII-09",
+            "SIII-12"
+          ]
         }
       },
       "tested_candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "historical_tested_candidate": {
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
         "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
@@ -1047,7 +1140,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-iii/evidence/targeted/paired-experiments.log",
-            "stage-iii/evidence/targeted/paired-results.png"
+            "stage-iii/evidence/targeted/paired-results.png",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1059,7 +1153,16 @@
             "PairedExperimentVerification#experimentFormRendersAndTheRunButtonIsReachableInBothOrientations",
             "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-01",
+            "SIII-04",
+            "SIII-05",
+            "SIII-08",
+            "SIII-10",
+            "SIII-11",
+            "SIII-12"
+          ]
         },
         "PAIR-METRICS": {
           "description": "Report signed utility, comparisons, deal-cluster uncertainty, provenance, failures and limitations.",
@@ -1067,7 +1170,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-iii/evidence/local/native/ctest.xml",
-            "stage-iii/evidence/targeted/paired-experiments.log"
+            "stage-iii/evidence/targeted/paired-experiments.log",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1079,7 +1183,14 @@
             "PairedExperimentVerification#actualJniAAControlsAndAlignedStreams",
             "PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-04",
+            "SIII-08",
+            "SIII-09",
+            "SIII-10",
+            "SIII-12"
+          ]
         },
         "PAIR-ARCHIVE": {
           "description": "Export, retain and inspect exact paired replays and divergences with cancellation and legacy parity.",
@@ -1087,7 +1198,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-iii/evidence/targeted/paired-experiments.log",
-            "stage-iii/REPRODUCE.md"
+            "stage-iii/REPRODUCE.md",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1099,10 +1211,23 @@
             "PairedExperimentVerification#interruptedRunRecoversOnlyDurablePairsAndVerifiesImportedReplay",
             "PairedExperimentVerification#realLaboratoryRouteRunsShowsCopiesAndReopensTheExactPair"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-01",
+            "SIII-06",
+            "SIII-07",
+            "SIII-08",
+            "SIII-10",
+            "SIII-12"
+          ]
         }
       },
       "tested_candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "historical_tested_candidate": {
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
         "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"
@@ -1120,7 +1245,8 @@
           "independent_acceptance": "pending",
           "evidence": [
             "stage-iii/evidence/local/native/ctest.xml",
-            "stage-iii/evidence/targeted/paired-oracle.log"
+            "stage-iii/evidence/targeted/paired-oracle.log",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1133,7 +1259,15 @@
             "paired-oracle",
             "PairedExperimentVerification#recordsSmallExactPositionsForAnIndependentOracle"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-02",
+            "SIII-03",
+            "SIII-05",
+            "SIII-09",
+            "SIII-11",
+            "SIII-12"
+          ]
         },
         "SAMPLING-COMPATIBILITY": {
           "description": "Keep the versioned legacy with-replacement runs and validate ranks, totals, performance and cancellation.",
@@ -1142,7 +1276,8 @@
           "evidence": [
             "stage-iii/evidence/parity/process/stdout.log",
             "stage-iii/evidence/local/native/ctest.xml",
-            "stage-iii/evidence/targeted/paired-experiments.log"
+            "stage-iii/evidence/targeted/paired-experiments.log",
+            "stage-iii/qualification/TRACEABILITY.json"
           ],
           "implementation_status": "implemented",
           "acceptance_scope": "local_native_and_gui_host",
@@ -1155,10 +1290,23 @@
             "PairedExperimentVerification#tracedWithReplacementMatchesTheRetainedBenchmarkAndSeed",
             "PairedExperimentVerification#cancelAndDeadlineNeverPublishAnUnfinishedDeal"
           ],
-          "outstanding": "Independent Stage III review pending. Android device verification remains under WP11."
+          "outstanding": "Independent Stage III acceptance and disposition of remaining scope limits. Android device verification and signed upgrade remain WP11 gates.",
+          "qualification_ids": [
+            "SIII-01",
+            "SIII-02",
+            "SIII-03",
+            "SIII-07",
+            "SIII-08",
+            "SIII-12"
+          ]
         }
       },
       "tested_candidate": {
+        "commit": "47a2f85577385644b346af9e8d2efd05e677cea5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"
+      },
+      "historical_tested_candidate": {
         "commit": "066b36b07f5a54cb0f2106c1893f92e531ead62a",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
         "tree": "1b4fcf10c2b6b3e5b95d980e986ab7c2cdf18067"

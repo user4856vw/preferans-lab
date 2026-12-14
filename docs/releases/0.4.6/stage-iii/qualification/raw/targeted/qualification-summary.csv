@@ -1,0 +1,2 @@
+state,reference,candidate,opponents,sampling,seed,trump,misere,cards,budget,completed,failed,censored,wins,ties,losses,different_lines,mean_signed_delta,cluster_se,normal_95_low,normal_95_high,elapsed_ms,cpu_ms,requested,started,not_started,interval_method,interval_95_low,interval_95_high,deal_protocol,analysis_root
+interrupted,voting@1,expected-tricks@1,expected-tricks@1,uniform-distinct@1,6,4,true,4,7,5,0,1,0,15,0,0,0.0,0.0,0.0,0.0,0,0,6,6,0,student-t-on-deal-means@2,0.0,0.0,separate-streams@1,

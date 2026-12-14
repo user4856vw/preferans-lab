@@ -1,0 +1,14 @@
+Command python3 tests/stage_three_mutations.py /workspace/work/046-qualification/review-supplemental /workspace/work/046-qualification/review-supplement/build /workspace/work/046-qualification/review-supplement/probe /workspace/work/046-qualification/review-supplement/build-java/classes /workspace/work/release-baseline/deps /workspace/work/046-qualification/review-supplement/mutations
+hidden-allocation positive control passed, defective implementation detected
+support-off-by-one positive control passed, defective implementation detected
+nonuniform-selection positive control passed, defective implementation detected
+Traceback (most recent call last):
+  File "/workspace/work/046-qualification/review-supplemental/tests/stage_three_mutations.py", line 166, in <module>
+    report={'native':native(args.root,args.build,args.probe,args.evidence),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/046-qualification/review-supplemental/tests/stage_three_mutations.py", line 86, in native
+    assert result.returncode==exitcode,(name,result.stdout,result.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('incorrect-denominator', "sampling {'pass': 155}\nTOTAL {'pass': 155}\n", '')
+Exit status 1
+Duration seconds 15

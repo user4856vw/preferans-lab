@@ -1,0 +1,62 @@
+{
+  "baseline": "21a5030cb7e8811a2f7a2dcf9102aad16268abaf",
+  "native": 57,
+  "native_added": [
+    "paired_independent_streams",
+    "paired_solver_cancellation_recovery",
+    "paired_worker_record_identity"
+  ],
+  "host": {
+    "jvm": 8,
+    "legacy-guard": 7,
+    "robolectric": 105,
+    "standalone": 1
+  },
+  "host_added": [
+    "StageThreeQualificationVerification#actualLargeFontScreenRunsAAAndReportsProtocolAndOutcomeCounts",
+    "StageThreeQualificationVerification#actualPermissionFailureLeavesPreviousCheckpointAndNoPublishedDeal",
+    "StageThreeQualificationVerification#actualTrackedJniSeparatesSeedDomainsAndPairsTheArms",
+    "StageThreeQualificationVerification#aggregatedFixturesCoverSmallDependentAndZeroVarianceSamples",
+    "StageThreeQualificationVerification#cancellationRecordsStartedWithoutPublishingPartialDeal",
+    "StageThreeQualificationVerification#formatQuotaAndTargetFailureCannotPublishOrDuplicateDeals",
+    "StageThreeQualificationVerification#missingFinalizedRawDealCannotLeaveASuccessfulSummary",
+    "StageThreeQualificationVerification#recoversActualTrackedArchiveAndReconstructsTheCountsAndStatistics",
+    "StageThreeQualificationVerification#recoveryRejectsTruncationConfigurationConflictAndUnsupportedHeader",
+    "StageThreeQualificationVerification#rejectedAndRepeatedImportsLeaveOtherUserDataAndStatisticsUntouched",
+    "StageThreeQualificationVerification#rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible",
+    "StageThreeQualificationVerification#retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce",
+    "StageThreeQualificationVerification#smallSampleIntervalUsesIndependentDealClusters",
+    "StageThreeQualificationVerification#validRawCapsuleRecoversWhenManifestWasLost"
+  ],
+  "faults": 23,
+  "android_compiled_and_discovered": 44,
+  "android_executed": 0,
+  "case_ids": 331,
+  "playable_ids": 164,
+  "case_categories": [
+    "erik_tables",
+    "etudes",
+    "kaplun_beauty",
+    "kaplun_bidding",
+    "kaplun_calculation",
+    "kaplun_closed",
+    "kaplun_open",
+    "kaplun_problems",
+    "kaplun_raspas",
+    "kaplun_shrewdness",
+    "lesnoy"
+  ],
+  "research": 30,
+  "research_build_steps": 29,
+  "unchanged_corpus_digests": {
+    "docs/releases/0.4.6/stage-iii/SHA256SUMS": "1d4bad310a0a2345da15171bd3347a6c93f157547bc99954aa2c0b79ea758f2a",
+    "docs/releases/0.4.6/stage-iii/verification.json": "fc8b7e8a17744afa70430c298cb5ddeaf06d6cfd6be63242971333af22d7851b",
+    "docs/releases/0.4.6/stage-ii/corrections/SHA256SUMS": "c7d153bdad77c3379eb62d7fd3be93a776a5a2fe589a5ece956964035548bbb9",
+    "docs/releases/0.4.6/stage-ii/INDEPENDENT-ACCEPTANCE.md": "8817042eb7f48eb022bea18d3018afa5673b7545de05aaa1a1324a84059ba950",
+    "docs/releases/0.4.6-engineering-specification.md": "3594d16509581e26978dd287352653203e29cc0806222ca4f943288ba2e55ca8",
+    "docs/releases/0.4.6/acceptance.json": "254fbbed7f7a1bbea9c5dc6d3c106b13ad9252f6499b1421fd556622b27e67cf",
+    "docs/releases/0.4.6/stage-ii/corrections/corpus/index.json": "af8b3c870fdc29eafd123e5e0d82f1ae25dad35ab95a60997b2a317172e6f44e",
+    "app/src/main/assets/training-library.json": "b5b4977e42d6d8d736f2b81fffb1b458bd161d22f90c984d81a09c59bbcfa710"
+  },
+  "stage_ii_research_refs": 32
+}

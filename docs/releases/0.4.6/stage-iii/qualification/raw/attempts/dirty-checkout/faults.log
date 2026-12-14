@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record fault --output /workspace/work/046-qualification/final-full/fault
+release guard rejected: verification requires a clean checkout, including ignored files
+Exit status 1

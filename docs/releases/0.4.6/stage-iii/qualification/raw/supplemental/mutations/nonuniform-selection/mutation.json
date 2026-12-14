@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/046-qualification/qualified-supplemental/src/experiment.cpp",
+  "original_sha256": "e0dcfb595736f2124878f0f8e1581e8e04a7285ae6f8614558d53ad7993f6114",
+  "mutation_sha256": "6df1fa3a7e778fdb3b548b5b0fad26b8768106c7de2fd1e4d43e83240c92dc03",
+  "original": "if (!selected.insert(bounded_random(rng, rank + 1)).second) selected.insert(rank);",
+  "mutated": "selected.insert(rank);"
+}

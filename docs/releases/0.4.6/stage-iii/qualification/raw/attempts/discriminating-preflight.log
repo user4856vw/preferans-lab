@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/work/046-implementation/docs/releases/0.4.6/stage-iii/qualification/check-discriminating-roles.py", line 53, in <module>
+    assert len(examples)==2,(trump,misere,legacy,examples.keys())
+           ^^^^^^^^^^^^^^^^
+AssertionError: (0, 0, 0, dict_keys(['defender']))

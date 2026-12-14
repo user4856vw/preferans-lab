@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py record migration-local --timeout 360 --output /workspace/work/046-qualification/qualified-full/migration-local
+migration-local: process exit 0; evidence /workspace/work/046-qualification/qualified-full/migration-local
+Exit status 0

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/work/046-qualification/qualified-supplemental/tests/stage_three_oracle.py",
+    "/workspace/work/046-qualification/qualified-supplement/probe",
+    "/workspace/work/046-qualification/qualified-supplement/mutations/hidden-allocation/control-raw.json",
+    "--groups",
+    "isolation"
+  ],
+  "elapsed_ns": 136296535,
+  "exit": 0,
+  "stdout": "isolation {'pass': 540}\nTOTAL {'pass': 540}\n",
+  "stderr": ""
+}

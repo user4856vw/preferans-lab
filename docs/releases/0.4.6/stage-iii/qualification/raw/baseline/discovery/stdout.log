@@ -1,0 +1,16 @@
+Abort 0
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.HostRunnerChecks$Abort#abortedAssumption
+
+Time: 0.007
+
+OK (1 test)
+
+Skip 0
+JUnit version 4.13.2
+I
+Time: 0.004
+
+OK (0 tests)
+

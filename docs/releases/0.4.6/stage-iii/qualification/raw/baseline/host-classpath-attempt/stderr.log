@@ -1,0 +1,236 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:3: error: package org.junit does not exist
+import static org.junit.Assert.*;
+                       ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:5: error: package android.content does not exist
+import android.content.Context;
+                      ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:12: error: package org.json does not exist
+import org.json.JSONArray;
+               ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:13: error: package org.json does not exist
+import org.json.JSONException;
+               ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:14: error: package org.json does not exist
+import org.json.JSONObject;
+               ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:15: error: package org.junit does not exist
+import org.junit.Test;
+                ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:16: error: package org.junit.runner does not exist
+import org.junit.runner.RunWith;
+                       ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:17: error: package org.robolectric does not exist
+import org.robolectric.RobolectricTestRunner;
+                      ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:18: error: package org.robolectric does not exist
+import org.robolectric.RuntimeEnvironment;
+                      ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:19: error: package org.robolectric.annotation does not exist
+import org.robolectric.annotation.Config;
+                                 ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:20: error: package org.robolectric.annotation does not exist
+import org.robolectric.annotation.GraphicsMode;
+                                 ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:22: error: cannot find symbol
+@RunWith(RobolectricTestRunner.class)
+ ^
+  symbol: class RunWith
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:23: error: cannot find symbol
+@Config(sdk=35,manifest=Config.NONE)
+ ^
+  symbol: class Config
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:24: error: cannot find symbol
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+ ^
+  symbol: class GraphicsMode
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:26: error: cannot find symbol
+    private static Context app() { return RuntimeEnvironment.getApplication(); }
+                   ^
+  symbol:   class Context
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:44: error: cannot find symbol
+    private static JSONObject outcome(int ordinal,int... delta) throws JSONException {
+                   ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:44: error: cannot find symbol
+    private static JSONObject outcome(int ordinal,int... delta) throws JSONException {
+                                                                       ^
+  symbol:   class JSONException
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:22: error: cannot find symbol
+@RunWith(RobolectricTestRunner.class)
+         ^
+  symbol: class RobolectricTestRunner
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:23: error: cannot find symbol
+@Config(sdk=35,manifest=Config.NONE)
+                        ^
+  symbol: variable Config
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:24: error: package GraphicsMode does not exist
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+                          ^
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:50: error: cannot find symbol
+    @Test public void rejectsPublicationOfIncompleteArmsEvenWhenTotalsArePlausible() throws Exception {
+     ^
+  symbol:   class Test
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:63: error: cannot find symbol
+    @Test public void missingFinalizedRawDealCannotLeaveASuccessfulSummary() throws Exception {
+     ^
+  symbol:   class Test
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:86: error: cannot find symbol
+    @Test public void validRawCapsuleRecoversWhenManifestWasLost() throws Exception {
+     ^
+  symbol:   class Test
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:102: error: cannot find symbol
+    @Test public void smallSampleIntervalUsesIndependentDealClusters() throws Exception {
+     ^
+  symbol:   class Test
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:117: error: cannot find symbol
+    @Test public void retainedManifestAndAtomicTemporaryFileRecoverCommittedDealOnlyOnce() throws Exception {
+     ^
+  symbol:   class Test
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:26: error: cannot find symbol
+    private static Context app() { return RuntimeEnvironment.getApplication(); }
+                                          ^
+  symbol:   variable RuntimeEnvironment
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:36: error: cannot access JSONException
+            c.a,c.b,c.opponents,new AtomicBoolean(),20000,records::add);
+                                                          ^
+  class file for org.json.JSONException not found
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:37: error: cannot find symbol
+        assertEquals(0,exit);
+        ^
+  symbol:   method assertEquals(int,int)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:38: error: cannot find symbol
+        assertEquals(c.deals,records.size());
+        ^
+  symbol:   method assertEquals(int,int)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:45: error: cannot find symbol
+        JSONArray pairs=new JSONArray();
+        ^
+  symbol:   class JSONArray
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:45: error: cannot find symbol
+        JSONArray pairs=new JSONArray();
+                            ^
+  symbol:   class JSONArray
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:46: error: cannot find symbol
+        for (int i=0;i<3;i++) pairs.put(new JSONObject().put("tested",i).put("delta",delta[i]).put("firstDivergence",-1));
+                                            ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:47: error: cannot find symbol
+        return new JSONObject().put("index",ordinal).put("seats",pairs);
+                   ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:51: error: cannot access Context
+        var archive=new PairedExperimentArchive(app());
+                    ^
+  class file for android.content.Context not found
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:56: error: cannot find symbol
+            fail("Partial deal reached publication");
+            ^
+  symbol:   method fail(String)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:58: error: cannot find symbol
+            assertFalse(new File(folder(id),"deal-0.json").exists());
+            ^
+  symbol:   method assertFalse(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:68: error: cannot find symbol
+        JSONObject header=archive.create(id,settings,tally);
+        ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:68: error: cannot access JSONObject
+        JSONObject header=archive.create(id,settings,tally);
+                                        ^
+  class file for org.json.JSONObject not found
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:72: error: cannot find symbol
+            tally.add(new JSONObject(records.get(i)),settings.cards);
+                          ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:76: error: cannot find symbol
+        assertTrue(lost.delete());
+        ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:77: error: cannot find symbol
+        assertTrue(new File(folder(id),"deal-1.json").isFile());
+        ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:79: error: cannot find symbol
+            JSONObject summary=archive.manifest(id);
+            ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:81: error: cannot find symbol
+        } catch (IOException | JSONException expected) {
+                               ^
+  symbol:   class JSONException
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:82: error: cannot find symbol
+            assertTrue(new File(folder(id),"deal-1.json").isFile());
+            ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:93: error: cannot find symbol
+        assertTrue(new File(folder(id),"manifest.json").delete());
+        ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:94: error: cannot find symbol
+        assertTrue(new File(folder(id),"deal-0.json").isFile());
+        ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:95: error: cannot find symbol
+        assertTrue(archive.runs().contains(id));
+        ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:96: error: cannot find symbol
+        JSONObject recovered=archive.manifest(id);
+        ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:108: error: cannot find symbol
+        JSONObject summary=tally.document();
+        ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:126: error: cannot find symbol
+        assertTrue(temp.isFile());
+        ^
+  symbol:   method assertTrue(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:127: error: cannot find symbol
+        JSONObject recovered=archive.manifest(id);
+        ^
+  symbol:   class JSONObject
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:130: error: cannot find symbol
+        assertFalse(new File(folder(id),"deal-1.json").exists());
+        ^
+  symbol:   method assertFalse(boolean)
+  location: class StageThreeQualificationVerification
+/workspace/work/046-implementation/tests/host-verification/StageThreeQualificationVerification.java:131: error: cannot find symbol
+        assertEquals(0,archive.imported().size());
+        ^
+  symbol:   method assertEquals(int,int)
+  location: class StageThreeQualificationVerification
+53 errors

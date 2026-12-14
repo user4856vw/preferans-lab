@@ -1,0 +1,64 @@
+{"birth": "1353444", "candidate": {"commit": "47a2f85577385644b346af9e8d2efd05e677cea5", "repository": "github.com/user4856vw/preferans-lab#1477926718", "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"}, "elapsed_ns": 0, "exit_status": null, "output_bytes": {"stderr.log": 0, "stdout.log": 21}, "pid": 95399, "process_alive": true, "state": "running", "supervisor": 95397, "supervisor_alive": true, "supervisor_birth": "1353437", "version": 1}
+{"birth": "1353444", "candidate": {"commit": "47a2f85577385644b346af9e8d2efd05e677cea5", "repository": "github.com/user4856vw/preferans-lab#1477926718", "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"}, "elapsed_ns": 0, "exit_status": null, "output_bytes": {"stderr.log": 0, "stdout.log": 49}, "pid": 95399, "process_alive": true, "state": "running", "supervisor": 95397, "supervisor_alive": true, "supervisor_birth": "1353437", "version": 1}
+{"birth": "1353444", "candidate": {"commit": "47a2f85577385644b346af9e8d2efd05e677cea5", "repository": "github.com/user4856vw/preferans-lab#1477926718", "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"}, "elapsed_ns": 0, "exit_status": null, "output_bytes": {"stderr.log": 0, "stdout.log": 49}, "pid": 95399, "process_alive": true, "state": "running", "supervisor": 95397, "supervisor_alive": true, "supervisor_birth": "1353437", "version": 1}
+{"birth": "1353444", "candidate": {"commit": "47a2f85577385644b346af9e8d2efd05e677cea5", "repository": "github.com/user4856vw/preferans-lab#1477926718", "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"}, "elapsed_ns": 0, "exit_status": null, "output_bytes": {"stderr.log": 0, "stdout.log": 49}, "pid": 95399, "process_alive": true, "state": "running", "supervisor": 95397, "supervisor_alive": true, "supervisor_birth": "1353437", "version": 1}
+{"birth": "1353444", "candidate": {"commit": "47a2f85577385644b346af9e8d2efd05e677cea5", "repository": "github.com/user4856vw/preferans-lab#1477926718", "tree": "fe98544c6ca84758236faa4e66d3eb7ee78d041e"}, "elapsed_ns": 161730878394, "exit_status": 0, "pid": 95399, "state": "success", "supervisor": 95397, "supervisor_birth": "1353437", "version": 1}
+corpus-regeneration 0 4.924s
+beauty006-independent-oracle 0 0.192s
+candidate-native-configure 0 0.653s
+candidate-native-build 0 24.653s
+kaplun_open001-compile 0 1.689s
+kaplun_open001 0 0.077s
+kaplun_open002-compile 0 1.529s
+kaplun_open002 0 0.060s
+kaplun_open003-compile 0 1.227s
+kaplun_open003 0 0.092s
+kaplun_open004-compile 0 1.599s
+kaplun_open004 0 0.091s
+kaplun_open005-compile 0 1.611s
+kaplun_open005 0 0.237s
+kaplun_open006-compile 0 3.652s
+kaplun_open006 0 0.153s
+kaplun_open007-compile 0 2.640s
+kaplun_open007 0 0.152s
+kaplun_open008-compile 0 2.045s
+kaplun_open008 0 0.097s
+kaplun_open009-compile 0 2.150s
+kaplun_open009 0 0.140s
+kaplun_open010-compile 0 2.900s
+kaplun_open010 0 0.101s
+kaplun_open011-compile 0 1.694s
+kaplun_open011 0 0.704s
+kaplun_open012-compile 0 1.948s
+kaplun_open012 0 0.153s
+kaplun_open013-compile 0 2.437s
+kaplun_open013 0 0.200s
+kaplun_open014-compile 0 3.854s
+kaplun_open014 0 0.139s
+kaplun_open015-compile 0 1.762s
+kaplun_open015 0 0.130s
+kaplun_problem002-compile 0 1.705s
+kaplun_problem002 0 0.288s
+kaplun_problem004-compile 0 2.603s
+kaplun_problem004 0 0.200s
+kaplun_problem005-compile 0 1.997s
+kaplun_problem005 0 0.085s
+kaplun_problem006-compile 0 2.452s
+kaplun_problem006 0 0.034s
+kaplun_problem007-compile 0 2.309s
+kaplun_problem007 0 0.146s
+kaplun_problem009-compile 0 2.445s
+kaplun_problem009 0 0.094s
+kaplun_problem010-compile 0 2.647s
+kaplun_problem010 0 0.034s
+beauty-inventory 0 0.086s
+beauty018-compile 0 3.253s
+beauty018 0 0.305s
+erik-compile 0 4.978s
+erik-audit 0 0.754s
+kaplun_r001-compile 0 5.627s
+kaplun_r001 0 0.605s
+kaplun_r002-compile 0 5.706s
+kaplun_r002 0 2.192s
+kaplun_passouts-compile 0 5.045s
+kaplun_passouts 0 0.164s

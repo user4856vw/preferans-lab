@@ -1,0 +1,23 @@
+historical prefix=0 seat=1 already=0 value=6 SA=7 SJ=7 ST=7 H9=6 H7=6 D9=6 CA=6 CJ=6 C9=6 C7=6
+historical prefix=1 seat=2 already=0 value=6 DA=6 DJ=8 DT=8 D8=8
+historical prefix=2 seat=3 already=0 value=6 DK=6 DQ=6
+historical prefix=3 seat=2 already=0 value=6 S9=7 HT=7 H8=7 DJ=7 DT=7 D8=7 CK=6 CQ=6 C8=6
+historical prefix=4 seat=3 already=0 value=7 DQ=7
+historical prefix=5 seat=1 already=0 value=7 SA=8 SJ=7 ST=7
+historical prefix=6 seat=1 already=0 value=7 SA=7 SJ=7 H9=7 H7=7 CA=7 CJ=7 C9=7 C7=7
+historical prefix=7 seat=2 already=0 value=7 CK=7 CQ=7 C8=7
+historical prefix=8 seat=3 already=0 value=7 SK=6 SQ=6 S8=7 S7=7
+historical prefix=9 seat=3 already=1 value=7 SK=7 SQ=7 S8=6 HA=7 HK=7 HQ=7 HJ=7
+historical prefix=10 seat=1 already=1 value=7 SA=7 SJ=7
+historical prefix=11 seat=2 already=1 value=7 S9=7
+historical prefix=12 seat=1 already=1 value=7 SJ=7 H9=7 H7=7 CA=7 C9=7 C7=7
+historical prefix=13 seat=2 already=1 value=7 CK=7 C8=7
+historical prefix=14 seat=3 already=1 value=7 SQ=6 S8=7
+club opening C7 seat=2 already=0 value=6 CK=6 CQ=6 C8=6
+club opening C9 seat=2 already=0 value=6 CK=6 CQ=6 C8=6
+club opening CJ seat=2 already=0 value=6 CK=6 CQ=6 C8=6
+club opening CA seat=2 already=0 value=6 CK=6 CQ=6 C8=6
+second trick repair CK seat=3 already=0 value=6 SK=6 SQ=6 S8=6 S7=6
+second trick repair CQ seat=3 already=0 value=6 SK=6 SQ=6 S8=6 S7=6
+second trick repair C8 seat=3 already=0 value=6 SK=6 SQ=6 S8=6 S7=6
+AK-O-010 verified historical_prefixes=15 candidate_values=88 historical=7 optimal=6 repair=6 composition=3S/4H

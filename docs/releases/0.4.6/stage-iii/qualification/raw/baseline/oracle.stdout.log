@@ -1,0 +1,6 @@
+allocations {'pass': 195, 'fail': 1}
+isolation {'pass': 540}
+objectives {'pass': 6}
+sampling {'pass': 167}
+FAIL malformed-forced-decision None {'support': 3, 'unique': 0, 'denom': 0, 'method': 'forced', 'worlds': [], 'legal': 1, 'choices': [0, 0], 'estimates': []}
+TOTAL {'pass': 908, 'fail': 1}

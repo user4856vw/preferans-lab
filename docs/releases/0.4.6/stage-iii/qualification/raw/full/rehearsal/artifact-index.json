@@ -1,0 +1,67 @@
+{
+  "checkpoint.json": {
+    "bytes": 3888,
+    "sha256": "a3442effe7d0e05125b53bda596f953ac68690be2b9c27cf3c344d7c1d72c616",
+    "stored_here": true
+  },
+  "handoff/package.tar": {
+    "bytes": 12052480,
+    "sha256": "dbbbdd7d630c2601d40c63e6159650245a45cb31b8f4d3af8d0df6e70d68a3ac",
+    "stored_here": false
+  },
+  "heartbeat.json": {
+    "bytes": 282,
+    "sha256": "502d3aa4cb9285b0d9eb8c1f63e73cc4376c4bed3f091ff971679e07d0428a4c",
+    "stored_here": true
+  },
+  "implementation.patch": {
+    "bytes": 10538368,
+    "sha256": "04fbed11bb273cca36fbef6cd30d1cae06298a9951ce5c5d89392c614de38bcb",
+    "stored_here": false
+  },
+  "rehearsal-device/package.tar": {
+    "bytes": 12052480,
+    "sha256": "dbbbdd7d630c2601d40c63e6159650245a45cb31b8f4d3af8d0df6e70d68a3ac",
+    "stored_here": false
+  },
+  "rehearsal.tar": {
+    "bytes": 12052480,
+    "sha256": "dbbbdd7d630c2601d40c63e6159650245a45cb31b8f4d3af8d0df6e70d68a3ac",
+    "stored_here": false
+  },
+  "stages/artifact.json": {
+    "bytes": 374,
+    "sha256": "b853bbbc1a459ff4cf8b7f363fb11481cf7807db10ef95c1fe7d8bbb3b92a98e",
+    "stored_here": true
+  },
+  "stages/build.json": {
+    "bytes": 400,
+    "sha256": "6ccac96e4ad51bcc6d2dc79b73f13f9ed9d7a6351b0659b0c299d2d6a527bcc4",
+    "stored_here": true
+  },
+  "stages/delivery.json": {
+    "bytes": 440,
+    "sha256": "4e050732a585cca3431e7087630eb9d96a69250a6e166ce18b4e471a540ca596",
+    "stored_here": true
+  },
+  "stages/device.json": {
+    "bytes": 416,
+    "sha256": "f479e28f321c88aae224a3b06761d25298804632337d1d48381221da74a6f829",
+    "stored_here": true
+  },
+  "stages/implementation.json": {
+    "bytes": 699,
+    "sha256": "fe01892f21da8158cabbaa0f341fca7a12f3dace19f3ad7955e7ed7f33c74d7a",
+    "stored_here": true
+  },
+  "stages/qualification.json": {
+    "bytes": 741,
+    "sha256": "de1a1b876c7d0b7e406b975cdefd3b74bb10fd69c5ca662442d5152e7335b936",
+    "stored_here": true
+  },
+  "stages/readiness.json": {
+    "bytes": 643,
+    "sha256": "c7b3134e619b5fda28ad7ef291875e9041f432daba8e41e724959d5dad925a0b",
+    "stored_here": true
+  }
+}

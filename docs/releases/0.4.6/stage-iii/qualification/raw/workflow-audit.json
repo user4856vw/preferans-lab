@@ -1,0 +1,42 @@
+{
+  "repository": "user4856vw/preferans-lab",
+  "head": "47a2f85577385644b346af9e8d2efd05e677cea5",
+  "observed_at": "2026-12-14 09:59:34 UTC",
+  "github_actions": [
+    {
+      "event": "push",
+      "returned": 0,
+      "runs": [],
+      "tool_error": false
+    },
+    {
+      "event": "pull_request",
+      "returned": 0,
+      "runs": [],
+      "tool_error": false
+    },
+    {
+      "event": "workflow_dispatch",
+      "returned": 0,
+      "runs": [],
+      "tool_error": false
+    },
+    {
+      "event": "schedule",
+      "returned": 0,
+      "runs": [],
+      "tool_error": false
+    },
+    {
+      "event": "workflow_call",
+      "returned": 0,
+      "runs": [],
+      "tool_error": false
+    }
+  ],
+  "authorized_hosted_jobs": 0,
+  "authorized_hosted_expenditure_usd": 0,
+  "hosted_jobs_dispatched_by_this_work": 0,
+  "signing_or_release_operations": 0,
+  "baseline_push_audit": "af82825939a26e6347af21a96a5bc2fceea08e07 returned zero push and pull_request runs"
+}

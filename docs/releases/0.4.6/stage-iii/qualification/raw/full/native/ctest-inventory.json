@@ -1,0 +1,1584 @@
+{
+  "backtraceGraph" : 
+  {
+    "commands" : 
+    [
+      "add_test"
+    ],
+    "files" : 
+    [
+      "/workspace/work/046-qualification/qualified-source/CMakeLists.txt"
+    ],
+    "nodes" : 
+    [
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 39,
+        "parent" : 0
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 40,
+        "parent" : 2
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 46,
+        "parent" : 4
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 49,
+        "parent" : 6
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 54,
+        "parent" : 8
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 57,
+        "parent" : 10
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 58,
+        "parent" : 12
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 59,
+        "parent" : 14
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 60,
+        "parent" : 16
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 61,
+        "parent" : 18
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 62,
+        "parent" : 20
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 63,
+        "parent" : 22
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 64,
+        "parent" : 24
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 69,
+        "parent" : 26
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 74,
+        "parent" : 28
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 77,
+        "parent" : 30
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 78,
+        "parent" : 32
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 79,
+        "parent" : 34
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 82,
+        "parent" : 36
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 85,
+        "parent" : 38
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 88,
+        "parent" : 40
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 91,
+        "parent" : 42
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 94,
+        "parent" : 44
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 97,
+        "parent" : 46
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 100,
+        "parent" : 48
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 103,
+        "parent" : 50
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 106,
+        "parent" : 52
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 109,
+        "parent" : 54
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 112,
+        "parent" : 56
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 115,
+        "parent" : 58
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 118,
+        "parent" : 60
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 121,
+        "parent" : 62
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 124,
+        "parent" : 64
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 127,
+        "parent" : 66
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 134,
+        "parent" : 68
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 137,
+        "parent" : 70
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 140,
+        "parent" : 72
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 141,
+        "parent" : 74
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 142,
+        "parent" : 76
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 146,
+        "parent" : 78
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 147,
+        "parent" : 80
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 150,
+        "parent" : 82
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 151,
+        "parent" : 84
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 152,
+        "parent" : 86
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 154,
+        "parent" : 88
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 155,
+        "parent" : 90
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 157,
+        "parent" : 92
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 161,
+        "parent" : 94
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 162,
+        "parent" : 96
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 163,
+        "parent" : 98
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 165,
+        "parent" : 100
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 167,
+        "parent" : 102
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 168,
+        "parent" : 104
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 169,
+        "parent" : 106
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 170,
+        "parent" : 108
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 171,
+        "parent" : 110
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 172,
+        "parent" : 112
+      }
+    ]
+  },
+  "kind" : "ctestInfo",
+  "tests" : 
+  [
+    {
+      "backtrace" : 1,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/worker-tests"
+      ],
+      "name" : "worker_failure_and_order",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 3,
+      "command" : 
+      [
+        "/workspace/work/release-toolchain/python/cmake/data/bin/cmake",
+        "-DLAB=/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "-DMISERE=/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-DOUT=/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ",
+        "-P",
+        "/workspace/work/046-qualification/qualified-source/tests/worker_reproducibility.cmake"
+      ],
+      "name" : "worker_reproducibility",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 5,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/optimization-tests"
+      ],
+      "name" : "prepared_sampler_and_experimental_reuse",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 7,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/endgame-study",
+        "2"
+      ],
+      "name" : "endgame_probe_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 9,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/policy-tests"
+      ],
+      "name" : "exact_world_and_scoring",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 11,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "enumeration"
+      ],
+      "name" : "paired_world_enumeration",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 13,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "budget"
+      ],
+      "name" : "paired_sampling_budget",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 15,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "paired"
+      ],
+      "name" : "paired_policy_and_statistics",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 17,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "information"
+      ],
+      "name" : "paired_public_information",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 19,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "seed"
+      ],
+      "name" : "paired_independent_streams",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 21,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "worker-records"
+      ],
+      "name" : "paired_worker_record_identity",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 23,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/paired-tests",
+        "cancellation-recovery"
+      ],
+      "name" : "paired_solver_cancellation_recovery",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 25,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/policy-study",
+        "1",
+        "16",
+        "open",
+        "vote",
+        "2",
+        "2",
+        "20261201",
+        "1"
+      ],
+      "name" : "policy_study_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 27,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/competitive-tests"
+      ],
+      "name" : "competitive_rules",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 29,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/bidding-counterfactual",
+        "--self-test"
+      ],
+      "name" : "bidding_counterfactual_invariants",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 31,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/pickup-advice-tests"
+      ],
+      "name" : "pickup_advice_actor_local_and_cumulative",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 33,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-position",
+        "dd",
+        "M",
+        "0",
+        "0",
+        "SA,S7",
+        "SK,S8",
+        "SQ,S9",
+        "-",
+        "3"
+      ],
+      "name" : "position_dd_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 35,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-position",
+        "info",
+        "M",
+        "0",
+        "0",
+        "0",
+        "SA,S7",
+        "SK,S8,SQ,S9",
+        "2,2,2",
+        "-",
+        "-",
+        "-",
+        "-",
+        "0",
+        "32",
+        "42"
+      ],
+      "name" : "position_info_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 37,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak015"
+      ],
+      "name" : "literature_ak015",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 39,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak014"
+      ],
+      "name" : "literature_ak014",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 41,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak013"
+      ],
+      "name" : "literature_ak013",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 43,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak012"
+      ],
+      "name" : "literature_ak012",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 45,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak011"
+      ],
+      "name" : "literature_ak011",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 47,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak010"
+      ],
+      "name" : "literature_ak010",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 49,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak009"
+      ],
+      "name" : "literature_ak009",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 51,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak008"
+      ],
+      "name" : "literature_ak008",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 53,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak007"
+      ],
+      "name" : "literature_ak007",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 55,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak006"
+      ],
+      "name" : "literature_ak006",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 57,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak005"
+      ],
+      "name" : "literature_ak005",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 59,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-ak004"
+      ],
+      "name" : "literature_ak004",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 61,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-corpus",
+        "/workspace/work/046-qualification/qualified-source/tests/literature/preferans-de.psv",
+        "/workspace/work/046-qualification/qualified-source/tests/literature/preferans-de-reference.psv"
+      ],
+      "name" : "literature_corpus",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 63,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-etudes"
+      ],
+      "name" : "literature_etudes",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 65,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-gambit"
+      ],
+      "name" : "literature_gambit",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 67,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/literature-vienna"
+      ],
+      "name" : "literature_vienna",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 69,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/cache-tests"
+      ],
+      "name" : "cache_equivalence",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 71,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/table-game-tests"
+      ],
+      "name" : "table_game_rules",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 73,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/misere-exposure-tests"
+      ],
+      "name" : "misere_exposure_boundary",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 75,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-d",
+        "1",
+        "-n",
+        "2",
+        "-o",
+        "2",
+        "-c",
+        "10",
+        "--selection-pool",
+        "16",
+        "--defence",
+        "open"
+      ],
+      "name" : "misere_open_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 77,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-c",
+        "6",
+        "--defence",
+        "open"
+      ],
+      "name" : "misere_open_invalid",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 79,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/training-tests"
+      ],
+      "name" : "training_information_boundary",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 81,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-d",
+        "9",
+        "-n",
+        "4",
+        "-o",
+        "4",
+        "-c",
+        "3",
+        "--opponent-policy",
+        "zero"
+      ],
+      "name" : "strong_opponent_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 83,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/misere-fixtures"
+      ],
+      "name" : "misere_tactical_and_selection",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 85,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-d",
+        "1",
+        "-n",
+        "1",
+        "-o",
+        "1",
+        "-c",
+        "10",
+        "-s",
+        "20261228",
+        "--selection-pool",
+        "16"
+      ],
+      "name" : "misere_selection_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 87,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-c",
+        "8",
+        "--selection-pool",
+        "16"
+      ],
+      "name" : "misere_selection_invalid",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 89,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-d",
+        "9",
+        "-n",
+        "4",
+        "-o",
+        "4",
+        "-c",
+        "3"
+      ],
+      "name" : "misere_study_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 91,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-h"
+      ],
+      "name" : "misere_study_help",
+      "properties" : 
+      [
+        {
+          "name" : "PASS_REGULAR_EXPRESSION",
+          "value" : 
+          [
+            "--opponents"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 93,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-misere",
+        "-n",
+        "0"
+      ],
+      "name" : "misere_study_invalid",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 95,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/pref-tests"
+      ],
+      "name" : "differential",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 97,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "--deals",
+        "2",
+        "--samples",
+        "4",
+        "--cards",
+        "2",
+        "--seed",
+        "2026",
+        "--trump",
+        "nt"
+      ],
+      "name" : "headless_smoke",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 99,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "-h"
+      ],
+      "name" : "cli_help",
+      "properties" : 
+      [
+        {
+          "name" : "PASS_REGULAR_EXPRESSION",
+          "value" : 
+          [
+            "--samples"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 101,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "--help"
+      ],
+      "name" : "cli_benchmark_help",
+      "properties" : 
+      [
+        {
+          "name" : "PASS_REGULAR_EXPRESSION",
+          "value" : 
+          [
+            "--misere"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 103,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "--cards",
+        "11"
+      ],
+      "name" : "cli_invalid_cards",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 105,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "--trump",
+        "spades",
+        "--misere"
+      ],
+      "name" : "cli_invalid_misere",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 107,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "--unknown"
+      ],
+      "name" : "cli_unknown_option",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 109,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "--deals"
+      ],
+      "name" : "cli_missing_value",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 111,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "-d",
+        "1",
+        "--deals",
+        "2"
+      ],
+      "name" : "cli_duplicate_option",
+      "properties" : 
+      [
+        {
+          "name" : "WILL_FAIL",
+          "value" : true
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    },
+    {
+      "backtrace" : 113,
+      "command" : 
+      [
+        "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ/preferans-lab",
+        "benchmark",
+        "2",
+        "4",
+        "2",
+        "2026",
+        "4",
+        "0"
+      ],
+      "name" : "cli_legacy",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "/workspace/work/046-qualification/qualified-full/native/native.Z6GlJJ"
+        }
+      ]
+    }
+  ],
+  "version" : 
+  {
+    "major" : 1,
+    "minor" : 0
+  }
+}

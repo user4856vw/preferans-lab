@@ -50,12 +50,16 @@ def verify(start, source, full, reverse, research):
     catalogue=[r['id'] for r in load(source/catalogue_path) if 'hands' in r or 'auction' in r]
     assert set_unique(list(cases))==set(start['case_ids']) and len(cases)==331
     assert set_unique(catalogue)==set(start['playable_ids']) and len(catalogue)==164
-    for i in range(1,19):
-        assert f'AK-BEAUTY-{i:03d}' in cases
+    beauty_ids={f'AK-BEAUTY-{i:03d}' for i in range(1,19) if i!=9}
+    beauty_ids.update({'AK-BEAUTY-009/A','AK-BEAUTY-009/B'})
+    assert beauty_ids=={r['id'] for r in cases.values() if r['category']=='kaplun_beauty'}
     assert {'AK-BEAUTY-006','AK-CALC-009'}<=set(catalogue)
     for i in range(1,9):
         key=f'AK-CALC-{i:03d}'
         assert key in cases and key not in catalogue and 'playable_fixture_sha256' not in cases[key]
+        expected='complete_before_unknown_discard' if i==4 else 'partial_decision'
+        assert cases[key]['information']==expected
+        assert cases[key]['stage_ii_validation']=='verified_source_transcription'
     results=load(research/'results.json')['cases']
     assert len(results)==59 and all(row['exit_status']==0 for row in results)
     executed=[r for r in results if not r['id'].endswith(('-compile','-configure','-build'))]

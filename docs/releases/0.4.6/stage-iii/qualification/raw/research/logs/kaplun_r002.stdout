@@ -1,0 +1,15 @@
+historical_safe=2/1/1/6 historical_risky=2/4/4/0 support=210 baseline=23 exact_choice=17
+card=6 sum=656 actual_greedy=1 fullinfo_tie_asc=1 fullinfo_tie_desc=1 histogram=1:40,2:40,3:14,4:86,5:30, length_count_sum=2:5:9,3:50:151,4:100:292,5:50:180,6:5:24,
+card=2 sum=827 actual_greedy=6 fullinfo_tie_asc=4 fullinfo_tie_desc=4 histogram=1:1,2:28,3:44,4:68,5:48,6:21, length_count_sum=2:5:24,3:50:221,4:100:342,5:50:216,6:5:24,
+card=17 sum=466 actual_greedy=2 fullinfo_tie_asc=5 fullinfo_tie_desc=5 histogram=2:195,5:14,6:1, length_count_sum=2:5:17,3:50:124,4:100:209,5:50:103,6:5:13,
+card=18 sum=608 actual_greedy=2 fullinfo_tie_asc=5 fullinfo_tie_desc=5 histogram=2:124,4:71,5:14,6:1, length_count_sum=2:5:17,3:50:184,4:100:283,5:50:111,6:5:13,
+card=19 sum=608 actual_greedy=2 fullinfo_tie_asc=5 fullinfo_tie_desc=5 histogram=2:124,4:71,5:14,6:1, length_count_sum=2:5:17,3:50:184,4:100:283,5:50:111,6:5:13,
+card=23 sum=667 actual_greedy=1 fullinfo_tie_asc=6 fullinfo_tie_desc=6 histogram=1:26,2:56,3:10,4:92,5:25,6:1, length_count_sum=2:5:14,3:50:176,4:100:305,5:50:148,6:5:24,
+paired_S8_minus=2 histogram=-5:15,-4:3,-3:7,-2:11,-1:71,0:84,1:8,2:11,
+paired_S8_minus=17 histogram=-5:1,-3:1,-1:39,0:52,1:14,2:86,3:17,
+paired_S8_minus=23 histogram=-5:1,-3:12,-2:12,-1:4,0:149,1:12,2:14,3:6,
+budget=8 choices=6:5,2:1,17:121,18:0,19:0,23:1,
+budget=32 choices=6:0,2:0,17:128,18:0,19:0,23:0,
+budget=128 choices=6:0,2:0,17:128,18:0,19:0,23:0,
+budget=210 choices=6:0,2:0,17:128,18:0,19:0,23:0,
+kaplun_preferred=NO

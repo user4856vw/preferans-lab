@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/046-qualification/qualified-supplemental/src/experiment.cpp",
+  "original_sha256": "e0dcfb595736f2124878f0f8e1581e8e04a7285ae6f8614558d53ad7993f6114",
+  "mutation_sha256": "1b913199ae6665fc17856ffb3ed4fdb100b4d00848194d660ba59b5e5b7ee25f",
+  "original": "    ++result.denominator;",
+  "mutated": "    result.denominator+=2;"
+}
