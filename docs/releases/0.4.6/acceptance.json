@@ -86,12 +86,12 @@
       }
     },
     "II": {
-      "independent_acceptance": "pending",
-      "accepted_commit": null,
+      "independent_acceptance": "independently_accepted",
+      "accepted_commit": "21a5030cb7e8811a2f7a2dcf9102aad16268abaf",
       "evidence": "stage-ii/corrections/REPORT.md",
       "requires_independently_accepted_stage": "I",
       "starting_checkpoint": "5213a988421a403b54bb720a5f543eaf5e814b81",
-      "review_status": "corrections_submitted_for_independent_review",
+      "review_status": "accepted_within_local_scope",
       "tested_candidate": {
         "commit": "f3565902fc7fa97d45951f6ace5d53d344d0a19f",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
@@ -101,10 +101,9 @@
       "corpus_evidence": "stage-ii/corrections/corpus-execution.json",
       "functional_parity": "stage-ii/PARITY.md",
       "acceptance_scope": "local_host_and_native",
-      "stage_iii_authorized": false,
+      "stage_iii_authorized": true,
       "release_or_deployment_authorized": false,
       "unresolved": [
-        "STAGE_II_INDEPENDENT_ACCEPTANCE",
         "WP11_DEVICE_VERIFICATION"
       ],
       "independent_review": {
@@ -120,13 +119,15 @@
             "EDITOR-BRANCHES"
           ],
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "local_test_ids": [
             "StageTwoCorrectionsVerification#actualArchiveActivitiesRoundTripDistinctExplicitDealsAndAllContracts",
             "StageTwoCorrectionsVerification#legacySnapshotWithPortableRestoresActualCardsAndKeepsConcealedReceiptsPrivate",
             "StageTwoCorrectionsVerification#explicitUnplayedAndTamperedAuctionRecordsFollowDisclosureAndValidation"
           ],
-          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log"
+          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md",
+          "closure_scope": "local_stage_advancement"
         },
         "SII-02": {
           "requirements": [
@@ -135,20 +136,22 @@
             "G-LEGACY-PARITY"
           ],
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "local_test_ids": [
             "StageTwoCorrectionsVerification#closedEditorArchiveAndCatalogueCarryHindsightThroughResumeAndReplay",
             "StageTwoCorrectionsVerification#closedKnownDeckAdviceUsesOnlyActorInformation",
             "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
-          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log"
+          "evidence": "stage-ii/corrections/evidence/targeted/training-corrections.log",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md",
+          "closure_scope": "local_stage_advancement"
         },
         "SII-03": {
           "requirements": [
             "LITERATURE-CORPUS"
           ],
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "local_test_ids": [
             "StageTwoCorrectionsVerification#beauty006CandidateMatchesAllOracleLeadsAndBothLegalContinuations",
             "StageTwoCorrectionsVerification#calculation009ReplaysDiagramWithoutUsingThePrintedDiscardAsALead",
@@ -167,7 +170,28 @@
             "AK-CALC-007",
             "AK-CALC-008",
             "AK-CALC-009"
-          ]
+          ],
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md",
+          "closure_scope": "local_stage_advancement",
+          "corpus_evidence_scope": {
+            "recovered_playable": [
+              "AK-BEAUTY-006",
+              "AK-CALC-009"
+            ],
+            "source_exercises": [
+              "AK-CALC-001",
+              "AK-CALC-002",
+              "AK-CALC-003",
+              "AK-CALC-004",
+              "AK-CALC-005",
+              "AK-CALC-006",
+              "AK-CALC-007",
+              "AK-CALC-008"
+            ],
+            "old_source_locator": "AK-SHREWDNESS-SOURCE",
+            "case_ids": 331,
+            "playable_catalogue_entries": 164
+          }
         }
       },
       "reviewed_candidate": {
@@ -176,13 +200,25 @@
         "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
       },
       "reviewed_source_evidence": "stage-ii/verification.json",
-      "functional_parity_addendum": "stage-ii/corrections/REPORT.md"
+      "functional_parity_addendum": "stage-ii/corrections/REPORT.md",
+      "formal_acceptance": {
+        "commit": "a944578900c55ab83e5fbca3ad45dd250337efe5",
+        "tree": "dfa5870ab10c644453daa104133c02212d0d2823",
+        "evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md",
+        "stage_iii_authorized": true,
+        "release_or_deployment_authorized": false,
+        "accepted_evidence_tree": "b180b29da5659b10b9ce20e7bdbb686838e085c8"
+      }
     },
     "III": {
       "independent_acceptance": "pending",
       "accepted_commit": null,
       "evidence": null,
-      "requires_independently_accepted_stage": "II"
+      "requires_independently_accepted_stage": "II",
+      "starting_checkpoint": "21a5030cb7e8811a2f7a2dcf9102aad16268abaf",
+      "starting_tree": "b180b29da5659b10b9ce20e7bdbb686838e085c8",
+      "stage_iv_authorized": false,
+      "release_or_deployment_authorized": false
     },
     "IV": {
       "independent_acceptance": "pending",
@@ -574,13 +610,13 @@
     "WP2": {
       "stage": "II",
       "title": "Unified graphical training table",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "TRAIN-SOURCE": {
           "description": "Present random, saved, edited, literature and experiment positions in one table.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md"
@@ -598,12 +634,13 @@
             "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Legacy aggregate experiment output has no recoverable per-deal record. Pinned fixture examples are available; new experiment record producers belong to later work packages."
+          "outstanding": "Legacy aggregate experiment output has no recoverable per-deal record. Pinned fixture examples are available; new experiment record producers belong to later work packages.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "TRAIN-SETUP": {
           "description": "Support legal source, visibility, start, perspective and contract combinations with incompatibility explanations.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md"
@@ -621,12 +658,13 @@
             "StageTwoVerification#completeOrdinaryAuctionRestoresWithoutAdvancingOrWritingCompetition"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "A fresh auction requires all three original ten-card hands and ordered talon. Historical four-person conventions remain research cases."
+          "outstanding": "A fresh auction requires all three original ten-card hands and ordered talon. Historical four-person conventions remain research cases.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "TRAIN-IDENTITY": {
           "description": "Hide fresh blind seeds, distinguish generated and reconstructed positions, and preserve hindsight and original information sets.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
@@ -647,12 +685,13 @@
             "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "The historical visible information is traceable when recorded or entered; supplied facts with missing chronology remain labelled inputs."
+          "outstanding": "The historical visible information is traceable when recorded or entered; supplied facts with missing chronology remain labelled inputs.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "TRAIN-NAVIGATION": {
           "description": "Share import, export, resume, replay, solver, rotation and accessibility behavior across positions.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
@@ -683,30 +722,32 @@
               "org.preferanslab.StageTwoTrainingTest#closedDraftRestoresPausedWithoutChangingCompetitiveRecords",
               "org.preferanslab.StageTwoTrainingTest#visibleControlsAndCursorSurviveRotation"
             ]
-          }
+          },
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         }
       },
       "tested_candidate": {
-        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "commit": "f3565902fc7fa97d45951f6ace5d53d344d0a19f",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
-        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+        "tree": "c2b059d17963e9ced0329d8d506b5625cb9aecaa"
       },
       "evidence": [
         "stage-ii/REPORT.md",
         "stage-ii/PARITY.md"
       ],
-      "acceptance_scope": "local_host_and_native"
+      "acceptance_scope": "local_host_and_native",
+      "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
     },
     "WP3": {
       "stage": "II",
       "title": "Editor, branches and analysis",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "EDITOR-LEGALITY": {
           "description": "Validate full deals and legal intermediate positions for one to ten cards per hand.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md"
@@ -723,12 +764,13 @@
             "StageTwoVerification#specifiedWhistProducesAnIsolatedScoreForAFullContract"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Scoring requires the declared role context. Missing chronology is retained as a supplied snapshot and has no verified historical replay."
+          "outstanding": "Scoring requires the declared role context. Missing chronology is retained as a supplied snapshot and has no verified historical replay.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "EDITOR-BRANCHES": {
           "description": "Preserve the original and immutable parents while saving navigable alternatives.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
@@ -749,12 +791,13 @@
             "StageTwoCorrectionsVerification#explicitUnplayedAndTamperedAuctionRecordsFollowDisclosureAndValidation"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Stage II branches persist in local records. Real Android process and provider coverage remains a device gate."
+          "outstanding": "Stage II branches persist in local records. Real Android process and provider coverage remains a device gate.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "EDITOR-INFORMATION": {
           "description": "Project actor-local and hindsight information independently of the actual concealed world.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
@@ -775,12 +818,13 @@
             "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "The closed model is conditional on the supplied or recorded public facts. The identical hidden-world tests verify the evidenced positions."
+          "outstanding": "The closed model is conditional on the supplied or recorded public facts. The identical hidden-world tests verify the evidenced positions.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "EDITOR-ANALYSIS": {
           "description": "Evaluate every legal action with appropriate solver, denominator, uncertainty, time bounds and cancellation.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md"
@@ -799,30 +843,32 @@
             "StageTwoVerification#auctionPreservesTheDealAcrossPerspectiveAndSupportsRaspasConventions"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Raspas uses the inherited actor-local heuristic. Timeout and cancellation checks run between native solves."
+          "outstanding": "Raspas uses the inherited actor-local heuristic. Timeout and cancellation checks run between native solves.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         }
       },
       "tested_candidate": {
-        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "commit": "f3565902fc7fa97d45951f6ace5d53d344d0a19f",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
-        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+        "tree": "c2b059d17963e9ced0329d8d506b5625cb9aecaa"
       },
       "evidence": [
         "stage-ii/REPORT.md",
         "stage-ii/PARITY.md"
       ],
-      "acceptance_scope": "local_host_and_native"
+      "acceptance_scope": "local_host_and_native",
+      "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
     },
     "WP4": {
       "stage": "II",
       "title": "Legacy parity and corpus",
-      "status": "tested",
-      "independent_acceptance": "pending",
+      "status": "independently_accepted",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "G-LEGACY-PARITY": {
           "description": "Trace every legacy control, statistics source, native/JNI entry and recorded result to the intended destination with side-by-side equivalence.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
@@ -844,12 +890,13 @@
             "StageTwoCorrectionsVerification#blindCompletionIsCountedOnceAndOldDraftExposureStaysConservative"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Legacy entry points remain available. Replacement paired and multi-deal experiments and final device parity are gated separately."
+          "outstanding": "Legacy entry points remain available. Replacement paired and multi-deal experiments and final device parity are gated separately.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "LITERATURE-CORPUS": {
           "description": "Reconcile validated fixture identifiers, provenance, source inputs and expected results across branches.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md",
@@ -875,17 +922,18 @@
             "StageTwoCorrectionsVerification#everyRecoveredCalculationIsReachableWithoutInventingUnknownCards"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Independent review of the ten recovered transcriptions and the candidate evidence is pending. Eight CALC examples have incomplete decision information. Existing limitations elsewhere in the pinned corpus remain documented.",
+          "outstanding": "Keep the private source handoff verifiable. CALC 001–008 remain source exercises. Beauty 006 exact values and CALC 009 legal continuation have bounded mathematical checks. Other historical source limitations remain documented.",
           "local_scope_status": "tested",
           "blocking_case_ids": [
             "AK-BEAUTY-006",
             "AK-SHREWDNESS-SOURCE"
-          ]
+          ],
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         },
         "GLOSSARY-COLLECTIONS": {
           "description": "Open educational examples and user collections through the same graphical table with provenance intact.",
-          "status": "tested",
-          "independent_acceptance": "pending",
+          "status": "independently_accepted",
+          "independent_acceptance": "independently_accepted",
           "evidence": [
             "stage-ii/evidence/local/migration-local/robolectric.log",
             "stage-ii/REPORT.md"
@@ -902,13 +950,14 @@
             "StageTwoVerification#namedGlossaryCollectionUsesTheTableAndPreservesLegacyCounters"
           ],
           "acceptance_scope": "local_host_and_native",
-          "outstanding": "Real provider and installed-app checks remain pending WP11."
+          "outstanding": "Real provider and installed-app checks remain pending WP11.",
+          "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
         }
       },
       "tested_candidate": {
-        "commit": "47813f19c5bdaaa19fabed2fd66b1e1adb77694c",
+        "commit": "f3565902fc7fa97d45951f6ace5d53d344d0a19f",
         "repository": "github.com/user4856vw/preferans-lab#1477926718",
-        "tree": "046053eedc1d156d6b43dbe61ce77016edced616"
+        "tree": "c2b059d17963e9ced0329d8d506b5625cb9aecaa"
       },
       "evidence": [
         "stage-ii/REPORT.md",
@@ -917,7 +966,8 @@
       "acceptance_scope": "local_host_and_native",
       "implementation_status": "implemented",
       "local_scope_status": "tested",
-      "legacy_retirement": "pending_independent_parity"
+      "legacy_retirement": "pending_independent_parity",
+      "acceptance_evidence": "stage-ii/INDEPENDENT-ACCEPTANCE.md"
     },
     "WP5": {
       "stage": "III",
