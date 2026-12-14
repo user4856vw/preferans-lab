@@ -3,7 +3,7 @@
 set -euo pipefail
 out="${1:?Provide an evidence directory outside the checkout}"
 selection="${2:-}"
-if [[ -n "$selection" && "$selection" != --portable-storage-only ]]; then
+if [[ -n "$selection" && "$selection" != --portable-storage-only && "$selection" != --training-only ]]; then
     printf 'Unknown verification selection: %s\n' "$selection" >&2
     exit 2
 fi
@@ -19,18 +19,22 @@ cmake -S . -B "$scratch/native" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$scratch/native" --parallel 2 --target pref upstream
 c++ -std=c++20 -O3 -fPIC -shared -pthread -DCONSOLE -DFINAL_RELEASE \
     -I src -I vendor/solver -I "$includes" -I "$includes/linux" \
-    src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp \
+    src/android.cpp src/training_position_android.cpp src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp \
     "$scratch/native/libpref.a" "$scratch/native/libupstream.a" -o "$scratch/libpreferans_jni.so"
 bash tests/host-verification/compile-java.sh
 if [[ "$selection" == --portable-storage-only ]]; then
     bash tests/host-verification/run-host.sh org.preferanslab.StageOnePortableStorageVerification | tee "$out/portable-storage.log"
     exit
 fi
+if [[ "$selection" == --training-only ]]; then
+    bash tests/host-verification/run-host.sh org.preferanslab.StageTwoVerification | tee "$out/training.log"
+    exit
+fi
 printf -v discovery_classpath '%s:' "$scratch/classes" "$deps"/downloads/*.jar
 java com.sun.tools.javac.Main -cp "${discovery_classpath%:}" -d "$scratch/classes" tests/host-verification/MigrationDiscovery.java
 java -cp "${discovery_classpath%:}" org.preferanslab.MigrationDiscovery \
     TableSmokeTest DeviceResourceTest EngineDiagnosticsTest MascotTest MigrationSessionTest StageOneSettingsTest \
-    StageOneSafControlledTest StageOneSafPlatformTest > "$out/discovery.txt"
+    StageOneSafControlledTest StageOneSafPlatformTest StageTwoTrainingTest > "$out/discovery.txt"
 java -Djava.library.path="$scratch" -cp "${discovery_classpath%:}" \
     org.preferanslab.MigrationDiscovery --fixture-seeds > "$out/fixture-seed-search.log"
 grep '/app/src/androidTest/' "$scratch/java-sources" > "$out/compiled-instrumentation.txt" ||

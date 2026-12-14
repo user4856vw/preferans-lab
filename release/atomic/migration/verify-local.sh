@@ -28,12 +28,15 @@ stage_one = {
     },
     "StageOneSafPlatformTest": {"downloadsPickerRoundTripsAcrossRotation"},
 }
+stage_two = {
+    "StageTwoTrainingTest": {"visibleControlsAndCursorSurviveRotation", "closedDraftRestoresPausedWithoutChangingCompetitiveRecords"},
+}
 checked = set()
 for path in Path("app/src/androidTest/java/org/preferanslab").glob("*Test.java"):
     tests = discovered(path.read_text())
     expected.update(f"org.preferanslab.{path.stem}#{i}" for i in tests)
-    if path.stem in stage_one:
-        assert tests == stage_one[path.stem], f"Incomplete Stage I Android suite: {path}"
+    if path.stem in (stage_one | stage_two):
+        assert tests == (stage_one | stage_two)[path.stem], f"Incomplete staged Android suite: {path}"
         checked.add(path.stem)
     elif path.stem != "MigrationSessionTest":
         old = subprocess.check_output(["git", "show", f"{baseline}:{path}"], text=True)
@@ -46,8 +49,8 @@ assert set(plan) == expected, f"Compiled discovery mismatch: missing {sorted(exp
 assert {line.split()[0] for line in (out / "fixture-seed-search.log").read_text().splitlines()} == {
     f"MIG-{i:02}" for i in range(1,11)}
 assert "testInstrumentationRunner 'org.preferanslab.ApkProofRunner'" in Path("app/build.gradle").read_text()
-assert checked == set(stage_one)
-assert len(previous) == 27 and len(plan) == len(previous) + 7 + sum(map(len, stage_one.values()))
+assert checked == set(stage_one) | set(stage_two)
+assert len(previous) == 27 and len(plan) == len(previous) + 7 + sum(map(len, stage_one.values())) + sum(map(len, stage_two.values()))
 groups = json.loads((out / "test-inventory.json").read_text())
 host = sorted(test for group in groups.values() for test in group)
 old_host = json.loads((Path("release/atomic/migration/evidence/migration-local/test-inventory.json")).read_text())
