@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
         table.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingSetupActivity.class)));
         Button train=new Button(this);train.setText("Play / Training · Игра / тренировка");l.addView(train);train.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingActivity.class)));
         Button auto=new Button(this);auto.setText("Auto / Авто");l.addView(auto);auto.setOnClickListener(v->startActivity(new android.content.Intent(this,TrainingActivity.class).putExtra("auto",true)));
-        Button stats=new Button(this);stats.setText("Personal statistics");l.addView(stats);stats.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("Personal statistics").setMessage(LabStats.report(this)).setPositiveButton("Close",null).show());
+        Button stats=new Button(this);stats.setText("Personal statistics");l.addView(stats);stats.setOnClickListener(v->startActivity(new android.content.Intent(this,StatisticsActivity.class)));
         TextView intro=new TextView(this);intro.setText("Paired card-play experiment: expected tricks vs optimal-move voting. Synthetic endgames, not a full Preferans game.");l.addView(intro);
         EditText deals=field(l,"Deals","10"),samples=field(l,"Samples per move","8"),cards=field(l,"Cards per player (1–10)","3"),seed=field(l,"Random seed","2026");
         Spinner contract=new Spinner(this);contract.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Spades","Hearts","Diamonds","Clubs","No trump","Misère"}));contract.setSelection(4);l.addView(contract);

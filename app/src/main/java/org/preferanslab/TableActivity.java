@@ -262,7 +262,7 @@ public final class TableActivity extends Activity {
         saveSession();startActivity(new Intent(this,TableActivity.class).putExtra("competitive",play).putExtra("profile",convention).putExtra("return_to_other_mode",true));
     }
     void showStats(){
-        new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show();
+        startActivity(new Intent(this,StatisticsActivity.class));
     }
     JSONArray adviceLog=new JSONArray();
     boolean adviceLogTruncated=false;
@@ -1038,7 +1038,8 @@ public final class TableActivity extends Activity {
                 throw new IllegalStateException("commit failed");
             // The score and history are the authority. Rebuild the derived
             // statistics only after the committed snapshot exists.
-            if(finishedRecorded&&rounds.length()>0)LabStats.recordRound(this,rounds.optJSONObject(rounds.length()-1));
+            if(finishedRecorded&&rounds.length()>0&&!LabStats.recordRound(this,rounds.getJSONObject(rounds.length()-1)))
+                android.util.Log.w("PreferansLab","Committed settlement is awaiting statistics indexing");
         }catch(Exception e){android.util.Log.e("PreferansLab","Session save failed",e);
             status.setText(tr("save_failed","Не удалось сохранить раздачу"));}
     }
@@ -1125,7 +1126,10 @@ public final class TableActivity extends Activity {
             // Legacy and current unfinished sessions open at the committed position.
             // Rebuilding the UI never queues autoplay, bot turns or analysis.
             awaitingResume=!done();
-            sessionReady=true;auto=false;hold=false;render();saveSession();return true;
+            sessionReady=true;auto=false;hold=false;
+            if(!LabStats.recordRounds(this,rounds))
+                android.util.Log.w("PreferansLab","Committed settlements remain available in the ledger");
+            render();saveSession();return true;
         }catch(Exception e){
             // Preserve the saved evidence, never replace an unreadable pool silently.
             cancelDecisions();sessionReady=false;awaitingResume=false;auto=false;model=null;
@@ -1138,6 +1142,7 @@ public final class TableActivity extends Activity {
         }
     }
     void resetPool(){
+        if(sessionReady&&!indexBeforeClosing())return;
         Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
         rounds=new JSONArray();dealNumber=0;leader=0;streak=0;model=null;fresh(false);
     }
@@ -1152,8 +1157,13 @@ public final class TableActivity extends Activity {
             .setNegativeButton(tr("cancel","Отмена"),null)
             .setPositiveButton(tr("end_pool","Завершить текущую пулю"),(d,w)->endPool()).show();
     }
+    private boolean indexBeforeClosing(){
+        if(LabStats.recordRounds(this,rounds))return true;
+        Toast.makeText(this,tr("save_failed","Не удалось сохранить раздачу"),Toast.LENGTH_LONG).show();
+        return false;
+    }
     void endPool(){
-        if(!competitive)return;
+        if(!competitive||!indexBeforeClosing())return;
         if(!getSharedPreferences(sessionName(),0).edit().remove("state").commit()){
             saveSession();
             Toast.makeText(this,tr("save_failed","Не удалось сохранить раздачу"),Toast.LENGTH_LONG).show();

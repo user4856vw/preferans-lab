@@ -68,7 +68,7 @@ public final class HomeActivity extends Activity {
         add(l,tr("play_table","Игровой стол"),()->new AlertDialog.Builder(this).setTitle(tr("choose_profile","Конвенция")).setItems(new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")},(d,i)->startActivity(new Intent(this,TableActivity.class).putExtra("competitive",true).putExtra("profile",i))).show());
         add(l,tr("practice_table","Учебный стол"),this::practiceMenu);
         add(l,tr("archive","Архив раздач"),()->startActivity(new Intent(this,DealArchiveActivity.class)));
-        add(l,tr("stats","Статистика"),()->new AlertDialog.Builder(this).setTitle(tr("stats","Статистика")).setMessage(LabStats.competitiveReport(this)+"\n\n"+LabStats.report(this)).setPositiveButton(tr("close","Закрыть"),null).show());
+        add(l,tr("stats","Статистика"),()->startActivity(new Intent(this,StatisticsActivity.class)));
         add(l,tr("laboratory","Лаборатория"),this::laboratory);
         add(l,tr("settings","Настройки"),this::settings);
         add(l,tr("words","Язык и термины"),()->startActivityForResult(new Intent(this,WordsActivity.class),1));
