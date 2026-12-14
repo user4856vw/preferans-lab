@@ -230,7 +230,11 @@ public class StageTenDataVerification {
         Map<String,?> history=prefs(LabStats.ROUNDS).getAll(),training=prefs(LabStats.TRAINING).getAll();
         try(ActivityController<TableActivity> screen=Robolectric.buildActivity(TableActivity.class,
                 new Intent(app(),TableActivity.class).putExtra(TrainingScenario.EXTRA,replay.document().toString())).setup()) {
-            assertEquals(replay.sourceId,screen.get().scenario.sourceId);
+            assertFalse(screen.get().competitive);
+            assertNotNull(screen.get().model);
+            JSONObject expected=replay.at(replay.cursor(),0,1,null);
+            assertEquals(expected.getJSONArray("hands").toString(),screen.get().model.getJSONArray("hands").toString());
+            assertEquals(expected.getJSONArray("tricks").toString(),screen.get().model.getJSONArray("tricks").toString());
             screen.get().saveSession();
         }
         assertEquals("previous training draft",TrainingScenario.storage(app()).getString(TrainingScenario.DRAFT,null));
