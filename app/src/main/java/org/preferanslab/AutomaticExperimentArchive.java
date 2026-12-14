@@ -126,21 +126,25 @@ final class AutomaticExperimentArchive {
         occupied += bytes.length - old;
     }
 
-    List<String> runs() throws IOException {
-        if (!root.exists()) return Collections.emptyList();
-        List<File> dirs = new ArrayList<>();
-        for (File child : children(root)) if (child.isDirectory()) {
+    private List<File> runDirectories() throws IOException {
+        if(!root.exists())return Collections.emptyList();
+        List<File> dirs=new ArrayList<>();
+        for(File child:children(root)) if(child.isDirectory()) {
             try {
-                if (UUID.fromString(child.getName()).toString().equals(child.getName()) &&
-                        published(identity(child.getName()))) dirs.add(child);
-            } catch (IllegalArgumentException ignored) { /* Foreign entries are outside this archive format. */ }
+                if(UUID.fromString(child.getName()).toString().equals(child.getName()))dirs.add(child);
+            } catch(IllegalArgumentException ignored) { /* Foreign entries are outside this archive format. */ }
         }
+        return dirs;
+    }
+
+    List<String> runs() throws IOException {
+        List<File> dirs=new ArrayList<>(runDirectories());
         dirs.sort((a,b)->{
-            int recent = Long.compare(b.lastModified(),a.lastModified());
-            return recent == 0 ? a.getName().compareTo(b.getName()) : recent;
+            int recent=Long.compare(b.lastModified(),a.lastModified());
+            return recent==0?a.getName().compareTo(b.getName()):recent;
         });
-        List<String> result = new ArrayList<>();
-        for (File dir:dirs) result.add(dir.getName());
+        List<String> result=new ArrayList<>();
+        for(File dir:dirs)if(published(identity(dir.getName())))result.add(dir.getName());
         return result;
     }
 
@@ -156,7 +160,7 @@ final class AutomaticExperimentArchive {
         if(!engine.identified()) throw new IOException("Unidentified experiment engine");
         mkdir(root);
         occupied = size(root);
-        if (runs().size() >= MAX_RUNS || occupied >= quota || root.getUsableSpace() < PairedExperimentArchive.RESERVE)
+        if (runDirectories().size() >= MAX_RUNS || occupied >= quota || root.getUsableSpace() < PairedExperimentArchive.RESERVE)
             throw new IOException("Достигнут предел архива автоматических экспериментов");
         String id = UUID.randomUUID().toString();
         if (!directory(id).mkdir()) throw new IOException("Не удалось создать запуск");
