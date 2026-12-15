@@ -1,0 +1,102 @@
+[
+  {
+    "id": "android-platform",
+    "status": "verified",
+    "size": 64273788,
+    "sha256": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+    "sha1": "0bb560a90a7a2cbd0dd8348224d518b638fe7949",
+    "first_zip_member": "android-35/android-stubs-src.jar",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "build-tools",
+    "status": "verified",
+    "size": 61958799,
+    "sha256": "bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88",
+    "sha1": "2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc",
+    "first_zip_member": "android-15/NOTICE.txt",
+    "provider": "retained publisher archive"
+  },
+  {
+    "id": "cmake",
+    "status": "verified",
+    "size": 22308647,
+    "sha256": "9196644852a978012caf7a4067ba1898debf6cc204c3341562771e31080d6869",
+    "sha1": "fd0a48b4a758310df8c7aa51f59840ed48fe7ed8",
+    "first_zip_member": "bin/cmake",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "ndk",
+    "status": "verified",
+    "size": 663987688,
+    "sha256": "59c2f6dc96743b5daf5d1626684640b20a6bd2b1d85b13156b90333741bad5cc",
+    "sha1": "090e8083a715fdb1a3e402d0763c388abb03fb4e",
+    "first_zip_member": "android-ndk-r27c/",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "commandline-tools",
+    "status": "verified",
+    "size": 164760899,
+    "sha256": "7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee",
+    "sha1": "5fdcc763663eefb86a5b8879697aa6088b041e70",
+    "first_zip_member": "cmdline-tools/bin/avdmanager",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "platform-tools",
+    "status": "verified",
+    "size": 9562182,
+    "sha256": "dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8",
+    "sha1": "ea47cb02c83c6194957d618fe62c3d68bccd7f38",
+    "first_zip_member": "platform-tools/NOTICE.txt",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "emulator",
+    "status": "verified",
+    "size": 350068887,
+    "sha256": "a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26",
+    "sha1": "5f7314368fc6c05c937f6991bb4106214dc389e7",
+    "first_zip_member": "emulator/",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "system-image",
+    "status": "verified",
+    "byte_count": 1738815903,
+    "size": 1738815903,
+    "sha1": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+    "sha256": "c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e",
+    "first_zip_member": "x86_64/NOTICE.txt",
+    "provider": "publisher HTTPS range responses"
+  },
+  {
+    "id": "gradle",
+    "status": "verified",
+    "size": 136114148,
+    "sha256": "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab",
+    "sha1": "3e84b2601ebfff6038e17e262500f0f6e4874faa",
+    "first_zip_member": "gradle-8.9/",
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "jdk",
+    "status": "verified",
+    "size": 193630735,
+    "sha256": "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4",
+    "sha1": "1a709ce0bdb5288c44eecc0a6e170f73baefc5f9",
+    "first_zip_member": null,
+    "provider": "publisher HTTPS"
+  },
+  {
+    "id": "build-tools-agp",
+    "status": "verified",
+    "size": 61224257,
+    "sha256": "e858c4b60069d0431051b225d384413b1643e1289b00a4825aed347f25bd510f",
+    "sha1": "d6d58e0c6925a9e4d9a541e84cd1f405c2f9d2a9",
+    "first_zip_member": "android-14/NOTICE.txt",
+    "provider": "publisher HTTPS"
+  }
+]

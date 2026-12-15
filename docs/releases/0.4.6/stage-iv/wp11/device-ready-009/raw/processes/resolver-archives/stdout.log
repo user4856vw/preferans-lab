@@ -1,0 +1,6 @@
+gradle start 136114148 bytes
+{"first_zip_member": "gradle-8.9/", "id": "gradle", "provider": "publisher HTTPS", "sha1": "3e84b2601ebfff6038e17e262500f0f6e4874faa", "sha256": "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab", "size": 136114148, "status": "verified"}
+android-platform start 64273788 bytes
+{"first_zip_member": "android-35/android-stubs-src.jar", "id": "android-platform", "provider": "publisher HTTPS", "sha1": "0bb560a90a7a2cbd0dd8348224d518b638fe7949", "sha256": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0", "size": 64273788, "status": "verified"}
+build-tools start 61958799 bytes
+{"first_zip_member": "android-15/NOTICE.txt", "id": "build-tools", "provider": "retained publisher archive", "sha1": "2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc", "sha256": "bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88", "size": 61958799, "status": "verified"}

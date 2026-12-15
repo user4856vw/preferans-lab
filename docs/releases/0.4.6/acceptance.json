@@ -350,7 +350,7 @@
         "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp11_device_candidate_proposal_offline_review_pending",
+      "review_status": "wp11_device_supply_proposal_ready_for_review",
       "independently_accepted_work_packages": [
         "WP8",
         "WP9",
@@ -743,6 +743,30 @@
         "artifact_upload_authorized": false,
         "android_methods_executed": 0,
         "release_acceptance": "pending"
+      },
+      "wp11_device_ready_009": {
+        "request_comment": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7751733834",
+        "conditional_execution_comment": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7751781226",
+        "status": "offline_supply_prepared_independent_review_pending",
+        "product": {
+          "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+          "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+        },
+        "proposed_caller": {
+          "commit": "87761abedde41020706673e0fd8985453902610e",
+          "tree": "6e79996c55c2672cd601db1749702f0a92ae9a34",
+          "workflow_blob": "af76ec03395d78430347933dfa94ead8f3198916",
+          "workflow_id": 436102236,
+          "execution_ref_created": false
+        },
+        "verified_publisher_archives": 11,
+        "verified_maven_artifacts": 457,
+        "offline_controls_passed": 8,
+        "preserved_device_method_inventory": 52,
+        "device_methods_executed": 0,
+        "dispatch_gate_closed": true,
+        "formal_acceptance": "outstanding",
+        "evidence": "stage-iv/wp11/device-ready-009/verification.json"
       }
     }
   },
@@ -2408,6 +2432,30 @@
         "artifact_upload_authorized": false,
         "android_methods_executed": 0,
         "release_acceptance": "pending"
+      },
+      "wp11_device_ready_009": {
+        "request_comment": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7751733834",
+        "conditional_execution_comment": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7751781226",
+        "status": "offline_supply_prepared_independent_review_pending",
+        "product": {
+          "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+          "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+        },
+        "proposed_caller": {
+          "commit": "87761abedde41020706673e0fd8985453902610e",
+          "tree": "6e79996c55c2672cd601db1749702f0a92ae9a34",
+          "workflow_blob": "af76ec03395d78430347933dfa94ead8f3198916",
+          "workflow_id": 436102236,
+          "execution_ref_created": false
+        },
+        "verified_publisher_archives": 11,
+        "verified_maven_artifacts": 457,
+        "offline_controls_passed": 8,
+        "preserved_device_method_inventory": 52,
+        "device_methods_executed": 0,
+        "dispatch_gate_closed": true,
+        "formal_acceptance": "outstanding",
+        "evidence": "stage-iv/wp11/device-ready-009/verification.json"
       }
     }
   }

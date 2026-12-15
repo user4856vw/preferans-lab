@@ -1,0 +1,5 @@
+1bb81b6a3510031a866e03b991eeb6190dd54737aaa4383322346f79b74056ac  /workspace/work/otk-wp11-device-ready-009/DEVICE-CANDIDATE-CALLER.patch
+f61fa759b5e6199e7b46772c942b59f23071e90cd6eb810c46a085e242eba380  .github/workflows/android-ui.yml
+b7679ed8400b5ba6dcb07acf8bfc674cb41e4591341cb8347c5d6f883023b880  .github/wp11-device-supply-009/maven-inputs.tsv
+1bf36ec365ceb322e821571abc81a9269b616121612ddc4c02b5bd0909ac40e4  .github/wp11-device-supply-009/supply.json
+3cbc520e5091c48ca4f74f714021807a65af3a42b005ce4eeab82cc2a711284c  .github/wp11-device-supply-009/verification-metadata.xml

@@ -1,0 +1,26 @@
+[
+  {
+    "process": "maven-inventory",
+    "finding": "No Gradle input bytes arrived via direct egress. A direct HTTPS control timed out after eight seconds; the configured egress proxy returned HTTP 200. Stopped the exact process and reran with that proxy."
+  },
+  {
+    "process": "maven-proxied",
+    "finding": "Dependency bytes arrived. Android Gradle plugin initialization stopped on its read-only default Android user directory. An isolated Android and JVM home corrected it."
+  },
+  {
+    "process": "maven-isolated",
+    "finding": "Gradle reached the product project and requested the missing native model packages and NDK license. The dependency-only resolver disables native model construction only for its exact single task. The hosted dry run retains the complete build graph."
+  },
+  {
+    "process": "device-archives",
+    "finding": "The sequential archive acquisition timed out after receiving over 1.6 GB of the system image. Four bounded, ordered ranges at a time recovered a complete independent SHA-1 and SHA-256 verification."
+  },
+  {
+    "process": "maven-offline",
+    "finding": "The clean offline replay filled the sandbox disk. Only temporary Gradle transforms and regenerable, clean worktree copies were reclaimed. The same Maven bytes and Temurin JDK passed on the next offline replay."
+  },
+  {
+    "process": "caller-controls-initial",
+    "finding": "One synthetic metadata fixture omitted the XML namespace required by the existing strict verifier. Corrected the fixture; the real verified metadata and the production verification rule stayed unchanged."
+  }
+]

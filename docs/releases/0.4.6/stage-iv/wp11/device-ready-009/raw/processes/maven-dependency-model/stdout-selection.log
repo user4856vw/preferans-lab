@@ -1,0 +1,9 @@
+> Task :app:wp11ResolveExternalInputs
+WP11_RESOLVED debugCompileClasspath 13
+WP11_RESOLVED debugRuntimeClasspath 20
+WP11_RESOLVED debugUnitTestCompileClasspath 15
+WP11_RESOLVED debugUnitTestRuntimeClasspath 22
+WP11_RESOLVED debugAndroidTestCompileClasspath 27
+WP11_RESOLVED debugAndroidTestRuntimeClasspath 21
+WP11_RESOLVED android-resource-compiler 1
+BUILD SUCCESSFUL in 57s

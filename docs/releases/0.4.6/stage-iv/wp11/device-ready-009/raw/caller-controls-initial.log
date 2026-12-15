@@ -1,0 +1,30 @@
+test_altered_supply_archive_url_and_build_inputs_are_rejected (__main__.CandidateSupplyControls.test_altered_supply_archive_url_and_build_inputs_are_rejected) ... ok
+test_exact_source_and_real_supply_hashes (__main__.CandidateSupplyControls.test_exact_source_and_real_supply_hashes) ... ok
+test_missing_repeated_invocation_blocks_even_after_all_52_methods (__main__.CandidateSupplyControls.test_missing_repeated_invocation_blocks_even_after_all_52_methods) ... ok
+test_pinned_maven_mirror_rejects_substitution_and_unknown_file (__main__.CandidateSupplyControls.test_pinned_maven_mirror_rejects_substitution_and_unknown_file) ... WP11_MAVEN_VERIFIED 1
+ERROR
+test_real_zip_extraction_denies_path_escape (__main__.CandidateSupplyControls.test_real_zip_extraction_denies_path_escape) ... ok
+test_reviewed_workflow_preserves_scope_and_only_uploads_allowlisted_files (__main__.CandidateSupplyControls.test_reviewed_workflow_preserves_scope_and_only_uploads_allowlisted_files) ... ok
+test_unrelated_secret_or_log_text_cannot_enter_public_diagnostics (__main__.CandidateSupplyControls.test_unrelated_secret_or_log_text_cannot_enter_public_diagnostics) ... ok
+test_unsigned_prepare_and_signed_build_have_separate_entry_conditions (__main__.CandidateSupplyControls.test_unsigned_prepare_and_signed_build_have_separate_entry_conditions) ... ok
+
+======================================================================
+ERROR: test_pinned_maven_mirror_rejects_substitution_and_unknown_file (__main__.CandidateSupplyControls.test_pinned_maven_mirror_rejects_substitution_and_unknown_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-device-ready-009/review-009-tests.py", line 100, in test_pinned_maven_mirror_rejects_substitution_and_unknown_file
+    self.assertEqual(len(supply.verify_maven(self.temp, metadata, supply.file_sha(metadata), items)), 1)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/otk-wp11-device-ready-009/caller/.github/scripts/wp11-device-supply-009.py", line 210, in verify_maven
+    ids = verify_gradle_cache(module_seal, metadata, metadata_sha)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/otk-wp11-device-ready-009/product/tools/release_engineering/dependencies.py", line 153, in verify_gradle_cache
+    require(checks is not None, "Gradle verification metadata is missing configuration")
+  File "/workspace/work/otk-wp11-device-ready-009/product/tools/release_engineering/common.py", line 23, in require
+    raise Rejected(message)
+tools.release_engineering.common.Rejected: Gradle verification metadata is missing configuration
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.438s
+
+FAILED (errors=1)

@@ -1,0 +1,25 @@
+SEALED_MAVEN_OFFLINE_VERIFIED 457
+
+Welcome to Gradle 8.9!
+
+Here are the highlights of this release:
+ - Enhanced Error and Warning Messages
+ - IDE Integration Improvements
+ - Daemon JVM Information
+
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :app:wp11ResolveExternalInputs
+WP11_RESOLVED debugCompileClasspath 13
+WP11_RESOLVED debugRuntimeClasspath 20
+WP11_RESOLVED debugUnitTestCompileClasspath 15
+WP11_RESOLVED debugUnitTestRuntimeClasspath 22
+WP11_RESOLVED debugAndroidTestCompileClasspath 27
+WP11_RESOLVED debugAndroidTestRuntimeClasspath 21
+WP11_RESOLVED android-resource-compiler 1
+
+BUILD SUCCESSFUL in 19s
+1 actionable task: 1 executed

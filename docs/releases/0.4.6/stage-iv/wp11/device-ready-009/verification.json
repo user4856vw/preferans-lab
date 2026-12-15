@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "product": {
+    "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+    "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+  },
+  "reviewed_evidence": "8e746113dc0e588ec79046976e794f455c37796d",
+  "previous_proposal": "9ebd307d7d8ad8c012a5adfa96dd6fb61fae2278",
+  "request_id": "OTK-WP11-DEVICE-READY-009",
+  "request_comment": 7751733834,
+  "conditional_execution_request": "OTK-WP11-DEVICE-EXECUTE-010",
+  "conditional_execution_comment": 7751781226,
+  "caller": {
+    "commit": "87761abedde41020706673e0fd8985453902610e",
+    "tree": "6e79996c55c2672cd601db1749702f0a92ae9a34",
+    "workflow_blob": "af76ec03395d78430347933dfa94ead8f3198916",
+    "workflow_id": 436102236,
+    "execution_ref_created": false
+  },
+  "supply": {
+    "publisher_archives_verified": 11,
+    "publisher_archive_bytes": 3466705933,
+    "gradle": {
+      "additional_observed_cache_hashes": 45,
+      "components": 237,
+      "downloaded_bytes": 142592632,
+      "gradle_generated_hashes": 412,
+      "pinned_maven_artifacts": 457
+    },
+    "dependency_resolution": "Temurin 17.0.21.1+2 Gradle 8.9 strict offline; passed",
+    "full_unsigned_hosted_build_graph": "pending_runner"
+  },
+  "local_caller_checks": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "repeated_required_invocation_gate": true,
+    "expected_device_invocations": 108,
+    "expected_device_methods": 52
+  },
+  "actual": {
+    "android_executions": 0,
+    "apk_builds": 0,
+    "signing_operations": 0,
+    "hosted_dispatches": 0,
+    "artifact_uploads": 0,
+    "provider_cache_writes": 0,
+    "additional_expenditure_usd": 0
+  },
+  "blocked_by": [
+    "independent review of exact caller and supply",
+    "owner confirmation of existing signing secret names",
+    "authoritative confirmation of included zero-charge artifact storage and one-day retention",
+    "exact caller/cost/artifact protected pins"
+  ],
+  "conditional_grant_state": "recorded; execution gate closed",
+  "formal_release_acceptance": "outstanding",
+  "processes": {
+    "resolver-archives": {
+      "birth": "7804534",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 38564058494,
+      "exit_status": 0,
+      "pid": 138772,
+      "state": "success",
+      "supervisor": 138771,
+      "supervisor_birth": "7804531",
+      "version": 1,
+      "argv": [
+        "python3",
+        "/workspace/work/otk-wp11-device-ready-009/intake/measure-tool-archives.py",
+        "/workspace/work/otk-wp11-device-ready-009/intake/archives-intake.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging",
+        "--store",
+        "gradle",
+        "--store",
+        "android-platform",
+        "gradle",
+        "android-platform",
+        "build-tools"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/resolver-archives/"
+    },
+    "device-archives": {
+      "birth": "7804546",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "child_exit_status": -9,
+      "elapsed_ns": 650004479583,
+      "exit_status": 124,
+      "pid": 138810,
+      "state": "process-timeout",
+      "supervisor": 138809,
+      "supervisor_birth": "7804542",
+      "version": 1,
+      "argv": [
+        "python3",
+        "/workspace/work/otk-wp11-device-ready-009/intake/measure-tool-archives.py",
+        "/workspace/work/otk-wp11-device-ready-009/intake/archives-intake.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging",
+        "platform-tools",
+        "cmake",
+        "commandline-tools",
+        "emulator",
+        "ndk",
+        "system-image",
+        "jdk"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/device-archives/"
+    },
+    "agp-tool": {
+      "birth": "7867333",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 13968821992,
+      "exit_status": 0,
+      "pid": 139837,
+      "state": "success",
+      "supervisor": 139836,
+      "supervisor_birth": "7867329",
+      "version": 1,
+      "argv": [
+        "python3",
+        "/workspace/work/otk-wp11-device-ready-009/intake/measure-tool-archives.py",
+        "/workspace/work/otk-wp11-device-ready-009/intake/archives-intake.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging",
+        "build-tools-agp"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/agp-tool/"
+    },
+    "system-image-ranges": {
+      "birth": "7882303",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 123724772389,
+      "exit_status": 0,
+      "pid": 140191,
+      "state": "success",
+      "supervisor": 140189,
+      "supervisor_birth": "7882296",
+      "version": 1,
+      "argv": [
+        "python3",
+        "/workspace/work/otk-wp11-device-ready-009/intake/measure-system-image-ranges.py",
+        "/workspace/work/otk-wp11-device-ready-009/intake/archives-intake.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging/system-image.observation.json"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/system-image-ranges/"
+    },
+    "jdk-archive": {
+      "birth": "7880222",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 43538745178,
+      "exit_status": 0,
+      "pid": 140142,
+      "state": "success",
+      "supervisor": 140140,
+      "supervisor_birth": "7880219",
+      "version": 1,
+      "argv": [
+        "python3",
+        "/workspace/work/otk-wp11-device-ready-009/intake/measure-tool-archives.py",
+        "/workspace/work/otk-wp11-device-ready-009/intake/archives-intake.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging",
+        "jdk"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/jdk-archive/"
+    },
+    "java-replay-input": {
+      "birth": "7901517",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 47364275276,
+      "exit_status": 0,
+      "pid": 140383,
+      "state": "success",
+      "supervisor": 140382,
+      "supervisor_birth": "7901513",
+      "version": 1,
+      "argv": [
+        "python3",
+        "/workspace/work/otk-wp11-device-ready-009/intake/stage-local-java.py",
+        "/workspace/work/otk-wp11-device-ready-009/intake/archives-intake.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging/jdk.observation.json",
+        "/workspace/work/otk-wp11-device-ready-009/staging/local-jdk-archive"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/java-replay-input/"
+    },
+    "maven-inventory": {
+      "birth": "7812101",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 241351923488,
+      "exit_status": -15,
+      "pid": 138867,
+      "state": "process-failed",
+      "supervisor": 138866,
+      "supervisor_birth": "7812097",
+      "version": 1,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-wp11-device-ready-009/resolve-local.sh"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/maven-inventory/"
+    },
+    "maven-proxied": {
+      "birth": "7836256",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 237534136319,
+      "exit_status": 1,
+      "pid": 139131,
+      "state": "process-failed",
+      "supervisor": 139130,
+      "supervisor_birth": "7836253",
+      "version": 1,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-wp11-device-ready-009/resolve-proxied.sh"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/maven-proxied/"
+    },
+    "maven-isolated": {
+      "birth": "7865504",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 10097293113,
+      "exit_status": 1,
+      "pid": 139606,
+      "state": "process-failed",
+      "supervisor": 139605,
+      "supervisor_birth": "7865501",
+      "version": 1,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-wp11-device-ready-009/resolve-isolated-home.sh"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/maven-isolated/"
+    },
+    "maven-dependency-model": {
+      "birth": "7872206",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 58017504307,
+      "exit_status": 0,
+      "pid": 139901,
+      "state": "success",
+      "supervisor": 139900,
+      "supervisor_birth": "7872203",
+      "version": 1,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-wp11-device-ready-009/resolve-dependency-model.sh"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/maven-dependency-model/"
+    },
+    "maven-offline": {
+      "birth": "7908819",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 13847107871,
+      "exit_status": 1,
+      "pid": 140449,
+      "state": "process-failed",
+      "supervisor": 140448,
+      "supervisor_birth": "7908815",
+      "version": 1,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-wp11-device-ready-009/replay-offline.sh"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/maven-offline/"
+    },
+    "maven-offline-verified": {
+      "birth": "7918622",
+      "candidate": {
+        "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+      },
+      "elapsed_ns": 20161583351,
+      "exit_status": 0,
+      "pid": 140765,
+      "state": "success",
+      "supervisor": 140764,
+      "supervisor_birth": "7918617",
+      "version": 1,
+      "argv": [
+        "bash",
+        "/workspace/work/otk-wp11-device-ready-009/replay-offline-verified.sh"
+      ],
+      "environment": {
+        "cpu_count": 3,
+        "git": "git version 2.56.1",
+        "machine": "x86_64",
+        "node": "7b3ed309a052",
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14"
+      },
+      "evidence": "raw/processes/maven-offline-verified/"
+    }
+  }
+}

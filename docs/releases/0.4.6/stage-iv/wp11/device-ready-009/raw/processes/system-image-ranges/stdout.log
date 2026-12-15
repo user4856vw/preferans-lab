@@ -1,0 +1,8 @@
+verified ordered transport bytes 268435456/1738815903
+verified ordered transport bytes 536870912/1738815903
+verified ordered transport bytes 805306368/1738815903
+verified ordered transport bytes 1073741824/1738815903
+verified ordered transport bytes 1342177280/1738815903
+verified ordered transport bytes 1610612736/1738815903
+verified ordered transport bytes 1738815903/1738815903
+{"byte_count": 1738815903, "first_zip_member": "x86_64/NOTICE.txt", "id": "system-image", "provider": "publisher HTTPS range responses", "sha1": "0103e6dab21290c4b9d16550a3ce99476f884eef", "sha256": "c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e", "size": 1738815903, "status": "verified"}

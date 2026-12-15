@@ -1,0 +1,19 @@
+{
+  "repository": "user4856vw/preferans-lab",
+  "observations": [
+    {
+      "command": "gh api -i 'repos/user4856vw/preferans-lab/actions/secrets?per_page=100' --jq '{total_count,secrets:[.secrets[]|{name}]}'",
+      "http_status": 403,
+      "provider_message": "Resource not accessible by integration",
+      "verification": "Current signing secret names require owner confirmation. No secret values requested."
+    },
+    {
+      "command": "gh api -i 'repos/user4856vw/preferans-lab/actions/permissions/artifact-and-log-retention' --jq '{days:.days}'",
+      "http_status": 403,
+      "provider_message": "Resource not accessible by integration",
+      "verification": "One-day retention availability and included artifact storage require the account-side confirmation."
+    }
+  ],
+  "owner_confirmed_zero_spend_blocking": true,
+  "budget_changed": false
+}

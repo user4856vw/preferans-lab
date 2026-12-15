@@ -1,0 +1,3 @@
+Commands: git read-tree 8e746113dc0e588ec79046976e794f455c37796d; git apply --cached --check DEVICE-CANDIDATE-CALLER.patch
+Applied proposed caller tree 6e79996c55c2672cd601db1749702f0a92ae9a34
+Exit status 0
