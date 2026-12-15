@@ -29,7 +29,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
-/** Candidate instrumentation also runs on the two pinned predecessors. Fixture writes are limited to settings and a seed source. */
+/** Candidate instrumentation also runs on pinned predecessors. Fixture writes are limited to settings and a seed source. */
 public final class MigrationSessionTest {
     private static final String OBSERVATION = "release-migration-observation.json";
     private static final long ANALYSIS_SEED = 173219747503L;
@@ -39,7 +39,7 @@ public final class MigrationSessionTest {
     private final UiDevice device = UiDevice.getInstance(instrumentation);
     private final Context target = instrumentation.getTargetContext();
 
-    private <T> T main(Callable<T> action) throws Exception {
+    <T> T main(Callable<T> action) throws Exception {
         FutureTask<T> task = new FutureTask<>(action);
         instrumentation.runOnMainSync(task);
         return task.get();
@@ -51,13 +51,13 @@ public final class MigrationSessionTest {
         return null;
     }
 
-    private static TableActivity table() {
+    static TableActivity table() {
         TableActivity activity = resumedTable();
         assertNotNull("Table has not resumed", activity);
         return activity;
     }
 
-    private void await(String description, long milliseconds, Callable<Boolean> condition) throws Exception {
+    void await(String description, long milliseconds, Callable<Boolean> condition) throws Exception {
         long deadline = SystemClock.elapsedRealtime() + milliseconds;
         do {
             if (main(condition)) return;
@@ -66,18 +66,18 @@ public final class MigrationSessionTest {
         fail(description);
     }
 
-    private void awaitTable(boolean competitive) throws Exception {
+    void awaitTable(boolean competitive) throws Exception {
         await("Requested table did not resume. Foreground: " + device.getCurrentPackageName(), 15000, () -> {
             TableActivity t = resumedTable();
             return t != null && t.competitive == competitive && !t.isFinishing();
         });
     }
 
-    private void click(String label) {
+    void click(String label) {
         click(By.pkg(target.getPackageName()).text(label), label);
     }
 
-    private void dialogButton(String id, String label) {
+    void dialogButton(String id, String label) {
         click(By.res("android", id).pkg(target.getPackageName()), label);
     }
 
@@ -102,7 +102,7 @@ public final class MigrationSessionTest {
         fail("Missing enabled public control " + label + ". Last candidate label: " + observed);
     }
 
-    private void home() throws Exception {
+    void home() throws Exception {
         Intent launch = target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
         assertNotNull("Home entry point", launch);
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -136,7 +136,7 @@ public final class MigrationSessionTest {
         return true;
     }
 
-    private void open() throws Exception {
+    void open() throws Exception {
         home();
         click("Игровой стол");
         click("Сочи");
@@ -310,6 +310,21 @@ public final class MigrationSessionTest {
     @Test public void prepare044UpgradeData() throws Exception {
         assertEquals("0.4.4", target.getPackageManager().getPackageInfo(target.getPackageName(), 0).versionName);
         assertEquals(6, scenario());
+        prepareTrainingRecord();
+        preparePosition();
+    }
+
+    @Test public void prepare045UpgradeData() throws Exception {
+        assertEquals("0.4.5", target.getPackageManager().getPackageInfo(target.getPackageName(), 0).versionName);
+        assertEquals(6, scenario());
+        prepareTrainingRecord();
+        preparePosition();
+        main(() -> { press(table(), "Сохранить раздачу"); return null; });
+        assertEquals(1, new DealArchive(target).list().size());
+        observe(true);
+    }
+
+    private void prepareTrainingRecord() throws Exception {
         android.content.SharedPreferences stats = target.getSharedPreferences("cardplay_stats_v1", 0);
         long games = stats.getLong("practice_auction/auto/raspas/games", 0);
         home();
@@ -323,7 +338,37 @@ public final class MigrationSessionTest {
                 SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50);
         assertEquals(games + 1, stats.getLong("practice_auction/auto/raspas/games", 0));
         assertTrue(main(() -> !table().competitive && table().done() && table().path.size() == 30));
-        preparePosition();
+    }
+
+    @Test public void verify045ArchiveAfterUpgrade() throws Exception {
+        assertEquals("0.4.6", target.getPackageManager().getPackageInfo(target.getPackageName(), 0).versionName);
+        assertEquals(6, scenario());
+        java.util.Map<String, ?> pool = target.getSharedPreferences("competitive_session", 0).getAll();
+        java.util.Map<String, ?> index = target.getSharedPreferences("competitive_rounds_v1", 0).getAll();
+        java.util.Map<String, ?> archived = target.getSharedPreferences("completed_deal_archive_v1", 0).getAll();
+        assertTrue(pool.containsKey("state"));
+        assertEquals(1, index.size());
+        assertEquals(1, archived.size());
+        DealArchive.Entry original = new DealArchive(target).list().get(0);
+        home();
+        click("Архив раздач");
+        UiObject2 entry = device.wait(Until.findObject(By.clazz(Button.class).textStartsWith(original.title)), 12000);
+        assertNotNull("The predecessor's completed entry must be selectable", entry);
+        entry.click();
+        click("Тренировка по раздаче");
+        awaitTable(false);
+        main(() -> {
+            TableActivity replay = table();
+            assertFalse(replay.competitive);
+            assertEquals(original.id, replay.getIntent().getStringExtra(TableActivity.ARCHIVE_ID));
+            assertNotNull("Verified original replay model", replay.model);
+            return null;
+        });
+        assertEquals(pool, target.getSharedPreferences("competitive_session", 0).getAll());
+        assertEquals(index, target.getSharedPreferences("competitive_rounds_v1", 0).getAll());
+        assertEquals(archived, target.getSharedPreferences("completed_deal_archive_v1", 0).getAll());
+        emit(new JSONObject().put("publicBoundary", true).put("predecessorArchiveReopened", true)
+            .put("competitiveSnapshotUnchanged", true));
     }
 
     @Test public void verifyArchived044Deal() throws Exception {
@@ -469,7 +514,7 @@ public final class MigrationSessionTest {
         emit(observation);
     }
 
-    private void emit(JSONObject value) throws Exception {
+    void emit(JSONObject value) throws Exception {
         try (FileOutputStream stream = target.openFileOutput(OBSERVATION, Context.MODE_PRIVATE)) {
             stream.write(value.toString().getBytes(StandardCharsets.UTF_8));
             stream.getFD().sync();

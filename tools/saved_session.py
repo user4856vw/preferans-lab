@@ -149,6 +149,8 @@ def verify_settlement(before, settled, previous_stats, stats):
 
 
 class MigrationMatrix:
+    predecessor_snapshot_version = 1
+
     def __init__(self, repository, candidate, context, output, trust):
         manifest = read_json(context["manifest"])
         actual, apk = verify_manifest(repository, candidate, context["root"], manifest, trust)
@@ -291,16 +293,17 @@ class MigrationMatrix:
         prior, identity = self.fresh(case)
         observed = self.instrument(case, "preparePosition", prior)
         saved, stats = self.device.session(), self.device.stats()
-        validate(saved, 1)
+        validate(saved, self.predecessor_snapshot_version)
         require(saved["number"] == 1 and len(stats) == len(saved["rounds"]), "test fixture is not a genuine isolated pool")
         expected_phase(case, saved, observed)
         self.upgrade(identity)
         return prior, identity, saved, observed, stats
 
-    def equal_restore(self, case, before, prior, *, version=1):
+    def equal_restore(self, case, before, prior, *, version=None):
         seen = self.instrument(case, "observeRestoredPosition", self.new)
         after = self.device.session()
-        expected = restore_check(before, after, source_version=version, before_position=prior["position"],
+        source_version = self.predecessor_snapshot_version if version is None else version
+        expected = restore_check(before, after, source_version=source_version, before_position=prior["position"],
                                  after_position=seen["position"])
         require(seen["paused"] is expected["paused"] and seen["autoUsed"] is expected["autoUsed"]
                 and seen["samples"] == prior["samples"], "live pause, automation or solver budget changed")
@@ -375,13 +378,14 @@ class MigrationMatrix:
             seen = self.instrument(case, "observeMissingSessionLaunch", self.new)
             after = device.session()
             try:
-                restore_check(before, after, before_position=observed["position"], after_position=seen["position"])
+                restore_check(before, after, source_version=self.predecessor_snapshot_version,
+                              before_position=observed["position"], after_position=seen["position"])
             except SessionLost:
                 failure = {"confirmed": True, "rejected": True, "replacement_launch_did_not_pass": True}
             else:
                 raise Rejected("genuine session loss was accepted")
             require(equal(device.stats(), stats), "loss handling changed competitive statistics")
-            expected = expected_upgrade(before)
+            expected = expected_upgrade(before, self.predecessor_snapshot_version)
         elif case == "MIG-10":
             original = device.private_bytes(SESSION)
             terminated = self.force_stop()
