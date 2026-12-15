@@ -1,0 +1,19 @@
+Preserved verified duplicate archive /workspace/work/otk-wp11-hosted-004/local/rehearsal/controller/rehearsal-device/package.tar a0a603daad24dbcefe79744f3c7f9922ed4c2293804cf50143a8b0fb76db645c
+Preserved verified duplicate archive /workspace/work/otk-wp11-hosted-004/local/rehearsal/controller/handoff/package.tar a0a603daad24dbcefe79744f3c7f9922ed4c2293804cf50143a8b0fb76db645c
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/qualified-research same commit retained in /workspace/work/046-qualification/qualified-source 47a2f85577385644b346af9e8d2efd05e677cea5
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/qualified-reverse same commit retained in /workspace/work/046-qualification/qualified-source 47a2f85577385644b346af9e8d2efd05e677cea5
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/qualified-supplemental same commit retained in /workspace/work/046-qualification/qualified-source 47a2f85577385644b346af9e8d2efd05e677cea5
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/sealed-research same commit retained in /workspace/work/046-qualification/sealed-source a28ec2d70a87cec308f7ae8bfe72d1db9f2cb92a
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/sealed-reverse same commit retained in /workspace/work/046-qualification/sealed-source a28ec2d70a87cec308f7ae8bfe72d1db9f2cb92a
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/sealed-supplemental same commit retained in /workspace/work/046-qualification/sealed-source a28ec2d70a87cec308f7ae8bfe72d1db9f2cb92a
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/review-research same commit retained in /workspace/work/046-qualification/review-source c718d33b3a9449421767fdcee31087a0d340de1c
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/review-reverse same commit retained in /workspace/work/046-qualification/review-source c718d33b3a9449421767fdcee31087a0d340de1c
+Removed a clean redundant scratch checkout /workspace/work/046-qualification/review-supplemental same commit retained in /workspace/work/046-qualification/review-source c718d33b3a9449421767fdcee31087a0d340de1c
+Available bytes 418582528
+Removed a clean scratch checkout and retained its local recovery ref /workspace/work/otk-wp10-correct-002/target-third-clean refs/workspace-recovery/otk-wp10-correct-002/target-third-clean 44ffadc1e81047adb1861de376a842869851b926
+Removed a clean scratch checkout and retained its local recovery ref /workspace/work/otk-wp10-correct-002/target-second-clean refs/workspace-recovery/otk-wp10-correct-002/target-second-clean f52d76c14d857dc9910c56f42d2b833cee9cfd94
+Removed a clean scratch checkout and retained its local recovery ref /workspace/work/otk-wp10-correct-002/target-clean refs/workspace-recovery/otk-wp10-correct-002/target-clean 9f50e3b62a12105e99ffe91deb740bac385a6385
+Removed a clean scratch checkout and retained its local recovery ref /workspace/work/otk-wp10-correct-002/final-clean refs/workspace-recovery/otk-wp10-correct-002/final-clean 44ffadc1e81047adb1861de376a842869851b926
+Removed a clean scratch checkout and retained its local recovery ref /workspace/work/otk-wp11-runner-003/tested-clean refs/workspace-recovery/otk-wp11-runner-003/tested-clean 978793792a2fa7571836f4b3c733779852e6d8f6
+Removed a clean scratch checkout and retained its local recovery ref /workspace/work/otk-wp11-a-accept-003/qualified-clean refs/workspace-recovery/otk-wp11-a-accept-003/qualified-clean db96bb2a084e715afbe1a263c5b78fd7e8993c95
+Available bytes 786776064

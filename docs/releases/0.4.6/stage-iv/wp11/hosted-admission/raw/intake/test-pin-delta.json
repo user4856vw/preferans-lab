@@ -1,0 +1,21 @@
+{
+  "baseline_evidence": "15cc64116c9c1c95a19215d6564fba6e062a5bd7",
+  "baseline_pins": 34,
+  "candidate_pins": 35,
+  "frozen_scopes": 13,
+  "independent_review": "pending",
+  "delta": {
+    "tools/release_engineering/cli.py": {
+      "baseline": "5fb19fe540bb7396a375be6349fc38eb5d6aef4c0e7a88117b042dd3f3a56a3b",
+      "candidate": "6d8f57b5c6b48519a506cc918ddfa88381dc5b2633c7cf1996dfbcc3b7562689"
+    },
+    "tools/release_engineering/hosted.py": {
+      "baseline": null,
+      "candidate": "6410da98e4200db8c44e5d582a1460e3478d397ec0c9ca71417f7653931e25f9"
+    },
+    "tools/release_engineering/operations.py": {
+      "baseline": "7da979913dabf7e1197e7874f583c5cf9b94ef8e76b966653aa080c38a9b0c24",
+      "candidate": "39590c2de13b41d4a2b74883c7f5a302fd9c4fca15987edbb60eb0566eb0ff19"
+    }
+  }
+}

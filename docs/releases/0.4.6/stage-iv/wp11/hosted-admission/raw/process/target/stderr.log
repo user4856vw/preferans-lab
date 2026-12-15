@@ -1,0 +1,26 @@
+test_budget_mismatch_denies_claim_and_preserves_no_signing (test_wp11_hosted.HostedFaults.test_budget_mismatch_denies_claim_and_preserves_no_signing) ... ok
+test_control_cannot_start_before_primary (test_wp11_hosted.HostedFaults.test_control_cannot_start_before_primary) ... ok
+test_driver_is_terminated_when_live_supervision_is_lost (test_wp11_hosted.HostedFaults.test_driver_is_terminated_when_live_supervision_is_lost) ... ok
+test_failed_or_concurrent_lane_never_reexecutes (test_wp11_hosted.HostedFaults.test_failed_or_concurrent_lane_never_reexecutes) ... ok
+test_grant_source_scope_time_and_cost_positive_and_negative (test_wp11_hosted.HostedFaults.test_grant_source_scope_time_and_cost_positive_and_negative) ... ok
+test_independent_provider_identity_disagrees_with_env (test_wp11_hosted.HostedFaults.test_independent_provider_identity_disagrees_with_env) ... ok
+test_misclassified_runner_or_accidental_event_rejected (test_wp11_hosted.HostedFaults.test_misclassified_runner_or_accidental_event_rejected) ... ok
+test_missing_unmounted_and_substituted_state_rejected (test_wp11_hosted.HostedFaults.test_missing_unmounted_and_substituted_state_rejected) ... ok
+test_posix_probe_exercises_a_separate_process_and_atomic_writes (test_wp11_hosted.HostedFaults.test_posix_probe_exercises_a_separate_process_and_atomic_writes) ... ok
+test_primary_driver_cannot_be_substituted (test_wp11_hosted.HostedFaults.test_primary_driver_cannot_be_substituted) ... ok
+test_primary_driver_rejected_before_one_build_reservation_when_supply_fails (test_wp11_hosted.HostedFaults.test_primary_driver_rejected_before_one_build_reservation_when_supply_fails) ... ok
+test_provider_and_independent_witness_require_fresh_signed_evidence (test_wp11_hosted.HostedFaults.test_provider_and_independent_witness_require_fresh_signed_evidence) ... ok
+test_provider_deadline_and_command_deadline_reject_expired_attempts (test_wp11_hosted.HostedFaults.test_provider_deadline_and_command_deadline_reject_expired_attempts) ... ok
+test_real_bounded_driver_subprocess_preserves_timeout (test_wp11_hosted.HostedFaults.test_real_bounded_driver_subprocess_preserves_timeout) ... ok
+test_reuse_cannot_create_or_replace_missing_success (test_wp11_hosted.HostedFaults.test_reuse_cannot_create_or_replace_missing_success) ... ok
+test_runner_and_provider_invocation_has_positive_control (test_wp11_hosted.HostedFaults.test_runner_and_provider_invocation_has_positive_control) ... ok
+test_same_scope_reuse_distinct_fault_and_repeated_lane (test_wp11_hosted.HostedFaults.test_same_scope_reuse_distinct_fault_and_repeated_lane) ... ok
+test_self_hosted_guard_rejects_hosted_without_changing_original_path (test_wp11_hosted.HostedFaults.test_self_hosted_guard_rejects_hosted_without_changing_original_path) ... ok
+test_state_permission_error_fails_before_claiming (test_wp11_hosted.HostedFaults.test_state_permission_error_fails_before_claiming) ... ok
+test_caller_requires_explicit_owner_attested_first_attempt_and_no_fallthrough (test_wp11_hosted.WorkflowRouting.test_caller_requires_explicit_owner_attested_first_attempt_and_no_fallthrough) ... ok
+test_triggers_and_existing_workflow_are_preserved (test_wp11_hosted.WorkflowRouting.test_triggers_and_existing_workflow_are_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.683s
+
+OK

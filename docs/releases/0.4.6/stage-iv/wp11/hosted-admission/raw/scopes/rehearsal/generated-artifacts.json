@@ -1,0 +1,22 @@
+{
+  "controller/handoff/package.tar": {
+    "path": "controller/handoff/package.tar",
+    "sha256": "a0a603daad24dbcefe79744f3c7f9922ed4c2293804cf50143a8b0fb76db645c",
+    "size": 59156480
+  },
+  "controller/implementation.patch": {
+    "path": "controller/implementation.patch",
+    "sha256": "489907fe3c40fc41e68316b4f0fdc06dfab1698cdef0129267bf4193e235998b",
+    "size": 58077538
+  },
+  "controller/rehearsal-device/package.tar": {
+    "path": "controller/rehearsal-device/package.tar",
+    "sha256": "a0a603daad24dbcefe79744f3c7f9922ed4c2293804cf50143a8b0fb76db645c",
+    "size": 59156480
+  },
+  "controller/rehearsal.tar": {
+    "path": "controller/rehearsal.tar",
+    "sha256": "a0a603daad24dbcefe79744f3c7f9922ed4c2293804cf50143a8b0fb76db645c",
+    "size": 59156480
+  }
+}

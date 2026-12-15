@@ -1,0 +1,1107 @@
+diff --git a/.github/workflows/android-ui.yml b/.github/workflows/android-ui.yml
+index ef1e63f..2a40c4b 100644
+--- a/.github/workflows/android-ui.yml
++++ b/.github/workflows/android-ui.yml
+@@ -18,19 +18,29 @@ on:
+   workflow_dispatch:
+     inputs:
+       candidate:
+-        description: Exact 40-character commit for the dedicated 0.4.5 integration ref
++        description: Exact 40-character candidate for the selected release route
+         type: string
+       retry_run:
+-        description: Previous failed or cancelled run ID for an authorized retry of the same candidate
++        description: Previous failed or cancelled 0.4.5 run ID
+         type: string
++      wp11_lane:
++        description: Authorized WP11 lane. Legacy retains the prior manual route.
++        type: choice
++        default: legacy
++        options:
++          - legacy
++          - primary
++          - reuse
++          - fault
+ concurrency:
+-  group: android-ui-${{ github.sha }}-${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
++  group: android-ui-${{ github.sha }}-${{ inputs.wp11_lane == 'fault' && 'wp11-fault' || (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse') && 'wp11-migration' || github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
+   cancel-in-progress: false
+ permissions:
+   contents: read
+   actions: read
+ jobs:
+   emulator:
++    if: github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy'
+     runs-on: ubuntu-24.04
+     timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
+     env:
+@@ -244,3 +254,73 @@ jobs:
+           name: ${{ env.RELEASE_045 == '1' && 'Preferans-Lab-0.4.5-signed-APK' || (env.SIGNED_BUILD == 'true' && 'preferans-lab-permanent-signed-experimental-apk' || 'preferans-lab-debug-apk') }}
+           path: verified-apk/
+           if-no-files-found: error
++
++  wp11-hosted:
++    name: WP11 standard hosted qualification
++    if: >-
++      github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
++      && github.repository_id == '1477926718' && github.ref == 'refs/heads/engineering/0.4.6-implementation'
++      && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
++      && github.run_attempt == '1' && inputs.candidate == github.sha && inputs.retry_run == ''
++      && (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse' || inputs.wp11_lane == 'fault')
++      && vars.WP11_HOSTED_ENABLED == 'true'
++    runs-on: ubuntu-24.04
++    timeout-minutes: ${{ inputs.wp11_lane == 'primary' && 340 || 10 }}
++    permissions:
++      contents: read
++      actions: read
++    steps:
++      - name: Check protected admission settings
++        shell: bash
++        env:
++          CONTROLLER_SHA: ${{ vars.WP11_CONTROLLER_SHA }}
++          SETUP_SHA256: ${{ vars.WP11_SETUP_SHA256 }}
++          SETUP_URL: ${{ vars.WP11_SETUP_URL }}
++          TRUST_SHA256: ${{ vars.WP11_TRUST_SHA256 }}
++        run: |
++          set -euo pipefail
++          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ && "$SETUP_SHA256" =~ ^[0-9a-f]{64}$ ]]
++          [[ "$TRUST_SHA256" =~ ^[0-9a-f]{64}$ && "$SETUP_URL" == https://* ]]
++          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]]
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++        with:
++          ref: ${{ vars.WP11_CONTROLLER_SHA }}
++          path: approved-controller
++          fetch-depth: 1
++          persist-credentials: false
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++        with:
++          ref: ${{ inputs.candidate }}
++          path: candidate
++          fetch-depth: 0
++          persist-credentials: false
++      - name: Obtain the approved external admission inputs
++        shell: bash
++        env:
++          SETUP_SHA256: ${{ vars.WP11_SETUP_SHA256 }}
++          SETUP_URL: ${{ vars.WP11_SETUP_URL }}
++          WP11_LANE: ${{ inputs.wp11_lane }}
++        run: |
++          set -euo pipefail
++          umask 077
++          mkdir "$RUNNER_TEMP/wp11"
++          curl --disable --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 1048576 \
++            --output "$RUNNER_TEMP/wp11/setup.sh" -- "$SETUP_URL"
++          printf '%s  %s\n' "$SETUP_SHA256" "$RUNNER_TEMP/wp11/setup.sh" | sha256sum --strict -c
++          timeout --kill-after=5s 120 bash "$RUNNER_TEMP/wp11/setup.sh" --lane "$WP11_LANE" \
++            --context "$RUNNER_TEMP/wp11/context.json"
++      - name: Verify the authorization and execute the single admitted scope
++        working-directory: candidate
++        shell: bash
++        env:
++          GH_TOKEN: ${{ github.token }}
++          WP11_LANE: ${{ inputs.wp11_lane }}
++          WP11_CANDIDATE: ${{ inputs.candidate }}
++          WP11_CONTROLLER: ${{ vars.WP11_CONTROLLER_SHA }}
++          WP11_TRUST: ${{ vars.WP11_TRUST_SHA256 }}
++          PYTHONDONTWRITEBYTECODE: '1'
++        run: |
++          set -euo pipefail
++          python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-hosted \
++            --lane "$WP11_LANE" --candidate "$WP11_CANDIDATE" --controller "$WP11_CONTROLLER" \
++            --trust-sha256 "$WP11_TRUST" --context "$RUNNER_TEMP/wp11/context.json"
+diff --git a/docs/releases/0.4.6/stage-iv/wp11/hosted-admission/OPERATOR.md b/docs/releases/0.4.6/stage-iv/wp11/hosted-admission/OPERATOR.md
+new file mode 100644
+index 0000000..82714ac
+--- /dev/null
++++ b/docs/releases/0.4.6/stage-iv/wp11/hosted-admission/OPERATOR.md
+@@ -0,0 +1,26 @@
++# WP11 hosted admission and recovery
++
++The new route is a review candidate for OTK-WP11-HOSTED-004. The old 0.4.5 route and reusable self-hosted caller retain their existing steps and claims. The standard hosted path requires explicit later authorization and independent acceptance of its inputs. [Owner request](https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736560445) · [Billing decision](https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736758686)
++
++## Entry and claim boundaries
++
++1. The registered Android workflow ID 436102236 routes only a manual, first-attempt, owner dispatch on `engineering/0.4.6-implementation` with the exact source SHA and one of `primary`, `reuse`, or `fault` to the new `ubuntu-24.04` job. Existing push events retain their legacy route. The WP11 job has read scopes for GitHub contents and Actions, pinned checkout actions, and no Actions cache, artifact upload, signing secrets, or publishing commands. The GitHub environment and actual provider run/job observations must agree on ID, attempt, workflow, branch, candidate, actor, operating system and standard runner label.
++2. Later activation requires an independent controller SHA pin, a public trust-policy digest and an independently reviewed HTTPS setup script with an exact digest. Configuration names are `WP11_HOSTED_ENABLED`, `WP11_CONTROLLER_SHA`, `WP11_TRUST_SHA256`, `WP11_SETUP_URL` and `WP11_SETUP_SHA256`. The caller verifies the configured pins before checkout or setup, bounds the download and setup execution, and gives the setup script no signing secrets. Setup must attach the approved existing state and supply paths and return the external context. Setup may prepare the environment. It has no authority to authorize or record a completed run.
++3. The adapter verifies the canonical Git origin, complete clean checkout and exact external test-source pins. It uses the repository's version-1 trust policy and signed `authorizer`, `ci-observer`, `scheduler`, `watchdog`, and `watchdog-witness` inputs. Signing requires an additional positive `signing` allocation in the existing operation grant. The campaign permit requires the exact source, controller and workflow, an expiry, verified store identity, measured-space budgets, one build, three named lane caps of `20400 / 600 / 600` seconds, a first attempt and **USD 0** additional charge.
++4. State must be a pre-existing, canonical NFSv4 or CephFS mount outside the checkout with an existing `store.json` containing `version: 1` and the approved `store` digest. The adapter performs a real competing-process lock test and atomically replaces and rereads a probe record on that mount. An external CI observer must also have qualified the same store across independent clients. The scheduler records expected dispatch before enqueue and owns the outer cumulative **360-minute** reservation. The three workflow jobs independently bound their own runtime. The adapter bounds work against the provider job's actual start time and both grants. Blocking an unauthorized job after GitHub starts it cannot undo its queue or runtime consumption.
++5. The candidate ledger reserves one execution per named lane and one lane per live `run_id/attempt`. The primary acquires the frozen `android-migration` claim. Reuse revalidates the signed evidence, exact scope and APK pair of the completed primary and can never acquire an absent or failed claim. The fault control separately acquires the frozen `fault` scope and runs the existing 23-test command with the original inventory. Neither control calls the primary driver. The new path never requests the self-hosted retry facility.
++6. The primary checks space, CPU, KVM, the emulator digest and the frozen `android-dependencies` record before it reserves a single signing operation. It verifies a fresh independent watchdog observation before this reservation and while the driver runs. The driver receives a bounded deadline, the admitted reservation and a pinned source. A protected external builder must enforce one signing lease and return authenticated manifests for both exact APKs. The adapter strips the GitHub token and unrelated environment from the driver. This checkout and its workflow carry no material or mechanism to obtain the permanent key. The separately approved driver and builder retain responsibility for the isolated key lifecycle and strict-offline Gradle invocation. A live acceptance still requires the separate safeguards and test-pin review below.
++
++## External context and primary result
++
++The setup-provisioned context is an absolute file outside the source checkout. Its keys are `state`, `trust`, `permit`, `authorization`, `provider_observation`, `schedule`, `watchdog`, `witness`, `driver` and `android_context`. Values are canonical absolute paths. The controlled setup may connect these inputs to a runner-specific workspace. The actual contract is implemented by `external_context`, `check_campaign`, `provider_run` and `verify_watchdog` in the adapter. The provider observation binds the permit-file SHA-256, store, candidate, run ID and attempt, provider job ID, lane and scope. The existing supervision schemas bind the dispatch ID `run_id/1` and distinct observation domains. Refresh the observer records while a worker executes. The runner does not attest its own admission.
++
++The independently reviewed driver is a Python entry point with `--source`, `--context`, `--output` and `--deadline`. Its separate input is the one-build reservation in the output directory, including the signing deadline. Place the exact pair and scope receipts in `scope/` beneath that directory. `apk-pair.json` references the app and instrumentation SHA-256 values and the builder's pair proof relative to `scope/`. The pair consists of `app.apk` and `instrumentation.apk`. The pinned public certificate and source-declared version must verify for the app. The test APK must match the test package and signer. `verified/` holds the signed scope evidence for dependencies, APK identity and unexpected certificate, Android regressions, original migration and the linked genuine loss scenario. `delivered-045/` holds the separate 0.4.5 matrix, fixture inventory, and `producer:android-migration` proof of the recorded files. The adapter publishes the exact original migration execution and matrix alongside these inputs before completing the shared claim. Its proof is separate from WP11 physical acceptance, extended SAF and device layout acceptance, live CI observation and final independent review. [Existing device and profile plan](../preparation/DEVICE-PLAN.md)
++
++The driver must reuse the same pair across the approved run. The review package contains the admission code and caller. The actual operator-owned setup, primary driver, signing broker, runner reservation and attesting services are external inputs. An absent input blocks the route.
++
++## Recovery
++
++Recover the retained run directory and use GitHub's exact provider IDs before considering new work. Reservation files and executed-scope bytes remain in the mounted state store. Interrupted claims remain running or failed and cannot trigger an automatic retry. An observer must distinguish missing dispatch, lost runner, missing witness, and missing evidence with the existing supervision gate. Loss of live supervision during the main driver kills the process group and preserves logs and exit state. A host/process failure can still leave a charged reservation. An interruption between result publication and state publication demands external reconciliation and a reviewer decision. Preserve the prior claim, inspect both records and verify evidence before accepting reuse. Do not remove a claim or relaunch the same run to make a pending record disappear. Keep the primary and both distinct provider run/attempt records for `observe-ci`.
++
++A future owner can withdraw approval by disabling admission before enqueue and revoking the external permit. Existing execution receipts and prior APKs remain available for review. Any changes to the controller, caller, verification contract or exact test closure require the existing review and source-pin procedure, followed by separate execution authorization. [Frozen atomic procedure](../../../../../../release/ENGINEERING.md)
+diff --git a/tests/test_wp11_hosted.py b/tests/test_wp11_hosted.py
+new file mode 100644
+index 0000000..f7db03f
+--- /dev/null
++++ b/tests/test_wp11_hosted.py
+@@ -0,0 +1,450 @@
++"""Offline controls for WP11 hosted admission. Fixture keys never attest real work."""
++import argparse
++import ast
++import base64
++from concurrent.futures import ThreadPoolExecutor
++from copy import deepcopy
++from datetime import datetime, timezone
++import os
++from pathlib import Path
++import re
++import tempfile
++import threading
++import time
++import unittest
++from unittest.mock import patch
++
++from tools.release_engineering import hosted
++from tools.release_engineering.checkpoint import authorized
++from tools.release_engineering.cli import ci_run
++from tools.release_engineering.common import Rejected, canonical, checked, file_sha, read_json, sha, write_json
++from tools.release_engineering.contract import Contract, PIN
++from tools.release_engineering.evidence import Trust
++from tools.release_engineering.operations import trigger_block
++
++ROOT = Path(__file__).resolve().parents[1]
++BASE = "15cc64116c9c1c95a19215d6564fba6e062a5bd7"
++CANDIDATE = {"repository": "github.com/user4856vw/preferans-lab#1477926718", "commit": "1" * 40, "tree": "2" * 40}
++CONTROLLER = "3" * 40
++WORKFLOW_SHA = "4" * 64
++STORE = "5" * 64
++NOW = 1_798_000_000
++RUN = 77
++JOB = 88
++
++
++def runner_env():
++    return {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": hosted.REPO, "GITHUB_REPOSITORY_ID": str(hosted.REPO_ID),
++            "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/" + hosted.BRANCH,
++            "GITHUB_SHA": CANDIDATE["commit"], "GITHUB_WORKFLOW_SHA": CANDIDATE["commit"],
++            "GITHUB_WORKFLOW_REF": f"{hosted.REPO}/{hosted.WORKFLOW}@refs/heads/{hosted.BRANCH}",
++            "GITHUB_ACTOR": hosted.OWNER, "GITHUB_TRIGGERING_ACTOR": hosted.OWNER, "GITHUB_RUN_ATTEMPT": "1",
++            "GITHUB_JOB": "wp11-hosted", "GITHUB_RUN_ID": str(RUN), "RUNNER_ENVIRONMENT": "github-hosted",
++            "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64", "ImageOS": "ubuntu24"}
++
++
++def permit():
++    return {"version": 1, "candidate": deepcopy(CANDIDATE), "controller": CONTROLLER, "workflow_sha256": WORKFLOW_SHA,
++            "store": STORE, "opens": NOW - 10, "expires": NOW + hosted.TOTAL_SECONDS,
++            "seconds": dict(hosted.SECONDS), "max_builds": 1, "max_attempts": 1, "additional_charge_usd": 0,
++            "driver_sha256": "6" * 64, "scratch_bytes": 3 * 1024**3, "evidence_bytes": 2 * 1024**3}
++
++
++def provider_fixtures():
++    repository = {"id": hosted.REPO_ID, "private": False}
++    run = {"id": RUN, "run_attempt": 1, "workflow_id": hosted.WORKFLOW_ID, "event": "workflow_dispatch",
++           "head_branch": hosted.BRANCH, "head_sha": CANDIDATE["commit"], "path": hosted.WORKFLOW,
++           "repository": repository, "head_repository": dict(repository), "actor": {"login": hosted.OWNER},
++           "triggering_actor": {"login": hosted.OWNER}, "status": "in_progress", "conclusion": None}
++    job = {"id": JOB, "run_id": RUN, "name": hosted.JOB_NAME, "head_sha": CANDIDATE["commit"],
++           "labels": [hosted.RUNNER], "runner_group_name": "GitHub Actions", "runner_id": 9,
++           "status": "in_progress", "conclusion": None,
++           "started_at": datetime.fromtimestamp(NOW - 12, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
++    return run, job
++
++
++def provider_fixture(run, job):
++    def fetch(path):
++        if path == f"actions/runs/{RUN}/attempts/1/jobs?per_page=100":
++            return {"total_count": 1, "jobs": [job]}
++        if path == f"actions/runs/{RUN}/attempts/1":
++            return run
++        raise AssertionError(f"unexpected provider path {path}")
++    return fetch
++
++
++class HostedFaults(unittest.TestCase):
++    def setUp(self):
++        td = tempfile.TemporaryDirectory(prefix="wp11-hosted-offline-")
++        self.addCleanup(td.cleanup)
++        self.root = Path(td.name)
++        self.state = self.root / "state"
++        self.state.mkdir()
++        self.source = self.root / "source"
++        self.source.mkdir()
++        write_json(self.state / "store.json", {"version": 1, "store": STORE})
++        self.grant = {"version": 1, "candidate": CANDIDATE, "issued_by": "offline fixture only", "reference": "test grant",
++                      "expires_ns": time.time_ns() + 180 * 10**9, "limits": {
++                          "remote_ci": {"attempts": 3, "seconds": hosted.TOTAL_SECONDS},
++                          "signing": {"attempts": 1, "seconds": 2400}, "device_verify": {"attempts": 1, "seconds": 5400}}}
++
++    def assert_no_claims(self):
++        self.assertEqual(list(self.state.glob("claims/*.json")), [])
++        self.assertEqual(list(self.state.glob("budgets/*.json")), [])
++
++    def campaign(self, lane, run=RUN):
++        return hosted.Campaign(self.state, CANDIDATE, {"lane": lane, "run_id": run}, "a" * 64, self.grant)
++
++    def test_runner_and_provider_invocation_has_positive_control(self):
++        self.assertEqual(hosted.invocation(runner_env(), CANDIDATE), RUN)
++        run, job = provider_fixtures()
++        actual = hosted.provider_run(CANDIDATE, RUN, 600, NOW, provider_fixture(run, job))
++        self.assertEqual(actual, (JOB, NOW + 588))
++        self.assert_no_claims()
++
++    def test_misclassified_runner_or_accidental_event_rejected(self):
++        checks = {"RUNNER_ENVIRONMENT": "self-hosted", "RUNNER_ARCH": "ARM64", "ImageOS": "ubuntu22",
++                  "GITHUB_EVENT_NAME": "push", "GITHUB_ACTOR": "other-user", "GITHUB_TRIGGERING_ACTOR": "other-user",
++                  "GITHUB_WORKFLOW_SHA": CONTROLLER, "GITHUB_SHA": CONTROLLER, "GITHUB_RUN_ATTEMPT": "2",
++                  "GITHUB_REPOSITORY_ID": "7", "GITHUB_JOB": "emulator", "GITHUB_RUN_ID": "0"}
++        for key, value in checks.items():
++            with self.subTest(key=key), self.assertRaises(Rejected):
++                hosted.invocation({**runner_env(), key: value}, CANDIDATE)
++        for event in ("issue_comment", "schedule", "pull_request", "workflow_call"):
++            with self.subTest(event=event), self.assertRaisesRegex(Rejected, "GITHUB_EVENT_NAME"):
++                hosted.invocation({**runner_env(), "GITHUB_EVENT_NAME": event}, CANDIDATE)
++        self.assert_no_claims()
++
++    def test_independent_provider_identity_disagrees_with_env(self):
++        run, job = provider_fixtures()
++        for bad in ({"id": RUN + 1}, {"run_attempt": 2}, {"workflow_id": 9}, {"head_sha": CONTROLLER},
++                    {"head_repository": {"id": 12}}, {"repository": {"id": hosted.REPO_ID, "private": True}},
++                    {"status": "completed"}, {"triggering_actor": {"login": "another"}}):
++            with self.subTest(bad=bad), self.assertRaisesRegex(Rejected, "provider run"):
++                hosted.provider_run(CANDIDATE, RUN, 600, NOW, provider_fixture({**run, **bad}, job))
++        for bad in ({"name": "unrelated"}, {"labels": ["ubuntu-24.04-16cores"]}, {"labels": ["self-hosted", "ubuntu-24.04"]},
++                    {"runner_group_name": "private"}, {"head_sha": CONTROLLER}, {"run_id": RUN + 1}, {"runner_id": None}):
++            with self.subTest(bad=bad), self.assertRaisesRegex(Rejected, "provider job"):
++                hosted.provider_run(CANDIDATE, RUN, 600, NOW, provider_fixture(run, {**job, **bad}))
++        self.assert_no_claims()
++
++    def test_grant_source_scope_time_and_cost_positive_and_negative(self):
++        valid = permit()
++        hosted.check_campaign(valid, CANDIDATE, CONTROLLER, WORKFLOW_SHA, NOW)
++        self.assertEqual(hosted.TOTAL_SECONDS, 21600)
++        for mutation in ({"candidate": {**CANDIDATE, "tree": "7" * 40}}, {"controller": "7" * 40},
++                         {"workflow_sha256": "8" * 64}, {"opens": NOW + 1}, {"expires": NOW},
++                         {"max_attempts": 2}, {"max_builds": 2}, {"additional_charge_usd": 1},
++                         {"additional_charge_usd": False}, {"seconds": {**hosted.SECONDS, "reuse": 601}},
++                         {"seconds": {**hosted.SECONDS, "extra": 1}}, {"scratch_bytes": 1}):
++            with self.subTest(mutation=mutation), self.assertRaises(Rejected):
++                hosted.check_campaign({**valid, **mutation}, CANDIDATE, CONTROLLER, WORKFLOW_SHA, NOW)
++        self.assert_no_claims()
++
++    def test_provider_deadline_and_command_deadline_reject_expired_attempts(self):
++        run, job = provider_fixtures()
++        with self.assertRaisesRegex(Rejected, "time budget"):
++            hosted.provider_run(CANDIDATE, RUN, 600, NOW + 600, provider_fixture(run, job))
++        with patch.object(hosted.time, "time", return_value=NOW):
++            self.assertEqual(hosted.remaining(NOW + 900, 600), 600)
++            with self.assertRaisesRegex(Rejected, "deadline exhausted"):
++                hosted.remaining(NOW, 600)
++        self.assert_no_claims()
++
++    def test_missing_unmounted_and_substituted_state_rejected(self):
++        with self.assertRaisesRegex(Rejected, "state mount required"):
++            hosted.verify_store(self.root / "missing", STORE, self.source, inspect_mount=lambda _: True)
++        with self.assertRaisesRegex(Rejected, "approved shared POSIX mount"):
++            hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: False)
++        with self.assertRaisesRegex(Rejected, "wrong durable store identity"):
++            hosted.verify_store(self.state, "9" * 64, self.source, inspect_mount=lambda _: True)
++        (self.state / "store.json").unlink()
++        with self.assertRaisesRegex(Rejected, "invalid or unavailable JSON"):
++            hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++        self.assert_no_claims()
++
++    def test_posix_probe_exercises_a_separate_process_and_atomic_writes(self):
++        hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++        with patch.object(hosted, "LOCK_PROBE", "raise SystemExit(1)"):
++            with self.assertRaisesRegex(Rejected, "exited 1"):
++                hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++        self.assertEqual(sorted(p.name for p in self.state.iterdir()), ["store.json"])
++        self.assert_no_claims()
++
++    def test_state_permission_error_fails_before_claiming(self):
++        with patch.object(hosted, "write_json", side_effect=PermissionError("fixture: state write denied")):
++            with self.assertRaisesRegex(PermissionError, "state write denied"):
++                hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++        self.assert_no_claims()
++
++    def test_provider_and_independent_witness_require_fresh_signed_evidence(self):
++        roles = {"schedule": "scheduler", "watchdog": "watchdog", "witness": "watchdog-witness",
++                 "provider_observation": "ci-observer"}
++        keys = {}
++        for key, role in roles.items():
++            private = self.root / f"{key}.pem"
++            checked(["openssl", "genpkey", "-algorithm", "ED25519", "-out", str(private)])
++            public = checked(["openssl", "pkey", "-in", str(private), "-pubout"]).decode()
++            keys[key] = {"role": role, "public_key": public}
++        trust = Trust({"version": 1, "contract_sha256": PIN, "keys": keys, "test_sources": {}})
++        identity = {"run_id": RUN, "run_attempt": 1, "job_id": JOB, "lane": "primary", "scope": "android-migration"}
++        context = {k: str(self.root / f"{k}.json") for k in [*roles, "permit"]}
++        write_json(context["permit"], permit())
++        observed = {"version": 1, "identity": identity, "candidate": CANDIDATE, "store": STORE,
++                    "permit_sha256": file_sha(context["permit"]), "shared_posix_tested": True,
++                    "observed_at": NOW, "registered_charge_usd": 0}
++        schedule = {"version": 1, "execution": "fixture", "candidate": CANDIDATE, "due": NOW - 60,
++                    "dispatch_grace": 120, "heartbeat_grace": 120, "progress_grace": 120, "completion_grace": 120,
++                    "watchdog_grace": 120, "observer_domain": "observer host", "witness_domain": "witness host"}
++        watch = {"execution": "fixture", "candidate": CANDIDATE, "domain": "observer host", "at": NOW,
++                 "dispatch_id": f"{RUN}/1", "dispatched_at": NOW - 10, "process": "alive", "worker_exit": None,
++                 "heartbeat": NOW - 1, "progress_at": NOW - 1, "completed_at": None, "completion": None}
++        witness = {"execution": "fixture", "candidate": CANDIDATE, "domain": "witness host", "observed_at": NOW,
++                   "watchdog_at": NOW - 1}
++
++        def sign(role, data):
++            stmt = {"version": 1, "key_id": role, "payload": data}
++            message = self.root / "message.json"
++            message.write_bytes(canonical(stmt))
++            sig = checked(["openssl", "pkeyutl", "-sign", "-inkey", str(self.root / f"{role}.pem"), "-rawin",
++                           "-in", str(message)])
++            write_json(context[role], {**stmt, "signature": base64.b64encode(sig).decode()})
++
++        for key, data in zip(roles, (schedule, watch, witness, observed)):
++            sign(key, data)
++        hosted.verify_watchdog(trust, context, CANDIDATE, identity, permit(), NOW)
++        for update in ({"shared_posix_tested": False}, {"observed_at": NOW - 121}, {"registered_charge_usd": 1},
++                       {"identity": {**identity, "run_attempt": 2}}):
++            sign("provider_observation", {**observed, **update})
++            with self.subTest(update=update), self.assertRaisesRegex(Rejected, "provider and storage observation"):
++                hosted.verify_watchdog(trust, context, CANDIDATE, identity, permit(), NOW)
++        sign("provider_observation", observed)
++        for update, expected in (({"domain": "observer host"}, "separate failure domain"),
++                                 ({"watchdog_at": NOW - 121}, "heartbeat missing")):
++            sign("witness", {**witness, **update})
++            with self.assertRaisesRegex(Rejected, expected):
++                hosted.verify_watchdog(trust, context, CANDIDATE, identity, permit(), NOW)
++        Path(context["witness"]).unlink()
++        with self.assertRaisesRegex(Rejected, "invalid or unavailable JSON"):
++            hosted.verify_watchdog(trust, context, CANDIDATE, identity, permit(), NOW)
++        self.assert_no_claims()
++
++    def verify_evidence(self, value):
++        self.assertEqual(value, sha(b"checked scoped bytes"))
++
++    def complete_primary(self):
++        campaign = self.campaign("primary")
++        self.assertEqual(campaign.admit(self.verify_evidence)[0], "acquired")
++        campaign.running()
++        campaign.complete(sha(b"checked scoped bytes"), self.verify_evidence)
++        return campaign
++
++    def test_same_scope_reuse_distinct_fault_and_repeated_lane(self):
++        primary = self.complete_primary()
++        reuse = self.campaign("reuse", RUN + 1)
++        self.assertEqual(reuse.admit(self.verify_evidence)[0], "reused")
++        self.assertEqual(reuse.load()["reuse"]["evidence"], primary.load()["primary"]["evidence"])
++        with self.assertRaisesRegex(Rejected, "unadmitted"):
++            reuse.running()
++        fault = self.campaign("fault", RUN + 2)
++        self.assertEqual(fault.admit(self.verify_evidence)[0], "acquired")
++        fault.running()
++        with self.assertRaisesRegex(Rejected, "stale, duplicate"):
++            fault.running()
++        with self.assertRaisesRegex(Rejected, "already reserved"):
++            self.campaign("fault", RUN + 3).admit(self.verify_evidence)
++        ledger, = self.state.glob("budgets/*.json")
++        reservations = read_json(ledger)["reservations"].values()
++        self.assertEqual(len(reservations), 3)
++        self.assertEqual(sum(r["seconds"] for r in reservations), 21600)
++        self.assertEqual({r["operation"] for r in reservations}, {"remote_ci"})
++        self.assertEqual(len(list(self.state.glob("claims/*.json"))), 2)
++
++    def test_reuse_cannot_create_or_replace_missing_success(self):
++        primary = self.complete_primary()
++        claim, = self.state.glob("claims/*.json")
++        claim.unlink()
++        with self.assertRaisesRegex(Rejected, "previously verified successful claim"):
++            self.campaign("reuse", RUN + 1).admit(self.verify_evidence)
++        self.assertFalse(claim.exists())
++        self.assertEqual(set(primary.load()), {"primary"})
++
++    def test_failed_or_concurrent_lane_never_reexecutes(self):
++        barrier = threading.Barrier(2)
++
++        def compete(run):
++            contender = self.campaign("primary", run)
++            barrier.wait(timeout=3)
++            try:
++                return contender.admit(self.verify_evidence)[0]
++            except Rejected as exc:
++                return str(exc)
++
++        with ThreadPoolExecutor(max_workers=2) as pool:
++            results = list(pool.map(compete, (RUN, RUN + 1)))
++        self.assertEqual(results.count("acquired"), 1)
++        rejected, = [r for r in results if r != "acquired"]
++        self.assertRegex(rejected, "already reserved|operation already in progress")
++        claim, = self.state.glob("claims/*.json")
++        run = int(read_json(claim)["owner"].split("/")[0])
++        worker = self.campaign("primary", run)
++        worker.running()
++        worker.transition("executing", "failed", None)
++        with self.assertRaisesRegex(Rejected, "already reserved"):
++            self.campaign("primary", RUN + 2).admit(self.verify_evidence)
++        with self.assertRaisesRegex(Rejected, "completed primary"):
++            self.campaign("fault", RUN + 3).admit(self.verify_evidence)
++        ledger, = self.state.glob("budgets/*.json")
++        self.assertEqual(len(read_json(ledger)["reservations"]), 1)
++
++    def test_control_cannot_start_before_primary(self):
++        for lane in ("reuse", "fault"):
++            with self.subTest(lane=lane), self.assertRaisesRegex(Rejected, "completed primary"):
++                self.campaign(lane).admit(self.verify_evidence)
++        self.assert_no_claims()
++
++    def test_budget_mismatch_denies_claim_and_preserves_no_signing(self):
++        self.grant["limits"]["remote_ci"]["seconds"] = hosted.SECONDS["primary"] - 1
++        with self.assertRaisesRegex(Rejected, "invalid allocation"):
++            self.campaign("primary").admit(self.verify_evidence)
++        self.assert_no_claims()
++        with self.assertRaisesRegex(Rejected, "operation denied"):
++            authorized(self.grant, "paid_execution", 1, {})
++
++    def test_primary_driver_rejected_before_one_build_reservation_when_supply_fails(self):
++        campaign = self.campaign("primary")
++        campaign.admit(self.verify_evidence)
++        campaign.running()
++        driver_path = self.root / "fixture_driver.py"
++        marker = self.root / "driver-ran"
++        driver_path.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
++        approved = {**permit(), "driver_sha256": file_sha(driver_path)}
++        args = argparse.Namespace(context=self.root / "fixture-context.json")
++        work = self.state / "isolated"
++        work.mkdir()
++        with patch.object(hosted, "resource_preflight", side_effect=Rejected("offline supply verification failed")):
++            with self.assertRaisesRegex(Rejected, "offline supply verification failed"):
++                hosted.primary(args, {"driver": str(driver_path)}, campaign, approved, self.source, CANDIDATE,
++                               None, None, work, NOW + 2400)
++        self.assertFalse(marker.exists())
++        self.assertFalse((work / "one-signed-pair.json").exists())
++        ledger, = self.state.glob("budgets/*.json")
++        self.assertEqual({e["operation"] for e in read_json(ledger)["reservations"].values()}, {"remote_ci"})
++
++    def test_primary_driver_cannot_be_substituted(self):
++        campaign = self.campaign("primary")
++        driver = self.root / "substituted.py"
++        driver.write_text("raise SystemExit('unexpected invocation')\n")
++        with self.assertRaisesRegex(Rejected, "driver digest mismatch"):
++            hosted.primary(None, {"driver": str(driver)}, campaign, permit(), self.source, CANDIDATE,
++                           None, None, self.root, NOW + 2400)
++        self.assert_no_claims()
++
++    def test_real_bounded_driver_subprocess_preserves_timeout(self):
++        driver = self.root / "slow.py"
++        driver.write_text("import time\nprint('started disposable workload', flush=True)\ntime.sleep(30)\n")
++        repository = argparse.Namespace(path=self.source)
++        with patch.dict(os.environ, {"RUNNER_TEMP": str(self.root)}), self.assertRaisesRegex(Rejected, "exited 124"):
++            hosted.run_driver(driver, repository, self.state, self.root / "context.json", int(time.time()) + 2,
++                              lambda: None)
++        self.assertIn("started disposable workload", (self.state / "driver.stdout.log").read_text())
++        result = read_json(self.state / "driver.exit.json")
++        self.assertEqual(result["exit_status"], 124)
++        with self.assertRaises(ProcessLookupError):
++            os.kill(result["pid"], 0)
++        self.assert_no_claims()
++
++    def test_driver_is_terminated_when_live_supervision_is_lost(self):
++        driver = self.root / "slow.py"
++        driver.write_text("import time\ntime.sleep(30)\n")
++        execution = argparse.Namespace(path=self.source)
++
++        def watch():
++            end = time.monotonic() + 1
++            while not (self.state / "driver.process.json").exists() and time.monotonic() < end:
++                time.sleep(0.01)
++            self.assertEqual(read_json(self.state / "driver.process.json")["state"], "running")
++            raise Rejected("fixture witness disappeared during execution")
++
++        with patch.dict(os.environ, {"RUNNER_TEMP": str(self.root)}):
++            with self.assertRaisesRegex(Rejected, "fixture witness disappeared during execution"):
++                hosted.run_driver(driver, execution, self.state, self.root / "context.json", int(time.time()) + 30, watch)
++        result = read_json(self.state / "driver.exit.json")
++        self.assertEqual((result["exit_status"], result["state"]), (125, "supervision-failed"))
++        with self.assertRaises(ProcessLookupError):
++            os.kill(result["pid"], 0)
++        self.assert_no_claims()
++
++    def test_self_hosted_guard_rejects_hosted_without_changing_original_path(self):
++        args = argparse.Namespace(candidate=CANDIDATE["commit"], scope="fault", workspace=self.state,
++                                  context="context.json", timeout=60, retry_of=None)
++        # Stop just after the original runner guard. No real job or fixture claim is created.
++        repo = argparse.Namespace(path=ROOT)
++        with patch("tools.release_engineering.cli.repository_and_candidate", return_value=(repo, CANDIDATE)), \
++             patch("tools.release_engineering.cli.read_json", return_value={"trust": "trust", "authorization": "grant"}), \
++             patch("tools.release_engineering.cli.Trust"), \
++             patch("tools.release_engineering.cli.authorized_release", return_value=self.grant), \
++             patch("tools.release_engineering.cli.Claims", side_effect=Rejected("existing self-hosted claim path")):
++            with patch.dict(os.environ, {**runner_env(), "RUNNER_ENVIRONMENT": "github-hosted"}):
++                with self.assertRaisesRegex(Rejected, "hosted remote CI requires separate integration"):
++                    ci_run(args)
++            with patch.dict(os.environ, {**runner_env(), "RUNNER_ENVIRONMENT": "self-hosted"}):
++                with self.assertRaisesRegex(Rejected, "existing self-hosted claim path"):
++                    ci_run(args)
++        self.assert_no_claims()
++
++
++class WorkflowRouting(unittest.TestCase):
++    def setUp(self):
++        self.text = (ROOT / hosted.WORKFLOW).read_text()
++        self.baseline = checked(["git", "show", f"{BASE}:{hosted.WORKFLOW}"], cwd=ROOT).decode()
++        self.legacy, self.wp11 = self.text.split("\n  wp11-hosted:\n")
++
++    def test_triggers_and_existing_workflow_are_preserved(self):
++        trigger = lambda text: [l.strip() for l in trigger_block(text.encode()) if l.startswith(b"  ") and not l.startswith(b"   ")]
++        self.assertEqual(trigger(self.text), trigger(self.baseline))
++        self.assertEqual(trigger(self.text), [b"push:", b"workflow_dispatch:"])
++        legacy_steps = self.legacy.split("    steps:\n", 1)[1]
++        self.assertEqual(legacy_steps.rstrip(), self.baseline.split("    steps:\n", 1)[1].rstrip())
++        old = checked(["git", "show", f"{BASE}:.github/workflows/atomic-verification.yml"], cwd=ROOT)
++        self.assertEqual((ROOT / ".github/workflows/atomic-verification.yml").read_bytes(), old)
++        self.assertEqual(len(Contract(ROOT / "release/atomic/contract-v1.json").scopes), 13)
++
++    def test_caller_requires_explicit_owner_attested_first_attempt_and_no_fallthrough(self):
++        # Evaluate the limited boolean routing expression over an offline provider-event matrix.
++        m = re.search(r"(?m)^    if: >-\n(.*?)^    runs-on:", self.wp11, re.S | re.M)
++        expression = " ".join(m[1].split()).replace("&&", "and").replace("||", "or")
++        tree = ast.parse(expression, mode="eval")
++        self.assertTrue(all(isinstance(n, (ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.Compare, ast.Eq,
++                                          ast.Attribute, ast.Name, ast.Load, ast.Constant)) for n in ast.walk(tree)))
++        env = {"event_name": "workflow_dispatch", "repository": hosted.REPO, "repository_id": str(hosted.REPO_ID),
++               "ref": "refs/heads/" + hosted.BRANCH, "actor": hosted.OWNER, "triggering_actor": hosted.OWNER,
++               "run_attempt": "1", "sha": CANDIDATE["commit"]}
++
++        def selected(github, lane, *, enabled="true", candidate=CANDIDATE["commit"], retry_run=""):
++            return eval(compile(tree, "<literal workflow predicate>", "eval"), {"__builtins__": {}},
++                        {"github": argparse.Namespace(**github), "vars": argparse.Namespace(WP11_HOSTED_ENABLED=enabled),
++                         "inputs": argparse.Namespace(wp11_lane=lane, candidate=candidate, retry_run=retry_run)})
++
++        for lane in ("primary", "reuse", "fault"):
++            self.assertTrue(selected(env, lane))
++        for event in ("push", "schedule", "issue_comment", "pull_request", "workflow_call"):
++            self.assertFalse(selected({**env, "event_name": event}, "primary"))
++        for key, value in (("actor", "other"), ("triggering_actor", "other"), ("run_attempt", "2"),
++                           ("ref", "refs/heads/engineering/0.4.5-consolidated")):
++            self.assertFalse(selected({**env, key: value}, "primary"))
++        self.assertFalse(selected(env, "legacy"))
++        self.assertFalse(selected(env, "unexpected"))
++        self.assertFalse(selected(env, "primary", enabled=""))
++        self.assertFalse(selected(env, "primary", candidate="0" * 40))
++        self.assertFalse(selected(env, "primary", retry_run="42"))
++        self.assertIn("if: github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy'", self.legacy)
++        self.assertNotRegex(self.wp11, r"secrets\.|upload-artifact|actions/cache|workflow_dispatch\(")
++        self.assertIn("runs-on: ubuntu-24.04", self.wp11)
++        self.assertIn("inputs.wp11_lane == 'primary' && 340 || 10", self.wp11)
++        self.assertTrue(all(re.fullmatch(r"actions/checkout@[a-f0-9]{40}", ref)
++                            for ref in re.findall(r"(?m)^      - uses: (.*)$", self.wp11)))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/release_engineering/cli.py b/tools/release_engineering/cli.py
+index 2e29848..fdcc199 100644
+--- a/tools/release_engineering/cli.py
++++ b/tools/release_engineering/cli.py
+@@ -465,6 +465,8 @@ def main(argv=None):
+         if command == "inspect-apks":
+             p.add_argument("--historical", type=Path)
+         p.set_defaults(handler=integrations)
++    from .hosted import add_command
++    add_command(sub)
+     args = parser.parse_args(argv)
+     try:
+         return args.handler(args)
+diff --git a/tools/release_engineering/hosted.py b/tools/release_engineering/hosted.py
+new file mode 100644
+index 0000000..4f5bca3
+--- /dev/null
++++ b/tools/release_engineering/hosted.py
+@@ -0,0 +1,460 @@
++"""Admission for the manually authorized WP11 standard GitHub runner campaign."""
++import argparse
++from datetime import datetime
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import signal
++import subprocess
++import sys
++import tempfile
++import time
++
++from .checkpoint import authorized, grant_valid, reserve_operation
++from .common import (Rejected, atomic_write, checked, digest, fields, file_sha, lock, oid,
++                     path_in, read_json, require, sha, sync_dir, write_json)
++from .contract import Contract
++from .evidence import Repository, Trust, run_test, verify_execution
++from .operations import Claims, execution_key
++from .supervision import evaluate, process_start, worker_heartbeat
++
++REPO = "user4856vw/preferans-lab"
++REPO_ID = 1477926718
++OWNER = "user4856vw"
++BRANCH = "engineering/0.4.6-implementation"
++WORKFLOW = ".github/workflows/android-ui.yml"
++WORKFLOW_ID = 436102236
++JOB_NAME = "WP11 standard hosted qualification"
++RUNNER = "ubuntu-24.04"
++SECONDS = {"primary": 340 * 60, "reuse": 10 * 60, "fault": 10 * 60}
++SCOPES = {"primary": "android-migration", "reuse": "android-migration", "fault": "fault"}
++TOTAL_SECONDS = sum(SECONDS.values())
++LOCK_PROBE = """
++import fcntl, sys
++with open(sys.argv[1], 'a+b') as file:
++    try:
++        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
++    except BlockingIOError:
++        sys.exit(0)
++    sys.exit(1)
++"""
++
++
++def invocation(env, candidate):
++    require(env.get("RUNNER_ENVIRONMENT") == "github-hosted" and env.get("RUNNER_OS") == "Linux"
++            and env.get("RUNNER_ARCH") == "X64" and env.get("ImageOS") == "ubuntu24",
++            "WP11 requires a GitHub-hosted Ubuntu 24.04 x64 runner")
++    expected = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO, "GITHUB_REPOSITORY_ID": str(REPO_ID),
++                "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/" + BRANCH,
++                "GITHUB_SHA": candidate["commit"], "GITHUB_WORKFLOW_SHA": candidate["commit"],
++                "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@refs/heads/{BRANCH}", "GITHUB_ACTOR": OWNER,
++                "GITHUB_TRIGGERING_ACTOR": OWNER, "GITHUB_RUN_ATTEMPT": "1", "GITHUB_JOB": "wp11-hosted"}
++    for key, value in expected.items():
++        require(env.get(key) == value, f"unexpected provider invocation: {key}")
++    run = env.get("GITHUB_RUN_ID", "")
++    require(re.fullmatch(r"[1-9][0-9]{0,19}", run) is not None, "invalid GitHub run ID")
++    return int(run)
++
++
++def provider_api(path):
++    return json.loads(checked(["gh", "api", "--method", "GET", f"repos/{REPO}/{path}"], timeout=15))
++
++
++def provider_run(candidate, run_id, seconds, now, fetch=provider_api):
++    route = f"actions/runs/{run_id}/attempts/1"
++    run = fetch(route)
++    require(run["id"] == run_id and run["run_attempt"] == 1 and run["workflow_id"] == WORKFLOW_ID
++            and run["event"] == "workflow_dispatch" and run["head_branch"] == BRANCH
++            and run["head_sha"] == candidate["commit"] and run["path"] == WORKFLOW
++            and run["repository"]["id"] == REPO_ID and run["head_repository"]["id"] == REPO_ID
++            and run["repository"]["private"] is False and run["actor"]["login"] == OWNER
++            and run["triggering_actor"]["login"] == OWNER and run["status"] == "in_progress"
++            and run["conclusion"] is None, "provider run does not match the authorized manual execution")
++    jobs = fetch(route + "/jobs?per_page=100")
++    require(jobs["total_count"] == len(jobs["jobs"]), "incomplete provider job inventory")
++    selected = [j for j in jobs["jobs"] if j["name"] == JOB_NAME]
++    require(len(selected) == 1, "missing or ambiguous WP11 provider job")
++    job = selected[0]
++    require(job["run_id"] == run_id and job["head_sha"] == candidate["commit"]
++            and job["labels"] == [RUNNER] and job["runner_group_name"] == "GitHub Actions"
++            and type(job["id"]) is int and job["id"] > 0 and type(job["runner_id"]) is int
++            and job["runner_id"] > 0 and job["status"] == "in_progress" and job["conclusion"] is None,
++            "provider job is not the standard WP11 hosted runner")
++    require(isinstance(job["started_at"], str) and job["started_at"].endswith("Z"), "missing provider job clock")
++    started = int(datetime.fromisoformat(job["started_at"]).timestamp())
++    require(0 < started <= now < started + seconds, "provider job is outside its time budget")
++    return job["id"], started + seconds
++
++
++def check_campaign(permit, candidate, controller, workflow_digest, now):
++    fields(permit, "version candidate controller workflow_sha256 store opens expires seconds "
++                   "max_builds max_attempts additional_charge_usd driver_sha256 scratch_bytes evidence_bytes",
++           "hosted campaign permit")
++    require(type(permit["version"]) is int and permit["version"] == 1
++            and permit["candidate"] == candidate and permit["controller"] == controller
++            and oid(controller) and permit["workflow_sha256"] == workflow_digest,
++            "stale source, controller or workflow approval")
++    require(type(permit["opens"]) is int and type(permit["expires"]) is int
++            and 0 < permit["opens"] <= now < permit["expires"], "hosted campaign authorization outside its window")
++    require(digest(permit["store"]) and digest(permit["driver_sha256"])
++            and type(permit["additional_charge_usd"]) is int and permit["additional_charge_usd"] == 0
++            and type(permit["max_builds"]) is int and permit["max_builds"] == 1
++            and type(permit["max_attempts"]) is int and permit["max_attempts"] == 1
++            and permit["seconds"] == SECONDS, "hosted scope, attempts, charge or time budget exceeds the approved campaign")
++    require(all(type(permit[key]) is int and permit[key] >= 2 * 1024**3 for key in ("scratch_bytes", "evidence_bytes")),
++            "missing approved Android and evidence space budgets")
++
++
++def verify_watchdog(trust, context, candidate, identity, permit, now):
++    ticket = trust.verify(read_json(context["provider_observation"]), "ci-observer")
++    fields(ticket, "version identity candidate permit_sha256 store observed_at shared_posix_tested registered_charge_usd",
++           "hosted provider attestation")
++    require(type(ticket["version"]) is int and ticket["version"] == 1 and ticket["identity"] == identity
++            and ticket["candidate"] == candidate and ticket["store"] == permit["store"]
++            and ticket["permit_sha256"] == file_sha(context["permit"]) and ticket["shared_posix_tested"] is True
++            and type(ticket["registered_charge_usd"]) is int and ticket["registered_charge_usd"] == 0
++            and type(ticket["observed_at"]) is int and 0 <= now - ticket["observed_at"] <= 120,
++            "missing, stale or mismatched independent provider and storage observation")
++    plan, watchdog, witness = (trust.verify(read_json(context[key]), role) for key, role in (
++        ("schedule", "scheduler"), ("watchdog", "watchdog"), ("witness", "watchdog-witness")))
++    require(plan["candidate"] == candidate and watchdog["dispatch_id"] == f"{identity['run_id']}/1"
++            and watchdog["process"] == "alive" and plan["watchdog_grace"] <= 120,
++            "hosted execution has no matching independently observed worker")
++    verdict, diagnostic = evaluate(plan, watchdog, witness, now, lambda _: None)
++    require(verdict == "running", diagnostic)
++
++
++def mounted_store(root):
++    return checked(["findmnt", "-rn", "-o", "FSTYPE", "--mountpoint", str(root)], timeout=8).strip() in (b"nfs4", b"ceph")
++
++
++def verify_store(root, store_id, source, *, inspect_mount=mounted_store):
++    require(root.is_absolute() and root.resolve() == root and not source.is_relative_to(root)
++            and not root.is_relative_to(source) and root.is_dir(), "external durable state mount required")
++    require(inspect_mount(root), "state directory is not an approved shared POSIX mount")
++    require(read_json(path_in(root, "store.json")) == {"version": 1, "store": store_id}, "wrong durable store identity")
++    with tempfile.TemporaryDirectory(prefix=".wp11-probe-", dir=root) as directory:
++        probe = Path(directory)
++        with lock(probe / "probe.lock", nonblocking=True):
++            checked([sys.executable, "-c", LOCK_PROBE, str(probe / "probe.lock")], timeout=5)
++            write_json(probe / "probe.json", {"sequence": 1})
++            write_json(probe / "probe.json", {"sequence": 2})
++            require(read_json(probe / "probe.json") == {"sequence": 2}, "atomic state replacement probe failed")
++
++
++class Campaign:
++    """Consume at most one reservation per lane and keep the original scope claim format."""
++    def __init__(self, root, candidate, info, permit_sha256, grant):
++        self.root, self.candidate, self.info, self.grant = root, candidate, info, grant
++        self.lane = info["lane"]
++        self.scope = SCOPES[self.lane]
++        self.owner = f"{info['run_id']}/1"
++        self.claims = Claims(root / "claims")
++        self.path = root / "hosted" / (execution_key(candidate, "wp11") + ".json")
++        self.identity = {"version": 1, "candidate": candidate, "permit_sha256": permit_sha256}
++
++    def load(self):
++        if not self.path.exists():
++            return {}
++        state = read_json(self.path)
++        fields(state, "version candidate permit_sha256 lanes", "hosted campaign state")
++        require({k: state[k] for k in self.identity} == self.identity and isinstance(state["lanes"], dict)
++                and state["lanes"].keys() <= SECONDS.keys(), "hosted campaign state does not match its permit")
++        owners = set()
++        for lane, entry in state["lanes"].items():
++            fields(entry, "owner stage evidence seconds", "hosted run reservation")
++            require(entry["seconds"] == SECONDS[lane] and isinstance(entry["owner"], str)
++                    and re.fullmatch(r"[1-9][0-9]{0,19}/1", entry["owner"]) and entry["owner"] not in owners
++                    and entry["stage"] in {"admitted", "executing", "passed", "reused", "failed"}
++                    and (digest(entry["evidence"]) if entry["stage"] in {"passed", "reused"}
++                         else entry["evidence"] is None), "invalid hosted run reservation")
++            owners.add(entry["owner"])
++        return state["lanes"]
++
++    def save(self, lanes):
++        write_json(self.path, {**self.identity, "lanes": lanes})
++
++    def admit(self, verify_existing):
++        with lock(self.path.with_suffix(".lock"), nonblocking=True):
++            lanes = self.load()
++            require(self.lane not in lanes and all(e["owner"] != self.owner for e in lanes.values()),
++                    "hosted lane or run already reserved; use verified recovery")
++            if self.lane != "primary":
++                require(lanes.get("primary", {}).get("stage") == "passed", "controls require the completed primary claim")
++            budget = reserve_operation(self.root / "budgets", self.grant, self.candidate, "remote_ci", SECONDS[self.lane],
++                                       f"wp11/{self.candidate['commit']}/{self.lane}")
++            outcome, row = self.claims.acquire(self.candidate, self.scope, self.owner, max_attempts=1,
++                                               validate_evidence=verify_existing, reuse_only=self.lane == "reuse")
++            expected = "reused" if self.lane == "reuse" else "acquired"
++            require(outcome == expected, f"expected {expected} claim, observed {outcome}")
++            if outcome == "reused":
++                require(row["evidence"] == lanes["primary"]["evidence"], "primary and reused evidence differ")
++            lanes[self.lane] = {"owner": self.owner, "stage": "reused" if outcome == "reused" else "admitted",
++                                "evidence": row["evidence"], "seconds": SECONDS[self.lane]}
++            self.save(lanes)
++        return outcome, budget
++
++    def running(self):
++        self.transition("admitted", "executing", None)
++
++    def complete(self, evidence, verify):
++        self.claims.finish(self.candidate, self.scope, self.owner, 1, "passed", evidence,
++                           verify=lambda value, _status, _handover: verify(value))
++        self.transition("executing", "passed", evidence)
++
++    def transition(self, expected, state, evidence):
++        with lock(self.path.with_suffix(".lock"), nonblocking=True):
++            lanes = self.load()
++            entry = lanes.get(self.lane, {})
++            require(entry.get("owner") == self.owner and entry.get("stage") == expected,
++                    "stale, duplicate or unadmitted hosted execution")
++            entry.update(stage=state, evidence=evidence)
++            self.save(lanes)
++
++
++def external_context(path, source):
++    require(path.is_absolute() and path.resolve() == path and not path.is_relative_to(source),
++            "hosted work requires an external operator context")
++    context = read_json(path)
++    fields(context, "state trust permit authorization provider_observation schedule watchdog witness driver android_context",
++           "hosted context")
++    require(all(isinstance(value, str) and Path(value).is_absolute() and Path(value).resolve() == Path(value)
++                and not Path(value).is_relative_to(source) for value in context.values()),
++            "hosted inputs must use explicit external absolute paths")
++    return context
++
++
++def resource_preflight(context, repository, candidate, contract, grant, work, permit, deadline):
++    android = read_json(context["android_context"])
++    require(android.get("trust") == context["trust"] and android.get("authorization") == context["authorization"],
++            "dependency context uses another authority")
++    sdk = Path(android["android_sdk"])
++    require(Path(os.environ.get("ANDROID_HOME", "/")).resolve() == sdk
++            and Path(os.environ.get("ANDROID_SDK_ROOT", str(sdk))).resolve() == sdk
++            and Path(os.environ.get("GRADLE_USER_HOME", "/")).resolve() == Path(android["gradle_cache"]),
++            "runner tools do not use the verified Android inputs")
++    from .dependencies import checksums
++    inventory = checksums(android["toolchain_checksums"])
++    emulator = "emulator/emulator"
++    require(emulator in inventory and os.access("/dev/kvm", os.R_OK | os.W_OK)
++            and len(os.sched_getaffinity(0)) >= 4 and shutil.disk_usage(work.parent).free >= permit["evidence_bytes"]
++            and shutil.disk_usage(os.environ["RUNNER_TEMP"]).free >= permit["scratch_bytes"],
++            "accelerated emulator, four CPUs and measured work space are required")
++    emulator_path = path_in(sdk, emulator)
++    require(file_sha(emulator_path) == inventory[emulator], "emulator bytes differ from the inventory")
++    scope = "android-dependencies"
++    command, tests = contract.commands[scope], contract.scopes[scope]
++    seconds = remaining(deadline, 240)
++    budget = reserve_operation(Path(context["state"]) / "budgets", grant, candidate, "local_verify",
++                               seconds, f"wp11/{candidate['commit']}/android-supply")
++    execution = run_test(repository, candidate, scope, command, tests, work, seconds,
++                         context=context["android_context"], budget=budget)
++    verify_execution(work, execution, candidate, scope, command, tests)
++    checked([str(emulator_path), "-accel-check"], timeout=remaining(deadline, 10))
++
++
++def remaining(deadline, ceiling):
++    seconds = min(int(deadline - time.time()), ceiling)
++    require(seconds > 0, "hosted execution deadline exhausted")
++    return seconds
++
++
++def run_driver(executable, repository, work, context, deadline, watch):
++    env = {name: os.environ[name] for name in ("PATH", "RUNNER_TEMP", "JAVA_HOME", "ANDROID_HOME",
++           "ANDROID_SDK_ROOT", "GRADLE_USER_HOME", "GITHUB_SHA") if name in os.environ}
++    env.update(PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8", TZ="UTC")
++    argv = [sys.executable, str(executable), "--source", str(repository.path), "--context", str(context),
++            "--output", str(work), "--deadline", str(deadline)]
++    started = time.monotonic_ns()
++    timeout = remaining(deadline, SECONDS["primary"])
++    with (work / "driver.stdout.log").open("xb") as out, (work / "driver.stderr.log").open("xb") as err:
++        process = subprocess.Popen(argv, cwd=repository.path, env=env, stdin=subprocess.DEVNULL,
++                                   stdout=out, stderr=err, start_new_session=True)
++        identity = {"pid": process.pid, "birth": process_start(process.pid), "argv": argv, "deadline": deadline}
++        write_json(work / "driver.process.json", {**identity, "state": "running"})
++        ends = time.monotonic() + timeout
++        error = None
++        try:
++            while process.poll() is None:
++                limit = min(5, ends - time.monotonic(), deadline - time.time())
++                if limit <= 0:
++                    raise subprocess.TimeoutExpired(argv, timeout)
++                watch()
++                try:
++                    process.wait(timeout=limit)
++                except subprocess.TimeoutExpired:
++                    continue
++        except (subprocess.TimeoutExpired, Rejected, OSError, KeyError, TypeError) as exc:
++            error = exc
++            try:
++                os.killpg(process.pid, signal.SIGKILL)
++            except ProcessLookupError:
++                pass
++            process.wait()
++    status = 124 if isinstance(error, subprocess.TimeoutExpired) else 125 if error else process.returncode
++    write_json(work / "driver.exit.json", {**identity, "exit_status": status, "child_exit_status": process.returncode,
++               "state": "process-timeout" if status == 124 else "supervision-failed" if error else
++                        "process-failed" if status else "success", "elapsed_ns": time.monotonic_ns() - started})
++    if error is not None and not isinstance(error, subprocess.TimeoutExpired):
++        raise Rejected(f"hosted driver supervision failed: {error}") from error
++    require(status == 0, f"approved primary driver exited {status}")
++
++
++def execute(args):
++    repository = Repository(Path.cwd())
++    candidate = repository.candidate(args.candidate)
++    repository.checkout(candidate)
++    run_id = invocation(os.environ, candidate)
++    now = int(time.time())
++    job, deadline = provider_run(candidate, run_id, SECONDS[args.lane], now)
++    context = external_context(args.context, repository.path)
++    require(digest(args.trust_sha256) and file_sha(context["trust"]) == args.trust_sha256,
++            "external policy differs from the protected policy pin")
++    trust = Trust(read_json(context["trust"]))
++    contract = Contract(repository.path / "release/atomic/contract-v1.json", trusted_pin=trust.contract_sha256)
++    contract.verify_test_sources(repository, candidate, trust.test_sources)
++    controller = checked(["git", "-C", str(Path(__file__).resolve().parents[2]), "rev-parse", "HEAD"]).decode().strip()
++    require(controller == args.controller, "independent controller checkout differs from the configured revision")
++    permit = trust.verify(read_json(context["permit"]), "authorizer")
++    check_campaign(permit, candidate, controller, sha(repository.git("show", f"{candidate['commit']}:{WORKFLOW}")), now)
++    deadline = min(deadline, permit["expires"])
++    grant = trust.verify(read_json(context["authorization"]), "authorizer")
++    grant_valid(grant, candidate)
++    authorized(grant, "remote_ci", SECONDS[args.lane], {})
++    deadline = min(deadline, grant["expires_ns"] // 10**9)
++    identity = {"run_id": run_id, "run_attempt": 1, "job_id": job, "lane": args.lane, "scope": SCOPES[args.lane]}
++    verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
++    root = Path(context["state"])
++    verify_store(root, permit["store"], repository.path)
++    campaign = Campaign(root, candidate, identity, file_sha(context["permit"]), grant)
++
++    def verify_evidence(value):
++        location = path_in(root, "results/" + value)
++        require(file_sha(location / "execution.json") == value, "durable claim evidence hash changed")
++        verify_execution(location, read_json(location / "execution.json"), candidate, campaign.scope,
++                         contract.commands[campaign.scope], contract.scopes[campaign.scope])
++        if campaign.scope == "android-migration":
++            from .migration_contract import verify_matrix
++            claim = read_json(location / "apk-pair.json")
++            verify_primary(location, claim, contract, trust, repository, candidate)
++            verify_matrix(read_json(location / "migration-matrix.json"), candidate, claim["app"])
++
++    require(remaining(deadline, SECONDS[args.lane]) > 0, "hosted authorization expired before reservation")
++    outcome, budget = campaign.admit(verify_evidence)
++    print(f"{args.lane} {outcome} {run_id}/1", flush=True)
++    if outcome == "reused":
++        return 0
++    work = path_in(root, f"runs/{run_id}-1")
++    work.mkdir(parents=True, exist_ok=False)
++    write_json(work / "reservation.json", {"identity": identity, "budget": budget, "deadline": deadline})
++    campaign.running()
++    try:
++        with worker_heartbeat(work / "heartbeat.json", candidate, campaign.owner):
++            if args.lane == "primary":
++                primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline)
++            else:
++                run_test(repository, candidate, campaign.scope, contract.commands[campaign.scope],
++                         contract.scopes[campaign.scope], work / "scope", remaining(deadline, 540), budget=budget)
++        result = work / "scope"
++        evidence = file_sha(result / "execution.json")
++        destination = path_in(root, "results/" + evidence)
++        destination.parent.mkdir(exist_ok=True)
++        require(not destination.exists(), "CI result already published")
++        os.rename(result, destination)
++        sync_dir(destination.parent)
++        sync_dir(work)
++        remaining(deadline, SECONDS[args.lane])
++        verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
++        campaign.complete(evidence, verify_evidence)
++    except (OSError, KeyError, TypeError, Rejected) as exc:
++        write_json(work / "failure.json", {"identity": identity, "error": str(exc)})
++        campaign.transition("executing", "failed", None)
++        raise
++    return 0
++
++
++def primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline):
++    driver = Path(context["driver"]).read_bytes()
++    require(sha(driver) == permit["driver_sha256"], "approved primary driver digest mismatch")
++    authorized(campaign.grant, "device_verify", 5400, {})
++    authorized(campaign.grant, "signing", 2400, {})
++    resource_preflight(context, repository, candidate, contract, campaign.grant, work / "supply", permit, deadline)
++    verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
++    require(remaining(deadline, 2400) == 2400, "insufficient time for the approved signing reservation")
++    signing = reserve_operation(campaign.root / "budgets", campaign.grant, candidate, "signing", 2400,
++                                f"wp11/{candidate['commit']}/one-signed-pair")
++    write_json(work / "one-signed-pair.json", {"reservation": signing, "identity": campaign.info,
++               "deadline": min(deadline, int(time.time()) + 2400)})
++
++    def watch():
++        verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
++
++    with tempfile.TemporaryDirectory(prefix="wp11-approved-", dir=os.environ["RUNNER_TEMP"]) as private:
++        executable = Path(private) / "campaign.py"
++        atomic_write(executable, driver)
++        run_driver(executable, repository, work, args.context, deadline, watch)
++    repository.checkout(candidate)
++
++
++def verify_primary(location, pair, contract, trust, repository, candidate):
++    from .artifact import CERTIFICATE, apk_identity, expected_product, verify_identity
++    fields(pair, "app instrumentation proof", "hosted APK pair")
++    require(digest(pair["app"]) and digest(pair["instrumentation"]), "missing exact built APK digests")
++    manifest = trust.verify(read_json(path_in(location, pair["proof"])), "builder")
++    require(manifest == {"version": 1, "candidate": candidate, "app": pair["app"],
++                         "instrumentation": pair["instrumentation"]}, "untrusted hosted APK pair")
++    app = apk_identity(path_in(location, "app.apk"))
++    tests = apk_identity(path_in(location, "instrumentation.apk"), instrumentation=True)
++    verify_identity(app, {**expected_product(repository, candidate), "sha256": pair["app"]})
++    verify_identity(tests, {"application_id": "org.preferanslab.test", "certificate": CERTIFICATE,
++                            "sha256": pair["instrumentation"]})
++    primary_scopes = ("android-dependencies", "signed-apk", "android", "android-migration", "android-migration-fault")
++    for scope in primary_scopes:
++        contract.verified_scope(location / "verified", candidate, scope, trust,
++                                apk_sha256=None if scope == "android-dependencies" else pair["app"])
++    require(file_sha(location / "execution.json") == file_sha(location / "verified/android-migration/execution.json")
++            and file_sha(location / "migration-matrix.json") == file_sha(location / "verified/android-migration/migration-matrix.json"),
++            "primary claim and independently verified frozen migration scope differ")
++    android_context = read_json(location / "verified/android/context.json")
++    require(android_context["instrumentation_sha256"] == pair["instrumentation"],
++            "Android regression scope used another instrumentation APK")
++    matrix = read_json(location / "migration-matrix.json")
++    require(all(row["candidate_apk"] == app and row["instrumentation_sha256"] == pair["instrumentation"]
++                for rows in matrix["cases"].values() for row in rows), "frozen migration used another built pair")
++    verify_delivered(location / "delivered-045", candidate, app, pair["instrumentation"], trust)
++
++
++def verify_delivered(root, candidate, app, instrumentation, trust):
++    from .migration_contract import CASE_IDS, CORRUPTIONS
++    from tools.wp11_045_upgrade import DELIVERED_045
++    inputs, report, matrix = (read_json(root / name) for name in (
++        "inputs.json", "local-observations.json", "migration-matrix.json"))
++    files = ("inputs.json", "local-observations.json", "migration-matrix.json")
++    proof = trust.verify(read_json(root / "attestation.json"), "producer:android-migration")
++    require(proof == {"version": 1, "scope": "delivered-045", "candidate": candidate, "apk_sha256": app["sha256"],
++                      "instrumentation_sha256": instrumentation, "files": {name: file_sha(root / name) for name in files}},
++            "delivered 0.4.5 migration evidence is not independently authenticated")
++    require(inputs["candidate"] == report["candidate"] == matrix["candidate"] == candidate
++            and inputs["candidate_apk"] == app and inputs["instrumentation_sha256"] == instrumentation
++            and inputs["predecessor"] == DELIVERED_045 and report["cases"] == sorted(CASE_IDS)
++            and report["fixtures"] == len(CASE_IDS) + len(CORRUPTIONS) - 1 and type(report["exit_status"]) is int
++            and report["exit_status"] == 0 and matrix["cases"].keys() == CASE_IDS,
++            "delivered 0.4.5 migration inventory is incomplete or bound to other bytes")
++    for case, rows in matrix["cases"].items():
++        require(isinstance(rows, list) and len(rows) == (len(CORRUPTIONS) if case == "MIG-08" else 1)
++                and all(row["predecessor"] == DELIVERED_045 and row["candidate_apk"] == app
++                        and row["instrumentation_sha256"] == instrumentation and row["public_boundary"] is True
++                        and row["installed"]["same_installation"] is True for row in rows),
++                f"delivered predecessor fixture or APK identity differs: {case}")
++
++
++def add_command(subparsers):
++    parser = subparsers.add_parser("ci-hosted")
++    parser.add_argument("--lane", choices=SECONDS, required=True)
++    parser.add_argument("--candidate", required=True)
++    parser.add_argument("--controller", required=True)
++    parser.add_argument("--context", type=Path, required=True)
++    parser.add_argument("--trust-sha256", required=True)
++    parser.set_defaults(handler=execute)
+diff --git a/tools/release_engineering/operations.py b/tools/release_engineering/operations.py
+index 9d9efe0..5425149 100644
+--- a/tools/release_engineering/operations.py
++++ b/tools/release_engineering/operations.py
+@@ -56,7 +56,8 @@ class Claims:
+     def __init__(self, root):
+         self.root = Path(root)
+ 
+-    def acquire(self, candidate, scope, owner, *, retry_of=None, validate_evidence=None, max_attempts=2):
++    def acquire(self, candidate, scope, owner, *, retry_of=None, validate_evidence=None, max_attempts=2,
++                reuse_only=False):
+         require(isinstance(owner, str) and owner and 1 <= max_attempts <= 3, "invalid claim owner or retry policy")
+         key = execution_key(candidate, scope)
+         path = self.root / (key + ".json")
+@@ -68,12 +69,14 @@ class Claims:
+                     require(validate_evidence is not None, "existing success requires revalidation before reuse")
+                     validate_evidence(prior["evidence"])
+                     return "reused", prior
++                require(not reuse_only, "reuse requires a previously verified successful claim")
+                 if prior["status"] == "running":
+                     return "duplicate", prior
+                 require(type(retry_of) is int and retry_of == prior["attempt"] and prior["handover"],
+                         "retry requires the exact failed attempt and an independent handover")
+                 require(prior["attempt"] < max_attempts, "retry budget exhausted")
+             else:
++                require(not reuse_only, "reuse requires a previously verified successful claim")
+                 require(retry_of is None, "retry has no prior attempt")
+             previous = [] if prior is None else [*prior["history"], {k: v for k, v in prior.items() if k != "history"}]
+             entry = {"version": 1, "key": key, "candidate": candidate, "scope": scope,

@@ -1,0 +1,4 @@
+overlay /workspace
+overlay /workspace
+network filesystem inventory exit=1
+15cc64116c9c1c95a19215d6564fba6e062a5bd7 c30652914f65f462b82c9633f2cc974f40850015 978793792a2fa7571836f4b3c733779852e6d8f6

@@ -350,7 +350,7 @@
         "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp8_wp9_wp10_accepted_for_local_scope_wp11_a_preparation_accepted_hosted_release_blocked",
+      "review_status": "wp11_version_locally_accepted_hosted_extension_submitted_deployment_blocked",
       "independently_accepted_work_packages": [
         "WP8",
         "WP9",
@@ -367,7 +367,8 @@
         "WP11_INDEPENDENT_FULL_HOST_REPRODUCTION",
         "WP11_HOSTED_ADMISSION_AND_ZERO_COST_CONFIRMATION",
         "WP11_VERIFIED_ANDROID_SUPPLY_AND_DURABLE_EVIDENCE_RETENTION",
-        "WP11_LIVE_CI_AND_INDEPENDENT_SUPERVISION"
+        "WP11_LIVE_CI_AND_INDEPENDENT_SUPERVISION",
+        "WP11_HOSTED_EXTENSION_AND_EXTERNAL_TEST_PINS_INDEPENDENT_REVIEW"
       ],
       "previous_wp8_wp9_submission": {
         "candidate": {
@@ -552,7 +553,7 @@
       "wp11_runner_qualification": {
         "request_id": "OTK-WP11-RUNNER-003",
         "status": "tested",
-        "independent_acceptance": "pending",
+        "independent_acceptance": "independently_accepted",
         "owner_decisions": {
           "date": "2026-12-15",
           "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7734563393",
@@ -588,7 +589,70 @@
         "hosted_ci_authorized": false,
         "signing_authorized": false,
         "packaging_authorized": false,
-        "release_authorized": false
+        "release_authorized": false,
+        "independent_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736560445",
+        "independent_acceptance_scope": "reported local version-only 0.4.6/13 verification",
+        "reviewed_evidence": {
+          "commit": "15cc64116c9c1c95a19215d6564fba6e062a5bd7",
+          "tree": "c30652914f65f462b82c9633f2cc974f40850015"
+        }
+      },
+      "wp11_hosted_extension": {
+        "request_id": "OTK-WP11-HOSTED-004",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736560445",
+        "starting_evidence_commit": "15cc64116c9c1c95a19215d6564fba6e062a5bd7",
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "deployment_status": "blocked",
+        "tested_source": {
+          "commit": "89e20d3cb59d257b90145afd96def807cddafa67",
+          "tree": "035b5b00f9c4bc54cf6a223480c77f37360383f1"
+        },
+        "owner_billing_confirmation": {
+          "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736758686",
+          "account_actions_budget_usd": 0,
+          "reported_usage_usd": 0,
+          "usage_blocked_at_limit": true,
+          "current_admission_and_storage_verified": false
+        },
+        "local_gate": {
+          "registered_passed": 246,
+          "hosted_offline_passed": 21,
+          "wp11_a_controls_passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "undiscovered": 0,
+          "host_dependencies_verified": 54,
+          "source_rehearsal_stages_passed": 7,
+          "android_compiled_discovered": 52,
+          "android_device_executed": 0
+        },
+        "verified_provider_admission": false,
+        "verified_external_state_or_evidence_store": false,
+        "external_source_pin_review": "pending",
+        "full_independent_host_verification": "pending",
+        "limits": {
+          "primary_runner_minutes": 340,
+          "same_scope_reuse_minutes": 10,
+          "separate_fault_minutes": 10,
+          "total_runner_minutes": 360,
+          "max_additional_charge_usd": 0,
+          "app_instrumentation_build_pairs": 1,
+          "automatic_retries": 0
+        },
+        "report": "stage-iv/wp11/hosted-admission/REPORT.md",
+        "evidence": "stage-iv/wp11/hosted-admission/verification.json",
+        "traceability": "stage-iv/wp11/hosted-admission/TRACEABILITY.json",
+        "test_pin_delta": "stage-iv/wp11/hosted-admission/raw/intake/test-pin-delta.json",
+        "infrastructure": "stage-iv/wp11/hosted-admission/INFRASTRUCTURE.md",
+        "exact_patch": "stage-iv/wp11/hosted-admission/IMPLEMENTATION.diff",
+        "evidence_seal": "stage-iv/wp11/hosted-admission/SHA256SUMS",
+        "hosted_ci_authorized": false,
+        "signing_authorized": false,
+        "packaging_authorized": false,
+        "release_authorized": false,
+        "hosted_dispatches": 0,
+        "additional_expenditure_usd": 0
       }
     }
   },
@@ -2066,7 +2130,7 @@
       "runner_qualification": {
         "request_id": "OTK-WP11-RUNNER-003",
         "status": "tested",
-        "independent_acceptance": "pending",
+        "independent_acceptance": "independently_accepted",
         "owner_decisions": {
           "date": "2026-12-15",
           "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7734563393",
@@ -2102,7 +2166,70 @@
         "hosted_ci_authorized": false,
         "signing_authorized": false,
         "packaging_authorized": false,
-        "release_authorized": false
+        "release_authorized": false,
+        "independent_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736560445",
+        "independent_acceptance_scope": "reported local version-only 0.4.6/13 verification",
+        "reviewed_evidence": {
+          "commit": "15cc64116c9c1c95a19215d6564fba6e062a5bd7",
+          "tree": "c30652914f65f462b82c9633f2cc974f40850015"
+        }
+      },
+      "hosted_extension": {
+        "request_id": "OTK-WP11-HOSTED-004",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736560445",
+        "starting_evidence_commit": "15cc64116c9c1c95a19215d6564fba6e062a5bd7",
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "deployment_status": "blocked",
+        "tested_source": {
+          "commit": "89e20d3cb59d257b90145afd96def807cddafa67",
+          "tree": "035b5b00f9c4bc54cf6a223480c77f37360383f1"
+        },
+        "owner_billing_confirmation": {
+          "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7736758686",
+          "account_actions_budget_usd": 0,
+          "reported_usage_usd": 0,
+          "usage_blocked_at_limit": true,
+          "current_admission_and_storage_verified": false
+        },
+        "local_gate": {
+          "registered_passed": 246,
+          "hosted_offline_passed": 21,
+          "wp11_a_controls_passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "undiscovered": 0,
+          "host_dependencies_verified": 54,
+          "source_rehearsal_stages_passed": 7,
+          "android_compiled_discovered": 52,
+          "android_device_executed": 0
+        },
+        "verified_provider_admission": false,
+        "verified_external_state_or_evidence_store": false,
+        "external_source_pin_review": "pending",
+        "full_independent_host_verification": "pending",
+        "limits": {
+          "primary_runner_minutes": 340,
+          "same_scope_reuse_minutes": 10,
+          "separate_fault_minutes": 10,
+          "total_runner_minutes": 360,
+          "max_additional_charge_usd": 0,
+          "app_instrumentation_build_pairs": 1,
+          "automatic_retries": 0
+        },
+        "report": "stage-iv/wp11/hosted-admission/REPORT.md",
+        "evidence": "stage-iv/wp11/hosted-admission/verification.json",
+        "traceability": "stage-iv/wp11/hosted-admission/TRACEABILITY.json",
+        "test_pin_delta": "stage-iv/wp11/hosted-admission/raw/intake/test-pin-delta.json",
+        "infrastructure": "stage-iv/wp11/hosted-admission/INFRASTRUCTURE.md",
+        "exact_patch": "stage-iv/wp11/hosted-admission/IMPLEMENTATION.diff",
+        "evidence_seal": "stage-iv/wp11/hosted-admission/SHA256SUMS",
+        "hosted_ci_authorized": false,
+        "signing_authorized": false,
+        "packaging_authorized": false,
+        "release_authorized": false,
+        "hosted_dispatches": 0,
+        "additional_expenditure_usd": 0
       }
     }
   }

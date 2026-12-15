@@ -1,0 +1,122 @@
+{
+  "schema": "preferans.wp11.hosted-offline-traceability/1",
+  "tested_source": {
+    "commit": "89e20d3cb59d257b90145afd96def807cddafa67",
+    "tree": "035b5b00f9c4bc54cf6a223480c77f37360383f1"
+  },
+  "execution": "verification.json",
+  "test_file": "tests/test_wp11_hosted.py",
+  "requirements": {
+    "runner_provider_and_route": {
+      "implementation": [
+        ".github/workflows/android-ui.yml",
+        "tools/release_engineering/hosted.py"
+      ],
+      "tests": [
+        "test_wp11_hosted.HostedFaults.test_runner_and_provider_invocation_has_positive_control#test_runner_and_provider_invocation_has_positive_control",
+        "test_wp11_hosted.HostedFaults.test_misclassified_runner_or_accidental_event_rejected#test_misclassified_runner_or_accidental_event_rejected",
+        "test_wp11_hosted.HostedFaults.test_independent_provider_identity_disagrees_with_env#test_independent_provider_identity_disagrees_with_env",
+        "test_wp11_hosted.WorkflowRouting.test_triggers_and_existing_workflow_are_preserved#test_triggers_and_existing_workflow_are_preserved",
+        "test_wp11_hosted.WorkflowRouting.test_caller_requires_explicit_owner_attested_first_attempt_and_no_fallthrough#test_caller_requires_explicit_owner_attested_first_attempt_and_no_fallthrough"
+      ],
+      "log": "raw/process/target/stderr.log",
+      "result": "passed_locally",
+      "live_integration": "outstanding"
+    },
+    "immutable_scope_grant_budget_and_deadline": {
+      "implementation": [
+        "tools/release_engineering/hosted.py",
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "tests": [
+        "test_wp11_hosted.HostedFaults.test_grant_source_scope_time_and_cost_positive_and_negative#test_grant_source_scope_time_and_cost_positive_and_negative",
+        "test_wp11_hosted.HostedFaults.test_provider_deadline_and_command_deadline_reject_expired_attempts#test_provider_deadline_and_command_deadline_reject_expired_attempts",
+        "test_wp11_hosted.HostedFaults.test_budget_mismatch_denies_claim_and_preserves_no_signing#test_budget_mismatch_denies_claim_and_preserves_no_signing",
+        "test_wp11_hosted.HostedFaults.test_real_bounded_driver_subprocess_preserves_timeout#test_real_bounded_driver_subprocess_preserves_timeout"
+      ],
+      "log": "raw/process/target/stderr.log",
+      "result": "passed_locally",
+      "live_integration": "outstanding"
+    },
+    "external_state_and_independent_supervision": {
+      "implementation": [
+        "tools/release_engineering/hosted.py",
+        "tools/release_engineering/supervision.py"
+      ],
+      "tests": [
+        "test_wp11_hosted.HostedFaults.test_missing_unmounted_and_substituted_state_rejected#test_missing_unmounted_and_substituted_state_rejected",
+        "test_wp11_hosted.HostedFaults.test_posix_probe_exercises_a_separate_process_and_atomic_writes#test_posix_probe_exercises_a_separate_process_and_atomic_writes",
+        "test_wp11_hosted.HostedFaults.test_state_permission_error_fails_before_claiming#test_state_permission_error_fails_before_claiming",
+        "test_wp11_hosted.HostedFaults.test_provider_and_independent_witness_require_fresh_signed_evidence#test_provider_and_independent_witness_require_fresh_signed_evidence",
+        "test_wp11_hosted.HostedFaults.test_driver_is_terminated_when_live_supervision_is_lost#test_driver_is_terminated_when_live_supervision_is_lost"
+      ],
+      "log": "raw/process/target/stderr.log",
+      "result": "passed_locally",
+      "live_integration": "outstanding"
+    },
+    "deduplication_concurrency_and_no_retry": {
+      "implementation": [
+        "tools/release_engineering/hosted.py",
+        "tools/release_engineering/operations.py"
+      ],
+      "tests": [
+        "test_wp11_hosted.HostedFaults.test_same_scope_reuse_distinct_fault_and_repeated_lane#test_same_scope_reuse_distinct_fault_and_repeated_lane",
+        "test_wp11_hosted.HostedFaults.test_reuse_cannot_create_or_replace_missing_success#test_reuse_cannot_create_or_replace_missing_success",
+        "test_wp11_hosted.HostedFaults.test_failed_or_concurrent_lane_never_reexecutes#test_failed_or_concurrent_lane_never_reexecutes",
+        "test_wp11_hosted.HostedFaults.test_control_cannot_start_before_primary#test_control_cannot_start_before_primary"
+      ],
+      "log": "raw/process/target/stderr.log",
+      "result": "passed_locally",
+      "live_integration": "outstanding"
+    },
+    "dependency_and_signing_boundary": {
+      "implementation": [
+        "tools/release_engineering/hosted.py",
+        ".github/workflows/android-ui.yml"
+      ],
+      "tests": [
+        "test_wp11_hosted.HostedFaults.test_primary_driver_rejected_before_one_build_reservation_when_supply_fails#test_primary_driver_rejected_before_one_build_reservation_when_supply_fails",
+        "test_wp11_hosted.HostedFaults.test_primary_driver_cannot_be_substituted#test_primary_driver_cannot_be_substituted"
+      ],
+      "log": "raw/process/target/stderr.log",
+      "result": "passed_locally",
+      "live_integration": "outstanding"
+    },
+    "original_self_hosted_scope": {
+      "implementation": [
+        "tools/release_engineering/cli.py",
+        ".github/workflows/atomic-verification.yml"
+      ],
+      "tests": [
+        "test_wp11_hosted.HostedFaults.test_self_hosted_guard_rejects_hosted_without_changing_original_path#test_self_hosted_guard_rejects_hosted_without_changing_original_path"
+      ],
+      "log": "raw/process/target/stderr.log",
+      "result": "passed_locally",
+      "live_integration": "outstanding"
+    }
+  },
+  "findings": [
+    {
+      "id": "offline-draft-lane-reload",
+      "classification": "confirmed_implementation_defect",
+      "observed": "Four targeted error outcomes when reloading an admitted lane.",
+      "cause": "Python dictionary-key view was compared to the lane dictionary instead of its key view.",
+      "correction": "Validate persisted keys against SECONDS.keys().",
+      "initial": "raw/intake/initial.stderr.log",
+      "actual_draft_identity": "raw/intake/initial-run.json",
+      "verified_by": "test_wp11_hosted.HostedFaults.test_same_scope_reuse_distinct_fault_and_repeated_lane#test_same_scope_reuse_distinct_fault_and_repeated_lane"
+    },
+    {
+      "id": "initial-host-disk-qualification",
+      "classification": "confirmed_local_infrastructure_limit",
+      "observed": "Native and host scopes were blocked before launch by the recorded free-space check.",
+      "correction": "Reclaim reversible scratch duplicates and re-run only the two scopes.",
+      "initial": "raw/initial-local/",
+      "actual_recovery": "raw/intake/space-recovery.log",
+      "verified_by": [
+        "raw/process/native/status.json",
+        "raw/process/host/status.json"
+      ]
+    }
+  ]
+}
