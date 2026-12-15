@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "product": {
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+    "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+  },
+  "build_inputs": {
+    "app/build.gradle": "31b6bea38331039a525ff0de421e58662df80b916c4802298cb01706ccc76340",
+    "build.gradle": "8ebf0602839be8fd4c06f07a93e45da6b4a04444fa1b38df8b9def9c1b5c8032",
+    "gradle.properties": "dc0a9c12649cfa326f96f22f5acc5d94eebbd7839ae4aa2655b98346d67e7ddc",
+    "settings.gradle": "cf2fda31a4fda1ed45e327c0dc145452b532d494a91d924ce9fae1cd76da46e7",
+    "CMakeLists.txt": "94e50cb9ff22dc4517267664d27e27393f9ce2a7119191be28147f57a0be3495"
+  },
+  "archives": [
+    {
+      "id": "android-platform",
+      "package": "platforms;android-35",
+      "revision": "2",
+      "install": "sdk/platforms/android-35",
+      "url": "https://dl.google.com/android/repository/platform-35_r02.zip",
+      "size": 64273788,
+      "publisher_sha1": "0bb560a90a7a2cbd0dd8348224d518b638fe7949",
+      "sha256": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+      "prefix": "android-35"
+    },
+    {
+      "id": "build-tools",
+      "package": "build-tools;35.0.0",
+      "revision": "35.0.0",
+      "install": "sdk/build-tools/35.0.0",
+      "url": "https://dl.google.com/android/repository/build-tools_r35_linux.zip",
+      "size": 61958799,
+      "publisher_sha1": "2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc",
+      "sha256": "bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88",
+      "prefix": "android-15"
+    },
+    {
+      "id": "cmake",
+      "package": "cmake;3.22.1",
+      "revision": "3.22.1",
+      "install": "sdk/cmake/3.22.1",
+      "url": "https://dl.google.com/android/repository/cmake-3.22.1-linux.zip",
+      "size": 22308647,
+      "publisher_sha1": "fd0a48b4a758310df8c7aa51f59840ed48fe7ed8",
+      "sha256": "9196644852a978012caf7a4067ba1898debf6cc204c3341562771e31080d6869",
+      "prefix": ""
+    },
+    {
+      "id": "ndk",
+      "package": "ndk;27.2.12479018",
+      "revision": "27.2.12479018",
+      "install": "sdk/ndk/27.2.12479018",
+      "url": "https://dl.google.com/android/repository/android-ndk-r27c-linux.zip",
+      "size": 663987688,
+      "publisher_sha1": "090e8083a715fdb1a3e402d0763c388abb03fb4e",
+      "sha256": "59c2f6dc96743b5daf5d1626684640b20a6bd2b1d85b13156b90333741bad5cc",
+      "prefix": "android-ndk-r27c"
+    },
+    {
+      "id": "commandline-tools",
+      "package": "cmdline-tools;19.0",
+      "revision": "19.0",
+      "install": "sdk/cmdline-tools/19.0",
+      "url": "https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip",
+      "size": 164760899,
+      "publisher_sha1": "5fdcc763663eefb86a5b8879697aa6088b041e70",
+      "sha256": "7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee",
+      "prefix": "cmdline-tools"
+    },
+    {
+      "id": "platform-tools",
+      "package": "platform-tools",
+      "revision": "37.0.4",
+      "install": "sdk/platform-tools",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip",
+      "size": 9562182,
+      "publisher_sha1": "ea47cb02c83c6194957d618fe62c3d68bccd7f38",
+      "sha256": "dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8",
+      "prefix": "platform-tools"
+    },
+    {
+      "id": "emulator",
+      "package": "emulator",
+      "revision": "37.3.10",
+      "install": "sdk/emulator",
+      "url": "https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip",
+      "size": 350068887,
+      "publisher_sha1": "5f7314368fc6c05c937f6991bb4106214dc389e7",
+      "sha256": "a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26",
+      "prefix": "emulator"
+    },
+    {
+      "id": "system-image",
+      "package": "system-images;android-35;google_apis;x86_64",
+      "revision": "9",
+      "install": "sdk/system-images/android-35/google_apis/x86_64",
+      "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip",
+      "size": 1738815903,
+      "publisher_sha1": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+      "sha256": "c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e",
+      "prefix": "x86_64"
+    },
+    {
+      "id": "gradle",
+      "package": "Gradle",
+      "revision": "8.9",
+      "install": "gradle",
+      "url": "https://downloads.gradle.org/distributions/gradle-8.9-bin.zip",
+      "size": 136114148,
+      "publisher_sha1": null,
+      "sha256": "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab",
+      "prefix": "gradle-8.9"
+    },
+    {
+      "id": "jdk",
+      "package": "Eclipse Temurin",
+      "revision": "17.0.21.1+2",
+      "install": "jdk",
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz",
+      "size": 193630735,
+      "publisher_sha1": null,
+      "sha256": "0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4",
+      "prefix": "jdk-17.0.21.1+2"
+    },
+    {
+      "id": "build-tools-agp",
+      "package": "build-tools;34.0.0",
+      "revision": "34.0.0",
+      "install": "sdk/build-tools/34.0.0",
+      "url": "https://dl.google.com/android/repository/build-tools_r34-linux.zip",
+      "size": 61224257,
+      "publisher_sha1": "d6d58e0c6925a9e4d9a541e84cd1f405c2f9d2a9",
+      "sha256": "e858c4b60069d0431051b225d384413b1643e1289b00a4825aed347f25bd510f",
+      "prefix": "android-14"
+    }
+  ],
+  "gradle_metadata_sha256": "3cbc520e5091c48ca4f74f714021807a65af3a42b005ce4eeab82cc2a711284c",
+  "maven_inputs_sha256": "b7679ed8400b5ba6dcb07acf8bfc674cb41e4591341cb8347c5d6f883023b880",
+  "resolver_sha256": "c1d286431f8c83e3a6eefd7796b843c7f332e7493e0fcf0a0b274578dedd1a56"
+}

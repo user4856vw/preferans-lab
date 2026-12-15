@@ -1,0 +1,319 @@
+"""Check the exact device-candidate invocation inventory and export typed public results."""
+import argparse
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import re
+
+from tools.release_engineering.artifact import APPLICATION_ID, CERTIFICATE, PREDECESSORS, expected_product
+from tools.release_engineering.common import Rejected, digest, fields, file_sha, read_json, require, write_json
+from tools.release_engineering.delivered_migration import expected_observations, verify_instrumentation, verify_retention
+from tools.release_engineering.evidence import Repository
+from tools.release_engineering.integrations import parse_instrumentation
+from tools.release_engineering.migration_contract import verify_matrix
+from tools.run_stage_one_saf import CASES
+from tools.saved_session import TEST_CLASS
+from tools.wp11_045_upgrade import DELIVERED_045
+
+SOURCE = "4d4036ef51357056db4e7593023c5c500cd38cb5"
+TREE = "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+INVENTORY = "docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"
+STAGES = ("migration", "compatibility", "ui", "saf-wp10")
+UI_GROUPS = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "MascotTest",
+             "StageOneSettingsTest", "StageTwoTrainingTest")
+STAGE_FOUR = "org.preferanslab.StageFourDeviceTest#"
+SUCCESSES = {"passed", "expected_process_termination"}
+STATES = {"success", "running", "process-timeout", "process-failed", "monitor-failed", "monitor-missing"}
+COMPATIBILITY = ("prepare044UpgradeData", "observeRestoredPosition", "verifyArchived044Deal",
+                 "continueAndSettle", "observeRestoredPosition", "observeRestoredPosition")
+
+
+def method_inventory(expected):
+    rows = {}
+    for case, _, _, _, calls in expected_observations():
+        for method, base in calls:
+            rows["migration/" + base] = (case, method, DELIVERED_045["sha256"], method.startswith("prepare"))
+    for number, method in enumerate(COMPATIBILITY, 1):
+        row = f"compatibility/instrumentation/{number:03}-MIG-06-{method}"
+        rows[row] = ("MIG-06", method, PREDECESSORS[11][0], number == 1)
+    ui = {group: sorted(test for test in expected if test.split("#")[0].endswith("." + group))
+          for group in UI_GROUPS}
+    ui["large-font"] = sorted("org.preferanslab.TableSmokeTest#" + method for method in (
+        "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy"))
+    methods = {}
+    for name, tests in ui.items():
+        require(tests, f"empty UI group: {name}")
+        methods[f"ui/invocations/{name}"] = (tests, "passed", {})
+    for name, settings in (
+            ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
+            ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
+            ("rejectConflictingBatchOnDevice", {})):
+        methods[f"saf-wp10/invocations/{name}"] = (
+            [STAGE_FOUR + name], "passed", {"fixture": "wp11-disposable", **settings})
+    for action in ("close", "reset"):
+        for boundary in ("before", "after"):
+            ids = {"fixture": "wp11-disposable", "retirement_action": action, "retirement_stage": boundary}
+            for suffix, method, outcome in (
+                    ("prepare", "adaptRealSettlementsForLegacyRetirementFault", "passed"),
+                    ("interrupt", "terminateAtRetirementCommitBoundary", "expected_process_termination"),
+                    ("restore-1", "recoverRetirementInFreshProcess", "passed"),
+                    ("restore-2", "recoverRetirementInFreshProcess", "passed")):
+                methods[f"saf-wp10/invocations/{action}-{boundary}-{suffix}"] = ([STAGE_FOUR + method], outcome, ids)
+    saf = {f"saf/{method}": f"{group}#{method}" for group, method in CASES}
+    selected = ({TEST_CLASS + "#" + row[1] for row in rows.values()} |
+                {method for summary, _, _ in methods.values() for method in summary} | set(saf.values()))
+    require(len(expected) == 52 and selected == expected, "required 52-method Android inventory differs")
+    return rows, methods, saf
+
+
+def result(identifier, methods, private_path, verify):
+    if not private_path.is_file():
+        return {"id": identifier, "methods": methods, "state": "missing"}
+    try:
+        return {"id": identifier, "methods": methods, **verify()}
+    except (Rejected, KeyError, TypeError, ValueError, OSError):
+        return {"id": identifier, "methods": methods, "state": "failed_verification"}
+
+
+def redact_migration(root, identifier, row, app, instrument):
+    case, method, predecessor, before = row
+    prefix = root / identifier
+    proof = read_json(prefix.with_suffix(".verified.json"))
+    require(proof == {"method": TEST_CLASS + "#" + method, "application": predecessor if before else app,
+                      "instrumentation": instrument, "public_boundary": True}, "wrong installed pair or boundary")
+    verify_instrumentation(lambda name: (root / name).read_bytes(), "emulator-5554", case, method, identifier)
+    return {"state": "passed", "duration_seconds": read_json(prefix.with_suffix(".json"))["seconds"],
+            "apk_sha256": proof["application"], "instrumentation_sha256": instrument}
+
+
+def redact_device(root, directory, methods, outcome, args, app, instrument):
+    path = root / directory
+    record = read_json(path / "status.json")
+    expected_selection = ",".join(methods)
+    require(record["selected"] == expected_selection and record["state"] == outcome,
+            "device invocation outcome or selection differs")
+    settings = {record["argv"][i + 1]: record["argv"][i + 2] for i in range(len(record["argv"]) - 2)
+                if record["argv"][i] == "-e"}
+    require(settings == {"class": expected_selection, **args}, "device invocation arguments differ")
+    require(record["installed"] == {"app": app, "instrumentation": instrument}, "wrong installed APK pair")
+    raw = (path / "stdout.log").read_text(errors="replace")
+    if outcome == "passed":
+        require(record["exit_status"] == 0 and sorted(record["completed"]) == sorted(methods),
+                "Android selection was not completed")
+        parse_instrumentation(raw, set(methods))
+    else:
+        marker = read_json(path / "observation.json")
+        require(record["completed"] == [] and marker["committedBoundary"] is True
+                and marker["action"] == args["retirement_action"] and marker["stage"] == args["retirement_stage"]
+                and type(marker["pid"]) is int and marker["pid"] > 0
+                and record["termination_confirmed"] is True, "missing retirement boundary or termination")
+    return {"state": outcome, "apk_sha256": app, "instrumentation_sha256": instrument}
+
+
+def redact_saf(root, identifier, method, product, app, instrument):
+    plan = read_json(root / "saf/plan.json")
+    require(plan["source_commit"] == product["commit"] and plan["source_tree"] == product["tree"]
+            and plan["candidate_apk_sha256"] == app and plan["instrumentation_apk_sha256"] == instrument,
+            "SAF fixture used another product or APK pair")
+    record = read_json(root / (identifier + ".json"))
+    require(record["command"][record["command"].index("class") + 1] == method, "wrong SAF selection")
+    path = root / (identifier + ".out")
+    raw = path.read_text(errors="replace")
+    if method.endswith("#interruptAppAtPublicationBoundary"):
+        require(record["result"] == "expected_process_termination"
+                and type(record["terminated_pid"]) is int and record["terminated_pid"] > 0
+                and "INSTRUMENTATION_STATUS: wp1_saf_interruption=staged-and-held" in raw
+                and not re.search(r"^OK \(1 test\)", raw, re.M), "saf termination did not occur")
+    else:
+        require(record["result"] == "passed" and record["exit_status"] == 0, "unsuccessful SAF instrumentation")
+        parse_instrumentation(raw, {method})
+    return {"state": record["result"], "apk_sha256": app, "instrumentation_sha256": instrument}
+
+
+def public_fixture_matrix(root, product, app, instrument):
+    path = root / "migration/migration-matrix.json"
+    matrix = verify_matrix(read_json(path), product, app, expected_predecessor=DELIVERED_045)
+    fixtures = []
+    for case, index, _, retention, _ in expected_observations():
+        body = matrix["cases"][case][index]
+        require(body["instrumentation_sha256"] == instrument and body["before_sha256"] == body["expected_sha256"],
+                "candidate migration used another pair or logical position")
+        preserve = read_json(root / "migration" / retention)
+        verify_retention(case, preserve)
+        position = {key: body[key] for key in ("before_sha256", "expected_sha256", "after_sha256")}
+        require(all(digest(value) for value in position.values()), "invalid logical position fingerprint")
+        fault = body["fault"]
+        fault_flags = {} if fault is None else {key: value for key, value in fault.items() if key != "variant"}
+        require(all(value is True for value in fault_flags.values()), "missing observed migration fault control")
+        settlement = body["settlement"]
+        counts = None if settlement is None else {key: settlement[key] for key in ("deals", "statistics", "tricks")}
+        expected_deals = 2 if case == "MIG-06" else 1
+        if case != "MIG-09":
+            require(counts and counts["deals"] == expected_deals and type(counts["statistics"]) is int
+                    and type(counts["tricks"]) is int and settlement["exactly_once"] is True,
+                    "real recovery or settlement scope incomplete")
+        else:
+            require(counts is None, "deleted session incorrectly reports settlement")
+        fixtures.append({"case": case, "fixture": index + 1, "position_fingerprints": position, "fault": fault_flags,
+                         "settlement_counts": counts, "retained_installation": True,
+                         "archive_reopened_in_training": case == "MIG-06",
+                         "private_file_count": len(preserve["before"])})
+    require(len(fixtures) == 13 and not (root / "migration/failed-fixtures.json").exists(),
+            "a required 0.4.5 fixture failed or is missing")
+    old = read_json(root / "compatibility/upgrade-from-044.json")
+    require(old["candidate"] == product and old["apk"]["sha256"] == app and old["instrumentation_sha256"] == instrument
+            and old["same_installation"] is True and old["previous"]["sha256"] == PREDECESSORS[11][0]
+            and old["archive"]["archiveOperations"] is True and old["archive"]["competitiveSnapshotUnchanged"] is True
+            and old["settlement"]["exactly_once"] is True, "prior-predecessor compatibility proof is incomplete")
+    return {"state": "passed", "delivered_045": fixtures, "compatibility_044": "verified"}
+
+
+def approved_pair(state, product, repository):
+    directory = state / "pair"
+    pair = read_json(directory / "manifest.json")
+    fields(pair, "version candidate app instrumentation workflow_commit provider_run scope independent_acceptance", "APK pair")
+    require(type(pair["version"]) is int and pair["version"] == 1 and pair["candidate"] == product
+            and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
+            and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
+            and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
+            and pair["provider_run"] == os.environ.get("GITHUB_RUN_ID")
+            and pair["workflow_commit"] == os.environ.get("GITHUB_WORKFLOW_SHA"), "APK pair provenance is inconsistent")
+    identity = expected_product(repository, product)
+    for name, package in (("app", APPLICATION_ID), ("instrumentation", APPLICATION_ID + ".test")):
+        apk = pair[name]
+        fields(apk, "application_id version_code version_name certificate sha256", "APK identity")
+        path = directory / (name + ".apk")
+        require(not path.is_symlink() and apk["certificate"] == CERTIFICATE and apk["application_id"] == package
+                and file_sha(path) == apk["sha256"], "APK pair hash or permanent identity differs")
+        if name == "app":
+            require(all(apk[key] == value for key, value in identity.items()), "wrong app package or version")
+        else:
+            require(apk["version_code"] is None or type(apk["version_code"]) is int, "invalid test package code")
+            require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
+    return pair
+
+
+def check_stage(root, stage, product):
+    private_path = root / f"{stage}-process.json"
+    if not private_path.is_file():
+        return {"state": "missing"}
+    row = read_json(private_path)
+    require(row.get("state") in STATES and row.get("candidate") == product, "unexpected device operation")
+    code = row.get("exit_status")
+    require(code is None or type(code) is int, "invalid stage exit status")
+    return {"state": row["state"], "exit_status": code}
+
+
+def public_supply(root, product):
+    path = root / "supply-verification.json"
+    if not path.is_file():
+        return {"state": "missing"}
+    proof = read_json(path)
+    fields(proof, "product lock_sha256 metadata_sha256 installed_inventory_sha256 module_artifacts tool_files "
+                  "publisher_archives", "prepared toolchain")
+    require(proof["product"] == product and all(digest(proof[key]) for key in (
+        "lock_sha256", "metadata_sha256", "installed_inventory_sha256"))
+        and all(type(proof[key]) is int and proof[key] > 0 for key in ("module_artifacts", "tool_files"))
+        and type(proof["publisher_archives"]) is int and proof["publisher_archives"] == 11,
+        "invalid candidate input qualification record")
+    return {"state": "verified", **proof}
+
+
+def earlier_gates(root):
+    phases = {
+        "qualification": {"runner-resources", "dispatch-identity", "publisher-inputs",
+                          "unsigned-dependency-and-build-graph", "predecessor-identity", "native-assets"},
+        "build": {"supply-recheck", "permanent-certificate", "signed-build", "pair-identity"},
+    }
+    gates = {}
+    for gate, allowed in phases.items():
+        path = root / (gate + ".json")
+        if not path.is_file():
+            gates[gate] = {"state": "missing"}
+            continue
+        row = read_json(path)
+        fields(row, "phase state exit_status", "private stage decision")
+        require(row["phase"] in allowed and row["state"] in {"active", "passed", "failed"}
+                and (row["exit_status"] is None or type(row["exit_status"]) is int), "unexpected private gate record")
+        gates[gate] = row
+    return gates
+
+
+def safe_report(state, source):
+    repository = Repository(source)
+    product = repository.candidate(SOURCE)
+    repository.checkout(product)
+    require(product["tree"] == TREE, "unexpected product tree")
+    expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
+    migration, device, saf = method_inventory(expected)
+    root = state / "evidence"
+    pair = None
+    if (state / "pair/manifest.json").is_file():
+        pair = approved_pair(state, product, repository)
+    app, instrument = (pair["app"]["sha256"], pair["instrumentation"]["sha256"]) if pair else (None, None)
+    rows = []
+    for name, row in migration.items():
+        rows.append(result(name, [TEST_CLASS + "#" + row[1]], root / (name + ".json"),
+                           lambda: redact_migration(root, name, row, app, instrument)))
+    for name, (methods, outcome, args) in device.items():
+        rows.append(result(name, methods, root / name / "status.json",
+                           lambda: redact_device(root, name, methods, outcome, args, app, instrument)))
+    for name, method in saf.items():
+        rows.append(result(name, [method], root / (name + ".json"),
+                           lambda: redact_saf(root, name, method, product, app, instrument)))
+    stages = {stage: check_stage(root, stage, product) for stage in STAGES}
+    supply = public_supply(root, product)
+    gates = earlier_gates(root)
+    verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
+    fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
+                      lambda: public_fixture_matrix(root, product, app, instrument))
+    missing, failed = [], []
+    for row in rows:
+        if row["state"] == "missing":
+            missing.append(row["id"])
+        elif row["state"] not in SUCCESSES:
+            failed.append(row["id"])
+    actual_private = ({path.relative_to(root).as_posix().removesuffix(".json")
+                       for stage in ("migration", "compatibility") for path in (root / stage / "instrumentation").glob("*.json")
+                       if not path.name.endswith(".verified.json")} |
+                      {path.parent.relative_to(root).as_posix()
+                       for stage in ("ui", "saf-wp10") for path in (root / stage / "invocations").glob("*/status.json")} |
+                      {"saf/" + path.stem for path in (root / "saf").glob("*.json") if path.name != "plan.json"})
+    unexpected = actual_private - set(migration) - set(device) - set(saf)
+    ready = bool(pair and supply["state"] == "verified" and fixtures["state"] == "passed"
+                 and all(row.get("exit_status") == 0 and row["state"] == "passed" for row in gates.values())
+                 and not missing and not failed and not unexpected
+                 and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
+                                                            for row in stages.values()))
+    return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply, "earlier_gates": gates,
+            "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
+            "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
+            "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),
+            "fixture_result": fixtures, "invocations": rows, "review_ready": ready,
+            "recorded_at": datetime.now(timezone.utc).isoformat(), "independent_acceptance": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--require-complete", action="store_true")
+    args = parser.parse_args()
+    state = args.state.absolute()
+    source = Path.cwd().resolve()
+    require(state.resolve() == state and state.is_dir() and not state.is_relative_to(source), "unsafe evidence state")
+    public = state / "public-evidence"
+    public.mkdir(mode=0o700)
+    try:
+        report = safe_report(state, source)
+    except (Rejected, KeyError, TypeError, ValueError, OSError):
+        # No unvalidated file name, log line, arbitrary error text, or credential crosses this boundary.
+        report = {"scope": "device_candidate_only", "source": SOURCE, "tree": TREE, "expected_method_count": 52,
+                  "state": "report_input_rejected", "review_ready": False, "independent_acceptance": False}
+    output = public / "device-observations.json"
+    write_json(output, report)
+    (public / "SHA256SUMS").write_text(file_sha(output) + "  device-observations.json\n")
+    require(not args.require_complete or report["review_ready"], "incomplete required Android device evidence")
+
+
+if __name__ == "__main__":
+    main()

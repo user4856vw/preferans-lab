@@ -11,6 +11,11 @@ state=$RUNNER_TEMP/wp11-device-008
 caller=$GITHUB_WORKSPACE/caller
 driver=$caller/.github/scripts/wp11-device-008.py
 evidence=$state/evidence
+supply_dir=$caller/.github/wp11-device-supply-009
+supply=$caller/.github/scripts/wp11-device-supply-009.py
+public_report=$caller/.github/scripts/wp11-device-evidence-009.py
+resolver=$caller/.github/scripts/wp11-device-dependencies.init.gradle
+metadata=$supply_dir/verification-metadata.xml
 
 require_invocation() {
   [[ "$GITHUB_REPOSITORY" == "$provider_repo" && "$GITHUB_REPOSITORY_ID" == 1477926718 ]]
@@ -35,10 +40,40 @@ retrieve_predecessor() {
 }
 
 load_tools() {
-  # The preflight writes only validated absolute paths and a whitelisted Central selector.
-  source "$state/tool-env"
+  # All executable roots have fixed locations under this attempt's verified scratch.
+  unset GRADLE_OPTS JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
+  export JAVA_HOME="$state/toolchain/jdk" GRADLE_HOME="$state/toolchain/gradle"
+  export ANDROID_HOME="$state/toolchain/sdk" ANDROID_SDK_ROOT="$state/toolchain/sdk"
+  export GRADLE_USER_HOME="$state/dependency-home" WP11_PINNED_MAVEN="$state/maven"
+  export ANDROID_USER_HOME="$state/android-user"
+  mkdir -p "$ANDROID_USER_HOME" "$state/java-user"
+  export JAVA_TOOL_OPTIONS="-Duser.home=$state/java-user"
+  export WP11_AVDMANAGER="$ANDROID_HOME/cmdline-tools/19.0/bin/avdmanager"
   export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/build-tools/35.0.0:$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
-  export ANDROID_SDK_ROOT="$ANDROID_HOME" PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD"
+  export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$GITHUB_WORKSPACE/candidate"
+}
+
+supply_step() {
+  env -u GH_TOKEN python3 "$supply" "$1" --state "$state" --lock "$supply_dir/supply.json" \
+    --metadata "$metadata" --resolver "$resolver"
+}
+
+record_gate() {
+  local state_value=$1 status=$2
+  printf '{"phase":"%s","state":"%s","exit_status":%s}\n' "$phase" "$state_value" "$status" \
+    > "$evidence/$gate.pending"
+  mv -- "$evidence/$gate.pending" "$evidence/$gate.json"
+}
+
+begin_gate_phase() {
+  phase=$1
+  record_gate active null
+}
+
+finish_gate() {
+  local code=$1 outcome=passed
+  if (( code != 0 )); then outcome=failed; fi
+  record_gate "$outcome" "$code"
 }
 
 qualify_inputs() {
@@ -46,8 +81,14 @@ qualify_inputs() {
   git remote set-url origin "https://github.com/$provider_repo.git"
   test -z "$(git status --porcelain --ignored)"
   mkdir -m 700 "$state" "$evidence" "$state/predecessors"
-  [[ "$WP11_SETUP_URL" == https://* && "$WP11_SETUP_SHA" =~ ^[0-9a-f]{64}$ ]]
-  [[ "$WP11_INPUTS_SHA" =~ ^[0-9a-f]{64}$ ]]
+  export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD"
+  gate=qualification
+  begin_gate_phase runner-resources
+  trap 'finish_gate "$?"' EXIT
+  test -r /dev/kvm && test -w /dev/kvm
+  (( $(nproc) >= 4 ))
+  (( $(df -PB1 "$RUNNER_TEMP" | awk 'NR==2 {print $4}') >= 20 * 1024 * 1024 * 1024 ))
+  begin_gate_phase dispatch-identity
   expected_run="$GITHUB_RUN_ID"
   timeout --kill-after=5s 30 gh api \
     "repos/$provider_repo/actions/workflows/436102236/runs?branch=$branch&event=workflow_dispatch&per_page=100" \
@@ -57,69 +98,30 @@ qualify_inputs() {
      .workflow_runs[0].run_attempt == 1 and .workflow_runs[0].event == "workflow_dispatch"' \
     "$evidence/dispatch-inventory.json" > /dev/null
 
-  curl --disable --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 1048576 \
-    --output "$state/approved-supply.sh" -- "$WP11_SETUP_URL"
-  printf '%s  %s\n' "$WP11_SETUP_SHA" "$state/approved-supply.sh" | sha256sum --strict -c
-  # This reviewed setup only makes the pinned toolchain and read-only Gradle cache available.
-  env -u GH_TOKEN timeout --kill-after=15s 16m bash "$state/approved-supply.sh" \
-    --lane device-candidate --context "$state/inputs.json"
-  printf '%s  %s\n' "$WP11_INPUTS_SHA" "$state/inputs.json" | sha256sum --strict -c
-
-  export WP11_STATE="$state"
-  PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
-from pathlib import Path
-import os
-import shlex
-from tools.release_engineering.common import fields, file_sha, read_json, require, write_json
-from tools.release_engineering.dependencies import checksums, validate_cache, verify_gradle_cache
-
-state = Path(os.environ["WP11_STATE"])
-supply = read_json(state / "inputs.json")
-fields(supply, "jdk gradle sdk cache metadata metadata_sha inventories central", "device-candidate inputs")
-roots = {}
-for key in ("jdk", "gradle", "sdk", "cache", "metadata"):
-    path = Path(supply[key])
-    require(path.is_absolute() and path.resolve() == path and not path.is_relative_to(Path.cwd()),
-            f"unapproved {key} input location")
-    roots[key] = path
-require(supply["central"] in ("primary", "alternate", "mirror"), "unknown reviewed Central endpoint")
-fields(supply["inventories"], "jdk gradle sdk", "installed toolchain inventories")
-verified = {}
-for key, paths in supply["inventories"].items():
-    fields(paths, "manifest sha256", "toolchain manifest")
-    require(file_sha(paths["manifest"]) == paths["sha256"], "toolchain inventory differs from reviewed pin")
-    inventory = checksums(paths["manifest"])
-    verified[key] = validate_cache(roots[key], inventory)
-    required = {
-        "jdk": {"bin/java", "release"},
-        "gradle": {"bin/gradle", "lib/gradle-launcher-8.9.jar"},
-        "sdk": {"platform-tools/adb", "emulator/emulator", "build-tools/35.0.0/apksigner",
-                "build-tools/35.0.0/aapt", "platforms/android-35/android.jar",
-                "ndk/27.2.12479018/source.properties", "cmake/3.22.1/bin/cmake",
-                "system-images/android-35/google_apis/x86_64/system.img"},
-    }[key]
-    require(required <= inventory.keys(), f"unverified required {key} inputs")
-    if key == "sdk":
-        tools = list(roots[key].glob("cmdline-tools/*/bin/avdmanager"))
-        tools = [p for p in tools if p.relative_to(roots[key]).as_posix() in inventory]
-        require(len(tools) == 1, "one pinned avdmanager is required")
-gradle = verify_gradle_cache(roots["cache"], roots["metadata"], supply["metadata_sha"])
-# The JDK release file is part of the reviewed JDK inventory. java -version writes to stderr.
-require("JAVA_VERSION=\"17" in (roots["jdk"] / "release").read_text(), "JDK 17 is required")
-require((roots["gradle"] / "lib/gradle-launcher-8.9.jar").is_file(), "Gradle 8.9 is required")
-environment = dict(JAVA_HOME=roots["jdk"], GRADLE_HOME=roots["gradle"], GRADLE_USER_HOME=roots["cache"],
-                   ANDROID_HOME=roots["sdk"], WP11_GRADLE_METADATA=roots["metadata"],
-                   WP11_AVDMANAGER=tools[0], PREFERANS_CENTRAL_ENDPOINT=supply["central"])
-(state / "tool-env").write_text("".join(f"export {key}={shlex.quote(str(value))}\n" for key, value in environment.items()))
-write_json(state / "evidence/supply-verification.json", {"inputs_sha256": file_sha(state / "inputs.json"),
-           "metadata_sha256": supply["metadata_sha"], "android_and_tool_hash_records": verified,
-           "gradle_modules": gradle, "scope": "device_candidate_only"})
-PY
+  begin_gate_phase publisher-inputs
+  timeout --kill-after=15s 18m env -u GH_TOKEN python3 "$supply" materialize \
+    --state "$state" --lock "$supply_dir/supply.json" --metadata "$metadata" --resolver "$resolver" \
+    > "$evidence/supply-materialize.log" 2>&1
   load_tools
-  test -r /dev/kvm && test -w /dev/kvm
-  timeout --kill-after=5s 30 emulator -accel-check
-  (( $(nproc) >= 4 ))
-  (( $(df -PB1 "$RUNNER_TEMP" | awk 'NR==2 {print $4}') >= 20 * 1024 * 1024 * 1024 ))
+  timeout --kill-after=5s 30 emulator -accel-check > "$evidence/emulator-acceleration.log" 2>&1
+  # The reviewed producer checkout stays clean. Gradle writes only to disposable attempt state.
+  begin_gate_phase unsigned-dependency-and-build-graph
+  git worktree add --detach "$state/build-source" "$source_commit" > "$evidence/build-checkout.log" 2>&1
+  (
+    cd "$state/build-source"
+    test ! -e gradle/verification-metadata.xml
+    mkdir -p gradle
+    cp -- "$metadata" gradle/verification-metadata.xml
+    env -u GH_TOKEN timeout --kill-after=15s 3m gradle --offline --no-daemon --max-workers 3 \
+      --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
+      :app:wp11ResolveExternalInputs > "$evidence/dependency-offline.log" 2>&1
+    env -u GH_TOKEN timeout --kill-after=15s 2m gradle --offline --no-daemon --dry-run \
+      --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
+      :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
+      > "$evidence/unsigned-build-graph.log" 2>&1
+  )
+  supply_step admit > "$evidence/supply-gate.log" 2>&1
+  export WP11_STATE="$state"
   {
     uname -smr
     nproc
@@ -131,6 +133,7 @@ PY
     emulator -version
   } > "$evidence/environment.log" 2>&1
 
+  begin_gate_phase predecessor-identity
   retrieve_predecessor 16493277044 \
     dc3f2c40b1b4cdeb424954091fe3e8b110531815e2f9fddebd6542a03b0b57db \
     8366f8c133fc08748f39a022684f380e13257c6f55e33bdce68e34051e7cddbf 043
@@ -156,7 +159,7 @@ for name, identity in identities.items():
     verify_identity(apk_identity(state / "predecessors" / (name.replace(".", "") + ".apk")), identity)
 write_json(state / "evidence/predecessors.json", identities)
 PY
-  git worktree add --detach "$state/build-source" "$source_commit"
+  begin_gate_phase native-assets
   cd "$state/build-source"
   timeout --kill-after=10s 3m cmake -S . -B build -DCMAKE_BUILD_TYPE=Release > "$evidence/assets.log" 2>&1
   timeout --kill-after=10s 6m cmake --build build --parallel 2 --target packed-study >> "$evidence/assets.log" 2>&1
@@ -167,28 +170,33 @@ build_pair() {
   require_invocation
   load_tools
   test -z "$(git status --porcelain --ignored)"
+  gate=build
+  begin_gate_phase supply-recheck
+  key=$state/permanent.p12
+  trap 'code=$?; rm -f -- "$key"; finish_gate "$code"' EXIT
+  supply_step recheck > "$evidence/supply-pre-signing.log" 2>&1
   cd "$state/build-source"
   [[ "$(git rev-parse HEAD)" == "$source_commit" && "$(git rev-parse HEAD^{tree})" == "$source_tree" ]]
   git diff --exit-code
   test -s "$evidence/supply-verification.json" && test -s "$evidence/predecessors.json"
+  begin_gate_phase permanent-certificate
   [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" ]]
   mkdir -m 700 "$state/pair"
-  test ! -e gradle/verification-metadata.xml
-  key=$state/permanent.p12
-  trap 'rm -f -- "$key" gradle/verification-metadata.xml' EXIT
+  cmp -- "$metadata" gradle/verification-metadata.xml
   printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"
   unset ANDROID_KEYSTORE_BASE64
   PREFERANS_KEYSTORE="$key" java .github/scripts/VerifySigningKey.java > "$evidence/signing-validation.log"
-  mkdir -p gradle
-  cp -- "$WP11_GRADLE_METADATA" gradle/verification-metadata.xml
+  begin_gate_phase signed-build
   env GITHUB_SHA="$source_commit" PREFERANS_PERMANENT_SIGNING=1 PREFERANS_KEYSTORE="$key" \
     timeout --kill-after=20s 15m gradle --offline --no-daemon --dependency-verification strict \
-      :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest > "$evidence/build.log" 2>&1
-  rm -f -- "$key" gradle/verification-metadata.xml
+      -Pandroid.builder.sdkDownload=false -I "$resolver" :app:testDebugUnitTest \
+      :app:assembleDebug :app:assembleDebugAndroidTest > "$evidence/build.log" 2>&1
+  rm -f -- "$key"
   unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS
   git diff --exit-code
   grep -F "SOURCE_REVISION = \"$source_commit\"" app/build/generated/source/buildConfig/debug/org/preferanslab/BuildConfig.java \
     > "$evidence/build-source.log"
+  begin_gate_phase pair-identity
   cp -- app/build/outputs/apk/debug/app-debug.apk "$state/pair/app.apk"
   cp -- app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$state/pair/instrumentation.apk"
   test -d app/build/test-results/testDebugUnitTest
@@ -248,7 +256,8 @@ run_device() {
     python3 tools/verify_process.py start "$state/process-$label" --timeout "$seconds" -- \
       python3 "$driver" --stage "$label" --state "$state" > /dev/null
     while :; do
-      python3 tools/verify_process.py status "$state/process-$label" | tee "$evidence/$label-process.json"
+      python3 tools/verify_process.py status "$state/process-$label" > "$evidence/$label-process.json"
+      jq -c '{state,elapsed_ns,exit_status}' "$evidence/$label-process.json"
       current=$(jq -r .state "$evidence/$label-process.json")
       case "$current" in
         success|process-failed|process-timeout|monitor-failed|monitor-missing) break ;;
@@ -263,7 +272,7 @@ run_device() {
     [[ "$current" == success ]]
   done
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-  test "$(jq -r '.executed_count' "$evidence/inventory-result.json")" = 52
+  env -u GH_TOKEN python3 "$public_report" --state "$state" --require-complete
   printf '%s\n' 'Device acceptance candidate observations complete. Independent decision pending.' \
     > "$state/pair/HANDOFF.txt"
 }
@@ -272,5 +281,12 @@ case "$1" in
   qualify) qualify_inputs ;;
   build) build_pair ;;
   device) run_device ;;
+  redact)
+    require_invocation
+    export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD"
+    if [[ -d "$state" && ! -e "$state/public-evidence" ]]; then
+      env -u GH_TOKEN python3 "$public_report" --state "$state"
+    fi
+    ;;
   *) exit 2 ;;
 esac

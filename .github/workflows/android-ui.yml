@@ -377,9 +377,6 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          WP11_SETUP_URL: ${{ vars.WP11_DEVICE_SETUP_URL }}
-          WP11_SETUP_SHA: ${{ vars.WP11_DEVICE_SETUP_SHA256 }}
-          WP11_INPUTS_SHA: ${{ vars.WP11_DEVICE_INPUTS_SHA256 }}
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" qualify
       - name: Build one app and test pair with the permanent identity
         working-directory: candidate
@@ -399,24 +396,37 @@ jobs:
         timeout-minutes: 200
         shell: bash
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" device
-      - name: Qualify diagnostic and candidate artifact size
+      - name: Render allowlisted public observations
+        if: always()
+        working-directory: candidate
+        shell: bash
+        timeout-minutes: 1
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" redact
+      - name: Qualify sanitized diagnostics and candidate artifact size
         if: always()
         shell: bash
         timeout-minutes: 1
         run: |
           set -euo pipefail
           state="$RUNNER_TEMP/wp11-device-008"
-          if [[ -d "$state/evidence" ]]; then
-            size="$(du -sb "$state/evidence" | cut -f1)"
-            if [[ -f "$state/pair/HANDOFF.txt" ]]; then
-              size=$((size + $(du -sb "$state/pair" | cut -f1)))
-            fi
-            if (( size > 64 * 1024 * 1024 )); then
-              printf '%s\n' 'Artifact limit exceeded. Preserve provider logs and withhold archive upload.'
-              exit 1
-            fi
-            printf '%s\n' 'WP11_ARTIFACT_LIMIT_VERIFIED=1' >> "$GITHUB_ENV"
+          public="$state/public-evidence"
+          files=("$public/device-observations.json" "$public/SHA256SUMS")
+          [[ -d "$public" && ! -L "$public" ]]
+          if [[ -f "$state/pair/HANDOFF.txt" ]]; then
+            jq -e '.review_ready == true' "$public/device-observations.json" >/dev/null
+            [[ -d "$state/pair" && ! -L "$state/pair" ]]
+            files+=("$state/pair/app.apk" "$state/pair/instrumentation.apk" "$state/pair/manifest.json"
+                    "$state/pair/SHA256SUMS" "$state/pair/HANDOFF.txt")
+            (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
           fi
+          size=0
+          for file in "${files[@]}"; do
+            [[ -f "$file" && ! -L "$file" ]]
+            size=$((size + $(stat -c %s -- "$file")))
+          done
+          (( size <= 64 * 1024 * 1024 ))
+          (cd "$public" && sha256sum --strict -c SHA256SUMS)
+          printf '%s\n' 'WP11_ARTIFACT_LIMIT_VERIFIED=1' >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
         timeout-minutes: 2
@@ -424,7 +434,9 @@ jobs:
           name: wp11-device-candidate-diagnostics
           retention-days: 1
           if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-device-008/evidence/
+          path: |
+            ${{ runner.temp }}/wp11-device-008/public-evidence/device-observations.json
+            ${{ runner.temp }}/wp11-device-008/public-evidence/SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
         timeout-minutes: 2
@@ -432,4 +444,9 @@ jobs:
           name: wp11-device-candidate-pair
           retention-days: 1
           if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-device-008/pair/
+          path: |
+            ${{ runner.temp }}/wp11-device-008/pair/app.apk
+            ${{ runner.temp }}/wp11-device-008/pair/instrumentation.apk
+            ${{ runner.temp }}/wp11-device-008/pair/manifest.json
+            ${{ runner.temp }}/wp11-device-008/pair/SHA256SUMS
+            ${{ runner.temp }}/wp11-device-008/pair/HANDOFF.txt

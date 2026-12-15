@@ -88,6 +88,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", proof, re.M) == [matrix.new["sha256"]],
                 "missing or incorrect in-process application APK evidence")
         check_installation(matrix)
+        status["installed"] = {"app": matrix.new["sha256"], "instrumentation": matrix.instrument_hash}
         measured = json.loads(device.private_bytes(OBSERVATION)) if observation else None
         if fault:
             started = re.search(r"^INSTRUMENTATION_STATUS_CODE: 1\s*$", raw, re.M)
@@ -98,6 +99,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
                     "the retirement interruption was not demonstrated")
             pids = device.shell(f"pidof {APPLICATION_ID} || true").split()
             require(str(measured["pid"]) not in pids, "the targeted writer is still running")
+            status["termination_confirmed"] = True
             status["state"] = "expected_process_termination"
         else:
             require(exit_status == 0, f"instrumentation transport exited {exit_status}")
