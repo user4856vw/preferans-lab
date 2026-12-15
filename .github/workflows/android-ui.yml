@@ -1,7 +1,7 @@
 name: Preferans Lab - Android UI smoke
 on:
   push:
-    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
+    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated', 'engineering/0.4.6-wp11-device-candidate-008']
     paths:
       - '.github/workflows/android-ui.yml'
       - '.github/scripts/android-ui-tests.sh'
@@ -32,6 +32,7 @@ on:
           - primary
           - reuse
           - fault
+          - device-candidate
 concurrency:
   group: android-ui-${{ github.sha }}-${{ inputs.wp11_lane == 'fault' && 'wp11-fault' || (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse') && 'wp11-migration' || github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
   cancel-in-progress: false
@@ -40,7 +41,9 @@ permissions:
   actions: read
 jobs:
   emulator:
-    if: github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy'
+    if: >-
+      github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-008'
+      && (github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy')
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
     env:
@@ -324,3 +327,109 @@ jobs:
           python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-hosted \
             --lane "$WP11_LANE" --candidate "$WP11_CANDIDATE" --controller "$WP11_CONTROLLER" \
             --trust-sha256 "$WP11_TRUST" --context "$RUNNER_TEMP/wp11/context.json"
+
+  wp11-device-candidate:
+    name: WP11 manually supervised device candidate
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
+      && github.repository_id == '1477926718'
+      && github.ref == 'refs/heads/engineering/0.4.6-wp11-device-candidate-008'
+      && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
+      && github.run_attempt == '1' && inputs.wp11_lane == 'device-candidate' && inputs.retry_run == ''
+      && inputs.candidate == '4d4036ef51357056db4e7593023c5c500cd38cb5'
+      && vars.WP11_DEVICE_CALLER_SHA == github.sha && vars.WP11_DEVICE_ZERO_CHARGE_SHA == github.sha
+      && vars.WP11_DEVICE_ARTIFACT_APPROVAL_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 265
+    concurrency:
+      group: wp11-device-4d4036ef51357056db4e7593023c5c500cd38cb5
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    env:
+      WP11_REQUESTED_SOURCE: ${{ inputs.candidate }}
+      WP11_CALLER_PIN: ${{ vars.WP11_DEVICE_CALLER_SHA }}
+      WP11_ZERO_CHARGE_PIN: ${{ vars.WP11_DEVICE_ZERO_CHARGE_SHA }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ vars.WP11_DEVICE_CALLER_SHA }}
+          path: caller
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4d4036ef51357056db4e7593023c5c500cd38cb5'
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Enable KVM on the disposable runner
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify reviewed inputs before granting signing access
+        working-directory: candidate
+        timeout-minutes: 36
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WP11_SETUP_URL: ${{ vars.WP11_DEVICE_SETUP_URL }}
+          WP11_SETUP_SHA: ${{ vars.WP11_DEVICE_SETUP_SHA256 }}
+          WP11_INPUTS_SHA: ${{ vars.WP11_DEVICE_INPUTS_SHA256 }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" qualify
+      - name: Build one app and test pair with the permanent identity
+        working-directory: candidate
+        timeout-minutes: 18
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" build
+      - name: Remove temporary signing input
+        if: always()
+        shell: bash
+        run: rm -f -- "$RUNNER_TEMP/wp11-device-008/permanent.p12"
+      - name: Observe the signed pair on the disposable Android 35 emulator
+        working-directory: candidate
+        timeout-minutes: 200
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" device
+      - name: Qualify diagnostic and candidate artifact size
+        if: always()
+        shell: bash
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/wp11-device-008"
+          if [[ -d "$state/evidence" ]]; then
+            size="$(du -sb "$state/evidence" | cut -f1)"
+            if [[ -f "$state/pair/HANDOFF.txt" ]]; then
+              size=$((size + $(du -sb "$state/pair" | cut -f1)))
+            fi
+            if (( size > 64 * 1024 * 1024 )); then
+              printf '%s\n' 'Artifact limit exceeded. Preserve provider logs and withhold archive upload.'
+              exit 1
+            fi
+            printf '%s\n' 'WP11_ARTIFACT_LIMIT_VERIFIED=1' >> "$GITHUB_ENV"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
+        timeout-minutes: 2
+        with:
+          name: wp11-device-candidate-diagnostics
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-device-008/evidence/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
+        timeout-minutes: 2
+        with:
+          name: wp11-device-candidate-pair
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-device-008/pair/

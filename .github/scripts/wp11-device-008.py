@@ -1,0 +1,298 @@
+"""Proposed candidate-only observations. Run solely on an authorized disposable emulator."""
+import argparse
+from collections import defaultdict
+from datetime import datetime, timezone
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from tools.release_engineering.artifact import APPLICATION_ID, apk_identity, verify_identity
+from tools.release_engineering.common import Rejected, read_json, require, sha, write_json
+from tools.release_engineering.evidence import Repository, environment
+from tools.release_engineering.integrations import installed_sha, parse_instrumentation
+from tools.release_engineering.migration_contract import verify_matrix
+from tools.run_stage_one_saf import CASES, run as run_saf
+from tools.saved_session import OBSERVATION, RUNNER, SESSION, STATS, TEST_PACKAGE
+from tools.wp11_045_upgrade import DELIVERED_045, DeliveredPredecessorMatrix, verify_upgrade_inputs
+
+SOURCE = "4d4036ef51357056db4e7593023c5c500cd38cb5"
+TREE = "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+TWO_DEALS = "wp11-008-two-settlements"
+MIGRATION_CLASS = f"{APPLICATION_ID}.MigrationSessionTest"
+WP10_CLASS = f"{APPLICATION_ID}.StageFourDeviceTest"
+
+
+class CandidateMatrix(DeliveredPredecessorMatrix):
+    def configure(self, repository, candidate, context, output, apk, actual, instrument):
+        super().configure(repository, candidate, context, output, apk, actual, instrument)
+        previous = Path(context["delivered_045_apk"])
+        measured = verify_identity(apk_identity(previous), DELIVERED_045)
+        verify_upgrade_inputs(measured, self.new)
+        self.old["0.4.5"] = previous
+        self.predecessors["0.4.5"] = measured
+        self.retention_count = 0
+        self.retention = None
+
+    def instrument(self, case, method, apk):
+        observed = super().instrument(case, method, apk)
+        test_digest = installed_sha(self.device, TEST_PACKAGE)
+        require(test_digest == self.instrument_hash, "wrong on-device instrumentation APK")
+        proof = self.output / "instrumentation" / f"{self.observations:03}-{case}-{method}.verified.json"
+        write_json(proof, {"method": f"{MIGRATION_CLASS}#{method}", "application": apk["sha256"],
+                          "instrumentation": test_digest, "public_boundary": observed["publicBoundary"]})
+        return observed
+
+    def single(self, case, variant=None):
+        result = super().single(case, variant)
+        if case == "MIG-06":
+            require(result["settlement"]["deals"] == result["settlement"]["statistics"] == 2,
+                    "WP10 requires two real committed settlements")
+            observed = self.device.adb("emu", "avd", "snapshot", "save", TWO_DEALS, timeout=90)
+            require("OK" in observed.splitlines(), "could not save the disposable two-settlement fixture")
+        return result
+
+
+def check_installation(matrix):
+    matrix.device.package(matrix.new)
+    require(installed_sha(matrix.device) == matrix.new["sha256"]
+            and installed_sha(matrix.device, TEST_PACKAGE) == matrix.instrument_hash,
+            "installed application or test APK differs from the single approved pair")
+
+
+def invoke(matrix, root, name, selection, *, extra=None, fault=False, observation=False):
+    device = matrix.device
+    log = root / "invocations" / name
+    log.mkdir(parents=True)
+    arguments = ["-e", "class", selection]
+    for key, value in (extra or {}).items():
+        arguments.extend(("-e", key, value))
+    argv = [*device.prefix, "shell", "am", "instrument", "-w", "-r", *arguments, RUNNER]
+    status = {"argv": argv, "selected": selection, "state": "started", "exit_status": None, "completed": []}
+    write_json(log / "status.json", status)
+    print(name, selection, flush=True)
+    try:
+        check_installation(matrix)
+        device.adb("logcat", "-c")
+        if observation:
+            device.shell("run-as", APPLICATION_ID, "rm", "-f", OBSERVATION)
+        with (log / "stdout.log").open("wb") as stdout, (log / "stderr.log").open("wb") as stderr:
+            exit_status = subprocess.run(argv, stdout=stdout, stderr=stderr, timeout=600, check=False).returncode
+        status["exit_status"] = exit_status
+        raw = (log / "stdout.log").read_text(errors="replace")
+        proof = device.adb("logcat", "-d", "-v", "raw", "-s", "PreferansApkProof:I", "*:S")
+        (log / "apk-proof.log").write_text(proof)
+        require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", proof, re.M) == [matrix.new["sha256"]],
+                "missing or incorrect in-process application APK evidence")
+        check_installation(matrix)
+        measured = json.loads(device.private_bytes(OBSERVATION)) if observation else None
+        if fault:
+            started = re.search(r"^INSTRUMENTATION_STATUS_CODE: 1\s*$", raw, re.M)
+            require(started and measured["committedBoundary"] is True
+                    and all(measured[key] == extra["retirement_" + key] for key in ("action", "stage"))
+                    and type(measured["pid"]) is int and measured["pid"] > 0
+                    and not re.search(r"^(OK \(|INSTRUMENTATION_STATUS_CODE: 0\s*$)", raw, re.M),
+                    "the retirement interruption was not demonstrated")
+            pids = device.shell(f"pidof {APPLICATION_ID} || true").split()
+            require(str(measured["pid"]) not in pids, "the targeted writer is still running")
+            status["state"] = "expected_process_termination"
+        else:
+            require(exit_status == 0, f"instrumentation transport exited {exit_status}")
+            status["completed"] = parse_instrumentation(raw, set(selection.split(",")))
+            if observation:
+                require(measured.get("publicBoundary") is True, "missing public-information boundary observation")
+            status["state"] = "passed"
+        if observation:
+            write_json(log / "observation.json", measured)
+        return measured
+    except subprocess.TimeoutExpired:
+        status["state"] = "timeout"
+        raise
+    except Exception:
+        status["state"] = "failed"
+        raise
+    finally:
+        write_json(log / "status.json", status)
+
+
+def clean_candidate_installation(matrix):
+    matrix.reset_fixture()
+    matrix.device.install(matrix.apk)
+    matrix.device.install(matrix.instrumentation, test_only=True)
+    matrix.device.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+    check_installation(matrix)
+
+
+def restore_two_deals(matrix):
+    device = matrix.device
+    response = device.adb("emu", "avd", "snapshot", "load", TWO_DEALS, timeout=90)
+    require("OK" in response.splitlines(), "could not reset the disposable two-settlement fixture")
+    device.adb("wait-for-device", timeout=60)
+    check_installation(matrix)
+
+
+def retirement_controls(matrix, output):
+    for action in ("close", "reset"):
+        for stage in ("before", "after"):
+            restore_two_deals(matrix)
+            prefix = f"{action}-{stage}"
+            settings = {"fixture": "wp11-disposable", "retirement_action": action, "retirement_stage": stage}
+            invoke(matrix, output, prefix + "-prepare", WP10_CLASS + "#adaptRealSettlementsForLegacyRetirementFault",
+                   extra=settings, observation=True)
+            boundary = invoke(matrix, output, prefix + "-interrupt", WP10_CLASS + "#terminateAtRetirementCommitBoundary",
+                              extra=settings, fault=True, observation=True)
+            records = []
+            pids = {boundary["pid"]}
+            for i in (1, 2):
+                matrix.device.stop()
+                before = {key: sha(matrix.device.private_bytes(path)) for key, path in (
+                    ("sessionFileSha256", SESSION), ("indexFileSha256", STATS))}
+                if i == 1:
+                    require(all(boundary[key] == digest for key, digest in before.items()),
+                            "retirement fault marker does not match committed bytes")
+                write_json(output / f"{prefix}-restore-{i}-before.json", before)
+                result = invoke(matrix, output, f"{prefix}-restore-{i}", WP10_CLASS + "#recoverRetirementInFreshProcess",
+                                extra=settings, observation=True)
+                require(type(result["pid"]) is int and result["pid"] not in pids, "recovery reused a writer process")
+                pids.add(result["pid"])
+                records.append({key: value for key, value in result.items() if key != "pid"})
+            require(records[0] == records[1], "repeated retirement recovery changed the observed state")
+
+
+def summary(output, expected):
+    observations = []
+    for item in sorted(output.rglob("status.json")):
+        if item.parent.name == "android-ui":
+            continue
+        row = read_json(item)
+        if "selected" in row:
+            if row["state"] == "passed":
+                credited = set(row["completed"])
+            elif row["state"] == "expected_process_termination":
+                credited = set(row["selected"].split(","))
+            else:
+                credited = set()
+            observations.extend((test, row["state"], str(item.relative_to(output))) for test in sorted(credited))
+    for item in sorted((output / "saf").glob("*.json")):
+        if item.name == "plan.json":
+            continue
+        row = read_json(item)
+        if row["result"] in ("passed", "expected_process_termination"):
+            observations.append((row["command"][row["command"].index("class") + 1], row["result"],
+                                 str(item.relative_to(output))))
+    for item in sorted(output.rglob("*.verified.json")):
+        if item.parent.name == "instrumentation":
+            row = read_json(item)
+            if row["public_boundary"] is True:
+                observations.append((row["method"], "passed", str(item.relative_to(output))))
+    failed_invocations = []
+    for item in sorted(output.rglob("status.json")):
+        row = read_json(item)
+        if row.get("state") in {"failed", "timeout"}:
+            failed_invocations.append(str(item.relative_to(output)))
+    migration_errors = [str(item.relative_to(output)) for item in sorted(output.rglob("failed-fixtures.json"))]
+    administered = {test for test, _, _ in observations}
+    by_method = {test: [label for seen, label, _ in observations if seen == test] for test in sorted(administered)}
+    result = {"expected": sorted(expected), "expected_count": len(expected),
+              "executed_methods_with_verified_outcome": by_method, "executed_count": len(administered),
+              "observed_invocations": observations, "not_verified": sorted(expected - administered),
+              "unexpected": sorted(administered - expected), "failed_invocations": failed_invocations,
+              "migration_failures": migration_errors, "scope": "device_candidate_only"}
+    write_json(output / "inventory-result.json", result)
+    return result
+
+
+def read_legacy_fixture():
+    path = Path(".github/scripts/android-045-migration.py")
+    spec = importlib.util.spec_from_file_location("legacy_android_upgrade_fixture", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10"))
+    parser.add_argument("--state", required=True, type=Path)
+    args = parser.parse_args()
+    state = args.state.resolve()
+    output = state / "evidence"
+    repository = Repository(Path.cwd())
+    candidate = repository.candidate(SOURCE)
+    repository.checkout(candidate)
+    require(candidate["tree"] == TREE and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+            and os.environ["GITHUB_REF"] == "refs/heads/engineering/0.4.6-wp11-device-candidate-008"
+            and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "unexpected device-candidate invocation")
+    expected = set(read_json(Path("docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"))[
+        "compiled_and_discovered"])
+    require(len(expected) == 52, "device source inventory must contain all 52 pinned methods")
+    frontends = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "MascotTest",
+                 "StageOneSettingsTest", "StageTwoTrainingTest")
+    inputs = {"serial": "emulator-5554", "isolated_fixture": True, "clean_emulator_snapshot": "wp11-008-clean",
+              "instrumentation_apk": state / "pair/instrumentation.apk", "baseline_apk": state / "predecessors/043.apk",
+              "pause_predecessor_apk": state / "predecessors/044.apk", "delivered_045_apk": state / "predecessors/045.apk"}
+    root = output / args.stage
+    root.mkdir(parents=True)
+    matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
+    try:
+        if args.stage == "migration":
+            matrix.capture_clean_fixture()
+            write_json(root / "inputs.json", {"candidate": candidate, "predecessor": DELIVERED_045,
+                       "artifact": matrix.new, "instrumentation_sha256": matrix.instrument_hash,
+                       "environment": environment(), "run_id": os.environ["GITHUB_RUN_ID"],
+                       "start": datetime.now(timezone.utc).isoformat(),
+                       "scope": "device_candidate_only", "independent_attestation": False})
+            verify_matrix(matrix.run(), candidate, matrix.new["sha256"], expected_predecessor=DELIVERED_045)
+            require(matrix.retention_count == 13, "incomplete delivered-predecessor retention inventory")
+            write_json(root / "matrix-outcome.json", {"fixtures": matrix.retention_count,
+                       "invocations": matrix.observations, "scope": "observed_on_disposable_emulator"})
+        elif args.stage == "compatibility":
+            matrix.predecessor_snapshot_version = 1
+            legacy = read_legacy_fixture()
+            legacy.OUTPUT = root
+            legacy.upgrade_044(matrix)
+        elif args.stage == "ui":
+            clean_candidate_installation(matrix)
+            classes = defaultdict(list)
+            for test in sorted(expected):
+                name = test.split("#")[0].rsplit(".", 1)[1]
+                if name in frontends:
+                    classes[name].append(test)
+            for name in frontends:
+                require(classes[name], f"empty instrumentation group {name}")
+                invoke(matrix, root, name, ",".join(classes[name]))
+                matrix.device.shell("settings", "put", "system", "accelerometer_rotation", "1")
+            methods = ",".join(f"{APPLICATION_ID}.TableSmokeTest#{method}" for method in (
+                "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy"))
+            matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
+            try:
+                invoke(matrix, root, "large-font", methods)
+            finally:
+                matrix.device.shell("settings", "put", "system", "font_scale", "1.0")
+        else:
+            clean_candidate_installation(matrix)
+            run_saf(argparse.Namespace(adb="adb", serial=inputs["serial"], output=output / "saf",
+                                      apk_sha256=matrix.new["sha256"], test_apk_sha256=matrix.instrument_hash))
+            expected_saf = {f"{group}#{method}" for group, method in CASES}
+            require(expected_saf <= expected, "SAF test inventory differs")
+            restore_two_deals(matrix)
+            matrix.device.shell("settings", "put", "system", "font_scale", "1.6")
+            for method, settings in (
+                    ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
+                    ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
+                    ("rejectConflictingBatchOnDevice", {})):
+                invoke(matrix, root, method, WP10_CLASS + "#" + method,
+                       extra={"fixture": "wp11-disposable", **settings}, observation=True)
+            retirement_controls(matrix, root)
+    finally:
+        result = summary(output, expected)
+    if args.stage == "saf-wp10":
+        require(result["executed_count"] == 52 and not result["not_verified"] and not result["unexpected"],
+                "candidate device observations do not yet cover the complete 52-method inventory")
+
+
+if __name__ == "__main__":
+    main()
