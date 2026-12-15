@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 from test_wp11_hosted import CANDIDATE, CONTROLLER, NOW, permit, runner_env
+from wp11_posix_reference import Campaign, ChildTestStorage
 from tools.release_engineering import hosted
 from tools.release_engineering.artifact import CERTIFICATE, PREDECESSORS
 from tools.release_engineering.common import Rejected, canonical, checked, file_sha, read_json, sha, write_json
@@ -284,7 +285,7 @@ class ChildIntegration(SignedFixtures):
                       "expires_ns": (self.clock + 200) * 10**9, "limits": {
                       "remote_ci": {"attempts": 3, "seconds": 21600}}}
         write_json(self.context["authorization"], self.grant)
-        self.first = hosted.Campaign(self.state, CANDIDATE, {"lane": "primary", "run_id": 70},
+        self.first = Campaign(self.state, CANDIDATE, {"lane": "primary", "run_id": 70},
                                      file_sha(self.context["permit"]), self.grant)
         self.first.admit(lambda _: None)
         self.first.running()
@@ -322,7 +323,8 @@ class ChildIntegration(SignedFixtures):
         with ExitStack() as stack:
             patches = {"Repository": lambda _: self.repo, "provider_run": lambda *_: (88, self.ceiling),
                        "external_context": lambda *_: self.context, "check_campaign": lambda *_: None,
-                       "verify_store": lambda *_: None, "verify_watchdog": watchdog,
+                       "open_campaign": lambda ctx, _src, candidate, _permit, grant, identity, _deadline, _trust, check:
+                       ChildTestStorage(ctx, candidate, grant, identity, check), "verify_watchdog": watchdog,
                        "checked": lambda *_: (CONTROLLER + "\n").encode(), "Trust": lambda _: TrustFixture(),
                        "Contract": lambda *args, **kw: self.contract, "verify_primary": lambda *_, **__: None,
                        "verify_execution": verify}

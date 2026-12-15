@@ -1,13 +1,16 @@
 """Read-only external observations and Android execution adapters."""
+from datetime import datetime
 import json
 from pathlib import Path
+import os
 import re
+import tempfile
 import time
 
 from .artifact import (APPLICATION_ID, CERTIFICATE, apk_identity, expected_product, pair, verify_identity,
                        verify_manifest, verify_tested_apk)
 from .cli import evidence_dir, passed, write_results
-from .common import Rejected, atomic_write, checked, digest, fields, file_sha, read_json, require, write_json
+from .common import Rejected, atomic_write, checked, digest, fields, file_sha, oid, read_json, require, sha, write_json
 from .contract import Contract
 from .evidence import Trust
 from .operations import Claims, execution_key
@@ -167,29 +170,107 @@ def device_verify(repository, candidate, context):
     passed("physical-device-acceptance", sorted(observation["checks"]))
 
 
+def read_hosted_claims(repository, candidate, trust, config):
+    from .hosted import WORKFLOW, check_campaign
+    from .hosted_journal import GitJournal, JournalCampaign
+
+    fields(config, "permit authorization head_observation read_askpass", "independent hosted claim reader")
+    permit = trust.verify(read_json(config["permit"]), "authorizer")
+    require(permit.get("version") == 2, "hosted review requires the version 2 journal permit")
+    check_campaign(permit, candidate, permit["controller"], sha(repository.git("show", f"{candidate['commit']}:{WORKFLOW}")),
+                   permit["opens"])
+    grant = trust.verify(read_json(config["authorization"]), "authorizer")
+    envelope = trust.verify(read_json(config["head_observation"]), "ci-observer")
+    fields(envelope, "version binding journal_head observed_at read_credential_sha256", "independent journal head")
+    key = Path(config["read_askpass"])
+    require(type(envelope["version"]) is int and envelope["version"] == 1 and oid(envelope["journal_head"])
+            and type(envelope["observed_at"]) is int and permit["opens"] <= envelope["observed_at"] <= int(time.time())
+            and key.is_absolute() and key.resolve() == key and not key.is_relative_to(repository.path)
+            and key.is_file() and os.access(key, os.X_OK) and file_sha(key) == envelope["read_credential_sha256"]
+            and envelope["read_credential_sha256"] != permit["askpass_sha256"],
+            "independent hosted journal read credential or witness is invalid")
+    location = permit["journal"]
+    with tempfile.TemporaryDirectory(prefix="wp11-journal-audit-") as work:
+        backend = GitJournal(Path(work) / "journal", location["url"], location["ref"], key,
+                             envelope["read_credential_sha256"])
+        chain = backend.history()
+        require(chain and chain[-1][0] == envelope["journal_head"], "hosted journal differs from the independently witnessed head")
+        first = trust.verify(chain[0][2], "hosted-journal-writer")
+        campaign = JournalCampaign(backend, candidate, permit, file_sha(config["permit"]), grant,
+                                   first["identity"], first["deadline"], trust, None, None)
+        require(envelope["binding"] == campaign.binding, "independent journal witness uses a different authorization")
+        ledger = campaign.replay(chain, envelope["journal_head"])
+    require({name: row["stage"] for name, row in ledger.lanes.items()} ==
+            {"primary": "published", "reuse": "reused", "fault": "published"},
+            "completed primary, revalidated reuse and separate fault scope are required")
+    require(all(row["at"] <= envelope["observed_at"] for row in ledger.lanes.values()),
+            "independent journal observation predates a publication")
+    return {row["identity"]["run_id"]: (name, row) for name, row in ledger.lanes.items()}
+
+
+def check_hosted_job(run, jobs, identity, deadline, candidate):
+    from .hosted import BRANCH, JOB_NAME, OWNER, REPO_ID, RUNNER, WORKFLOW, WORKFLOW_ID
+    require(run["workflow_id"] == WORKFLOW_ID and run["path"] == WORKFLOW and run["event"] == "workflow_dispatch"
+            and run["head_branch"] == BRANCH and run["repository"]["id"] == run["head_repository"]["id"] == REPO_ID
+            and run["actor"]["login"] == OWNER and run["triggering_actor"]["login"] == OWNER,
+            "hosted journal provider run differs from its authorization")
+    matches = [job for job in jobs["jobs"] if job["name"] == JOB_NAME]
+    require(jobs["total_count"] == len(jobs["jobs"]) and len(matches) == 1,
+            "hosted journal provider job inventory is incomplete")
+    job = matches[0]
+    require(job["id"] == identity["job_id"] and job["run_id"] == identity["run_id"]
+            and job["head_sha"] == candidate["commit"] and job["labels"] == [RUNNER]
+            and job["runner_group_name"] == "GitHub Actions" and job["status"] == "completed"
+            and job["conclusion"] == "success" and isinstance(job["completed_at"], str)
+            and job["completed_at"].endswith("Z")
+            and datetime.fromisoformat(job["completed_at"]).timestamp() < deadline,
+            "hosted provider did not conclude the journal job successfully before its deadline")
+
+
+def read_ci_provider(endpoint):
+    return json.loads(checked(["curl", "--fail", "--silent", "--show-error", "--max-time", "20",
+                               f"https://api.github.com/{endpoint}"]))
+
+
 def observe_ci(repository, candidate, context):
     scope = context["scope"]
-    root = Path(context["claim_store"])
-    ledger = read_json(root / (execution_key(candidate, scope) + ".json"))
-    Claims.validate(ledger, candidate, scope)
-    require(ledger["status"] == "passed" and digest(ledger["evidence"]), "CI successful claim missing")
+    trust = Trust(read_json(context["trust"]))
+    hosted_claims = None
+    if "hosted_journal" in context:
+        require(scope == "android-migration", "hosted primary scope differs from the campaign")
+        hosted_claims = read_hosted_claims(repository, candidate, trust, context["hosted_journal"])
+        ledger = next(row for lane, row in hosted_claims.values() if lane == "primary")
+    else:
+        root = Path(context["claim_store"])
+        ledger = read_json(root / (execution_key(candidate, scope) + ".json"))
+        Claims.validate(ledger, candidate, scope)
+        require(ledger["status"] == "passed" and digest(ledger["evidence"]), "CI successful claim missing")
     executions = context["executions"]
     require(isinstance(executions, list) and len(executions) >= 3, "independent CI audit needs duplicate and separate scope controls")
     require(len({(row["run_id"], row["run_attempt"]) for row in executions}) == len(executions),
             "repeated GitHub execution record")
+    if hosted_claims is not None:
+        require({row["run_id"] for row in executions} == set(hosted_claims) and len(executions) == len(hosted_claims),
+                "provider executions do not cover the exact hosted journal lanes")
     summaries = []
     for row in executions:
         fields(row, "run_id run_attempt scope outcome evidence_sha256", "CI observation")
         require(type(row["run_id"]) is int and row["run_id"] > 0 and type(row["run_attempt"]) is int
                 and row["run_attempt"] > 0 and digest(row["evidence_sha256"]), "invalid run identity")
         endpoint = f"repos/user4856vw/preferans-lab/actions/runs/{row['run_id']}/attempts/{row['run_attempt']}"
-        run = json.loads(checked(["curl", "--fail", "--silent", "--show-error", "--max-time", "20",
-                                  f"https://api.github.com/{endpoint}"]))
+        run = read_ci_provider(endpoint)
         require(run["head_sha"] == candidate["commit"] and run["id"] == row["run_id"]
                 and run["run_attempt"] == row["run_attempt"] and run["status"] == "completed"
                 and run["conclusion"] == "success", "GitHub Actions records contradict CI evidence")
+        if hosted_claims is not None:
+            lane, entry = hosted_claims[row["run_id"]]
+            identity = entry["identity"]
+            require(row["run_attempt"] == identity["run_attempt"] and row["scope"] == identity["scope"]
+                    and row["evidence_sha256"] == entry["evidence"]
+                    and row["outcome"] == ("reused" if lane == "reuse" else "acquired"),
+                    "provider observations contradict hosted journal evidence or scope")
+            check_hosted_job(run, read_ci_provider(endpoint + "/jobs?per_page=100"), identity, entry["deadline"], candidate)
         source = Path(context["observation_root"]) / f"{row['run_id']}-{row['run_attempt']}.json"
-        trust = Trust(read_json(context["trust"]))
         observed = trust.verify(read_json(source), "ci-observer")
         require(observed == {**row, "candidate": candidate}, "GitHub run lacks independent matching claim observation")
         summaries.append(f"{row['scope']} {row['run_id']}/{row['run_attempt']}: {row['outcome']}")

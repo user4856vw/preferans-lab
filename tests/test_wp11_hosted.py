@@ -14,6 +14,7 @@ import time
 import unittest
 from unittest.mock import patch
 
+import wp11_posix_reference as posix
 from tools.release_engineering import hosted
 from tools.release_engineering.checkpoint import authorized
 from tools.release_engineering.cli import ci_run
@@ -93,7 +94,7 @@ class HostedFaults(unittest.TestCase):
         self.assertEqual(list(self.state.glob("budgets/*.json")), [])
 
     def campaign(self, lane, run=RUN):
-        return hosted.Campaign(self.state, CANDIDATE, {"lane": lane, "run_id": run}, "a" * 64, self.grant)
+        return posix.Campaign(self.state, CANDIDATE, {"lane": lane, "run_id": run}, "a" * 64, self.grant)
 
     def test_runner_and_provider_invocation_has_positive_control(self):
         self.assertEqual(hosted.invocation(runner_env(), CANDIDATE), RUN)
@@ -153,28 +154,28 @@ class HostedFaults(unittest.TestCase):
 
     def test_missing_unmounted_and_substituted_state_rejected(self):
         with self.assertRaisesRegex(Rejected, "state mount required"):
-            hosted.verify_store(self.root / "missing", STORE, self.source, inspect_mount=lambda _: True)
+            posix.verify_store(self.root / "missing", STORE, self.source, inspect_mount=lambda _: True)
         with self.assertRaisesRegex(Rejected, "approved shared POSIX mount"):
-            hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: False)
+            posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: False)
         with self.assertRaisesRegex(Rejected, "wrong durable store identity"):
-            hosted.verify_store(self.state, "9" * 64, self.source, inspect_mount=lambda _: True)
+            posix.verify_store(self.state, "9" * 64, self.source, inspect_mount=lambda _: True)
         (self.state / "store.json").unlink()
         with self.assertRaisesRegex(Rejected, "invalid or unavailable JSON"):
-            hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+            posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
         self.assert_no_claims()
 
     def test_posix_probe_exercises_a_separate_process_and_atomic_writes(self):
-        hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
-        with patch.object(hosted, "LOCK_PROBE", "raise SystemExit(1)"):
+        posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+        with patch.object(posix, "LOCK_PROBE", "raise SystemExit(1)"):
             with self.assertRaisesRegex(Rejected, "exited 1"):
-                hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+                posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
         self.assertEqual(sorted(p.name for p in self.state.iterdir()), ["store.json"])
         self.assert_no_claims()
 
     def test_state_permission_error_fails_before_claiming(self):
-        with patch.object(hosted, "write_json", side_effect=PermissionError("fixture: state write denied")):
+        with patch.object(posix, "write_json", side_effect=PermissionError("fixture: state write denied")):
             with self.assertRaisesRegex(PermissionError, "state write denied"):
-                hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+                posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
         self.assert_no_claims()
 
     def test_provider_and_independent_witness_require_fresh_signed_evidence(self):

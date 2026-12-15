@@ -12,13 +12,14 @@ import sys
 import tempfile
 import time
 
-from .checkpoint import authorized, grant_valid, reserve_operation
-from .common import (Rejected, atomic_write, checked, digest, fields, file_sha, lock, oid,
-                     path_in, read_json, require, sha, sync_dir, write_json)
+from .checkpoint import authorized, grant_valid
+from .common import (Rejected, atomic_write, canonical, checked, digest, fields, file_sha, oid,
+                     path_in, read_json, require, sha, write_json)
 from .contract import Contract
 from .delivered_migration import verify_delivered
 from .evidence import Repository, Trust, run_test, verify_execution
-from .operations import Claims, execution_key
+from .hosted_journal import GitJournal, HostedCampaign, JournalCampaign, SCOPES, SECONDS, journal_location
+from .private_evidence import PinnedService, PrivateEvidence
 from .supervision import evaluate, process_start, worker_heartbeat
 
 REPO = "user4856vw/preferans-lab"
@@ -29,18 +30,7 @@ WORKFLOW = ".github/workflows/android-ui.yml"
 WORKFLOW_ID = 436102236
 JOB_NAME = "WP11 standard hosted qualification"
 RUNNER = "ubuntu-24.04"
-SECONDS = {"primary": 340 * 60, "reuse": 10 * 60, "fault": 10 * 60}
-SCOPES = {"primary": "android-migration", "reuse": "android-migration", "fault": "fault"}
 TOTAL_SECONDS = sum(SECONDS.values())
-LOCK_PROBE = """
-import fcntl, sys
-with open(sys.argv[1], 'a+b') as file:
-    try:
-        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        sys.exit(0)
-    sys.exit(1)
-"""
 
 
 def invocation(env, candidate):
@@ -90,10 +80,12 @@ def provider_run(candidate, run_id, seconds, now, fetch=provider_api):
 
 
 def check_campaign(permit, candidate, controller, workflow_digest, now):
-    fields(permit, "version candidate controller workflow_sha256 store opens expires seconds "
-                   "max_builds max_attempts additional_charge_usd driver_sha256 scratch_bytes evidence_bytes",
-           "hosted campaign permit")
-    require(type(permit["version"]) is int and permit["version"] == 1
+    names = ("version candidate controller workflow_sha256 store opens expires seconds "
+             "max_builds max_attempts additional_charge_usd driver_sha256 scratch_bytes evidence_bytes")
+    if isinstance(permit, dict) and permit.get("version") == 2:
+        names += " journal service_sha256 askpass_sha256"
+    fields(permit, names, "hosted campaign permit")
+    require(type(permit["version"]) is int and permit["version"] in (1, 2)
             and permit["candidate"] == candidate and permit["controller"] == controller
             and oid(controller) and permit["workflow_sha256"] == workflow_digest,
             "stale source, controller or workflow approval")
@@ -106,18 +98,16 @@ def check_campaign(permit, candidate, controller, workflow_digest, now):
             and permit["seconds"] == SECONDS, "hosted scope, attempts, charge or time budget exceeds the approved campaign")
     require(all(type(permit[key]) is int and permit[key] >= 2 * 1024**3 for key in ("scratch_bytes", "evidence_bytes")),
             "missing approved Android and evidence space budgets")
+    if permit["version"] == 2:
+        journal_location(permit["journal"], candidate)
+        require(digest(permit["service_sha256"]) and digest(permit["askpass_sha256"]),
+                "missing approved private service or journal authentication executable")
 
 
 def verify_watchdog(trust, context, candidate, identity, permit, now):
-    ticket = trust.verify(read_json(context["provider_observation"]), "ci-observer")
-    fields(ticket, "version identity candidate permit_sha256 store observed_at shared_posix_tested registered_charge_usd",
-           "hosted provider attestation")
-    require(type(ticket["version"]) is int and ticket["version"] == 1 and ticket["identity"] == identity
-            and ticket["candidate"] == candidate and ticket["store"] == permit["store"]
-            and ticket["permit_sha256"] == file_sha(context["permit"]) and ticket["shared_posix_tested"] is True
-            and type(ticket["registered_charge_usd"]) is int and ticket["registered_charge_usd"] == 0
-            and type(ticket["observed_at"]) is int and 0 <= now - ticket["observed_at"] <= 120,
-            "missing, stale or mismatched independent provider and storage observation")
+    envelope = read_json(context["provider_observation"])
+    if permit["version"] == 1:
+        verify_posix_observation(trust, context, candidate, identity, permit, now, envelope)
     plan, watchdog, witness = (trust.verify(read_json(context[key]), role) for key, role in (
         ("schedule", "scheduler"), ("watchdog", "watchdog"), ("witness", "watchdog-witness")))
     require(plan["candidate"] == candidate and watchdog["dispatch_id"] == f"{identity['run_id']}/1"
@@ -127,109 +117,34 @@ def verify_watchdog(trust, context, candidate, identity, permit, now):
     require(verdict == "running", diagnostic)
     require(watchdog["dispatched_at"] <= plan["due"] + plan["dispatch_grace"],
             "hosted scheduler dispatched after the deadline")
+    return envelope
 
 
-def mounted_store(root):
-    return checked(["findmnt", "-rn", "-o", "FSTYPE", "--mountpoint", str(root)], timeout=8).strip() in (b"nfs4", b"ceph")
-
-
-def verify_store(root, store_id, source, *, inspect_mount=mounted_store):
-    require(root.is_absolute() and root.resolve() == root and not source.is_relative_to(root)
-            and not root.is_relative_to(source) and root.is_dir(), "external durable state mount required")
-    require(inspect_mount(root), "state directory is not an approved shared POSIX mount")
-    require(read_json(path_in(root, "store.json")) == {"version": 1, "store": store_id}, "wrong durable store identity")
-    with tempfile.TemporaryDirectory(prefix=".wp11-probe-", dir=root) as directory:
-        probe = Path(directory)
-        with lock(probe / "probe.lock", nonblocking=True):
-            checked([sys.executable, "-c", LOCK_PROBE, str(probe / "probe.lock")], timeout=5)
-            write_json(probe / "probe.json", {"sequence": 1})
-            write_json(probe / "probe.json", {"sequence": 2})
-            require(read_json(probe / "probe.json") == {"sequence": 2}, "atomic state replacement probe failed")
-
-
-class Campaign:
-    """Consume at most one reservation per lane and keep the original scope claim format."""
-    def __init__(self, root, candidate, info, permit_sha256, grant):
-        self.root, self.candidate, self.info, self.grant = root, candidate, info, grant
-        self.lane = info["lane"]
-        self.scope = SCOPES[self.lane]
-        self.owner = f"{info['run_id']}/1"
-        self.claims = Claims(root / "claims")
-        self.path = root / "hosted" / (execution_key(candidate, "wp11") + ".json")
-        self.identity = {"version": 1, "candidate": candidate, "permit_sha256": permit_sha256}
-
-    def load(self):
-        if not self.path.exists():
-            return {}
-        state = read_json(self.path)
-        fields(state, "version candidate permit_sha256 lanes", "hosted campaign state")
-        require({k: state[k] for k in self.identity} == self.identity and isinstance(state["lanes"], dict)
-                and state["lanes"].keys() <= SECONDS.keys(), "hosted campaign state does not match its permit")
-        owners = set()
-        for lane, entry in state["lanes"].items():
-            fields(entry, "owner stage evidence seconds", "hosted run reservation")
-            require(entry["seconds"] == SECONDS[lane] and isinstance(entry["owner"], str)
-                    and re.fullmatch(r"[1-9][0-9]{0,19}/1", entry["owner"]) and entry["owner"] not in owners
-                    and entry["stage"] in {"admitted", "executing", "passed", "reused", "failed"}
-                    and (digest(entry["evidence"]) if entry["stage"] in {"passed", "reused"}
-                         else entry["evidence"] is None), "invalid hosted run reservation")
-            owners.add(entry["owner"])
-        return state["lanes"]
-
-    def save(self, lanes, *, check=None):
-        write_json(self.path, {**self.identity, "lanes": lanes}, before_replace=check)
-
-    def admit(self, verify_existing, *, check=None):
-        with lock(self.path.with_suffix(".lock"), nonblocking=True):
-            lanes = self.load()
-            require(self.lane not in lanes and all(e["owner"] != self.owner for e in lanes.values()),
-                    "hosted lane or run already reserved; use verified recovery")
-            if self.lane != "primary":
-                require(lanes.get("primary", {}).get("stage") == "passed", "controls require the completed primary claim")
-            budget = reserve_operation(self.root / "budgets", self.grant, self.candidate, "remote_ci", SECONDS[self.lane],
-                                       f"wp11/{self.candidate['commit']}/{self.lane}", before_replace=check)
-            outcome, row = self.claims.acquire(self.candidate, self.scope, self.owner, max_attempts=1,
-                                               validate_evidence=verify_existing, reuse_only=self.lane == "reuse", before_replace=check)
-            expected = "reused" if self.lane == "reuse" else "acquired"
-            require(outcome == expected, f"expected {expected} claim, observed {outcome}")
-            if outcome == "reused":
-                require(row["evidence"] == lanes["primary"]["evidence"], "primary and reused evidence differ")
-            lanes[self.lane] = {"owner": self.owner, "stage": "reused" if outcome == "reused" else "admitted",
-                                "evidence": row["evidence"], "seconds": SECONDS[self.lane]}
-            self.save(lanes, check=check)
-        return outcome, budget
-
-    def running(self, *, check=None):
-        self.transition("admitted", "executing", None, check=check)
-
-    def complete(self, evidence, verify, *, check=None):
-        self.claims.finish(self.candidate, self.scope, self.owner, 1, "passed", evidence,
-                           verify=lambda value, _status, _handover: verify(value), before_replace=check)
-        self.transition("executing", "passed", evidence, check=check)
-
-    def transition(self, expected, state, evidence, *, check=None):
-        with lock(self.path.with_suffix(".lock"), nonblocking=True):
-            lanes = self.load()
-            entry = lanes.get(self.lane, {})
-            require(entry.get("owner") == self.owner and entry.get("stage") == expected,
-                    "stale, duplicate or unadmitted hosted execution")
-            entry.update(stage=state, evidence=evidence)
-            self.save(lanes, check=check)
+def verify_posix_observation(trust, context, candidate, identity, permit, now, envelope):
+    ticket = trust.verify(envelope, "ci-observer")
+    fields(ticket, "version identity candidate permit_sha256 store observed_at shared_posix_tested registered_charge_usd",
+           "hosted provider attestation")
+    require(type(ticket["version"]) is int and ticket["version"] == 1 and ticket["identity"] == identity
+            and ticket["candidate"] == candidate and ticket["store"] == permit["store"]
+            and ticket["permit_sha256"] == file_sha(context["permit"]) and ticket["shared_posix_tested"] is True
+            and type(ticket["registered_charge_usd"]) is int and ticket["registered_charge_usd"] == 0
+            and type(ticket["observed_at"]) is int and 0 <= now - ticket["observed_at"] <= 120,
+            "missing, stale or mismatched independent provider and storage observation")
 
 
 def external_context(path, source):
     require(path.is_absolute() and path.resolve() == path and not path.is_relative_to(source),
             "hosted work requires an external operator context")
     context = read_json(path)
-    fields(context, "state trust permit authorization provider_observation schedule watchdog witness driver android_context",
-           "hosted context")
+    fields(context, "state trust permit authorization provider_observation schedule watchdog witness driver android_context "
+                    "service git_askpass primary_receipt", "hosted context")
     require(all(isinstance(value, str) and Path(value).is_absolute() and Path(value).resolve() == Path(value)
                 and not Path(value).is_relative_to(source) for value in context.values()),
             "hosted inputs must use explicit external absolute paths")
     return context
 
 
-def resource_preflight(context, repository, candidate, contract, grant, work, permit, deadline, watch):
+def resource_preflight(context, repository, candidate, contract, campaign, work, permit, deadline, watch):
     android = read_json(context["android_context"])
     require(android.get("trust") == context["trust"] and android.get("authorization") == context["authorization"],
             "dependency context uses another authority")
@@ -249,9 +164,8 @@ def resource_preflight(context, repository, candidate, contract, grant, work, pe
     require(file_sha(emulator_path) == inventory[emulator], "emulator bytes differ from the inventory")
     scope = "android-dependencies"
     command, tests = contract.commands[scope], contract.scopes[scope]
-    seconds = remaining(deadline, 240)
-    budget = reserve_operation(Path(context["state"]) / "budgets", grant, candidate, "local_verify",
-                               seconds, f"wp11/{candidate['commit']}/android-supply", before_replace=watch)
+    budget = campaign.reserve("supply", watch)
+    seconds = remaining(deadline, budget["seconds"])
     execution = run_test(repository, candidate, scope, command, tests, work, seconds,
                          context=context["android_context"], budget=budget, watch=watch)
     watch()
@@ -308,6 +222,23 @@ def run_driver(executable, repository, work, context, deadline, watch):
     require(status == 0, f"approved primary driver exited {status}")
 
 
+def open_campaign(context, source, candidate, permit, grant, identity, deadline, trust, check):
+    require(permit["version"] == 2, "hosted admission requires the version 2 journal permit")
+    root, askpass = Path(context["state"]), Path(context["git_askpass"])
+    require(os.environ.get("RUNNER_TEMP") and root.is_relative_to(Path(os.environ["RUNNER_TEMP"]).resolve())
+            and not source.is_relative_to(root), "hosted state must be disposable runner-local scratch")
+    require(askpass.is_file() and os.access(askpass, os.X_OK) and file_sha(askpass) == permit["askpass_sha256"],
+            "journal authentication executable differs from the permit")
+    root.mkdir(mode=0o700)
+    location = permit["journal"]
+    service = PinnedService(context["service"], permit["service_sha256"], deadline, check)
+    backend = GitJournal(root / "journal", location["url"], location["ref"], askpass, permit["askpass_sha256"])
+    journal = JournalCampaign(backend, candidate, permit, file_sha(context["permit"]), grant, identity, deadline,
+                              trust, lambda event: service.call("journal", event=event), check)
+    evidence = PrivateEvidence(service, trust, journal.binding, permit["store"], permit["evidence_bytes"])
+    return HostedCampaign(journal, evidence, root, context)
+
+
 def execute(args):
     repository = Repository(Path.cwd())
     candidate = repository.candidate(args.candidate)
@@ -332,16 +263,22 @@ def execute(args):
     deadline = min(deadline, grant["expires_ns"] // 10**9)
     identity = {"run_id": run_id, "run_attempt": 1, "job_id": job, "lane": args.lane, "scope": SCOPES[args.lane]}
 
+    permit_sha = file_sha(context["permit"])
+    binding = {"candidate": candidate, "permit_sha256": permit_sha, "authorization_sha256": sha(canonical(grant))}
+
+    stop = time.monotonic() + remaining(deadline, SECONDS[args.lane])
+
     def check():
+        require(time.monotonic() < stop, "hosted monotonic deadline exhausted")
         remaining(deadline, SECONDS[args.lane])
-        verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
+        envelope = verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
+        if permit["version"] == 2:
+            JournalCampaign.observation(trust, binding, permit["store"], identity, deadline, int(time.time()), envelope)
         remaining(deadline, SECONDS[args.lane])
+        return envelope
 
     check()
-    root = Path(context["state"])
-    verify_store(root, permit["store"], repository.path)
-    check()
-    campaign = Campaign(root, candidate, identity, file_sha(context["permit"]), grant)
+    campaign = open_campaign(context, repository.path, candidate, permit, grant, identity, deadline, trust, check)
 
     def verify_at(location, value):
         check()
@@ -356,22 +293,19 @@ def execute(args):
             verify_matrix(read_json(location / "migration-matrix.json"), candidate, claim["app"])
         check()
 
-    def verify_existing(value):
-        verify_at(path_in(root, "results/" + value), value)
-
-    outcome, budget = campaign.admit(verify_existing, check=check)
+    outcome, budget = campaign.admit(verify_at)
     check()
     print(f"{args.lane} {outcome} {run_id}/1", flush=True)
     if outcome == "reused":
         return 0
-    work = path_in(root, f"runs/{run_id}-1")
+    work = path_in(campaign.root, f"runs/{run_id}-1")
     work.mkdir(parents=True, exist_ok=False)
     write_json(work / "reservation.json", {"identity": identity, "budget": budget, "deadline": deadline})
-    campaign.running(check=check)
+    campaign.running()
     try:
         with worker_heartbeat(work / "heartbeat.json", candidate, campaign.owner):
             if args.lane == "primary":
-                primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline)
+                primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline, watch=check)
             else:
                 execution = run_test(repository, candidate, campaign.scope, contract.commands[campaign.scope],
                                      contract.scopes[campaign.scope], work / "scope", remaining(deadline, 540),
@@ -381,43 +315,38 @@ def execute(args):
         result = work / "scope"
         evidence = file_sha(result / "execution.json")
         verify_at(result, evidence)
-        destination = path_in(root, "results/" + evidence)
-        destination.parent.mkdir(exist_ok=True)
-        require(not destination.exists(), "CI result already published")
+        campaign.complete(result, evidence, verify_at)
         check()
-        os.rename(result, destination)
-        sync_dir(destination.parent)
-        sync_dir(work)
-
-        def verify_published(value):
-            require(file_sha(destination / "execution.json") == value, "published CI execution differs from checked evidence")
-
-        campaign.complete(evidence, verify_published, check=check)
     except (OSError, KeyError, TypeError, Rejected) as exc:
         write_json(work / "failure.json", {"identity": identity, "error": str(exc)})
-        campaign.transition("executing", "failed", None)
+        try:
+            campaign.failed()
+        except (OSError, KeyError, TypeError, Rejected) as failure:
+            write_json(work / "recovery.json", {"identity": identity, "diagnostic": str(failure),
+                       "instruction": "Read and verify the journal and independent observation. Do not rerun the lane."})
         raise
     return 0
 
 
-def primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline):
+def primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline, *, watch=None):
     driver = Path(context["driver"]).read_bytes()
     require(sha(driver) == permit["driver_sha256"], "approved primary driver digest mismatch")
     authorized(campaign.grant, "device_verify", 5400, {})
     authorized(campaign.grant, "signing", 2400, {})
 
-    def watch():
-        remaining(deadline, SECONDS["primary"])
-        verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
-        remaining(deadline, SECONDS["primary"])
+    if watch is None:
+        def watch():
+            remaining(deadline, SECONDS["primary"])
+            verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
+            remaining(deadline, SECONDS["primary"])
 
     def check_signing_window():
         watch()
         require(remaining(deadline, 2400) == 2400, "insufficient time for the approved signing reservation")
 
-    resource_preflight(context, repository, candidate, contract, campaign.grant, work / "supply", permit, deadline, watch)
-    signing = reserve_operation(campaign.root / "budgets", campaign.grant, candidate, "signing", 2400,
-                                f"wp11/{candidate['commit']}/one-signed-pair", before_replace=check_signing_window)
+    resource_preflight(context, repository, candidate, contract, campaign, work / "supply", permit, deadline, watch)
+    campaign.reserve("device", watch)
+    signing = campaign.reserve("sign", check_signing_window)
     write_json(work / "one-signed-pair.json", {"reservation": signing, "identity": campaign.info,
                "deadline": min(deadline, int(time.time()) + 2400)}, before_replace=watch)
     with tempfile.TemporaryDirectory(prefix="wp11-approved-", dir=os.environ["RUNNER_TEMP"]) as private:
