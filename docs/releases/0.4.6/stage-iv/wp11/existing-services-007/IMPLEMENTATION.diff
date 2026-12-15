@@ -1,0 +1,1985 @@
+diff --git a/docs/releases/0.4.6/stage-iv/wp11/existing-services-007/PROTOCOL.md b/docs/releases/0.4.6/stage-iv/wp11/existing-services-007/PROTOCOL.md
+new file mode 100644
+index 0000000..81767cd
+--- /dev/null
++++ b/docs/releases/0.4.6/stage-iv/wp11/existing-services-007/PROTOCOL.md
+@@ -0,0 +1,44 @@
++# WP11 existing-services protocol
++
++The hosted `ci-hosted` entry point takes the existing immutable candidate and protected controller, workflow and trust pins. It requires a version 2 campaign permit and a scratch directory under `RUNNER_TEMP`. Scratch files support local execution and diagnostics. Claim history, reservations and retrieval remain verifiable after that directory disappears. The reusable self-hosted route retains its original stores and acceptance checks.
++
++## Journal transactions
++
++The authorizer approves the full candidate identity, controller, workflow, campaign window, dedicated journal repository and candidate-specific ref, private store identity, executable digests and quotas. GitHub invocation and provider inventory checks bind the lane to the exact first run attempt and job and enforce the 340, 10 and 10 minute caps. The corresponding grant authorizes operations in seconds. The permit caps additional expenditure at zero, allows one application and instrumentation pair and disallows retries.
++
++| Transition | Durable change |
++| --- | --- |
++| Primary or fault admission | Create its executing claim and consume its lane's remote CI allocation in one commit. Fault admission requires a successful independent primary receipt. |
++| Primary supply, device verification and signing | Reserve each authorized operation once, in that order. Signing needs at least 40 minutes remaining. Interrupted reservations remain charged. |
++| Publication | Bind the signed private locator digest and the execution digest to the executing claim. The journal state is `published`. |
++| Reuse | Independently revalidate the exact primary object and its migration evidence, corroborate primary provider success, and consume the reuse allocation in one commit. |
++| Failure | Preserve prior reservations and close the executing lane when the write remains timely and independently observed. |
++
++Each signed event names its exact Git parent, campaign and grant digests, workflow identity, action, deadline, clock, operation ID and a unique proposal nonce. Campaign fields refer to the full source repository, commit and tree. A retry of the same operation has the same operation ID and a distinct proposal identity, so two writers cannot both treat one Git commit as the acknowledgment of their own request. Each event carries a fresh signed provider observation. Replay checks every transition and recomputes charges against the immutable grant. A commit stores one bounded canonical event and never carries APK bytes or storage credentials.
++
++The pre-push check requires the advertised old ref to equal the exact parent. The push is an ordinary fast-forward atomic operation against one ref. An uncertain acknowledgment causes a read of the actual remote ref and its history. Success requires the exact proposed commit, its signed operation, a current independent observation and time remaining. A committed late or uncertain operation retains its reservation and fails the caller. A late publication never entitles a control to proceed. Controls require a separate signed receipt for the primary provider's successful conclusion before its deadline. The independent `observe-ci` route reads the journal with a separate credential, verifies its witnessed tip and ties all three lanes to the actual completed provider jobs and signed observer records.
++
++A fresh client needs a separately retained signed head to detect rollback or deletion. The observer can attest to a missing ref for a never-admitted campaign. After seeing any journal head, the observer must retain its last known head outside the journal and reject a disappearance, fork or ancestor substituted as the newest state. A running client also retains its last seen head. Transport, plan, permit, grant, signature, budget and deadline each fail closed. If the journal or watcher is unreachable after a child stops, the previous durable claim remains executing. Observe the interrupted job and reconcile the exact operation before recording a disposition. A missing receipt grants no retry authority.
++
++## Private evidence interface
++
++The pinned executable reads one canonical JSON request from standard input and writes one bounded canonical JSON response. Paths in the requests refer to disposable runner-local files. It runs with a short deadline, independent liveness checks and an output file-size limit. The broker is a separate trust boundary and must authenticate and authorize all operations itself.
++
++| Operation | Required provider behavior |
++| --- | --- |
++| `journal` | Sign the exact event as `hosted-journal-writer`, scoped to the authorized campaign. The caller verifies the returned signature and exact payload. |
++| `put-once` | Create one immutable private object for the transfer operation ID, or return the identical existing object. Reject a conflicting request for that ID. Enforce campaign and provider quota. Return the exact opaque file ID. |
++| `attest` | Sign the manifest as `hosted-evidence-writer`, including exact file ID, size, digest, source and execution binding. |
++| `get` | Read the named immutable object into the requested scratch path, enforce its byte bound and return the exact file ID, size and digest. |
++| `index` and `resolve` | Store and recover the immutable, signed locator envelope privately by its SHA-256. Reject a conflicting locator. |
++
++The controller independently checks the complete downloaded byte stream and revalidates the recovered scope. Archives use regular files only, with bounded size and member count. For both initial publication and later reuse, frozen execution, APK certificate, exact paired APK identity, migration matrix and supplemental delivered 0.4.5 checks run on verified evidence. Git carries the envelope digest and execution digest. The recoverable file ID, private APKs and logs stay in the private store. The broker must retain the bytes and locator as a pair. A locally signed fixture is integrity evidence for the interface tests. A live provider and independent producer must establish operational and numerical claims.
++
++## Inputs needed before any proposal for live use
++
++1. Identify an existing private journal repository and the one candidate-specific ref. Confirm its effective protections deny deletion and non-fast-forward updates and that it has no workflows or hooks that could trigger expenditure. Supply a narrowly scoped repository writer and a distinct read-only reviewer identity. If the current repository cannot scope a writer to this ref, use a dedicated journal-only repository. The source repository job token remains read-only.
++2. Identify the existing private MyDrive destination, bounded retention and available quota. Provide the existing runner-accessible broker with only its approved folder or app-created files, plus independent readback for the reviewer. Pin the broker and authentication executable and verify exact create, readback, locator recovery and repeat request semantics on a disposable object under a separate authorization. The workflow does not require a shared mount. A Drive profile or visible root does not establish a runner credential or durable storage entitlement. GitHub Actions artifacts remain unqualified for zero incremental cost, private scoped access and review retention. The earlier retention and Actions-policy queries returned HTTP 403.
++3. Identify separately running scheduler, provider observer, watchdog and watchdog witness. The protected setup materializes the signed schedule and refreshes the three external observations as atomic local copies. The worker liveness signal is written under `state/runs/<run-id>-1/heartbeat.json`; the approved runner-side setup or driver must relay it together with observed process progress to the independent watchdog. Provider job state, independently observed progress, monotonic journal head and separate watcher liveness are required. The mailbox confirms owner instructions; it supplies no watchdog evidence. Test missing dispatch, observer/witness loss and discordant provider and journal observations before accepting the integration.
++4. Deliver the independently verified Android SDK, NDK, Gradle cache, both authenticated predecessors and the exact external approved driver. Pin the candidate/controller and updated test-source inventory under the existing approval process. Separately authorize the one zero-charge 360-minute campaign, one signed pair and private artifact transfer. Reuse provisions no signing or build.
++
++The hosted workflow and its protected routing remain unchanged. The deployment, live permission checks, provider billing and retention verification, Android execution, physical verification and upgrade acceptance each require separate evidence.
+diff --git a/tests/test_wp11_existing_services.py b/tests/test_wp11_existing_services.py
+new file mode 100644
+index 0000000..aeffd5e
+--- /dev/null
++++ b/tests/test_wp11_existing_services.py
+@@ -0,0 +1,620 @@
++"""Offline Git transport integration and private-evidence contract controls."""
++import argparse
++import base64
++from concurrent.futures import ThreadPoolExecutor
++from copy import deepcopy
++import multiprocessing
++import os
++from pathlib import Path
++import shutil
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++
++from test_wp11_hosted import CANDIDATE, permit
++from test_wp11_review import SignedFixtures
++from tools.release_engineering import hosted, integrations
++from tools.release_engineering.common import Rejected, canonical, checked, file_sha, sha, write_json
++from tools.release_engineering.hosted_journal import GitJournal, HostedCampaign, JournalCampaign
++from tools.release_engineering.private_evidence import PinnedService, PrivateEvidence, pack, unpack
++
++
++REF = "refs/heads/wp11/" + CANDIDATE["commit"]
++EXECUTION = sha(b"offline evidence")
++MANIFEST = sha(b"private envelope fixture")
++SERVER_BARRIER = """#!/usr/bin/env python3
++from pathlib import Path
++import sys
++import time
++barrier = Path('race')
++rows = sys.stdin.read().splitlines()
++if len(rows) != 1:
++    raise SystemExit(2)
++old, new, ref = rows[0].split()
++(barrier / new).write_text(old + ' ' + ref)
++deadline = time.monotonic() + 8
++while len(list(barrier.iterdir())) < 2:
++    if time.monotonic() >= deadline:
++        raise SystemExit(3)
++    time.sleep(.01)
++"""
++
++
++class OfflineService:
++    def __init__(self, root, sign):
++        self.root, self.sign = root, sign
++        root.mkdir()
++        self.objects, self.records = {}, {}
++        self.mode = None
++
++    def call(self, operation, /, **data):
++        if operation == "put-once":
++            path = Path(data.pop("path"))
++            if self.mode == "quota":
++                raise Rejected("fixture private quota exhausted")
++            key = data["operation"]
++            file_id = "fixture_id_" + key[:10]
++            if key in self.objects:
++                if self.objects[key] != data:
++                    raise Rejected("immutable private operation conflicts")
++            else:
++                shutil.copyfile(path, self.root / file_id)
++                self.objects[key] = data
++            return {"file_id": file_id}
++        if operation == "attest":
++            return self.sign("evidence", data["manifest"])
++        if operation == "get":
++            source = self.root / data["file_id"]
++            path = Path(data["path"])
++            if not source.is_file() or self.mode == "missing":
++                raise Rejected("fixture private object missing")
++            if self.mode == "unreadable":
++                raise Rejected("fixture private object unreadable")
++            shutil.copyfile(source, path)
++            if self.mode == "truncated":
++                path.write_bytes(path.read_bytes()[:-1])
++            if self.mode == "substituted_bytes":
++                path.write_bytes(b"Z" * data["byte_size"])
++            return {**{key: data[key] for key in ("byte_size", "sha256")},
++                    "file_id": "other_id" if self.mode == "substituted_id" else data["file_id"]}
++        if operation == "index":
++            key = data["key"]
++            self.records.setdefault(key, deepcopy(data["envelope"]))
++            return {"indexed": key}
++        if operation == "resolve":
++            key = data["key"]
++            if key not in self.records:
++                raise Rejected("fixture private locator missing")
++            envelope = self.records[key]
++            return {"unexpected": True} if self.mode == "substituted_locator" else deepcopy(envelope)
++        raise AssertionError(operation)
++
++
++class ExistingServices(SignedFixtures):
++    def setUp(self):
++        super().setUp()
++        self.origin = self.root / "remote.git"
++        checked(["git", "init", "--bare", str(self.origin)])
++        self.policy = self.trust({"observer": "ci-observer", "writer": "hosted-journal-writer",
++                                  "evidence": "hosted-evidence-writer", "authorizer": "authorizer"})
++        self.now = int(time.time())
++        self.permit = {**permit(), "opens": self.now - 100, "expires": self.now + 22_000}
++        self.grant = {"version": 1, "candidate": CANDIDATE, "issued_by": "offline",
++                      "reference": "local Git integration fixture", "expires_ns": (self.now + 23_000) * 10**9,
++                      "limits": {"remote_ci": {"attempts": 3, "seconds": 21600},
++                                 "local_verify": {"attempts": 1, "seconds": 240},
++                                 "device_verify": {"attempts": 1, "seconds": 5400},
++                                 "signing": {"attempts": 1, "seconds": 2400}}}
++        self.number = 0
++        self.anchor = None
++
++    def signed(self, key, payload):
++        body = {"version": 1, "key_id": key, "payload": payload}
++        with tempfile.TemporaryDirectory(dir=self.root) as work:
++            data = Path(work) / "message"
++            data.write_bytes(canonical(body))
++            sig = checked(["openssl", "pkeyutl", "-sign", "-rawin", "-inkey", str(self.root / f"{key}.pem"),
++                           "-in", str(data)])
++        return {**body, "signature": base64.b64encode(sig).decode()}
++
++    def client(self, lane="primary", run=100, job=None, deadline=None):
++        self.number += 1
++        git = GitJournal(self.root / f"client-{self.number}.git", self.origin, REF)
++        identity = {"run_id": run, "run_attempt": 1, "job_id": job or run * 2, "lane": lane,
++                    "scope": "fault" if lane == "fault" else "android-migration"}
++        if deadline is None:
++            deadline = self.now + (19_500 if lane == "primary" else 500)
++        campaign = JournalCampaign(git, CANDIDATE, self.permit, getattr(self, "permit_sha", sha(canonical(self.permit))), self.grant, identity,
++                                   deadline, self.policy, lambda event: self.signed("writer", event), lambda: None)
++        campaign.guard = lambda: self.observation(campaign)
++        return campaign
++
++    def observation(self, client, **changes):
++        return self.signed("observer", {"version": 2, "binding": client.binding, "identity": client.info,
++                         "store": client.permit["store"], "deadline": client.deadline, "observed_at": int(time.time()),
++                         "journal_head": self.anchor, "journal_verified": True, "private_readback_verified": True,
++                         "registered_charge_usd": 0, **changes})
++
++    def completed(self, primary):
++        primary.transaction(primary.read(None), "admit")
++        for name in ("supply", "device", "sign"):
++            primary.transaction(primary.read(None), name)
++        return primary.transaction(primary.read(None), "complete", evidence=EXECUTION, manifest=MANIFEST)
++
++    def receipt(self, primary, **changes):
++        row = primary.read(None).lanes["primary"]
++        return self.signed("observer", {"version": 1, "binding": primary.binding, "identity": primary.info,
++                           "completion": row["commit"], "manifest_sha256": row["manifest"],
++                           "execution_sha256": row["evidence"], "concluded_at": int(time.time()),
++                           "observed_at": int(time.time()), "conclusion": "success", **changes})
++
++    def barrier(self):
++        work = self.origin / "race"
++        work.mkdir()
++        hook = self.origin / "hooks/pre-receive"
++        hook.write_text(SERVER_BARRIER)
++        hook.chmod(0o700)
++
++        def disable():
++            hook.unlink(missing_ok=True)
++            shutil.rmtree(work)
++        return work, disable
++
++    def race(self, call_a, call_b, expected_old):
++        work, disable = self.barrier()
++        try:
++            with ThreadPoolExecutor(max_workers=2) as pool:
++                futures = (pool.submit(call_a), pool.submit(call_b))
++                outcomes = []
++                for future in futures:
++                    try:
++                        outcomes.append(future.result(timeout=25))
++                    except Rejected as exc:
++                        outcomes.append(str(exc))
++            self.assertEqual(len(list(work.iterdir())), 2, outcomes)
++            self.assertEqual({f.read_text() for f in work.iterdir()}, {f"{expected_old} {REF}"})
++            self.assertEqual(sum(isinstance(x, dict) for x in outcomes), 1, outcomes)
++            self.assertTrue(any(isinstance(x, str) and "not confirmed" in x for x in outcomes), outcomes)
++            print("server barrier admitted two Git clients; one exact compare-and-swap committed", flush=True)
++            return outcomes
++        finally:
++            disable()
++
++    def test_two_client_ref_creation_has_one_atomic_claim_and_charge(self):
++        one, two = self.client(), self.client(run=101)
++        self.race(lambda: one.transaction(one.read(None), "admit"),
++                  lambda: two.transaction(two.read(None), "admit"), "0" * 40)
++        ledger = self.client().read(None)
++        self.assertEqual(len(ledger.lanes), 1)
++        self.assertEqual([r["seconds"] for r in ledger.reservations.values()], [20400])
++
++    def test_identical_operation_cannot_be_acknowledged_by_both_clients(self):
++        one, two = self.client(), self.client()
++        self.assertEqual(one.operation_id(one.info, "admit"), two.operation_id(two.info, "admit"))
++        self.race(lambda: one.transaction(one.read(None), "admit"),
++                  lambda: two.transaction(two.read(None), "admit"), "0" * 40)
++        self.assertEqual(len(self.client().read(None).commits), 1)
++
++    def test_two_client_update_races_without_replacing_the_parent(self):
++        one, two = self.client(), self.client()
++        one.transaction(one.read(None), "admit")
++        head = one.read(None).head
++        self.race(lambda: one.transaction(one.read(head), "supply"),
++                  lambda: two.transaction(two.read(head), "supply"), head)
++        ledger = self.client().read(head)
++        self.assertEqual(len(ledger.reservations), 2)
++        self.assertTrue(ledger.lanes["primary"]["supplied"])
++
++    def test_no_reexecution_after_crash_before_or_after_the_ref_update(self):
++        one = self.client()
++        original_publish = one.backend.publish
++        for phase in ("before-update", "after-update"):
++            def interruption(old, new, deadline):
++                if phase == "after-update":
++                    original_publish(old, new, deadline)
++                os._exit(63)
++            one.backend.publish = interruption
++            child = multiprocessing.get_context("fork").Process(target=lambda: one.transaction(one.read(None), "admit"))
++            child.start()
++            child.join(timeout=20)
++            if child.is_alive():
++                child.kill()
++                child.join()
++                self.fail("disposable interrupted writer did not terminate")
++            self.assertEqual(child.exitcode, 63)
++            ledger = self.client().read(None)
++            self.assertEqual(len(ledger.reservations), int(phase == "after-update"))
++            print(f"worker exited 63 {phase}; authoritative ref read from a fresh client", flush=True)
++        next_client = self.client()
++        with self.assertRaisesRegex(Rejected, "already committed"):
++            next_client.transaction(next_client.read(None), "admit")
++        self.assertEqual(len(next_client.read(None).reservations), 1)
++
++    def test_lost_ack_recovers_exact_committed_sign_reservation_without_retry(self):
++        one = self.client()
++        for operation in ("admit", "supply", "device"):
++            one.transaction(one.read(None), operation)
++        publish = one.backend.publish
++        invoked = []
++
++        def acknowledge_lost(*args):
++            invoked.append(args[1])
++            publish(*args)
++            raise Rejected("fixture discarded successful server reply")
++        with patch.object(one.backend, "publish", acknowledge_lost):
++            record = one.transaction(one.read(None), "sign")
++        self.assertEqual(record["operation"], "signing")
++        self.assertEqual(len(invoked), 1)
++        self.assertEqual(one.read(None).commits[record["request"]], invoked[0])
++        separate = self.client()
++        with self.assertRaisesRegex(Rejected, "already committed"):
++            separate.transaction(separate.read(None), "sign")
++        self.assertEqual(sum(r["operation"] == "signing" for r in separate.read(None).reservations.values()), 1)
++
++    def test_unconfirmed_readback_cannot_report_success_or_replace_reservation(self):
++        client = self.client()
++        publish, history = client.backend.publish, client.backend.history
++        unavailable = False
++
++        def lose_ack(*args):
++            nonlocal unavailable
++            publish(*args)
++            unavailable = True
++            raise Rejected("fixture journal acknowledgment lost")
++
++        def connection():
++            if unavailable:
++                raise Rejected("fixture remote unavailable")
++            return history()
++        with patch.multiple(client.backend, publish=lose_ack, history=connection):
++            with self.assertRaisesRegex(Rejected, "acknowledgment unresolved"):
++                client.transaction(client.read(None), "admit")
++        self.assertEqual(len(self.client().read(None).reservations), 1)
++
++    def test_stale_head_does_not_reserve_another_lane_or_signing_budget(self):
++        one, two = self.client(), self.client()
++        stale = two.read(None)
++        one.transaction(one.read(None), "admit")
++        head = one.read(None).head
++        with self.assertRaisesRegex(Rejected, "moved"):
++            two.transaction(stale, "admit")
++        self.assertEqual(two.read(head).head, head)
++        self.assertEqual(len(two.read(head).reservations), 1)
++
++    def test_rollback_and_deleted_ref_are_detected_by_fresh_and_returning_clients(self):
++        one = self.client()
++        one.transaction(one.read(None), "admit")
++        parent = one.read(None).head
++        one.transaction(one.read(parent), "supply")
++        witness = one.read(parent).head
++        checked(["git", "-C", str(self.origin), "update-ref", REF, parent, witness])
++        with self.assertRaisesRegex(Rejected, "rollback"):
++            self.client().read(witness)
++        with self.assertRaisesRegex(Rejected, "rollback"):
++            one.read(None)
++        checked(["git", "-C", str(self.origin), "update-ref", "-d", REF, parent])
++        with self.assertRaisesRegex(Rejected, "rollback"):
++            self.client().read(witness)
++
++    def test_malformed_signed_history_and_budget_substitution_are_detected(self):
++        one = self.client()
++        one.transaction(one.read(None), "admit")
++        original, _, envelope = one.backend.history()[0]
++        for changes, message in (({"budget": {**envelope["payload"]["budget"], "seconds": 1}}, "budget"),
++                                 ({"old": original}, "parent"),
++                                 ({"at": self.now + 30_000}, "clock"), ({"version": 2}, "campaign")):
++            with self.subTest(changes=changes):
++                bad = self.signed("writer", {**envelope["payload"], **changes})
++                # Seed the disposable remote with the forged event outside the transaction API.
++                modified = one.backend.prepare(None, bad)
++                checked(["git", "-C", str(self.origin), "fetch", "--no-tags", str(one.backend.directory), modified])
++                checked(["git", "-C", str(self.origin), "update-ref", REF, modified, original])
++                with self.assertRaisesRegex(Rejected, message):
++                    self.client().read(None)
++                checked(["git", "-C", str(self.origin), "update-ref", REF, original, modified])
++
++    def test_forked_and_unavailable_repository_fail_closed(self):
++        one = self.client()
++        one.transaction(one.read(None), "admit")
++        witness = one.read(None).head
++        remote = self.origin.with_name("temporarily-unavailable.git")
++        self.origin.rename(remote)
++        try:
++            with self.assertRaisesRegex(Rejected, "ls-remote"):
++                one.read(witness)
++        finally:
++            remote.rename(self.origin)
++        self.assertEqual(one.read(witness).head, witness)
++        _, _, envelope = one.backend.history()[0]
++        fork = self.signed("writer", {**envelope["payload"], "nonce": "d" * 32})
++        other = one.backend.prepare(None, fork)
++        checked(["git", "-C", str(self.origin), "fetch", "--no-tags", str(one.backend.directory), other])
++        checked(["git", "-C", str(self.origin), "update-ref", REF, other, witness])
++        with self.assertRaisesRegex(Rejected, "fork"):
++            self.client().read(witness)
++
++    def test_expired_and_unauthenticated_observations_cannot_change_a_ref(self):
++        one = self.client()
++        for changes in ({"observed_at": self.now - 121}, {"journal_head": "e" * 40},
++                        {"deadline": one.deadline + 1}, {"registered_charge_usd": 1},
++                        {"private_readback_verified": False}):
++            with self.subTest(changes=changes):
++                with patch.object(one, "guard", lambda: self.observation(one, **changes)):
++                    with self.assertRaises(Rejected):
++                        one.transaction(one.read(None), "admit")
++                self.assertIsNone(one.read(None).head)
++        bad = self.observation(one)
++        bad["signature"] = base64.b64encode(b"0" * 64).decode()
++        with patch.object(one, "guard", lambda: bad), self.assertRaisesRegex(Rejected, "signature"):
++            one.transaction(one.read(None), "admit")
++        one.transaction(one.read(None), "admit")
++        self.assertIsNotNone(one.read(None).head)
++
++    def test_deadline_before_publish_consumes_no_claim(self):
++        one = self.client(deadline=self.now + 60)
++        sign = one.sign
++        def expire(event):
++            signed = sign(event)
++            one.deadline = self.now
++            return signed
++        with patch.object(one, "sign", expire), self.assertRaisesRegex(Rejected, "deadline"):
++            one.transaction(one.read(None), "admit")
++        self.assertIsNone(self.client().read(None).head)
++
++    def test_deadline_after_server_commit_retains_budget_without_success(self):
++        one = self.client(deadline=self.now + 60)
++        publish = one.backend.publish
++
++        def late_response(*args):
++            publish(*args)
++            one.deadline = self.now
++
++        with patch.object(one.backend, "publish", late_response), self.assertRaisesRegex(Rejected, "retained.*deadline"):
++            one.transaction(one.read(None), "admit")
++        self.assertEqual(len(one.read(None).reservations), 1)
++
++    def test_failed_run_and_insufficient_operation_budget_do_not_reopen_lane(self):
++        self.grant["limits"]["remote_ci"]["seconds"] = 20399
++        denied = self.client()
++        with self.assertRaisesRegex(Rejected, "invalid allocation"):
++            denied.transaction(denied.read(None), "admit")
++        self.assertIsNone(denied.read(None).head)
++        self.grant["limits"]["remote_ci"]["seconds"] = 21600
++        first = self.client()
++        first.transaction(first.read(None), "admit")
++        first.transaction(first.read(None), "fail")
++        retry = self.client(run=101)
++        with self.assertRaisesRegex(Rejected, "duplicate"):
++            retry.transaction(retry.read(None), "admit")
++        self.assertEqual(retry.read(None).lanes["primary"]["stage"], "failed")
++
++    def test_reuse_cannot_race_an_incomplete_or_late_primary(self):
++        one = self.client()
++        for action in ("admit", "supply", "device", "sign"):
++            one.transaction(one.read(None), action)
++        reuse = self.client("reuse", run=101)
++        with self.assertRaisesRegex(Rejected, "committed primary"):
++            reuse.transaction(reuse.read(None), "reuse", evidence=EXECUTION, manifest=MANIFEST)
++        one.transaction(one.read(None), "complete", evidence=EXECUTION, manifest=MANIFEST)
++        for changes in ({"conclusion": "timed_out"}, {"concluded_at": one.deadline}, {"completion": "d" * 40},
++                        {"manifest_sha256": "d" * 64}):
++            with self.subTest(changes=changes):
++                with self.assertRaisesRegex(Rejected, "independent provider success"):
++                    reuse.transaction(reuse.read(None), "reuse", evidence=EXECUTION, manifest=MANIFEST,
++                                      receipt=self.receipt(one, **changes))
++        valid = self.receipt(one)
++        reuse.transaction(reuse.read(None), "reuse", evidence=EXECUTION, manifest=MANIFEST, receipt=valid)
++        self.assertEqual(reuse.read(None).lanes["reuse"]["stage"], "reused")
++
++    def test_independent_reuse_and_fault_lanes_cannot_lose_each_others_reservation(self):
++        one = self.client()
++        head = self.completed(one)
++        receipt = self.receipt(one)
++        fault, reuse = self.client("fault", run=101), self.client("reuse", run=102)
++        self.race(lambda: fault.transaction(fault.read(head), "admit", receipt=receipt),
++                  lambda: reuse.transaction(reuse.read(head), "reuse", evidence=EXECUTION, manifest=MANIFEST,
++                                            receipt=receipt), head)
++        ledger = self.client().read(head)
++        self.assertEqual(len(ledger.lanes), 2)
++        self.assertEqual(sum(r["seconds"] for r in ledger.reservations.values() if r["operation"] == "remote_ci"),
++                         21000)
++
++    def test_reuse_is_denied_while_completion_is_waiting_at_the_server(self):
++        one = self.client()
++        for action in ("admit", "supply", "device", "sign"):
++            one.transaction(one.read(None), action)
++        reuse = self.client("reuse", run=101)
++        hook = self.origin / "hooks/pre-receive"
++        hook.write_text("#!/bin/sh\ncat >/dev/null\ntouch preparing\n"
++                        "for _ in $(seq 1 100); do test -e proceed && exit 0; sleep .05; done\nexit 3\n")
++        hook.chmod(0o700)
++        try:
++            with ThreadPoolExecutor(max_workers=1) as pool:
++                future = pool.submit(lambda: one.transaction(one.read(None), "complete",
++                                                             evidence=EXECUTION, manifest=MANIFEST))
++                wait = time.monotonic() + 4
++                while not (self.origin / "preparing").exists() and time.monotonic() < wait:
++                    time.sleep(.02)
++                try:
++                    self.assertTrue((self.origin / "preparing").exists())
++                    self.assertEqual(reuse.read(None).lanes["primary"]["stage"], "executing")
++                    with self.assertRaisesRegex(Rejected, "committed primary"):
++                        reuse.transaction(reuse.read(None), "reuse", evidence=EXECUTION, manifest=MANIFEST)
++                finally:
++                    (self.origin / "proceed").touch()
++                self.assertTrue(future.result(timeout=10))
++        finally:
++            hook.unlink()
++        reuse.transaction(reuse.read(None), "reuse", evidence=EXECUTION, manifest=MANIFEST, receipt=self.receipt(one))
++        self.assertEqual(reuse.read(None).lanes["reuse"]["stage"], "reused")
++
++    def test_changed_journal_authenticator_and_helper_cannot_be_used(self):
++        credential = self.root / "fixture-askpass"
++        credential.write_text("#!/bin/sh\nexit 1\n")
++        credential.chmod(0o700)
++        identity = file_sha(credential)
++        git = GitJournal(self.root / "asked.git", self.origin, REF, credential, identity)
++        self.assertEqual(git.history(), [])
++        self.assertIsNotNone(PinnedService(credential, identity, self.now + 40, lambda: None))
++        credential.write_text("#!/bin/sh\nexit 2\n")
++        with self.assertRaisesRegex(Rejected, "executable changed"):
++            git.history()
++        with self.assertRaisesRegex(Rejected, "executable differs"):
++            PinnedService(credential, identity, self.now + 40, lambda: None).call("get", byte_size=1)
++
++    def test_private_helper_real_child_is_terminated_if_supervision_is_lost(self):
++        helper = self.root / "fixture-helper"
++        pid_file = self.root / "fixture-helper-pid"
++        helper.write_text("#!/usr/bin/env python3\nimport os, time\nfrom pathlib import Path\n"
++                          f"Path({str(pid_file)!r}).write_text(str(os.getpid()))\ntime.sleep(120)\n")
++        helper.chmod(0o700)
++        def watch():
++            if pid_file.exists():
++                raise Rejected("fixture independent witness disappeared")
++        broker = PinnedService(helper, file_sha(helper), self.now + 80, watch)
++        with self.assertRaisesRegex(Rejected, "witness disappeared"):
++            broker.call("get", byte_size=1)
++        with self.assertRaises(ProcessLookupError):
++            os.kill(int(pid_file.read_text()), 0)
++
++    def test_independent_reader_requires_exact_journal_head_and_all_lanes(self):
++        key = self.root / "read-credential"
++        key.write_text("#!/bin/sh\nexit 1\n")
++        key.chmod(0o700)
++        workflow = b"fixture workflow"
++        self.permit.update(version=2, workflow_sha256=sha(workflow),
++                           journal={"url": "https://github.com/user4856vw/private-journal.git", "ref": REF},
++                           service_sha256="a" * 64, askpass_sha256="b" * 64)
++        permit_file = self.root / "permit.json"
++        write_json(permit_file, self.signed("authorizer", self.permit))
++        self.permit_sha = file_sha(permit_file)
++        authorization = self.root / "grant.json"
++        write_json(authorization, self.signed("authorizer", self.grant))
++        primary = self.client()
++        started = self.completed(primary)
++        receipt = self.receipt(primary)
++        reuse, fault = self.client("reuse", run=101), self.client("fault", run=102)
++        reuse.transaction(reuse.read(started), "reuse", evidence=EXECUTION, manifest=MANIFEST, receipt=receipt)
++        fault.transaction(fault.read(started), "admit", receipt=receipt)
++        completed = fault.transaction(fault.read(started), "complete", evidence=sha(b"fault proof"), manifest=MANIFEST)
++        witness = self.root / "head.json"
++        independent = {"version": 1, "binding": primary.binding, "journal_head": completed,
++                       "observed_at": int(time.time()), "read_credential_sha256": file_sha(key)}
++        write_json(witness, self.signed("observer", independent))
++        config = {"permit": permit_file, "authorization": authorization, "head_observation": witness,
++                  "read_askpass": key}
++        repository = argparse.Namespace(path=self.root / "sources", git=lambda *_: workflow)
++        with patch("tools.release_engineering.hosted_journal.GitJournal",
++                   lambda directory, _url, ref, askpass, pin: GitJournal(directory, self.origin, ref, askpass, pin)):
++            claims = integrations.read_hosted_claims(repository, CANDIDATE, self.policy, config)
++            self.assertEqual({run: value[0] for run, value in claims.items()}, {100: "primary", 101: "reuse", 102: "fault"})
++            write_json(witness, self.signed("observer", {**independent, "journal_head": started}))
++            with self.assertRaisesRegex(Rejected, "witnessed head"):
++                integrations.read_hosted_claims(repository, CANDIDATE, self.policy, config)
++
++    def private_fixture(self):
++        primary = self.client()
++        service = OfflineService(self.root / "private-store", self.signed)
++        evidence = PrivateEvidence(service, self.policy, primary.binding, self.permit["store"], 1024**2)
++        source = self.root / "completed-scope"
++        source.mkdir()
++        (source / "execution.json").write_bytes(b"offline evidence")
++        (source / "raw.txt").write_text("test fixture bytes")
++        return primary, service, evidence, source
++
++    def verify_result(self, location, executed):
++        self.assertEqual(file_sha(location / "execution.json"), executed)
++        self.assertEqual((location / "raw.txt").read_text(), "test fixture bytes")
++
++    def test_private_manifest_recovery_binds_exact_object_without_disclosing_id(self):
++        primary, service, evidence, source = self.private_fixture()
++        for operation in ("admit", "supply", "device", "sign"):
++            primary.transaction(primary.read(None), operation)
++        context = {"primary_receipt": self.root / "primary-receipt.json"}
++        campaign = HostedCampaign(primary, evidence, self.root, context)
++        campaign.complete(source, EXECUTION, self.verify_result)
++        row = primary.read(None).lanes["primary"]
++        self.assertEqual(len(service.objects), 1)
++        self.assertEqual(len(service.records), 1)
++        self.assertNotIn(b"fixture_id_", canonical(primary.backend.history()))
++        write_json(context["primary_receipt"], self.receipt(primary))
++        reuse = self.client("reuse", run=101)
++        recovered = HostedCampaign(reuse, evidence, self.root, context)
++        self.assertEqual(recovered.admit(self.verify_result)[0], "reused")
++        self.assertEqual(row["manifest"], reuse.read(None).lanes["reuse"]["manifest"])
++        self.assertEqual(len(service.objects), 1)
++        with self.assertRaisesRegex(Rejected, "already reserved"):
++            recovered.admit(self.verify_result)
++
++    def test_lost_private_locator_and_swapped_or_unreadable_object_rejected(self):
++        primary, service, evidence, source = self.private_fixture()
++        key = evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
++        for fault in ("missing", "unreadable", "truncated", "substituted_id", "substituted_bytes", "substituted_locator"):
++            with self.subTest(fault=fault):
++                service.mode = fault
++                with self.assertRaisesRegex(Rejected, "private"):
++                    evidence.revalidate(key, primary.info, EXECUTION, self.root, self.verify_result)
++        service.mode = None
++        evidence.revalidate(key, primary.info, EXECUTION, self.root, self.verify_result)
++        service.records.clear()
++        with self.assertRaisesRegex(Rejected, "locator missing"):
++            evidence.revalidate(key, primary.info, EXECUTION, self.root, self.verify_result)
++        self.assertEqual(len(service.objects), 1)
++
++    def test_quota_and_changed_bytes_fail_without_second_upload_or_completion(self):
++        primary, service, evidence, source = self.private_fixture()
++        evidence.limit = 512
++        with self.assertRaisesRegex(Rejected, "byte budget"):
++            evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
++        self.assertFalse(service.objects)
++        evidence.limit = 1024**2
++        service.mode = "quota"
++        with self.assertRaisesRegex(Rejected, "quota"):
++            evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
++        self.assertFalse(service.objects)
++        service.mode = None
++        key = evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
++        self.assertEqual(evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result), key)
++        (source / "raw.txt").write_text("changed during a future call")
++        with self.assertRaisesRegex(Rejected, "conflicts"):
++            evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
++        self.assertEqual(len(service.objects), 1)
++        evidence.revalidate(key, primary.info, EXECUTION, self.root, self.verify_result)
++        self.assertIsNone(primary.read(None).head)
++
++    def test_symlink_is_not_packed_and_traversal_or_duplicate_members_are_rejected(self):
++        import io
++        import tarfile
++        _, _, _, source = self.private_fixture()
++        (source / "alias").symlink_to(source / "execution.json")
++        target = self.root / "hostile.tar"
++        with self.assertRaisesRegex(Rejected, "regular files"):
++            pack(source, target, 1024**2)
++        for i, names in enumerate((("../escape",), ("repeat", "repeat"))):
++            with self.subTest(names=names):
++                with tarfile.open(target, "w") as archive:
++                    for name in names:
++                        info = tarfile.TarInfo(name)
++                        info.size = 1
++                        archive.addfile(info, io.BytesIO(b"x"))
++                with self.assertRaisesRegex(Rejected, "unsafe|repeated"):
++                    unpack(target, self.root / f"readback-{i}", 1024**2)
++        self.assertFalse((self.root / "escape").exists())
++
++    def test_hosted_version_two_permit_requires_dedicated_store_and_zero_charge(self):
++        source = self.client()
++        workflow = sha(b"workflow")
++        record = {**self.permit, "version": 2, "workflow_sha256": workflow,
++                  "journal": {"url": "https://github.com/user4856vw/private-journal.git", "ref": REF},
++                  "service_sha256": "a" * 64, "askpass_sha256": "b" * 64}
++        hosted.check_campaign(record, CANDIDATE, record["controller"], workflow, self.now)
++        for changes in ({"journal": {**record["journal"], "url": "https://github.com/user4856vw/preferans-lab.git"}},
++                        {"additional_charge_usd": 1}, {"max_attempts": 2}, {"max_builds": 2}):
++            with self.subTest(changes=changes), self.assertRaises(Rejected):
++                hosted.check_campaign({**record, **changes}, CANDIDATE, record["controller"], workflow, self.now)
++        self.assertIsNone(source.read(None).head)
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/tests/test_wp11_hosted.py b/tests/test_wp11_hosted.py
+index f7db03f..19de726 100644
+--- a/tests/test_wp11_hosted.py
++++ b/tests/test_wp11_hosted.py
+@@ -14,6 +14,7 @@ import time
+ import unittest
+ from unittest.mock import patch
+ 
++import wp11_posix_reference as posix
+ from tools.release_engineering import hosted
+ from tools.release_engineering.checkpoint import authorized
+ from tools.release_engineering.cli import ci_run
+@@ -93,7 +94,7 @@ class HostedFaults(unittest.TestCase):
+         self.assertEqual(list(self.state.glob("budgets/*.json")), [])
+ 
+     def campaign(self, lane, run=RUN):
+-        return hosted.Campaign(self.state, CANDIDATE, {"lane": lane, "run_id": run}, "a" * 64, self.grant)
++        return posix.Campaign(self.state, CANDIDATE, {"lane": lane, "run_id": run}, "a" * 64, self.grant)
+ 
+     def test_runner_and_provider_invocation_has_positive_control(self):
+         self.assertEqual(hosted.invocation(runner_env(), CANDIDATE), RUN)
+@@ -153,28 +154,28 @@ class HostedFaults(unittest.TestCase):
+ 
+     def test_missing_unmounted_and_substituted_state_rejected(self):
+         with self.assertRaisesRegex(Rejected, "state mount required"):
+-            hosted.verify_store(self.root / "missing", STORE, self.source, inspect_mount=lambda _: True)
++            posix.verify_store(self.root / "missing", STORE, self.source, inspect_mount=lambda _: True)
+         with self.assertRaisesRegex(Rejected, "approved shared POSIX mount"):
+-            hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: False)
++            posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: False)
+         with self.assertRaisesRegex(Rejected, "wrong durable store identity"):
+-            hosted.verify_store(self.state, "9" * 64, self.source, inspect_mount=lambda _: True)
++            posix.verify_store(self.state, "9" * 64, self.source, inspect_mount=lambda _: True)
+         (self.state / "store.json").unlink()
+         with self.assertRaisesRegex(Rejected, "invalid or unavailable JSON"):
+-            hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++            posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+         self.assert_no_claims()
+ 
+     def test_posix_probe_exercises_a_separate_process_and_atomic_writes(self):
+-        hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+-        with patch.object(hosted, "LOCK_PROBE", "raise SystemExit(1)"):
++        posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++        with patch.object(posix, "LOCK_PROBE", "raise SystemExit(1)"):
+             with self.assertRaisesRegex(Rejected, "exited 1"):
+-                hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++                posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+         self.assertEqual(sorted(p.name for p in self.state.iterdir()), ["store.json"])
+         self.assert_no_claims()
+ 
+     def test_state_permission_error_fails_before_claiming(self):
+-        with patch.object(hosted, "write_json", side_effect=PermissionError("fixture: state write denied")):
++        with patch.object(posix, "write_json", side_effect=PermissionError("fixture: state write denied")):
+             with self.assertRaisesRegex(PermissionError, "state write denied"):
+-                hosted.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
++                posix.verify_store(self.state, STORE, self.source, inspect_mount=lambda _: True)
+         self.assert_no_claims()
+ 
+     def test_provider_and_independent_witness_require_fresh_signed_evidence(self):
+diff --git a/tests/test_wp11_review.py b/tests/test_wp11_review.py
+index d8cdb49..b0b4451 100644
+--- a/tests/test_wp11_review.py
++++ b/tests/test_wp11_review.py
+@@ -13,6 +13,7 @@ import unittest
+ from unittest.mock import patch
+ 
+ from test_wp11_hosted import CANDIDATE, CONTROLLER, NOW, permit, runner_env
++from wp11_posix_reference import Campaign, ChildTestStorage
+ from tools.release_engineering import hosted
+ from tools.release_engineering.artifact import CERTIFICATE, PREDECESSORS
+ from tools.release_engineering.common import Rejected, canonical, checked, file_sha, read_json, sha, write_json
+@@ -284,7 +285,7 @@ class ChildIntegration(SignedFixtures):
+                       "expires_ns": (self.clock + 200) * 10**9, "limits": {
+                       "remote_ci": {"attempts": 3, "seconds": 21600}}}
+         write_json(self.context["authorization"], self.grant)
+-        self.first = hosted.Campaign(self.state, CANDIDATE, {"lane": "primary", "run_id": 70},
++        self.first = Campaign(self.state, CANDIDATE, {"lane": "primary", "run_id": 70},
+                                      file_sha(self.context["permit"]), self.grant)
+         self.first.admit(lambda _: None)
+         self.first.running()
+@@ -322,7 +323,8 @@ class ChildIntegration(SignedFixtures):
+         with ExitStack() as stack:
+             patches = {"Repository": lambda _: self.repo, "provider_run": lambda *_: (88, self.ceiling),
+                        "external_context": lambda *_: self.context, "check_campaign": lambda *_: None,
+-                       "verify_store": lambda *_: None, "verify_watchdog": watchdog,
++                       "open_campaign": lambda ctx, _src, candidate, _permit, grant, identity, _deadline, _trust, check:
++                       ChildTestStorage(ctx, candidate, grant, identity, check), "verify_watchdog": watchdog,
+                        "checked": lambda *_: (CONTROLLER + "\n").encode(), "Trust": lambda _: TrustFixture(),
+                        "Contract": lambda *args, **kw: self.contract, "verify_primary": lambda *_, **__: None,
+                        "verify_execution": verify}
+diff --git a/tests/wp11_posix_reference.py b/tests/wp11_posix_reference.py
+new file mode 100644
+index 0000000..d76f070
+--- /dev/null
++++ b/tests/wp11_posix_reference.py
+@@ -0,0 +1,142 @@
++"""The superseded local POSIX protocol retained for its original regression controls only."""
++from pathlib import Path
++import re
++import tempfile
++import sys
++
++from tools.release_engineering.checkpoint import reserve_operation
++from tools.release_engineering.common import checked, digest, fields, lock, path_in, read_json, require, write_json
++from tools.release_engineering.hosted_journal import SCOPES, SECONDS
++from tools.release_engineering.operations import Claims, execution_key
++
++LOCK_PROBE = """
++import fcntl, sys
++with open(sys.argv[1], 'a+b') as file:
++    try:
++        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
++    except BlockingIOError:
++        sys.exit(0)
++    sys.exit(1)
++"""
++
++
++
++def mounted_store(root):
++    return checked(["findmnt", "-rn", "-o", "FSTYPE", "--mountpoint", str(root)], timeout=8).strip() in (b"nfs4", b"ceph")
++
++
++def verify_store(root, store_id, source, *, inspect_mount=mounted_store):
++    require(root.is_absolute() and root.resolve() == root and not source.is_relative_to(root)
++            and not root.is_relative_to(source) and root.is_dir(), "external durable state mount required")
++    require(inspect_mount(root), "state directory is not an approved shared POSIX mount")
++    require(read_json(path_in(root, "store.json")) == {"version": 1, "store": store_id}, "wrong durable store identity")
++    with tempfile.TemporaryDirectory(prefix=".wp11-probe-", dir=root) as directory:
++        probe = Path(directory)
++        with lock(probe / "probe.lock", nonblocking=True):
++            checked([sys.executable, "-c", LOCK_PROBE, str(probe / "probe.lock")], timeout=5)
++            write_json(probe / "probe.json", {"sequence": 1})
++            write_json(probe / "probe.json", {"sequence": 2})
++            require(read_json(probe / "probe.json") == {"sequence": 2}, "atomic state replacement probe failed")
++
++
++class Campaign:
++    """Consume at most one reservation per lane and keep the original scope claim format."""
++    def __init__(self, root, candidate, info, permit_sha256, grant):
++        self.root, self.candidate, self.info, self.grant = root, candidate, info, grant
++        self.lane = info["lane"]
++        self.scope = SCOPES[self.lane]
++        self.owner = f"{info['run_id']}/1"
++        self.claims = Claims(root / "claims")
++        self.path = root / "hosted" / (execution_key(candidate, "wp11") + ".json")
++        self.identity = {"version": 1, "candidate": candidate, "permit_sha256": permit_sha256}
++
++    def load(self):
++        if not self.path.exists():
++            return {}
++        state = read_json(self.path)
++        fields(state, "version candidate permit_sha256 lanes", "hosted campaign state")
++        require({k: state[k] for k in self.identity} == self.identity and isinstance(state["lanes"], dict)
++                and state["lanes"].keys() <= SECONDS.keys(), "hosted campaign state does not match its permit")
++        owners = set()
++        for lane, entry in state["lanes"].items():
++            fields(entry, "owner stage evidence seconds", "hosted run reservation")
++            require(entry["seconds"] == SECONDS[lane] and isinstance(entry["owner"], str)
++                    and re.fullmatch(r"[1-9][0-9]{0,19}/1", entry["owner"]) and entry["owner"] not in owners
++                    and entry["stage"] in {"admitted", "executing", "passed", "reused", "failed"}
++                    and (digest(entry["evidence"]) if entry["stage"] in {"passed", "reused"}
++                         else entry["evidence"] is None), "invalid hosted run reservation")
++            owners.add(entry["owner"])
++        return state["lanes"]
++
++    def save(self, lanes, *, check=None):
++        write_json(self.path, {**self.identity, "lanes": lanes}, before_replace=check)
++
++    def admit(self, verify_existing, *, check=None):
++        with lock(self.path.with_suffix(".lock"), nonblocking=True):
++            lanes = self.load()
++            require(self.lane not in lanes and all(e["owner"] != self.owner for e in lanes.values()),
++                    "hosted lane or run already reserved; use verified recovery")
++            if self.lane != "primary":
++                require(lanes.get("primary", {}).get("stage") == "passed", "controls require the completed primary claim")
++            budget = reserve_operation(self.root / "budgets", self.grant, self.candidate, "remote_ci", SECONDS[self.lane],
++                                       f"wp11/{self.candidate['commit']}/{self.lane}", before_replace=check)
++            outcome, row = self.claims.acquire(self.candidate, self.scope, self.owner, max_attempts=1,
++                                               validate_evidence=verify_existing, reuse_only=self.lane == "reuse", before_replace=check)
++            expected = "reused" if self.lane == "reuse" else "acquired"
++            require(outcome == expected, f"expected {expected} claim, observed {outcome}")
++            if outcome == "reused":
++                require(row["evidence"] == lanes["primary"]["evidence"], "primary and reused evidence differ")
++            lanes[self.lane] = {"owner": self.owner, "stage": "reused" if outcome == "reused" else "admitted",
++                                "evidence": row["evidence"], "seconds": SECONDS[self.lane]}
++            self.save(lanes, check=check)
++        return outcome, budget
++
++    def running(self, *, check=None):
++        self.transition("admitted", "executing", None, check=check)
++
++    def complete(self, evidence, verify, *, check=None):
++        self.claims.finish(self.candidate, self.scope, self.owner, 1, "passed", evidence,
++                           verify=lambda value, _status, _handover: verify(value), before_replace=check)
++        self.transition("executing", "passed", evidence, check=check)
++
++    def transition(self, expected, state, evidence, *, check=None):
++        with lock(self.path.with_suffix(".lock"), nonblocking=True):
++            lanes = self.load()
++            entry = lanes.get(self.lane, {})
++            require(entry.get("owner") == self.owner and entry.get("stage") == expected,
++                    "stale, duplicate or unadmitted hosted execution")
++            entry.update(stage=state, evidence=evidence)
++            self.save(lanes, check=check)
++
++
++class ChildTestStorage(Campaign):
++    """Runs the historic H02 child assertions against the frozen POSIX test protocol."""
++    def __init__(self, context, candidate, grant, identity, check):
++        from tools.release_engineering.common import file_sha
++        super().__init__(Path(context["state"]), candidate, identity, file_sha(context["permit"]), grant)
++        self.check = check
++
++    def admit(self, verify):
++        return super().admit(lambda value: verify(path_in(self.root, "results/" + value), value),
++                             check=self.check)
++
++    def running(self):
++        super().running(check=self.check)
++
++    def complete(self, location, evidence, _verify):
++        from tools.release_engineering.common import file_sha, sync_dir
++        destination = path_in(self.root, "results/" + evidence)
++        destination.parent.mkdir(exist_ok=True)
++        require(not destination.exists(), "CI result already published")
++        self.check()
++        location.rename(destination)
++        sync_dir(destination.parent)
++        sync_dir(location.parent)
++
++        def verify(value):
++            require(file_sha(destination / "execution.json") == value, "published execution hash differs")
++
++        super().complete(evidence, verify, check=self.check)
++
++    def failed(self):
++        self.transition("executing", "failed", None)
+diff --git a/tools/release_engineering/hosted.py b/tools/release_engineering/hosted.py
+index d22f8a6..639ab33 100644
+--- a/tools/release_engineering/hosted.py
++++ b/tools/release_engineering/hosted.py
+@@ -12,13 +12,14 @@ import sys
+ import tempfile
+ import time
+ 
+-from .checkpoint import authorized, grant_valid, reserve_operation
+-from .common import (Rejected, atomic_write, checked, digest, fields, file_sha, lock, oid,
+-                     path_in, read_json, require, sha, sync_dir, write_json)
++from .checkpoint import authorized, grant_valid
++from .common import (Rejected, atomic_write, canonical, checked, digest, fields, file_sha, oid,
++                     path_in, read_json, require, sha, write_json)
+ from .contract import Contract
+ from .delivered_migration import verify_delivered
+ from .evidence import Repository, Trust, run_test, verify_execution
+-from .operations import Claims, execution_key
++from .hosted_journal import GitJournal, HostedCampaign, JournalCampaign, SCOPES, SECONDS, journal_location
++from .private_evidence import PinnedService, PrivateEvidence
+ from .supervision import evaluate, process_start, worker_heartbeat
+ 
+ REPO = "user4856vw/preferans-lab"
+@@ -29,18 +30,7 @@ WORKFLOW = ".github/workflows/android-ui.yml"
+ WORKFLOW_ID = 436102236
+ JOB_NAME = "WP11 standard hosted qualification"
+ RUNNER = "ubuntu-24.04"
+-SECONDS = {"primary": 340 * 60, "reuse": 10 * 60, "fault": 10 * 60}
+-SCOPES = {"primary": "android-migration", "reuse": "android-migration", "fault": "fault"}
+ TOTAL_SECONDS = sum(SECONDS.values())
+-LOCK_PROBE = """
+-import fcntl, sys
+-with open(sys.argv[1], 'a+b') as file:
+-    try:
+-        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+-    except BlockingIOError:
+-        sys.exit(0)
+-    sys.exit(1)
+-"""
+ 
+ 
+ def invocation(env, candidate):
+@@ -90,10 +80,12 @@ def provider_run(candidate, run_id, seconds, now, fetch=provider_api):
+ 
+ 
+ def check_campaign(permit, candidate, controller, workflow_digest, now):
+-    fields(permit, "version candidate controller workflow_sha256 store opens expires seconds "
+-                   "max_builds max_attempts additional_charge_usd driver_sha256 scratch_bytes evidence_bytes",
+-           "hosted campaign permit")
+-    require(type(permit["version"]) is int and permit["version"] == 1
++    names = ("version candidate controller workflow_sha256 store opens expires seconds "
++             "max_builds max_attempts additional_charge_usd driver_sha256 scratch_bytes evidence_bytes")
++    if isinstance(permit, dict) and permit.get("version") == 2:
++        names += " journal service_sha256 askpass_sha256"
++    fields(permit, names, "hosted campaign permit")
++    require(type(permit["version"]) is int and permit["version"] in (1, 2)
+             and permit["candidate"] == candidate and permit["controller"] == controller
+             and oid(controller) and permit["workflow_sha256"] == workflow_digest,
+             "stale source, controller or workflow approval")
+@@ -106,18 +98,16 @@ def check_campaign(permit, candidate, controller, workflow_digest, now):
+             and permit["seconds"] == SECONDS, "hosted scope, attempts, charge or time budget exceeds the approved campaign")
+     require(all(type(permit[key]) is int and permit[key] >= 2 * 1024**3 for key in ("scratch_bytes", "evidence_bytes")),
+             "missing approved Android and evidence space budgets")
++    if permit["version"] == 2:
++        journal_location(permit["journal"], candidate)
++        require(digest(permit["service_sha256"]) and digest(permit["askpass_sha256"]),
++                "missing approved private service or journal authentication executable")
+ 
+ 
+ def verify_watchdog(trust, context, candidate, identity, permit, now):
+-    ticket = trust.verify(read_json(context["provider_observation"]), "ci-observer")
+-    fields(ticket, "version identity candidate permit_sha256 store observed_at shared_posix_tested registered_charge_usd",
+-           "hosted provider attestation")
+-    require(type(ticket["version"]) is int and ticket["version"] == 1 and ticket["identity"] == identity
+-            and ticket["candidate"] == candidate and ticket["store"] == permit["store"]
+-            and ticket["permit_sha256"] == file_sha(context["permit"]) and ticket["shared_posix_tested"] is True
+-            and type(ticket["registered_charge_usd"]) is int and ticket["registered_charge_usd"] == 0
+-            and type(ticket["observed_at"]) is int and 0 <= now - ticket["observed_at"] <= 120,
+-            "missing, stale or mismatched independent provider and storage observation")
++    envelope = read_json(context["provider_observation"])
++    if permit["version"] == 1:
++        verify_posix_observation(trust, context, candidate, identity, permit, now, envelope)
+     plan, watchdog, witness = (trust.verify(read_json(context[key]), role) for key, role in (
+         ("schedule", "scheduler"), ("watchdog", "watchdog"), ("witness", "watchdog-witness")))
+     require(plan["candidate"] == candidate and watchdog["dispatch_id"] == f"{identity['run_id']}/1"
+@@ -127,109 +117,34 @@ def verify_watchdog(trust, context, candidate, identity, permit, now):
+     require(verdict == "running", diagnostic)
+     require(watchdog["dispatched_at"] <= plan["due"] + plan["dispatch_grace"],
+             "hosted scheduler dispatched after the deadline")
++    return envelope
+ 
+ 
+-def mounted_store(root):
+-    return checked(["findmnt", "-rn", "-o", "FSTYPE", "--mountpoint", str(root)], timeout=8).strip() in (b"nfs4", b"ceph")
+-
+-
+-def verify_store(root, store_id, source, *, inspect_mount=mounted_store):
+-    require(root.is_absolute() and root.resolve() == root and not source.is_relative_to(root)
+-            and not root.is_relative_to(source) and root.is_dir(), "external durable state mount required")
+-    require(inspect_mount(root), "state directory is not an approved shared POSIX mount")
+-    require(read_json(path_in(root, "store.json")) == {"version": 1, "store": store_id}, "wrong durable store identity")
+-    with tempfile.TemporaryDirectory(prefix=".wp11-probe-", dir=root) as directory:
+-        probe = Path(directory)
+-        with lock(probe / "probe.lock", nonblocking=True):
+-            checked([sys.executable, "-c", LOCK_PROBE, str(probe / "probe.lock")], timeout=5)
+-            write_json(probe / "probe.json", {"sequence": 1})
+-            write_json(probe / "probe.json", {"sequence": 2})
+-            require(read_json(probe / "probe.json") == {"sequence": 2}, "atomic state replacement probe failed")
+-
+-
+-class Campaign:
+-    """Consume at most one reservation per lane and keep the original scope claim format."""
+-    def __init__(self, root, candidate, info, permit_sha256, grant):
+-        self.root, self.candidate, self.info, self.grant = root, candidate, info, grant
+-        self.lane = info["lane"]
+-        self.scope = SCOPES[self.lane]
+-        self.owner = f"{info['run_id']}/1"
+-        self.claims = Claims(root / "claims")
+-        self.path = root / "hosted" / (execution_key(candidate, "wp11") + ".json")
+-        self.identity = {"version": 1, "candidate": candidate, "permit_sha256": permit_sha256}
+-
+-    def load(self):
+-        if not self.path.exists():
+-            return {}
+-        state = read_json(self.path)
+-        fields(state, "version candidate permit_sha256 lanes", "hosted campaign state")
+-        require({k: state[k] for k in self.identity} == self.identity and isinstance(state["lanes"], dict)
+-                and state["lanes"].keys() <= SECONDS.keys(), "hosted campaign state does not match its permit")
+-        owners = set()
+-        for lane, entry in state["lanes"].items():
+-            fields(entry, "owner stage evidence seconds", "hosted run reservation")
+-            require(entry["seconds"] == SECONDS[lane] and isinstance(entry["owner"], str)
+-                    and re.fullmatch(r"[1-9][0-9]{0,19}/1", entry["owner"]) and entry["owner"] not in owners
+-                    and entry["stage"] in {"admitted", "executing", "passed", "reused", "failed"}
+-                    and (digest(entry["evidence"]) if entry["stage"] in {"passed", "reused"}
+-                         else entry["evidence"] is None), "invalid hosted run reservation")
+-            owners.add(entry["owner"])
+-        return state["lanes"]
+-
+-    def save(self, lanes, *, check=None):
+-        write_json(self.path, {**self.identity, "lanes": lanes}, before_replace=check)
+-
+-    def admit(self, verify_existing, *, check=None):
+-        with lock(self.path.with_suffix(".lock"), nonblocking=True):
+-            lanes = self.load()
+-            require(self.lane not in lanes and all(e["owner"] != self.owner for e in lanes.values()),
+-                    "hosted lane or run already reserved; use verified recovery")
+-            if self.lane != "primary":
+-                require(lanes.get("primary", {}).get("stage") == "passed", "controls require the completed primary claim")
+-            budget = reserve_operation(self.root / "budgets", self.grant, self.candidate, "remote_ci", SECONDS[self.lane],
+-                                       f"wp11/{self.candidate['commit']}/{self.lane}", before_replace=check)
+-            outcome, row = self.claims.acquire(self.candidate, self.scope, self.owner, max_attempts=1,
+-                                               validate_evidence=verify_existing, reuse_only=self.lane == "reuse", before_replace=check)
+-            expected = "reused" if self.lane == "reuse" else "acquired"
+-            require(outcome == expected, f"expected {expected} claim, observed {outcome}")
+-            if outcome == "reused":
+-                require(row["evidence"] == lanes["primary"]["evidence"], "primary and reused evidence differ")
+-            lanes[self.lane] = {"owner": self.owner, "stage": "reused" if outcome == "reused" else "admitted",
+-                                "evidence": row["evidence"], "seconds": SECONDS[self.lane]}
+-            self.save(lanes, check=check)
+-        return outcome, budget
+-
+-    def running(self, *, check=None):
+-        self.transition("admitted", "executing", None, check=check)
+-
+-    def complete(self, evidence, verify, *, check=None):
+-        self.claims.finish(self.candidate, self.scope, self.owner, 1, "passed", evidence,
+-                           verify=lambda value, _status, _handover: verify(value), before_replace=check)
+-        self.transition("executing", "passed", evidence, check=check)
+-
+-    def transition(self, expected, state, evidence, *, check=None):
+-        with lock(self.path.with_suffix(".lock"), nonblocking=True):
+-            lanes = self.load()
+-            entry = lanes.get(self.lane, {})
+-            require(entry.get("owner") == self.owner and entry.get("stage") == expected,
+-                    "stale, duplicate or unadmitted hosted execution")
+-            entry.update(stage=state, evidence=evidence)
+-            self.save(lanes, check=check)
++def verify_posix_observation(trust, context, candidate, identity, permit, now, envelope):
++    ticket = trust.verify(envelope, "ci-observer")
++    fields(ticket, "version identity candidate permit_sha256 store observed_at shared_posix_tested registered_charge_usd",
++           "hosted provider attestation")
++    require(type(ticket["version"]) is int and ticket["version"] == 1 and ticket["identity"] == identity
++            and ticket["candidate"] == candidate and ticket["store"] == permit["store"]
++            and ticket["permit_sha256"] == file_sha(context["permit"]) and ticket["shared_posix_tested"] is True
++            and type(ticket["registered_charge_usd"]) is int and ticket["registered_charge_usd"] == 0
++            and type(ticket["observed_at"]) is int and 0 <= now - ticket["observed_at"] <= 120,
++            "missing, stale or mismatched independent provider and storage observation")
+ 
+ 
+ def external_context(path, source):
+     require(path.is_absolute() and path.resolve() == path and not path.is_relative_to(source),
+             "hosted work requires an external operator context")
+     context = read_json(path)
+-    fields(context, "state trust permit authorization provider_observation schedule watchdog witness driver android_context",
+-           "hosted context")
++    fields(context, "state trust permit authorization provider_observation schedule watchdog witness driver android_context "
++                    "service git_askpass primary_receipt", "hosted context")
+     require(all(isinstance(value, str) and Path(value).is_absolute() and Path(value).resolve() == Path(value)
+                 and not Path(value).is_relative_to(source) for value in context.values()),
+             "hosted inputs must use explicit external absolute paths")
+     return context
+ 
+ 
+-def resource_preflight(context, repository, candidate, contract, grant, work, permit, deadline, watch):
++def resource_preflight(context, repository, candidate, contract, campaign, work, permit, deadline, watch):
+     android = read_json(context["android_context"])
+     require(android.get("trust") == context["trust"] and android.get("authorization") == context["authorization"],
+             "dependency context uses another authority")
+@@ -249,9 +164,8 @@ def resource_preflight(context, repository, candidate, contract, grant, work, pe
+     require(file_sha(emulator_path) == inventory[emulator], "emulator bytes differ from the inventory")
+     scope = "android-dependencies"
+     command, tests = contract.commands[scope], contract.scopes[scope]
+-    seconds = remaining(deadline, 240)
+-    budget = reserve_operation(Path(context["state"]) / "budgets", grant, candidate, "local_verify",
+-                               seconds, f"wp11/{candidate['commit']}/android-supply", before_replace=watch)
++    budget = campaign.reserve("supply", watch)
++    seconds = remaining(deadline, budget["seconds"])
+     execution = run_test(repository, candidate, scope, command, tests, work, seconds,
+                          context=context["android_context"], budget=budget, watch=watch)
+     watch()
+@@ -308,6 +222,23 @@ def run_driver(executable, repository, work, context, deadline, watch):
+     require(status == 0, f"approved primary driver exited {status}")
+ 
+ 
++def open_campaign(context, source, candidate, permit, grant, identity, deadline, trust, check):
++    require(permit["version"] == 2, "hosted admission requires the version 2 journal permit")
++    root, askpass = Path(context["state"]), Path(context["git_askpass"])
++    require(os.environ.get("RUNNER_TEMP") and root.is_relative_to(Path(os.environ["RUNNER_TEMP"]).resolve())
++            and not source.is_relative_to(root), "hosted state must be disposable runner-local scratch")
++    require(askpass.is_file() and os.access(askpass, os.X_OK) and file_sha(askpass) == permit["askpass_sha256"],
++            "journal authentication executable differs from the permit")
++    root.mkdir(mode=0o700)
++    location = permit["journal"]
++    service = PinnedService(context["service"], permit["service_sha256"], deadline, check)
++    backend = GitJournal(root / "journal", location["url"], location["ref"], askpass, permit["askpass_sha256"])
++    journal = JournalCampaign(backend, candidate, permit, file_sha(context["permit"]), grant, identity, deadline,
++                              trust, lambda event: service.call("journal", event=event), check)
++    evidence = PrivateEvidence(service, trust, journal.binding, permit["store"], permit["evidence_bytes"])
++    return HostedCampaign(journal, evidence, root, context)
++
++
+ def execute(args):
+     repository = Repository(Path.cwd())
+     candidate = repository.candidate(args.candidate)
+@@ -332,16 +263,22 @@ def execute(args):
+     deadline = min(deadline, grant["expires_ns"] // 10**9)
+     identity = {"run_id": run_id, "run_attempt": 1, "job_id": job, "lane": args.lane, "scope": SCOPES[args.lane]}
+ 
++    permit_sha = file_sha(context["permit"])
++    binding = {"candidate": candidate, "permit_sha256": permit_sha, "authorization_sha256": sha(canonical(grant))}
++
++    stop = time.monotonic() + remaining(deadline, SECONDS[args.lane])
++
+     def check():
++        require(time.monotonic() < stop, "hosted monotonic deadline exhausted")
+         remaining(deadline, SECONDS[args.lane])
+-        verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
++        envelope = verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
++        if permit["version"] == 2:
++            JournalCampaign.observation(trust, binding, permit["store"], identity, deadline, int(time.time()), envelope)
+         remaining(deadline, SECONDS[args.lane])
++        return envelope
+ 
+     check()
+-    root = Path(context["state"])
+-    verify_store(root, permit["store"], repository.path)
+-    check()
+-    campaign = Campaign(root, candidate, identity, file_sha(context["permit"]), grant)
++    campaign = open_campaign(context, repository.path, candidate, permit, grant, identity, deadline, trust, check)
+ 
+     def verify_at(location, value):
+         check()
+@@ -356,22 +293,19 @@ def execute(args):
+             verify_matrix(read_json(location / "migration-matrix.json"), candidate, claim["app"])
+         check()
+ 
+-    def verify_existing(value):
+-        verify_at(path_in(root, "results/" + value), value)
+-
+-    outcome, budget = campaign.admit(verify_existing, check=check)
++    outcome, budget = campaign.admit(verify_at)
+     check()
+     print(f"{args.lane} {outcome} {run_id}/1", flush=True)
+     if outcome == "reused":
+         return 0
+-    work = path_in(root, f"runs/{run_id}-1")
++    work = path_in(campaign.root, f"runs/{run_id}-1")
+     work.mkdir(parents=True, exist_ok=False)
+     write_json(work / "reservation.json", {"identity": identity, "budget": budget, "deadline": deadline})
+-    campaign.running(check=check)
++    campaign.running()
+     try:
+         with worker_heartbeat(work / "heartbeat.json", candidate, campaign.owner):
+             if args.lane == "primary":
+-                primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline)
++                primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline, watch=check)
+             else:
+                 execution = run_test(repository, candidate, campaign.scope, contract.commands[campaign.scope],
+                                      contract.scopes[campaign.scope], work / "scope", remaining(deadline, 540),
+@@ -381,43 +315,38 @@ def execute(args):
+         result = work / "scope"
+         evidence = file_sha(result / "execution.json")
+         verify_at(result, evidence)
+-        destination = path_in(root, "results/" + evidence)
+-        destination.parent.mkdir(exist_ok=True)
+-        require(not destination.exists(), "CI result already published")
++        campaign.complete(result, evidence, verify_at)
+         check()
+-        os.rename(result, destination)
+-        sync_dir(destination.parent)
+-        sync_dir(work)
+-
+-        def verify_published(value):
+-            require(file_sha(destination / "execution.json") == value, "published CI execution differs from checked evidence")
+-
+-        campaign.complete(evidence, verify_published, check=check)
+     except (OSError, KeyError, TypeError, Rejected) as exc:
+         write_json(work / "failure.json", {"identity": identity, "error": str(exc)})
+-        campaign.transition("executing", "failed", None)
++        try:
++            campaign.failed()
++        except (OSError, KeyError, TypeError, Rejected) as failure:
++            write_json(work / "recovery.json", {"identity": identity, "diagnostic": str(failure),
++                       "instruction": "Read and verify the journal and independent observation. Do not rerun the lane."})
+         raise
+     return 0
+ 
+ 
+-def primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline):
++def primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline, *, watch=None):
+     driver = Path(context["driver"]).read_bytes()
+     require(sha(driver) == permit["driver_sha256"], "approved primary driver digest mismatch")
+     authorized(campaign.grant, "device_verify", 5400, {})
+     authorized(campaign.grant, "signing", 2400, {})
+ 
+-    def watch():
+-        remaining(deadline, SECONDS["primary"])
+-        verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
+-        remaining(deadline, SECONDS["primary"])
++    if watch is None:
++        def watch():
++            remaining(deadline, SECONDS["primary"])
++            verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
++            remaining(deadline, SECONDS["primary"])
+ 
+     def check_signing_window():
+         watch()
+         require(remaining(deadline, 2400) == 2400, "insufficient time for the approved signing reservation")
+ 
+-    resource_preflight(context, repository, candidate, contract, campaign.grant, work / "supply", permit, deadline, watch)
+-    signing = reserve_operation(campaign.root / "budgets", campaign.grant, candidate, "signing", 2400,
+-                                f"wp11/{candidate['commit']}/one-signed-pair", before_replace=check_signing_window)
++    resource_preflight(context, repository, candidate, contract, campaign, work / "supply", permit, deadline, watch)
++    campaign.reserve("device", watch)
++    signing = campaign.reserve("sign", check_signing_window)
+     write_json(work / "one-signed-pair.json", {"reservation": signing, "identity": campaign.info,
+                "deadline": min(deadline, int(time.time()) + 2400)}, before_replace=watch)
+     with tempfile.TemporaryDirectory(prefix="wp11-approved-", dir=os.environ["RUNNER_TEMP"]) as private:
+diff --git a/tools/release_engineering/hosted_journal.py b/tools/release_engineering/hosted_journal.py
+new file mode 100644
+index 0000000..93b9053
+--- /dev/null
++++ b/tools/release_engineering/hosted_journal.py
+@@ -0,0 +1,390 @@
++"""Append-only Git transactions for the manually authorized WP11 campaign."""
++from dataclasses import dataclass, field
++import json
++import os
++from pathlib import Path
++import re
++import secrets
++import subprocess
++import time
++
++from .checkpoint import authorized, grant_valid
++from .common import Rejected, atomic_write, canonical, digest, fields, file_sha, oid, read_json, require, sha, unique_object
++
++SECONDS = {"primary": 340 * 60, "reuse": 10 * 60, "fault": 10 * 60}
++SCOPES = {"primary": "android-migration", "reuse": "android-migration", "fault": "fault"}
++MAX_EVENTS = 10
++ZERO = "0" * 40
++EVENT = re.compile(rb"100644 blob ([0-9a-f]{40})\tevent\.json\0")
++GUARD = b"""#!/bin/sh
++set -eu
++test "$1" = origin
++read -r local_ref new ref old
++test "$new" = "$JOURNAL_NEW"
++test "$old" = "$JOURNAL_OLD"
++test "$ref" = "$JOURNAL_REF"
++test "$(date +%s)" -lt "$JOURNAL_DEADLINE"
++! read -r extra
++"""
++
++
++def decode(raw):
++    try:
++        value = json.loads(raw, object_pairs_hook=unique_object)
++        require(canonical(value) == raw, "noncanonical journal or service response")
++        return value
++    except (ValueError, UnicodeError) as exc:
++        raise Rejected("malformed journal or service response") from exc
++
++
++def journal_location(spec, candidate):
++    fields(spec, "url ref", "campaign journal")
++    require(isinstance(spec["url"], str)
++            and re.fullmatch(r"https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+\.git", spec["url"])
++            and not spec["url"].lower().endswith("/preferans-lab.git")
++            and spec["ref"] == "refs/heads/wp11/" + candidate["commit"],
++            "use a dedicated GitHub journal repository and the candidate-specific ref")
++
++
++class GitJournal:
++    """A client uses a disposable bare repository. No runner-local state is authoritative."""
++    def __init__(self, directory, url, ref, askpass=None, askpass_sha=None):
++        self.directory, self.ref = Path(directory), ref
++        self.askpass, self.askpass_sha = askpass, askpass_sha
++        self.directory.mkdir(mode=0o700)
++        self.env = {key: os.environ[key] for key in (
++            "PATH", "HOME", "TMPDIR", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY",
++            "https_proxy", "http_proxy", "no_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR") if key in os.environ}
++        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", GIT_TERMINAL_PROMPT="0",
++                        GIT_AUTHOR_NAME="WP11 journal", GIT_COMMITTER_NAME="WP11 journal",
++                        GIT_AUTHOR_EMAIL="journal@preferans-lab.invalid",
++                        GIT_COMMITTER_EMAIL="journal@preferans-lab.invalid",
++                        LC_ALL="C")
++        if askpass:
++            self.env["GIT_ASKPASS"] = str(askpass)
++        self.protocol = "file" if isinstance(url, Path) else "https"
++        self.git("init", "--bare", "--object-format=sha1", "--template=")
++        self.git("check-ref-format", ref)
++        self.git("remote", "add", "origin", str(url))
++        self.hooks = self.directory / "transaction-hooks"
++        self.hooks.mkdir()
++        atomic_write(self.hooks / "pre-push", GUARD)
++        (self.hooks / "pre-push").chmod(0o700)
++
++    def git(self, *args, data=None, env=None, timeout=15):
++        if self.askpass:
++            require(file_sha(self.askpass) == self.askpass_sha, "journal authentication executable changed")
++        try:
++            result = subprocess.run(
++                ["prlimit", "--fsize=2097152:2097152", "--", "git", "-c", "fetch.unpackLimit=1",
++                 "-c", "http.followRedirects=false", "-c", "protocol.allow=never",
++                 "-c", f"protocol.{self.protocol}.allow=always",
++                 "-C", str(self.directory), *args], input=data, capture_output=True, check=False,
++                env=self.env if env is None else env, timeout=timeout)
++        except (OSError, subprocess.TimeoutExpired) as exc:
++            raise Rejected(f"journal Git {args[0]} unavailable or timed out") from exc
++        require(result.returncode == 0, f"journal Git {args[0]} failed ({result.returncode})")
++        return result.stdout
++
++    def history(self):
++        response = self.git("ls-remote", "--refs", "origin", self.ref)
++        if not response:
++            return []
++        parts = response.decode("ascii", errors="replace").strip().split("\t")
++        require(len(parts) == 2 and oid(parts[0]) and parts[1] == self.ref, "invalid journal ref observation")
++        head = parts[0]
++        self.git("fetch", "--no-tags", "--no-write-fetch-head", f"--depth={MAX_EVENTS}", "origin", head)
++        chain = []
++        while head:
++            require(len(chain) < MAX_EVENTS and oid(head), "campaign journal exceeds its history bound")
++            raw = self.git("cat-file", "commit", head)
++            parents = [row[7:].decode("ascii", errors="replace") for row in raw.split(b"\n\n", 1)[0].splitlines()
++                       if row.startswith(b"parent ")]
++            require(len(parents) <= 1, "journal history contains a merge")
++            entry = EVENT.fullmatch(self.git("ls-tree", "-z", head))
++            require(entry is not None, "journal commit must contain just one event")
++            blob = entry[1].decode()
++            require(int(self.git("cat-file", "-s", blob)) <= 65536, "oversized journal event")
++            chain.append((head, parents[0] if parents else None, decode(self.git("cat-file", "blob", blob))))
++            head = parents[0] if parents else None
++        return list(reversed(chain))
++
++    def prepare(self, old, envelope):
++        data = canonical(envelope)
++        require(len(data) <= 65536, "oversized journal event")
++        blob = self.git("hash-object", "-w", "--stdin", data=data).decode().strip()
++        tree = self.git("mktree", data=f"100644 blob {blob}\tevent.json\n".encode()).decode().strip()
++        parent = ["-p", old] if old else []
++        new = self.git("commit-tree", tree, *parent, "-m", "WP11 journal transaction [skip ci]").decode().strip()
++        parents = self.git("cat-file", "commit", new).split(b"\n\n", 1)[0].splitlines()
++        require([row for row in parents if row.startswith(b"parent ")] == [f"parent {x}".encode() for x in parent[1:]],
++                "journal update must be an exact fast-forward")
++        return new
++
++    def publish(self, old, new, deadline):
++        env = {**self.env, "JOURNAL_NEW": new, "JOURNAL_OLD": old or ZERO, "JOURNAL_REF": self.ref,
++               "JOURNAL_DEADLINE": str(deadline)}
++        self.git("-c", f"core.hooksPath={self.hooks}", "push", "--atomic", "--no-follow-tags", "--porcelain",
++                 "origin", f"{new}:{self.ref}", env=env,
++                 timeout=max(1, min(15, deadline - int(time.time()))))
++
++
++@dataclass
++class Ledger:
++    lanes: dict = field(default_factory=dict)
++    reservations: dict = field(default_factory=dict)
++    commits: dict = field(default_factory=dict)
++    head: str | None = None
++
++
++class JournalCampaign:
++    def __init__(self, backend, candidate, permit, permit_sha, grant, identity, deadline, trust, sign, guard):
++        grant_valid(grant, candidate)
++        self.backend, self.candidate, self.permit, self.grant = backend, candidate, permit, grant
++        self.info, self.deadline, self.trust, self.sign, self.guard = identity, deadline, trust, sign, guard
++        self.lane, self.scope = identity["lane"], identity["scope"]
++        self.owner = f"{identity['run_id']}/1"
++        self.binding = {"candidate": candidate, "permit_sha256": permit_sha,
++                        "authorization_sha256": sha(canonical(grant))}
++        self.seen = None
++
++    @staticmethod
++    def validate_identity(identity):
++        fields(identity, "run_id run_attempt job_id lane scope", "journal provider identity")
++        require(all(type(identity[k]) is int and 0 < identity[k] < 10**20 for k in ("run_id", "job_id"))
++                and type(identity["run_attempt"]) is int and identity["run_attempt"] == 1
++                and isinstance(identity["lane"], str) and identity["lane"] in SECONDS
++                and identity["scope"] == SCOPES[identity["lane"]], "invalid journal provider identity")
++
++    def receipt(self, completion, envelope, now):
++        record = self.trust.verify(envelope, "ci-observer")
++        fields(record, "version binding identity completion manifest_sha256 execution_sha256 observed_at concluded_at conclusion",
++               "independent primary completion")
++        require(type(record["version"]) is int and record["version"] == 1 and record["binding"] == self.binding
++                and record["completion"] == completion["commit"]
++                and record["identity"] == completion["identity"]
++                and record["manifest_sha256"] == completion["manifest"]
++                and record["execution_sha256"] == completion["evidence"] and record["conclusion"] == "success"
++                and type(record["concluded_at"]) is int and type(record["observed_at"]) is int
++                and completion["at"] <= record["concluded_at"] < completion["deadline"]
++                and record["concluded_at"] <= record["observed_at"] <= now,
++                "independent provider success does not match committed primary evidence")
++
++    @staticmethod
++    def observation(trust, binding, store, identity, deadline, now, envelope):
++        record = trust.verify(envelope, "ci-observer")
++        fields(record, "version binding identity store deadline observed_at journal_head journal_verified "
++                       "private_readback_verified registered_charge_usd", "hosted journal observation")
++        require(type(record["version"]) is int and record["version"] == 2 and record["binding"] == binding
++                and record["identity"] == identity and record["store"] == store and record["deadline"] == deadline
++                and type(record["observed_at"]) is int and 0 <= now - record["observed_at"] <= 120
++                and (record["journal_head"] is None or oid(record["journal_head"]))
++                and record["journal_verified"] is True and record["private_readback_verified"] is True
++                and type(record["registered_charge_usd"]) is int and record["registered_charge_usd"] == 0,
++                "missing, stale or mismatched independent journal and provider observation")
++        return record["journal_head"]
++
++    def witnessed_head(self, envelope, at):
++        return self.observation(self.trust, self.binding, self.permit["store"], self.info, self.deadline, at, envelope)
++
++    def operation_id(self, identity, action):
++        return sha(canonical({**self.binding, "identity": identity, "action": action}))
++
++    def replay(self, chain, floor):
++        state = Ledger()
++        previous_time = self.permit["opens"]
++        for commit, parent, envelope in chain:
++            event = self.trust.verify(envelope, "hosted-journal-writer")
++            fields(event, "version binding old identity operation nonce action at deadline budget evidence manifest receipt observer",
++                   "journal event")
++            require(type(event["version"]) is int and event["version"] == 1 and event["binding"] == self.binding
++                    and event["old"] == parent == state.head, "journal event has another campaign or parent")
++            info, action = event["identity"], event["action"]
++            self.validate_identity(info)
++            lane = info["lane"]
++            require(action in ("admit", "supply", "device", "sign", "complete", "fail", "reuse"),
++                    "unknown journal transition")
++            operation = event["operation"]
++            require(operation == self.operation_id(info, action) and operation not in state.commits
++                    and isinstance(event["nonce"], str) and re.fullmatch(r"[0-9a-f]{32}", event["nonce"]),
++                    "duplicate or invalid journal operation")
++            at, deadline = event["at"], event["deadline"]
++            require(type(at) is int and type(deadline) is int and previous_time <= at < deadline
++                    <= min(self.permit["expires"], self.grant["expires_ns"] // 10**9)
++                    and deadline - at <= SECONDS[lane] and at <= int(time.time()), "invalid journal transition clock")
++            observed_head = self.observation(self.trust, self.binding, self.permit["store"], info, deadline, at,
++                                             event["observer"])
++            require(observed_head is None or observed_head in state.commits.values(),
++                    "event refers to a missing or conflicting independently witnessed head")
++            entry = state.lanes.get(lane)
++            require((action in ("admit", "reuse")) == (entry is None), "duplicate or unadmitted hosted lane")
++            evidence, manifest = event["evidence"], event["manifest"]
++            require((digest(evidence) and digest(manifest)) if action in ("complete", "reuse")
++                    else evidence is None and manifest is None, "invalid journal evidence binding")
++
++            if entry is None:
++                require((action == "reuse") == (lane == "reuse")
++                        and all(e["identity"]["run_id"] != info["run_id"] and e["identity"]["job_id"] != info["job_id"]
++                                for e in state.lanes.values()), "duplicate provider run or job")
++                primary = state.lanes.get("primary")
++                if lane != "primary":
++                    require(primary and primary["stage"] == "published", "controls require the committed primary")
++                    self.receipt(primary, event["receipt"], at)
++                    if lane == "reuse":
++                        require((evidence, manifest) == (primary["evidence"], primary["manifest"]),
++                                "reused evidence differs from primary")
++                else:
++                    require(event["receipt"] is None, "unexpected completion attestation")
++                operation_kind, seconds = "remote_ci", SECONDS[lane]
++                state.lanes[lane] = {"identity": info, "deadline": deadline,
++                                     "stage": "reused" if lane == "reuse" else "executing",
++                                     "evidence": evidence, "manifest": manifest, "commit": commit, "at": at,
++                                     "supplied": False, "device": False, "signed": False}
++            else:
++                require(entry["identity"] == info and entry["deadline"] == deadline
++                        and entry["stage"] == "executing" and event["receipt"] is None,
++                        "invalid owner, deadline or terminal journal transition")
++                operation_kind, seconds = None, None
++                if action in ("supply", "device", "sign"):
++                    require(lane == "primary", "only primary may reserve build operations")
++                    if action == "supply":
++                        require(not entry["supplied"], "Android supply already reserved")
++                        operation_kind, seconds = "local_verify", min(deadline - at, 240)
++                        entry["supplied"] = True
++                    elif action == "device":
++                        require(entry["supplied"] and not entry["device"] and deadline - at >= 5400,
++                                "device verification requires timely supply and one reservation")
++                        operation_kind, seconds = "device_verify", 5400
++                        entry["device"] = True
++                    else:
++                        require(entry["device"] and not entry["signed"] and deadline - at >= 2400,
++                                "signing requires the one timely device reservation")
++                        operation_kind, seconds = "signing", 2400
++                        entry["signed"] = True
++                elif action == "complete":
++                    require(lane != "primary" or entry["signed"], "primary cannot complete without one signed pair")
++                    entry.update(stage="published", evidence=evidence, manifest=manifest, commit=commit, at=at)
++                else:
++                    entry.update(stage="failed", commit=commit, at=at)
++            if operation_kind:
++                charge = authorized(self.grant, operation_kind, seconds, state.reservations, at * 10**9)
++                require(event["budget"] == charge, "journal budget does not match its validated transition")
++                state.reservations[operation] = charge
++            else:
++                require(event["budget"] is None, "unexpected journal budget change")
++            state.commits[operation] = commit
++            state.head = commit
++            previous_time = at
++        for anchor in (self.seen, floor):
++            require(anchor is None or anchor in state.commits.values(), "journal rollback, fork or unavailable witnessed head")
++        return state
++
++    def read(self, floor):
++        state = self.replay(self.backend.history(), floor)
++        self.seen = state.head
++        return state
++
++    def transaction(self, state, action, *, evidence=None, manifest=None, receipt=None):
++        observer = self.guard()
++        at = int(time.time())
++        floor = self.witnessed_head(observer, at)
++        require(at < self.deadline, "hosted journal deadline exhausted before transaction")
++        operation = self.operation_id(self.info, action)
++        require(operation not in state.commits, "operation already committed; recover without running it again")
++        require((action in ("admit", "reuse")) == (self.lane not in state.lanes),
++                "duplicate or unadmitted hosted lane")
++        charge = None
++        allocation = {"admit": ("remote_ci", SECONDS[self.lane]), "reuse": ("remote_ci", SECONDS[self.lane]),
++                      "supply": ("local_verify", min(self.deadline - at, 240)), "device": ("device_verify", 5400),
++                      "sign": ("signing", 2400)}
++        if action in allocation:
++            kind, seconds = allocation[action]
++            charge = authorized(self.grant, kind, seconds, state.reservations, at * 10**9)
++        event = {"version": 1, "binding": self.binding, "old": state.head, "identity": self.info,
++                 "operation": operation, "nonce": secrets.token_hex(16), "action": action, "at": at, "deadline": self.deadline,
++                 "budget": charge, "evidence": evidence, "manifest": manifest, "receipt": receipt, "observer": observer}
++        envelope = self.sign(event)
++        require(self.trust.verify(envelope, "hosted-journal-writer") == event, "journal signer substituted the event")
++        new = self.backend.prepare(state.head, envelope)
++        chain = self.backend.history()
++        require((chain[-1][0] if chain else None) == state.head, "journal head moved before publication")
++        self.replay([*chain, (new, state.head, envelope)], floor)
++        prepublish = self.witnessed_head(self.guard(), int(time.time()))
++        require(prepublish is None or prepublish in state.commits.values(),
++                "independent observation moved beyond the journal parent")
++        require(int(time.time()) < self.deadline, "hosted journal deadline exhausted before publication")
++        push_error = None
++        try:
++            self.backend.publish(state.head, new, self.deadline)
++        except Rejected as exc:
++            # Never push again. The server may have committed before the acknowledgment was lost.
++            push_error = exc
++        try:
++            committed = self.read(floor)
++        except Rejected as exc:
++            raise Rejected(f"journal acknowledgment unresolved for operation {operation}: {exc}") from exc
++        require(committed.commits.get(operation) == new,
++                f"journal operation {operation} not confirmed at its exact commit; no retry ({push_error or 'ref differs'})")
++        try:
++            latest_floor = self.witnessed_head(self.guard(), int(time.time()))
++            if latest_floor is not None and latest_floor not in committed.commits.values():
++                committed = self.read(latest_floor)
++                require(committed.commits.get(operation) == new, "operation missing from witnessed journal history")
++            require(int(time.time()) < self.deadline, "hosted journal deadline exhausted after acknowledgment")
++        except Rejected as exc:
++            raise Rejected(f"journal operation {operation} retained at {new} without timely acknowledgment: {exc}") from exc
++        if charge is None:
++            return new
++        return {**self.binding, "reference": self.grant["reference"], "request": operation, **charge}
++
++
++class HostedCampaign:
++    """Hosted controller adapter. Completed metadata is reusable only with independent final observation."""
++    def __init__(self, journal, evidence, root, context):
++        self.journal, self.evidence = journal, evidence
++        self.root, self.context = root, context
++        self.info, self.scope, self.owner = journal.info, journal.scope, journal.owner
++        self.grant = journal.grant
++
++    def read_current(self):
++        floor = self.journal.witnessed_head(self.journal.guard(), int(time.time()))
++        return self.journal.read(floor)
++
++    def admit(self, verify):
++        journal = self.journal
++        state = self.read_current()
++        lane = journal.lane
++        require(lane not in state.lanes, "hosted lane already reserved; automatic re-execution is forbidden")
++        receipt, value, manifest = None, None, None
++        if lane != "primary":
++            primary = state.lanes.get("primary")
++            require(primary and primary["stage"] == "published", "controls require a committed primary")
++            receipt = read_json(self.context["primary_receipt"])
++            journal.receipt(primary, receipt, int(time.time()))
++            if lane == "reuse":
++                value, manifest = primary["evidence"], primary["manifest"]
++                self.evidence.revalidate(manifest, primary["identity"], value, self.root, verify)
++        action = "reuse" if lane == "reuse" else "admit"
++        budget = journal.transaction(state, action, evidence=value, manifest=manifest, receipt=receipt)
++        return "reused" if lane == "reuse" else "acquired", budget
++
++    def running(self):
++        # Admission already owns the claim and remote execution reservation in one commit.
++        return self.journal.guard()
++
++    def reserve(self, operation, watch):
++        watch()
++        return self.journal.transaction(self.read_current(), operation)
++
++    def complete(self, location, execution_sha, verify):
++        entry = self.read_current().lanes.get(self.journal.lane, {})
++        require(entry.get("stage") == "executing" and entry["identity"] == self.info,
++                "private completion requires the live journal owner")
++        manifest = self.evidence.store_result(location, self.info, execution_sha, self.root, verify)
++        return self.journal.transaction(self.read_current(), "complete", evidence=execution_sha, manifest=manifest)
++
++    def failed(self):
++        state = self.read_current()
++        entry = state.lanes.get(self.journal.lane, {})
++        if entry.get("stage") == "executing":
++            self.journal.transaction(state, "fail")
+diff --git a/tools/release_engineering/integrations.py b/tools/release_engineering/integrations.py
+index 0ecd4bf..a4f1d1b 100644
+--- a/tools/release_engineering/integrations.py
++++ b/tools/release_engineering/integrations.py
+@@ -1,13 +1,16 @@
+ """Read-only external observations and Android execution adapters."""
++from datetime import datetime
+ import json
+ from pathlib import Path
++import os
+ import re
++import tempfile
+ import time
+ 
+ from .artifact import (APPLICATION_ID, CERTIFICATE, apk_identity, expected_product, pair, verify_identity,
+                        verify_manifest, verify_tested_apk)
+ from .cli import evidence_dir, passed, write_results
+-from .common import Rejected, atomic_write, checked, digest, fields, file_sha, read_json, require, write_json
++from .common import Rejected, atomic_write, checked, digest, fields, file_sha, oid, read_json, require, sha, write_json
+ from .contract import Contract
+ from .evidence import Trust
+ from .operations import Claims, execution_key
+@@ -167,29 +170,107 @@ def device_verify(repository, candidate, context):
+     passed("physical-device-acceptance", sorted(observation["checks"]))
+ 
+ 
++def read_hosted_claims(repository, candidate, trust, config):
++    from .hosted import WORKFLOW, check_campaign
++    from .hosted_journal import GitJournal, JournalCampaign
++
++    fields(config, "permit authorization head_observation read_askpass", "independent hosted claim reader")
++    permit = trust.verify(read_json(config["permit"]), "authorizer")
++    require(permit.get("version") == 2, "hosted review requires the version 2 journal permit")
++    check_campaign(permit, candidate, permit["controller"], sha(repository.git("show", f"{candidate['commit']}:{WORKFLOW}")),
++                   permit["opens"])
++    grant = trust.verify(read_json(config["authorization"]), "authorizer")
++    envelope = trust.verify(read_json(config["head_observation"]), "ci-observer")
++    fields(envelope, "version binding journal_head observed_at read_credential_sha256", "independent journal head")
++    key = Path(config["read_askpass"])
++    require(type(envelope["version"]) is int and envelope["version"] == 1 and oid(envelope["journal_head"])
++            and type(envelope["observed_at"]) is int and permit["opens"] <= envelope["observed_at"] <= int(time.time())
++            and key.is_absolute() and key.resolve() == key and not key.is_relative_to(repository.path)
++            and key.is_file() and os.access(key, os.X_OK) and file_sha(key) == envelope["read_credential_sha256"]
++            and envelope["read_credential_sha256"] != permit["askpass_sha256"],
++            "independent hosted journal read credential or witness is invalid")
++    location = permit["journal"]
++    with tempfile.TemporaryDirectory(prefix="wp11-journal-audit-") as work:
++        backend = GitJournal(Path(work) / "journal", location["url"], location["ref"], key,
++                             envelope["read_credential_sha256"])
++        chain = backend.history()
++        require(chain and chain[-1][0] == envelope["journal_head"], "hosted journal differs from the independently witnessed head")
++        first = trust.verify(chain[0][2], "hosted-journal-writer")
++        campaign = JournalCampaign(backend, candidate, permit, file_sha(config["permit"]), grant,
++                                   first["identity"], first["deadline"], trust, None, None)
++        require(envelope["binding"] == campaign.binding, "independent journal witness uses a different authorization")
++        ledger = campaign.replay(chain, envelope["journal_head"])
++    require({name: row["stage"] for name, row in ledger.lanes.items()} ==
++            {"primary": "published", "reuse": "reused", "fault": "published"},
++            "completed primary, revalidated reuse and separate fault scope are required")
++    require(all(row["at"] <= envelope["observed_at"] for row in ledger.lanes.values()),
++            "independent journal observation predates a publication")
++    return {row["identity"]["run_id"]: (name, row) for name, row in ledger.lanes.items()}
++
++
++def check_hosted_job(run, jobs, identity, deadline, candidate):
++    from .hosted import BRANCH, JOB_NAME, OWNER, REPO_ID, RUNNER, WORKFLOW, WORKFLOW_ID
++    require(run["workflow_id"] == WORKFLOW_ID and run["path"] == WORKFLOW and run["event"] == "workflow_dispatch"
++            and run["head_branch"] == BRANCH and run["repository"]["id"] == run["head_repository"]["id"] == REPO_ID
++            and run["actor"]["login"] == OWNER and run["triggering_actor"]["login"] == OWNER,
++            "hosted journal provider run differs from its authorization")
++    matches = [job for job in jobs["jobs"] if job["name"] == JOB_NAME]
++    require(jobs["total_count"] == len(jobs["jobs"]) and len(matches) == 1,
++            "hosted journal provider job inventory is incomplete")
++    job = matches[0]
++    require(job["id"] == identity["job_id"] and job["run_id"] == identity["run_id"]
++            and job["head_sha"] == candidate["commit"] and job["labels"] == [RUNNER]
++            and job["runner_group_name"] == "GitHub Actions" and job["status"] == "completed"
++            and job["conclusion"] == "success" and isinstance(job["completed_at"], str)
++            and job["completed_at"].endswith("Z")
++            and datetime.fromisoformat(job["completed_at"]).timestamp() < deadline,
++            "hosted provider did not conclude the journal job successfully before its deadline")
++
++
++def read_ci_provider(endpoint):
++    return json.loads(checked(["curl", "--fail", "--silent", "--show-error", "--max-time", "20",
++                               f"https://api.github.com/{endpoint}"]))
++
++
+ def observe_ci(repository, candidate, context):
+     scope = context["scope"]
+-    root = Path(context["claim_store"])
+-    ledger = read_json(root / (execution_key(candidate, scope) + ".json"))
+-    Claims.validate(ledger, candidate, scope)
+-    require(ledger["status"] == "passed" and digest(ledger["evidence"]), "CI successful claim missing")
++    trust = Trust(read_json(context["trust"]))
++    hosted_claims = None
++    if "hosted_journal" in context:
++        require(scope == "android-migration", "hosted primary scope differs from the campaign")
++        hosted_claims = read_hosted_claims(repository, candidate, trust, context["hosted_journal"])
++        ledger = next(row for lane, row in hosted_claims.values() if lane == "primary")
++    else:
++        root = Path(context["claim_store"])
++        ledger = read_json(root / (execution_key(candidate, scope) + ".json"))
++        Claims.validate(ledger, candidate, scope)
++        require(ledger["status"] == "passed" and digest(ledger["evidence"]), "CI successful claim missing")
+     executions = context["executions"]
+     require(isinstance(executions, list) and len(executions) >= 3, "independent CI audit needs duplicate and separate scope controls")
+     require(len({(row["run_id"], row["run_attempt"]) for row in executions}) == len(executions),
+             "repeated GitHub execution record")
++    if hosted_claims is not None:
++        require({row["run_id"] for row in executions} == set(hosted_claims) and len(executions) == len(hosted_claims),
++                "provider executions do not cover the exact hosted journal lanes")
+     summaries = []
+     for row in executions:
+         fields(row, "run_id run_attempt scope outcome evidence_sha256", "CI observation")
+         require(type(row["run_id"]) is int and row["run_id"] > 0 and type(row["run_attempt"]) is int
+                 and row["run_attempt"] > 0 and digest(row["evidence_sha256"]), "invalid run identity")
+         endpoint = f"repos/user4856vw/preferans-lab/actions/runs/{row['run_id']}/attempts/{row['run_attempt']}"
+-        run = json.loads(checked(["curl", "--fail", "--silent", "--show-error", "--max-time", "20",
+-                                  f"https://api.github.com/{endpoint}"]))
++        run = read_ci_provider(endpoint)
+         require(run["head_sha"] == candidate["commit"] and run["id"] == row["run_id"]
+                 and run["run_attempt"] == row["run_attempt"] and run["status"] == "completed"
+                 and run["conclusion"] == "success", "GitHub Actions records contradict CI evidence")
++        if hosted_claims is not None:
++            lane, entry = hosted_claims[row["run_id"]]
++            identity = entry["identity"]
++            require(row["run_attempt"] == identity["run_attempt"] and row["scope"] == identity["scope"]
++                    and row["evidence_sha256"] == entry["evidence"]
++                    and row["outcome"] == ("reused" if lane == "reuse" else "acquired"),
++                    "provider observations contradict hosted journal evidence or scope")
++            check_hosted_job(run, read_ci_provider(endpoint + "/jobs?per_page=100"), identity, entry["deadline"], candidate)
+         source = Path(context["observation_root"]) / f"{row['run_id']}-{row['run_attempt']}.json"
+-        trust = Trust(read_json(context["trust"]))
+         observed = trust.verify(read_json(source), "ci-observer")
+         require(observed == {**row, "candidate": candidate}, "GitHub run lacks independent matching claim observation")
+         summaries.append(f"{row['scope']} {row['run_id']}/{row['run_attempt']}: {row['outcome']}")
+diff --git a/tools/release_engineering/private_evidence.py b/tools/release_engineering/private_evidence.py
+new file mode 100644
+index 0000000..d938d9e
+--- /dev/null
++++ b/tools/release_engineering/private_evidence.py
+@@ -0,0 +1,173 @@
++"""Private byte storage and retrieval for hosted evidence. Git only carries digests."""
++import math
++import os
++from pathlib import Path
++import re
++import shutil
++import signal
++import stat
++import subprocess
++import tarfile
++import tempfile
++import time
++
++from .common import Rejected, canonical, digest, fields, file_sha, path_in, require, sha
++from .hosted_journal import JournalCampaign, decode
++
++MAX_RECEIPT_BYTES = 65536
++MAX_MEMBERS = 10000
++
++
++class PinnedService:
++    """An operator-provisioned executable supplies narrow journal and binary-storage operations."""
++    def __init__(self, executable, expected_sha, deadline, watch):
++        self.executable, self.expected_sha = Path(executable), expected_sha
++        self.deadline, self.watch = deadline, watch
++
++    def call(self, operation, /, **request):
++        self.watch()
++        require(self.executable.is_file() and os.access(self.executable, os.X_OK)
++                and file_sha(self.executable) == self.expected_sha, "private service executable differs from the permit")
++        timeout = min(180 if operation in {"get", "put-once"} else 15, self.deadline - int(time.time()))
++        require(timeout > 0, "private service deadline exhausted")
++        # Bound regular-file output for the broker and its descendants, including downloads.
++        max_bytes = max(MAX_RECEIPT_BYTES, int(request.get("byte_size", 0)))
++        argv = ["prlimit", f"--fsize={max_bytes}:{max_bytes}", "--", str(self.executable), operation]
++        env = {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "RUNNER_TEMP") if key in os.environ}
++        end = time.monotonic() + timeout
++        try:
++            with tempfile.TemporaryFile() as args, tempfile.TemporaryFile() as response:
++                args.write(canonical(request))
++                args.seek(0)
++                with subprocess.Popen(argv, stdin=args, stdout=response, stderr=subprocess.DEVNULL,
++                                      env=env, start_new_session=True) as process:
++                    try:
++                        while process.poll() is None:
++                            self.watch()
++                            wait = end - time.monotonic()
++                            require(wait > 0, f"private service {operation} timed out")
++                            try:
++                                process.wait(timeout=min(wait, 1))
++                            except subprocess.TimeoutExpired:
++                                continue
++                    except (OSError, Rejected, KeyError, TypeError):
++                        try:
++                            os.killpg(process.pid, signal.SIGKILL)
++                        except ProcessLookupError:
++                            pass
++                        process.wait()
++                        raise
++                    require(process.returncode == 0, f"private service could not perform {operation} ({process.returncode})")
++                response.seek(0)
++                raw = response.read(MAX_RECEIPT_BYTES + 1)
++            require(len(raw) <= MAX_RECEIPT_BYTES, "oversized private service response")
++            self.watch()
++            return decode(raw)
++        except OSError as exc:
++            raise Rejected(f"private service unavailable for {operation}") from exc
++
++
++def pack(source, archive, limit):
++    files = sorted(source.rglob("*"))
++    require(len(files) <= MAX_MEMBERS, "too many private evidence paths")
++    content_bytes = 0
++    with tarfile.open(archive, "w", format=tarfile.PAX_FORMAT) as tar:
++        for path in files:
++            mode = path.lstat().st_mode
++            if stat.S_ISDIR(mode):
++                continue
++            require(stat.S_ISREG(mode), "private evidence may contain only regular files")
++            relative = path.relative_to(source).as_posix()
++            info = tarfile.TarInfo(relative)
++            info.mode, info.size = 0o600, path.stat().st_size
++            content_bytes += math.ceil(info.size / 512) * 512 + len(info.tobuf(format=tarfile.PAX_FORMAT))
++            require(content_bytes + tarfile.RECORDSIZE + 1024 <= limit, "private evidence exceeds its byte budget")
++            with path.open("rb") as content:
++                tar.addfile(info, content)
++    require(0 < archive.stat().st_size <= limit, "private evidence exceeds its byte budget")
++
++
++def unpack(archive, destination, limit):
++    destination.mkdir(mode=0o700)
++    names = set()
++    content_bytes = 0
++    with tarfile.open(archive, "r:") as tar:
++        for item in tar:
++            require(item.isreg() and not item.issparse() and item.name not in names and len(names) < MAX_MEMBERS,
++                    "unsafe or repeated private evidence member")
++            names.add(item.name)
++            content_bytes += item.size
++            require(0 <= item.size <= content_bytes <= limit, "private evidence expansion exceeds its budget")
++            path = path_in(destination, item.name)
++            path.parent.mkdir(parents=True, exist_ok=True)
++            with tar.extractfile(item) as source, path.open("xb") as target:
++                shutil.copyfileobj(source, target)
++
++
++class PrivateEvidence:
++    def __init__(self, service, trust, binding, store, limit):
++        self.service, self.trust, self.binding, self.store, self.limit = service, trust, binding, store, limit
++
++    def transfer_id(self, identity):
++        return sha(canonical({**self.binding, "identity": identity, "operation": "store-result"}))
++
++    def validate(self, envelope, expected):
++        manifest = self.trust.verify(envelope, "hosted-evidence-writer")
++        fields(manifest, "version binding identity store file_id byte_size sha256 execution_sha256 operation", "private evidence")
++        JournalCampaign.validate_identity(manifest["identity"])
++        require(type(manifest["version"]) is int and manifest["version"] == 1
++                and manifest["binding"] == self.binding and manifest["store"] == self.store
++                and isinstance(manifest["file_id"], str) and re.fullmatch(r"[A-Za-z0-9_-]{1,256}", manifest["file_id"])
++                and type(manifest["byte_size"]) is int and 0 < manifest["byte_size"] <= self.limit
++                and digest(manifest["sha256"]) and digest(manifest["execution_sha256"])
++                and manifest["operation"] == self.transfer_id(manifest["identity"])
++                and all(manifest.get(key) == value for key, value in expected.items()),
++                "invalid or substituted private evidence manifest")
++        return manifest
++
++    def retrieve(self, manifest, path):
++        locator = {key: manifest[key] for key in ("file_id", "byte_size", "sha256")}
++        answer = self.service.call("get", store=self.store, path=str(path), **locator)
++        require(answer == locator and path.is_file() and not path.is_symlink()
++                and path.stat().st_size == locator["byte_size"] and file_sha(path) == locator["sha256"],
++                "private evidence readback differs from its exact locator and bytes")
++
++    def store_result(self, location, identity, execution_sha, scratch, verify):
++        require(file_sha(location / "execution.json") == execution_sha, "scope bytes differ from execution digest")
++        with tempfile.TemporaryDirectory(prefix="private-evidence-", dir=scratch) as directory:
++            work = Path(directory)
++            archive = work / "evidence.tar"
++            pack(location, archive, self.limit)
++            expected = {"binding": self.binding, "identity": identity, "execution_sha256": execution_sha,
++                        "store": self.store, "byte_size": archive.stat().st_size, "sha256": file_sha(archive),
++                        "operation": self.transfer_id(identity)}
++            require(shutil.disk_usage(scratch).free >= 2 * expected["byte_size"], "private readback workspace is full")
++            response = self.service.call("put-once", path=str(archive), **expected)
++            fields(response, "file_id", "new private object locator")
++            expected.update(response)
++            envelope = self.service.call("attest", manifest={"version": 1, **expected})
++            manifest = self.validate(envelope, expected)
++            archive.unlink()
++            self.retrieve(manifest, archive)
++            restored = work / "readback"
++            unpack(archive, restored, self.limit)
++            verify(restored, execution_sha)
++            key = sha(canonical(envelope))
++            require(self.service.call("index", store=self.store, key=key, envelope=envelope) == {"indexed": key},
++                    "private evidence locator was not indexed")
++            require(sha(canonical(self.service.call("resolve", store=self.store, key=key))) == key,
++                    "failed to recover the exact private locator")
++            return key
++
++    def revalidate(self, key, identity, execution_sha, scratch, verify):
++        require(digest(key), "invalid private manifest reference")
++        envelope = self.service.call("resolve", store=self.store, key=key)
++        require(sha(canonical(envelope)) == key, "substituted private evidence locator")
++        manifest = self.validate(envelope, {"identity": identity, "execution_sha256": execution_sha})
++        with tempfile.TemporaryDirectory(prefix="private-readback-", dir=scratch) as directory:
++            work = Path(directory)
++            archive = work / "evidence.tar"
++            self.retrieve(manifest, archive)
++            restored = work / "readback"
++            unpack(archive, restored, self.limit)
++            verify(restored, execution_sha)

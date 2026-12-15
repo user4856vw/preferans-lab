@@ -350,7 +350,7 @@
         "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp11_hosted_review_corrections_and_existing_services_design_submitted",
+      "review_status": "wp11_existing_services_paused_for_device_candidate_priority",
       "independently_accepted_work_packages": [
         "WP8",
         "WP9",
@@ -696,7 +696,13 @@
         "signing_authorized": false,
         "release_authorized": false,
         "full_independent_host_verification": "pending",
-        "external_integration_status": "blocked"
+        "external_integration_status": "blocked",
+        "independent_scope": {
+          "decision": "closed_within_reviewed_offline_source_and_selected_evidence",
+          "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7750342887",
+          "full_reproduction_and_seal_review": "pending",
+          "android_execution": "not_run"
+        }
       },
       "wp11_existing_services_design": {
         "request_id": "OTK-WP11-EXISTING-SERVICES-006",
@@ -715,6 +721,26 @@
         "independent_supervision": "blocked",
         "broad_storage_implementation_authorized": false,
         "execution_authorized": false
+      },
+      "existing_services_implementation_checkpoint": {
+        "request_id": "OTK-WP11-EXISTING-SERVICES-IMPLEMENT-007",
+        "status": "paused_by_owner_at_offline_checkpoint",
+        "source": {
+          "commit": "6d074589715f5358eec5c8f619eecb15c00dc96b",
+          "tree": "300455c32c0a4e8bfc9ea203d6c8d8800698db9a"
+        },
+        "independent_acceptance": "pending",
+        "owner_priority_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7750477486",
+        "prior_checks_passed": 286,
+        "new_offline_checks_passed": 25,
+        "full_historical_parity_on_this_candidate": "not_reexecuted",
+        "report": "stage-iv/wp11/existing-services-007/REPORT.md",
+        "verification": "stage-iv/wp11/existing-services-007/verification.json",
+        "seal": "stage-iv/wp11/existing-services-007/SHA256SUMS",
+        "live_github_and_drive": "blocked",
+        "hosted_execution_authorized": false,
+        "signing_authorized": false,
+        "release_authorized": false
       }
     }
   },
@@ -2333,7 +2359,13 @@
         "signing_authorized": false,
         "release_authorized": false,
         "full_independent_host_verification": "pending",
-        "external_integration_status": "blocked"
+        "external_integration_status": "blocked",
+        "independent_scope": {
+          "decision": "closed_within_reviewed_offline_source_and_selected_evidence",
+          "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7750342887",
+          "full_reproduction_and_seal_review": "pending",
+          "android_execution": "not_run"
+        }
       },
       "existing_services_design": {
         "request_id": "OTK-WP11-EXISTING-SERVICES-006",
@@ -2352,6 +2384,26 @@
         "independent_supervision": "blocked",
         "broad_storage_implementation_authorized": false,
         "execution_authorized": false
+      },
+      "existing_services_implementation_checkpoint": {
+        "request_id": "OTK-WP11-EXISTING-SERVICES-IMPLEMENT-007",
+        "status": "paused_by_owner_at_offline_checkpoint",
+        "source": {
+          "commit": "6d074589715f5358eec5c8f619eecb15c00dc96b",
+          "tree": "300455c32c0a4e8bfc9ea203d6c8d8800698db9a"
+        },
+        "independent_acceptance": "pending",
+        "owner_priority_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7750477486",
+        "prior_checks_passed": 286,
+        "new_offline_checks_passed": 25,
+        "full_historical_parity_on_this_candidate": "not_reexecuted",
+        "report": "stage-iv/wp11/existing-services-007/REPORT.md",
+        "verification": "stage-iv/wp11/existing-services-007/verification.json",
+        "seal": "stage-iv/wp11/existing-services-007/SHA256SUMS",
+        "live_github_and_drive": "blocked",
+        "hosted_execution_authorized": false,
+        "signing_authorized": false,
+        "release_authorized": false
       }
     }
   }

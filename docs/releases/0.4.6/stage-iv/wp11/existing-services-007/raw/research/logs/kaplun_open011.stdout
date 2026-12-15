@@ -1,0 +1,162 @@
+discard swap=0 SK SQ value=1
+discard swap=0 SK S8 value=3
+discard swap=0 SK S7 value=3
+discard swap=0 SK HT value=5
+discard swap=0 SK DQ value=5
+discard swap=0 SK D9 value=5
+discard swap=0 SK D8 value=5
+discard swap=0 SK CA value=3
+discard swap=0 SK CK value=3
+discard swap=0 SK CJ value=4
+discard swap=0 SK CT value=4
+discard swap=0 SQ S8 value=3
+discard swap=0 SQ S7 value=3
+discard swap=0 SQ HT value=5
+discard swap=0 SQ DQ value=5
+discard swap=0 SQ D9 value=5
+discard swap=0 SQ D8 value=5
+discard swap=0 SQ CA value=3
+discard swap=0 SQ CK value=3
+discard swap=0 SQ CJ value=4
+discard swap=0 SQ CT value=4
+discard swap=0 S8 S7 value=3
+discard swap=0 S8 HT value=5
+discard swap=0 S8 DQ value=5
+discard swap=0 S8 D9 value=5
+discard swap=0 S8 D8 value=5
+discard swap=0 S8 CA value=3
+discard swap=0 S8 CK value=3
+discard swap=0 S8 CJ value=4
+discard swap=0 S8 CT value=4
+discard swap=0 S7 HT value=5
+discard swap=0 S7 DQ value=5
+discard swap=0 S7 D9 value=5
+discard swap=0 S7 D8 value=5
+discard swap=0 S7 CA value=3
+discard swap=0 S7 CK value=3
+discard swap=0 S7 CJ value=4
+discard swap=0 S7 CT value=4
+discard swap=0 HT DQ value=6
+discard swap=0 HT D9 value=6
+discard swap=0 HT D8 value=6
+discard swap=0 HT CA value=4
+discard swap=0 HT CK value=4
+discard swap=0 HT CJ value=6
+discard swap=0 HT CT value=6
+discard swap=0 DQ D9 value=6
+discard swap=0 DQ D8 value=6
+discard swap=0 DQ CA value=4
+discard swap=0 DQ CK value=4
+discard swap=0 DQ CJ value=5
+discard swap=0 DQ CT value=5
+discard swap=0 D9 D8 value=6
+discard swap=0 D9 CA value=4
+discard swap=0 D9 CK value=4
+discard swap=0 D9 CJ value=5
+discard swap=0 D9 CT value=5
+discard swap=0 D8 CA value=4
+discard swap=0 D8 CK value=4
+discard swap=0 D8 CJ value=5
+discard swap=0 D8 CT value=5
+discard swap=0 CA CK value=4
+discard swap=0 CA CJ value=4
+discard swap=0 CA CT value=4
+discard swap=0 CK CJ value=4
+discard swap=0 CK CT value=4
+discard swap=0 CJ CT value=5
+discard swap=1 SK SQ value=1
+discard swap=1 SK S8 value=1
+discard swap=1 SK S7 value=1
+discard swap=1 SK HT value=5
+discard swap=1 SK DQ value=3
+discard swap=1 SK D9 value=3
+discard swap=1 SK D8 value=3
+discard swap=1 SK CA value=2
+discard swap=1 SK CK value=2
+discard swap=1 SK CJ value=4
+discard swap=1 SK CT value=4
+discard swap=1 SQ S8 value=1
+discard swap=1 SQ S7 value=1
+discard swap=1 SQ HT value=5
+discard swap=1 SQ DQ value=3
+discard swap=1 SQ D9 value=3
+discard swap=1 SQ D8 value=3
+discard swap=1 SQ CA value=2
+discard swap=1 SQ CK value=2
+discard swap=1 SQ CJ value=4
+discard swap=1 SQ CT value=4
+discard swap=1 S8 S7 value=3
+discard swap=1 S8 HT value=5
+discard swap=1 S8 DQ value=4
+discard swap=1 S8 D9 value=4
+discard swap=1 S8 D8 value=4
+discard swap=1 S8 CA value=3
+discard swap=1 S8 CK value=3
+discard swap=1 S8 CJ value=4
+discard swap=1 S8 CT value=4
+discard swap=1 S7 HT value=5
+discard swap=1 S7 DQ value=4
+discard swap=1 S7 D9 value=4
+discard swap=1 S7 D8 value=4
+discard swap=1 S7 CA value=3
+discard swap=1 S7 CK value=3
+discard swap=1 S7 CJ value=4
+discard swap=1 S7 CT value=4
+discard swap=1 HT DQ value=6
+discard swap=1 HT D9 value=6
+discard swap=1 HT D8 value=6
+discard swap=1 HT CA value=4
+discard swap=1 HT CK value=4
+discard swap=1 HT CJ value=6
+discard swap=1 HT CT value=6
+discard swap=1 DQ D9 value=6
+discard swap=1 DQ D8 value=6
+discard swap=1 DQ CA value=4
+discard swap=1 DQ CK value=4
+discard swap=1 DQ CJ value=5
+discard swap=1 DQ CT value=5
+discard swap=1 D9 D8 value=6
+discard swap=1 D9 CA value=4
+discard swap=1 D9 CK value=4
+discard swap=1 D9 CJ value=5
+discard swap=1 D9 CT value=5
+discard swap=1 D8 CA value=4
+discard swap=1 D8 CK value=4
+discard swap=1 D8 CJ value=5
+discard swap=1 D8 CT value=5
+discard swap=1 CA CK value=4
+discard swap=1 CA CJ value=4
+discard swap=1 CA CT value=4
+discard swap=1 CK CJ value=4
+discard swap=1 CK CT value=4
+discard swap=1 CJ CT value=5
+plan swap=0 prefix=0 seat=1 already=0 SA=7 S9=7 HK=6 H9=6 H8=6 DA=6 DT=6 D7=6 CQ=7 C7=7
+plan swap=0 prefix=1 seat=2 already=0 DQ=6
+plan swap=0 prefix=2 seat=3 already=0 DK=6 DJ=8
+plan swap=0 prefix=3 seat=3 already=0 SJ=7 ST=7 HA=6 HQ=6 HJ=6 H7=6 DJ=6 C9=7 C8=7
+plan swap=0 prefix=4 seat=1 already=0 DA=6 DT=6
+plan swap=0 prefix=5 seat=2 already=0 SK=6 SQ=6 S8=6 S7=6
+plan swap=0 prefix=6 seat=2 already=1 SK=6 SQ=6 S8=6 HT=6 CA=6 CK=6 CJ=5 CT=5
+plan swap=0 prefix=7 seat=3 already=1 SJ=6 ST=6
+plan swap=0 prefix=8 seat=1 already=1 SA=6 S9=7
+plan swap=0 prefix=9 seat=1 already=1 S9=7 HK=6 H9=7 H8=7 DT=6 CQ=7 C7=7
+plan swap=0 prefix=10 seat=2 already=1 SQ=6 S8=4
+plan swap=0 prefix=11 seat=3 already=1 ST=6
+plan swap=0 prefix=12 seat=2 already=2 S8=3 HT=3 CA=6 CK=6 CJ=2 CT=2
+plan swap=1 prefix=0 seat=1 already=0 SJ=7 ST=7 HK=7 H9=7 H8=7 DA=6 DT=6 D7=6 CQ=7 C7=7
+plan swap=1 prefix=1 seat=2 already=0 DQ=6
+plan swap=1 prefix=2 seat=3 already=0 DK=6 DJ=8
+plan swap=1 prefix=3 seat=3 already=0 SA=7 S9=7 HA=7 HQ=7 HJ=7 H7=7 DJ=6 C9=7 C8=7
+plan swap=1 prefix=4 seat=1 already=0 DA=6 DT=6
+plan swap=1 prefix=5 seat=2 already=0 SK=6 SQ=6 S8=6 S7=6
+plan swap=1 prefix=6 seat=2 already=1 SK=6 SQ=6 S8=4 HT=5 CA=6 CK=6 CJ=4 CT=4
+plan swap=1 prefix=7 seat=3 already=1 SA=6 S9=7
+plan swap=1 prefix=8 seat=1 already=1 SJ=6 ST=6
+plan swap=1 prefix=9 seat=3 already=1 S9=7 HA=7 HQ=6 HJ=6 H7=6 C9=7 C8=7
+plan swap=1 prefix=10 seat=1 already=1 HK=6 H9=8 H8=8
+plan swap=1 prefix=11 seat=2 already=1 HT=6
+plan swap=1 prefix=12 seat=1 already=1 SJ=7 H9=7 H8=7 DT=6 CQ=7 C7=7
+plan swap=1 prefix=13 seat=2 already=1 SQ=6 S8=4
+plan swap=1 prefix=14 seat=3 already=1 S9=6
+plan swap=1 prefix=15 seat=2 already=2 S8=3 CA=6 CK=6 CJ=2 CT=2
+AK-O-011 verified historical_prefixes=3 discard_checks=132 candidate_values=121 original=6 exchanged=6 winning_discards=0

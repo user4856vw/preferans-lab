@@ -1,0 +1,14 @@
+{
+  "prior_count": 36,
+  "candidate_count": 38,
+  "replacements": [
+    "tools/release_engineering/hosted.py",
+    "tools/release_engineering/integrations.py"
+  ],
+  "additions": [
+    "tools/release_engineering/hosted_journal.py",
+    "tools/release_engineering/private_evidence.py"
+  ],
+  "removed": [],
+  "approval": "independent_review_pending"
+}

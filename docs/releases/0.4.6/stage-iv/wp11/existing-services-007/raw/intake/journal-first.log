@@ -1,0 +1,142 @@
+test_deadline_after_server_commit_retains_budget_without_success (test_wp11_existing_services.ExistingServices.test_deadline_after_server_commit_retains_budget_without_success) ... ok
+test_deadline_before_publish_consumes_no_claim (test_wp11_existing_services.ExistingServices.test_deadline_before_publish_consumes_no_claim) ... ok
+test_expired_and_unauthenticated_observations_cannot_change_a_ref (test_wp11_existing_services.ExistingServices.test_expired_and_unauthenticated_observations_cannot_change_a_ref) ... ok
+test_failed_run_and_insufficient_operation_budget_do_not_reopen_lane (test_wp11_existing_services.ExistingServices.test_failed_run_and_insufficient_operation_budget_do_not_reopen_lane) ... FAIL
+test_forked_and_unavailable_repository_fail_closed (test_wp11_existing_services.ExistingServices.test_forked_and_unavailable_repository_fail_closed) ... ok
+test_hosted_version_two_permit_requires_dedicated_store_and_zero_charge (test_wp11_existing_services.ExistingServices.test_hosted_version_two_permit_requires_dedicated_store_and_zero_charge) ... ok
+test_identical_operation_cannot_be_acknowledged_by_both_clients (test_wp11_existing_services.ExistingServices.test_identical_operation_cannot_be_acknowledged_by_both_clients) ... server barrier admitted two Git clients; one exact compare-and-swap committed
+ERROR
+test_independent_reuse_and_fault_lanes_cannot_lose_each_others_reservation (test_wp11_existing_services.ExistingServices.test_independent_reuse_and_fault_lanes_cannot_lose_each_others_reservation) ... server barrier admitted two Git clients; one exact compare-and-swap committed
+ERROR
+test_lost_ack_recovers_exact_committed_sign_reservation_without_retry (test_wp11_existing_services.ExistingServices.test_lost_ack_recovers_exact_committed_sign_reservation_without_retry) ... ok
+test_lost_private_locator_and_swapped_or_unreadable_object_rejected (test_wp11_existing_services.ExistingServices.test_lost_private_locator_and_swapped_or_unreadable_object_rejected) ... ERROR
+test_malformed_signed_history_and_budget_substitution_are_detected (test_wp11_existing_services.ExistingServices.test_malformed_signed_history_and_budget_substitution_are_detected) ... ok
+test_no_reexecution_after_crash_before_or_after_the_ref_update (test_wp11_existing_services.ExistingServices.test_no_reexecution_after_crash_before_or_after_the_ref_update) ... worker exited 63 before-update; authoritative ref read from a fresh client
+worker exited 63 after-update; authoritative ref read from a fresh client
+ok
+test_private_manifest_recovery_binds_exact_object_without_disclosing_id (test_wp11_existing_services.ExistingServices.test_private_manifest_recovery_binds_exact_object_without_disclosing_id) ... ERROR
+test_quota_and_changed_bytes_fail_without_second_upload_or_completion (test_wp11_existing_services.ExistingServices.test_quota_and_changed_bytes_fail_without_second_upload_or_completion) ... ERROR
+test_reuse_cannot_race_an_incomplete_or_late_primary (test_wp11_existing_services.ExistingServices.test_reuse_cannot_race_an_incomplete_or_late_primary) ... ok
+test_rollback_and_deleted_ref_are_detected_by_fresh_and_returning_clients (test_wp11_existing_services.ExistingServices.test_rollback_and_deleted_ref_are_detected_by_fresh_and_returning_clients) ... ok
+test_stale_head_does_not_reserve_another_lane_or_signing_budget (test_wp11_existing_services.ExistingServices.test_stale_head_does_not_reserve_another_lane_or_signing_budget) ... ok
+test_symlink_is_not_packed_and_traversal_or_duplicate_members_are_rejected (test_wp11_existing_services.ExistingServices.test_symlink_is_not_packed_and_traversal_or_duplicate_members_are_rejected) ... ok
+test_two_client_ref_creation_has_one_atomic_claim_and_charge (test_wp11_existing_services.ExistingServices.test_two_client_ref_creation_has_one_atomic_claim_and_charge) ... server barrier admitted two Git clients; one exact compare-and-swap committed
+ERROR
+test_two_client_update_races_without_replacing_the_parent (test_wp11_existing_services.ExistingServices.test_two_client_update_races_without_replacing_the_parent) ... server barrier admitted two Git clients; one exact compare-and-swap committed
+ERROR
+test_unconfirmed_readback_cannot_report_success_or_replace_reservation (test_wp11_existing_services.ExistingServices.test_unconfirmed_readback_cannot_report_success_or_replace_reservation) ... ok
+
+======================================================================
+ERROR: test_identical_operation_cannot_be_acknowledged_by_both_clients (test_wp11_existing_services.ExistingServices.test_identical_operation_cannot_be_acknowledged_by_both_clients)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 162, in disable
+    shutil.rmtree(work)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 759, in rmtree
+    _rmtree_safe_fd(stack, onexc)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 703, in _rmtree_safe_fd
+    onexc(func, path, err)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 669, in _rmtree_safe_fd
+    orig_st = os.lstat(name, dir_fd=dirfd)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/tmp/wp11-otk-offline-9v0rnn5c/remote.git/race')
+
+======================================================================
+ERROR: test_independent_reuse_and_fault_lanes_cannot_lose_each_others_reservation (test_wp11_existing_services.ExistingServices.test_independent_reuse_and_fault_lanes_cannot_lose_each_others_reservation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 162, in disable
+    shutil.rmtree(work)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 759, in rmtree
+    _rmtree_safe_fd(stack, onexc)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 703, in _rmtree_safe_fd
+    onexc(func, path, err)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 669, in _rmtree_safe_fd
+    orig_st = os.lstat(name, dir_fd=dirfd)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/tmp/wp11-otk-offline-d7wwd0j4/remote.git/race')
+
+======================================================================
+ERROR: test_lost_private_locator_and_swapped_or_unreadable_object_rejected (test_wp11_existing_services.ExistingServices.test_lost_private_locator_and_swapped_or_unreadable_object_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 454, in test_lost_private_locator_and_swapped_or_unreadable_object_rejected
+    key = evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/otk-wp11-implement-007/candidate/tools/release_engineering/private_evidence.py", line 124, in store_result
+    response = self.service.call("put-once", path=str(archive), **expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: OfflineService.call() got multiple values for argument 'operation'
+
+======================================================================
+ERROR: test_private_manifest_recovery_binds_exact_object_without_disclosing_id (test_wp11_existing_services.ExistingServices.test_private_manifest_recovery_binds_exact_object_without_disclosing_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 438, in test_private_manifest_recovery_binds_exact_object_without_disclosing_id
+    campaign.complete(source, EXECUTION, self.verify_result)
+  File "/workspace/work/otk-wp11-implement-007/candidate/tools/release_engineering/hosted_journal.py", line 373, in complete
+    manifest = self.evidence.store_result(location, self.info, execution_sha, self.root, verify)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/otk-wp11-implement-007/candidate/tools/release_engineering/private_evidence.py", line 124, in store_result
+    response = self.service.call("put-once", path=str(archive), **expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: OfflineService.call() got multiple values for argument 'operation'
+
+======================================================================
+ERROR: test_quota_and_changed_bytes_fail_without_second_upload_or_completion (test_wp11_existing_services.ExistingServices.test_quota_and_changed_bytes_fail_without_second_upload_or_completion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 476, in test_quota_and_changed_bytes_fail_without_second_upload_or_completion
+    evidence.store_result(source, primary.info, EXECUTION, self.root, self.verify_result)
+  File "/workspace/work/otk-wp11-implement-007/candidate/tools/release_engineering/private_evidence.py", line 124, in store_result
+    response = self.service.call("put-once", path=str(archive), **expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: OfflineService.call() got multiple values for argument 'operation'
+
+======================================================================
+ERROR: test_two_client_ref_creation_has_one_atomic_claim_and_charge (test_wp11_existing_services.ExistingServices.test_two_client_ref_creation_has_one_atomic_claim_and_charge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 162, in disable
+    shutil.rmtree(work)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 759, in rmtree
+    _rmtree_safe_fd(stack, onexc)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 703, in _rmtree_safe_fd
+    onexc(func, path, err)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 669, in _rmtree_safe_fd
+    orig_st = os.lstat(name, dir_fd=dirfd)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/tmp/wp11-otk-offline-yoh1rzya/remote.git/race')
+
+======================================================================
+ERROR: test_two_client_update_races_without_replacing_the_parent (test_wp11_existing_services.ExistingServices.test_two_client_update_races_without_replacing_the_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 162, in disable
+    shutil.rmtree(work)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 759, in rmtree
+    _rmtree_safe_fd(stack, onexc)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 703, in _rmtree_safe_fd
+    onexc(func, path, err)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/shutil.py", line 669, in _rmtree_safe_fd
+    orig_st = os.lstat(name, dir_fd=dirfd)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/tmp/wp11-otk-offline-4fv6gw2u/remote.git/race')
+
+======================================================================
+FAIL: test_failed_run_and_insufficient_operation_budget_do_not_reopen_lane (test_wp11_existing_services.ExistingServices.test_failed_run_and_insufficient_operation_budget_do_not_reopen_lane)
+----------------------------------------------------------------------
+tools.release_engineering.common.Rejected: budget exhausted: remote_ci
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-implement-007/candidate/tests/test_wp11_existing_services.py", line 383, in test_failed_run_and_insufficient_operation_budget_do_not_reopen_lane
+    with self.assertRaisesRegex(Rejected, "duplicate"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "duplicate" does not match "budget exhausted: remote_ci"
+
+----------------------------------------------------------------------
+Ran 21 tests in 11.679s
+
+FAILED (failures=1, errors=7)

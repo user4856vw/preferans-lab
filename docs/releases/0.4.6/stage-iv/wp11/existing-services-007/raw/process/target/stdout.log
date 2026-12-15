@@ -1,0 +1,10 @@
+fault acquired 77/1
+fault acquired 77/1
+fault acquired 77/1
+reuse reused 77/1
+server barrier admitted two Git clients; one exact compare-and-swap committed
+server barrier admitted two Git clients; one exact compare-and-swap committed
+worker exited 63 before-update; authoritative ref read from a fresh client
+worker exited 63 after-update; authoritative ref read from a fresh client
+server barrier admitted two Git clients; one exact compare-and-swap committed
+server barrier admitted two Git clients; one exact compare-and-swap committed
