@@ -1,0 +1,18 @@
+{
+  "rehearsal/controller/handoff/package.tar": {
+    "size": 54671360,
+    "sha256": "922d0ace856524eb6df22ed6febde83858e7245313f5412c8386f468231bd0b2"
+  },
+  "rehearsal/controller/implementation.patch": {
+    "size": 53378028,
+    "sha256": "91a3eab62159cede9829517cfd6938e0711aa8e933814bf2a9f3975dfe8687ad"
+  },
+  "rehearsal/controller/rehearsal-device/package.tar": {
+    "size": 54671360,
+    "sha256": "922d0ace856524eb6df22ed6febde83858e7245313f5412c8386f468231bd0b2"
+  },
+  "rehearsal/controller/rehearsal.tar": {
+    "size": 54671360,
+    "sha256": "922d0ace856524eb6df22ed6febde83858e7245313f5412c8386f468231bd0b2"
+  }
+}

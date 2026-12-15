@@ -1,0 +1,131 @@
+{
+  "schema": "preferans.wp11.runner-qualification/1",
+  "request_id": "OTK-WP11-RUNNER-003",
+  "branch": "engineering/0.4.6-implementation",
+  "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7734563393",
+  "owner_decisions": {
+    "date": "2026-12-15",
+    "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7734563393",
+    "reserved_version": {
+      "version_name": "0.4.6",
+      "version_code": 13
+    },
+    "self_hosted_runners_configured": false,
+    "runner_observation": "Owner checked Settings → Actions → Runners."
+  },
+  "preparation_disposition": {
+    "status": "independently_accepted",
+    "scope": "WP11-A preparation only",
+    "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7728387803",
+    "source": {
+      "commit": "db96bb2a084e715afbe1a263c5b78fd7e8993c95",
+      "tree": "de8b5075ad33b622888d0a1ee076baaa5e0d2a7d"
+    },
+    "evidence": {
+      "commit": "e64b2e51bd1f8a90c2c7b9a2dbb891146de91894",
+      "tree": "1aa00091d0711d70ca179892dd74eaf98aeff257"
+    }
+  },
+  "resource_preflight_disposition": {
+    "status": "independently_accepted",
+    "scope": "read-only resource preflight",
+    "reference": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7734429330",
+    "evidence": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7728734862",
+    "independent_exact_candidate_host_execution": false,
+    "independent_predecessor_bytes_retained": false
+  },
+  "version_only_status": "tested",
+  "independent_version_candidate_acceptance": "pending",
+  "tested_source": {
+    "commit": "978793792a2fa7571836f4b3c733779852e6d8f6",
+    "tree": "f6acce31bd66d416d237da83a8c5d1989acf68de"
+  },
+  "version_patch": {
+    "path": "VERSION.diff",
+    "sha256": "7f553fc9443ff741024d73a2b14eb747663f1bdf91466d2f58221ce22a1621f6"
+  },
+  "local_gate": {
+    "registered_passed": 246,
+    "failed": 0,
+    "skipped": 0,
+    "undiscovered": 0,
+    "wp11_offline_controls_passed": 4,
+    "pinned_host_files_verified": 54,
+    "source_rehearsal_stages_passed": 7,
+    "android_compiled_discovered": 52,
+    "android_device_executed": 0
+  },
+  "test_pins": {
+    "source_files": 34,
+    "frozen_scopes": 13,
+    "unchanged": true,
+    "map": "raw/test-scope-pins.json"
+  },
+  "hosted_route": {
+    "status": "blocked",
+    "repository_visibility": "public",
+    "requested_label": "ubuntu-24.04",
+    "standard_public_compute_usd_per_minute": 0,
+    "account_allowance_confirmed": false,
+    "resource_reserved": false,
+    "http_status": {
+      "owner_actions_usage": 403,
+      "owner_actions_enhanced_usage": 403,
+      "owner_shared_storage": 403,
+      "owner_budgets": 404,
+      "repository_actions_policy": 403,
+      "repository_artifact_retention": 403,
+      "repository_cache_usage": 200
+    },
+    "existing_cache_entries": 23,
+    "existing_cache_bytes": 841263898,
+    "historical_job": {
+      "run_id": 49115557875,
+      "job_id": 151084935002,
+      "duration_seconds": 2673,
+      "initial_free_space_gib": 85,
+      "kvm_setup_succeeded": true,
+      "current_capacity_qualified": false,
+      "evidence": "raw/github-045-job-log-excerpts.log"
+    },
+    "blocking_conditions": [
+      "Registered workflow signing route is gated to earlier refs and the release controller admits only self-hosted workers.",
+      "Current account allowance, accelerated runner entry and measured supply/fixture capacity are unconfirmed.",
+      "Strict Android supply, candidate-bound dependency attestation and durable zero-charge evidence storage are unconfirmed.",
+      "Independent policy, external scheduler, durable claim state, provider observer and separate watchdog witness are unconfirmed.",
+      "Independent predecessor retention before 2027-03-11 and 2027-03-13 expiry is unconfirmed."
+    ],
+    "proposal": {
+      "primary_job_minutes": 340,
+      "duplicate_scope_control_minutes": 10,
+      "different_scope_control_minutes": 10,
+      "maximum_runner_minutes": 360,
+      "maximum_additional_charge_usd": 0,
+      "signed_candidate_builds": 1,
+      "automatic_retries": 0,
+      "provider_run_attempt_identities_required": 3,
+      "plan": "HOSTED-PLAN.md"
+    }
+  },
+  "release_gates": {
+    "full_independent_host_verification": "pending",
+    "genuine_signed_android_migration_and_device_checks": "blocked",
+    "live_ci_and_independent_external_supervision": "blocked",
+    "independent_rel_fi_b6_b7_acceptance": "pending"
+  },
+  "audit": {
+    "hosted_runs_dispatched": 0,
+    "runner_minutes_incurred": 0,
+    "additional_expenditure_usd": 0,
+    "apk_packaging_authorized": false,
+    "hosted_execution_authorized": false,
+    "signing_authorized": false,
+    "device_execution_authorized": false,
+    "release_authorized": false
+  },
+  "evidence": {
+    "report": "REPORT.md",
+    "verification": "verification.json",
+    "seal": "SHA256SUMS"
+  }
+}

@@ -1,0 +1,32 @@
+historical prefix=0 seat=1 already=0 value=5 SK=5 SQ=5 S8=5 H8=5 H7=5 DT=5 CA=6 CQ=7 CT=7 C8=7
+historical prefix=1 seat=2 already=0 value=5 DA=5 DK=5
+historical prefix=2 seat=3 already=0 value=5 DQ=5 DJ=5 D8=5 D7=5
+historical prefix=3 seat=2 already=1 value=5 SA=5 HK=5 HJ=5 HT=5 H9=5 DK=4 CK=5 CJ=5 C7=4
+historical prefix=4 seat=3 already=1 value=5 HA=5 HQ=5
+historical prefix=5 seat=1 already=1 value=5 H8=5 H7=5
+historical prefix=6 seat=3 already=1 value=5 ST=5 S9=5 S7=5 HA=5 DQ=5 DJ=5 D8=5 C9=6
+historical prefix=7 seat=1 already=1 value=5 H8=5
+historical prefix=8 seat=2 already=1 value=5 HK=5 HJ=5 H9=5
+historical prefix=9 seat=3 already=1 value=5 ST=5 S9=5 S7=5 DQ=5 DJ=5 D8=5 C9=6
+historical prefix=10 seat=1 already=1 value=5 SK=5 SQ=5 S8=5 CA=6 CQ=6 CT=5 C8=5
+historical prefix=11 seat=2 already=1 value=5 DK=5
+historical prefix=12 seat=2 already=2 value=5 SA=5 HK=5 HJ=5 CK=5 CJ=5 C7=5
+historical prefix=13 seat=3 already=2 value=5 ST=5 S9=5 S7=5 DJ=5 D8=5 C9=5
+historical prefix=14 seat=1 already=2 value=5 SK=5 SQ=5 S8=5 CA=7 CQ=7 CT=6
+historical prefix=15 seat=2 already=3 value=6 SA=5 HJ=5 CK=6 CJ=6 C7=6
+H7 plan prefix=1 seat=2 already=0 value=5 HK=5 HJ=5 HT=5 H9=5
+H7 plan prefix=2 seat=3 already=0 value=5 HA=6 HQ=5
+H7 plan prefix=3 seat=3 already=0 value=5 ST=5 S9=5 S7=5 HA=5 DQ=5 DJ=5 D8=5 D7=5 C9=6
+H7 plan prefix=4 seat=1 already=0 value=5 H8=5
+H7 plan prefix=5 seat=2 already=0 value=5 HK=5 HJ=5 HT=5
+H7 plan prefix=6 seat=3 already=0 value=5 ST=5 S9=5 S7=5 DQ=5 DJ=5 D8=5 D7=5 C9=6
+H8 plan prefix=1 seat=2 already=0 value=5 HK=5 HJ=5 HT=5 H9=5
+H8 plan prefix=2 seat=3 already=0 value=5 HA=6 HQ=5
+H8 plan prefix=3 seat=3 already=0 value=5 ST=5 S9=5 S7=5 HA=5 DQ=5 DJ=5 D8=5 D7=5 C9=6
+H8 plan prefix=4 seat=1 already=0 value=5 H7=5
+H8 plan prefix=5 seat=2 already=0 value=5 HK=5 HJ=5 HT=5
+H8 plan prefix=6 seat=3 already=0 value=5 ST=5 S9=5 S7=5 DQ=5 DJ=5 D8=5 D7=5 C9=6
+fifth trick repair SK seat=2 already=3 value=5 SA=5 HJ=5 CK=5 CJ=5 C7=5
+fifth trick repair SQ seat=2 already=3 value=5 SA=5 HJ=5 CK=5 CJ=5 C7=5
+fifth trick repair S8 seat=2 already=3 value=5 SA=5 HJ=5 CK=5 CJ=5 C7=5
+AK-O-013 verified historical_prefixes=16 candidate_values=148 historical=6 optimal=5 trump_witnesses=2 repairs=3

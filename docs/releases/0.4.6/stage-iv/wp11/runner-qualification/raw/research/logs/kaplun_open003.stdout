@@ -1,0 +1,17 @@
+prefix=0 seat=1 already=0 HA=7 HK=7 H9=6 H8=6 DA=7 DQ=6 DT=6 CA=6 CJ=6 CT=6
+prefix=1 seat=2 already=0 H7=7
+prefix=2 seat=3 already=0 HQ=7 HJ=7 HT=7
+prefix=3 seat=1 already=1 HK=7 H9=6 H8=6 DA=7 DQ=6 DT=6 CA=6 CJ=7 CT=7
+prefix=4 seat=2 already=1 CK=7 C7=7
+prefix=5 seat=3 already=1 CQ=7 C9=7 C8=7
+prefix=6 seat=2 already=1 SA=7 SK=7 SQ=7 S9=7 S8=7 DJ=7 D9=7 C7=7
+prefix=7 seat=3 already=1 ST=7
+prefix=8 seat=1 already=1 HK=6 H9=7 H8=7
+prefix=9 seat=1 already=2 HK=7 H9=6 DA=7 DQ=7 DT=6 CA=6 CJ=6
+plan_prefix=1 seat=2 DJ=7 D9=7
+plan_prefix=2 seat=3 DK=8 D8=7 D7=7
+plan_prefix=3 seat=1 HK=6 H9=6 DQ=7 DT=7 CA=6 CJ=6
+plan_prefix=4 seat=2 D9=7
+plan_prefix=5 seat=3 DK=7 D8=7
+plan_prefix=6 seat=3 HQ=7 HJ=7 D8=7 CQ=7 C9=7
+AK-O-003 verified prefixes=10 plan_vectors=6 candidate_values=66 terminal=7/1/2

@@ -1,0 +1,50 @@
+[
+  {
+    "monotonic_ns": 41435324719231,
+    "cpu_ticks": 0,
+    "rss_pages": 0,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41435575340343,
+    "cpu_ticks": 24,
+    "rss_pages": 12615,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41435826623486,
+    "cpu_ticks": 49,
+    "rss_pages": 12615,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41436077773680,
+    "cpu_ticks": 74,
+    "rss_pages": 12615,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41436329781349,
+    "cpu_ticks": 99,
+    "rss_pages": 12615,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41436580656308,
+    "cpu_ticks": 124,
+    "rss_pages": 12615,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41436836068294,
+    "cpu_ticks": 150,
+    "rss_pages": 12615,
+    "state": "R"
+  },
+  {
+    "monotonic_ns": 41437087322509,
+    "cpu_ticks": 173,
+    "rss_pages": 12615,
+    "state": "R"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "conflictingOrdersRejected": 2,
+  "noPartialIndexWrites": true,
+  "identicalDuplicateAndUnrelatedAccepted": true
+}

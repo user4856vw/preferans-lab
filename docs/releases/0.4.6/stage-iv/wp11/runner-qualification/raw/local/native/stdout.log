@@ -1,0 +1,262 @@
+cmake version 4.2.3
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+c++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/work/otk-wp11-runner-003/local/native/native.rdJnxr
+[  2%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/BridgePreferansBase.cpp.o
+[  2%] Building CXX object CMakeFiles/upstream.dir/vendor/solver/Preferans.cpp.o
+[  3%] Building CXX object CMakeFiles/upstream.dir/src/orders.cpp.o
+[  4%] Linking CXX static library libupstream.a
+[  4%] Built target upstream
+[  5%] Building CXX object CMakeFiles/pref.dir/src/engine.cpp.o
+[  6%] Building CXX object CMakeFiles/pref.dir/src/benchmark.cpp.o
+[  8%] Building CXX object CMakeFiles/pref.dir/src/experiment.cpp.o
+[  9%] Building CXX object CMakeFiles/pref.dir/src/training.cpp.o
+[ 10%] Building CXX object CMakeFiles/pref.dir/src/training_position.cpp.o
+[ 11%] Building CXX object CMakeFiles/pref.dir/src/endgame.cpp.o
+[ 12%] Building CXX object CMakeFiles/pref.dir/src/packed_endgame.cpp.o
+[ 13%] Building CXX object CMakeFiles/pref.dir/src/pickup_advice.cpp.o
+[ 14%] Linking CXX static library libpref.a
+[ 14%] Built target pref
+[ 16%] Building CXX object CMakeFiles/preferans-misere.dir/src/misere_study.cpp.o
+[ 17%] Building CXX object CMakeFiles/preferans-lab.dir/src/main.cpp.o
+[ 18%] Linking CXX executable preferans-lab
+[ 18%] Built target preferans-lab
+[ 19%] Building CXX object CMakeFiles/worker-tests.dir/tests/workers.cpp.o
+[ 20%] Linking CXX executable preferans-misere
+[ 20%] Built target preferans-misere
+[ 21%] Building CXX object CMakeFiles/optimization-tests.dir/tests/optimization.cpp.o
+[ 22%] Linking CXX executable worker-tests
+[ 22%] Built target worker-tests
+[ 24%] Building CXX object CMakeFiles/endgame-study.dir/src/endgame_study.cpp.o
+[ 25%] Linking CXX executable endgame-study
+[ 26%] Linking CXX executable optimization-tests
+[ 26%] Built target endgame-study
+[ 27%] Building CXX object CMakeFiles/policy-study.dir/src/policy_study.cpp.o
+[ 27%] Built target optimization-tests
+[ 28%] Building CXX object CMakeFiles/policy-tests.dir/tests/policies.cpp.o
+[ 29%] Linking CXX executable policy-tests
+[ 29%] Built target policy-tests
+[ 31%] Building CXX object CMakeFiles/paired-tests.dir/tests/paired_experiment.cpp.o
+[ 32%] Linking CXX executable policy-study
+[ 32%] Built target policy-study
+[ 33%] Building CXX object CMakeFiles/preferans-position.dir/src/position_study.cpp.o
+[ 34%] Linking CXX executable paired-tests
+[ 34%] Built target paired-tests
+[ 35%] Building CXX object CMakeFiles/competitive-tests.dir/tests/competitive.cpp.o
+[ 36%] Linking CXX executable preferans-position
+[ 36%] Built target preferans-position
+[ 37%] Building CXX object CMakeFiles/strategy-audit.dir/tests/strategy_audit.cpp.o
+[ 39%] Linking CXX executable competitive-tests
+[ 39%] Built target competitive-tests
+[ 40%] Building CXX object CMakeFiles/bidding-counterfactual.dir/tests/bidding_counterfactual.cpp.o
+[ 41%] Linking CXX executable strategy-audit
+[ 41%] Built target strategy-audit
+[ 42%] Building CXX object CMakeFiles/pickup-advice-tests.dir/tests/pickup_advice.cpp.o
+[ 43%] Linking CXX executable pickup-advice-tests
+[ 43%] Built target pickup-advice-tests
+[ 44%] Building CXX object CMakeFiles/literature-ak015.dir/tests/literature/kaplun015.cpp.o
+[ 45%] Linking CXX executable bidding-counterfactual
+[ 45%] Built target bidding-counterfactual
+[ 47%] Building CXX object CMakeFiles/literature-ak014.dir/tests/literature/kaplun014.cpp.o
+[ 48%] Linking CXX executable literature-ak015
+[ 48%] Built target literature-ak015
+[ 49%] Building CXX object CMakeFiles/literature-ak013.dir/tests/literature/kaplun013.cpp.o
+[ 50%] Linking CXX executable literature-ak014
+[ 50%] Built target literature-ak014
+[ 51%] Building CXX object CMakeFiles/literature-ak012.dir/tests/literature/kaplun012.cpp.o
+[ 52%] Linking CXX executable literature-ak013
+[ 52%] Built target literature-ak013
+[ 54%] Building CXX object CMakeFiles/literature-ak011.dir/tests/literature/kaplun011.cpp.o
+[ 55%] Linking CXX executable literature-ak012
+[ 55%] Built target literature-ak012
+[ 56%] Building CXX object CMakeFiles/literature-ak010.dir/tests/literature/kaplun010.cpp.o
+[ 57%] Linking CXX executable literature-ak011
+[ 57%] Built target literature-ak011
+[ 58%] Building CXX object CMakeFiles/literature-ak009.dir/tests/literature/kaplun009.cpp.o
+[ 59%] Linking CXX executable literature-ak010
+[ 59%] Built target literature-ak010
+[ 60%] Building CXX object CMakeFiles/literature-ak008.dir/tests/literature/kaplun008.cpp.o
+[ 62%] Linking CXX executable literature-ak008
+[ 62%] Built target literature-ak008
+[ 63%] Building CXX object CMakeFiles/literature-ak007.dir/tests/literature/kaplun007.cpp.o
+[ 64%] Linking CXX executable literature-ak009
+[ 64%] Built target literature-ak009
+[ 65%] Building CXX object CMakeFiles/literature-ak006.dir/tests/literature/kaplun006.cpp.o
+[ 66%] Linking CXX executable literature-ak006
+[ 66%] Built target literature-ak006
+[ 67%] Building CXX object CMakeFiles/literature-ak005.dir/tests/literature/kaplun005.cpp.o
+[ 68%] Linking CXX executable literature-ak007
+[ 68%] Built target literature-ak007
+[ 70%] Building CXX object CMakeFiles/literature-ak004.dir/tests/literature/kaplun004.cpp.o
+[ 71%] Linking CXX executable literature-ak004
+[ 71%] Built target literature-ak004
+[ 72%] Building CXX object CMakeFiles/literature-corpus.dir/tests/literature/corpus.cpp.o
+[ 73%] Linking CXX executable literature-ak005
+[ 73%] Built target literature-ak005
+[ 74%] Building CXX object CMakeFiles/literature-etudes.dir/tests/literature/etudes.cpp.o
+[ 75%] Linking CXX executable literature-etudes
+[ 75%] Built target literature-etudes
+[ 77%] Building CXX object CMakeFiles/literature-gambit.dir/tests/literature/gambit.cpp.o
+[ 78%] Linking CXX executable literature-corpus
+[ 78%] Built target literature-corpus
+[ 79%] Building CXX object CMakeFiles/literature-vienna.dir/tests/literature/vienna.cpp.o
+[ 80%] Linking CXX executable literature-gambit
+[ 80%] Built target literature-gambit
+[ 81%] Building CXX object CMakeFiles/packed-study.dir/src/packed_study.cpp.o
+[ 82%] Linking CXX executable literature-vienna
+[ 82%] Built target literature-vienna
+[ 83%] Building CXX object CMakeFiles/adaptive-study.dir/src/adaptive_study.cpp.o
+[ 85%] Linking CXX executable packed-study
+[ 85%] Built target packed-study
+[ 86%] Building CXX object CMakeFiles/cache-tests.dir/tests/cache.cpp.o
+[ 87%] Linking CXX executable adaptive-study
+[ 87%] Built target adaptive-study
+[ 88%] Building CXX object CMakeFiles/table-game-tests.dir/tests/table_game.cpp.o
+[ 89%] Linking CXX executable table-game-tests
+[ 89%] Built target table-game-tests
+[ 90%] Building CXX object CMakeFiles/misere-exposure-tests.dir/tests/misere_exposure.cpp.o
+[ 91%] Linking CXX executable cache-tests
+[ 91%] Built target cache-tests
+[ 93%] Building CXX object CMakeFiles/training-tests.dir/tests/training.cpp.o
+[ 94%] Linking CXX executable misere-exposure-tests
+[ 94%] Built target misere-exposure-tests
+[ 95%] Building CXX object CMakeFiles/misere-fixtures.dir/tests/misere_fixtures.cpp.o
+[ 96%] Linking CXX executable training-tests
+[ 96%] Built target training-tests
+[ 97%] Building CXX object CMakeFiles/pref-tests.dir/tests/tests.cpp.o
+[ 98%] Linking CXX executable pref-tests
+[ 98%] Built target pref-tests
+[100%] Linking CXX executable misere-fixtures
+[100%] Built target misere-fixtures
+Test project /workspace/work/otk-wp11-runner-003/local/native/native.rdJnxr
+      Start  1: worker_failure_and_order
+      Start  2: worker_reproducibility
+ 1/57 Test  #1: worker_failure_and_order ...................   Passed    0.02 sec
+      Start  3: prepared_sampler_and_experimental_reuse
+ 2/57 Test  #3: prepared_sampler_and_experimental_reuse ....   Passed    0.06 sec
+      Start  4: endgame_probe_smoke
+ 3/57 Test  #4: endgame_probe_smoke ........................   Passed    0.07 sec
+      Start  5: exact_world_and_scoring
+ 4/57 Test  #5: exact_world_and_scoring ....................   Passed    0.02 sec
+      Start  6: paired_world_enumeration
+ 5/57 Test  #6: paired_world_enumeration ...................   Passed    0.01 sec
+      Start  7: paired_sampling_budget
+ 6/57 Test  #7: paired_sampling_budget .....................   Passed    0.02 sec
+      Start  8: paired_policy_and_statistics
+ 7/57 Test  #8: paired_policy_and_statistics ...............   Passed    0.05 sec
+      Start  9: paired_public_information
+ 8/57 Test  #9: paired_public_information ..................   Passed    0.02 sec
+      Start 10: paired_independent_streams
+ 9/57 Test #10: paired_independent_streams .................   Passed    0.00 sec
+      Start 11: paired_worker_record_identity
+10/57 Test #11: paired_worker_record_identity ..............   Passed    0.03 sec
+      Start 12: paired_solver_cancellation_recovery
+11/57 Test #12: paired_solver_cancellation_recovery ........   Passed    0.06 sec
+      Start 13: policy_study_smoke
+12/57 Test #13: policy_study_smoke .........................   Passed    0.04 sec
+      Start 14: competitive_rules
+13/57 Test #14: competitive_rules ..........................   Passed    0.00 sec
+      Start 15: bidding_counterfactual_invariants
+14/57 Test #15: bidding_counterfactual_invariants ..........   Passed    0.75 sec
+      Start 16: pickup_advice_actor_local_and_cumulative
+15/57 Test #16: pickup_advice_actor_local_and_cumulative ...   Passed    0.08 sec
+      Start 17: position_dd_smoke
+16/57 Test #17: position_dd_smoke ..........................   Passed    0.01 sec
+      Start 18: position_info_smoke
+17/57 Test #18: position_info_smoke ........................   Passed    0.01 sec
+      Start 19: literature_ak015
+18/57 Test  #2: worker_reproducibility .....................   Passed    2.19 sec
+      Start 20: literature_ak014
+19/57 Test #20: literature_ak014 ...........................   Passed    0.03 sec
+      Start 21: literature_ak013
+20/57 Test #21: literature_ak013 ...........................   Passed    0.02 sec
+      Start 22: literature_ak012
+21/57 Test #22: literature_ak012 ...........................   Passed    0.01 sec
+      Start 23: literature_ak011
+22/57 Test #23: literature_ak011 ...........................   Passed    0.02 sec
+      Start 24: literature_ak010
+23/57 Test #24: literature_ak010 ...........................   Passed    0.01 sec
+      Start 25: literature_ak009
+24/57 Test #19: literature_ak015 ...........................   Passed    1.35 sec
+      Start 26: literature_ak008
+25/57 Test #26: literature_ak008 ...........................   Passed    0.02 sec
+      Start 27: literature_ak007
+26/57 Test #27: literature_ak007 ...........................   Passed    0.02 sec
+      Start 28: literature_ak006
+27/57 Test #28: literature_ak006 ...........................   Passed    0.03 sec
+      Start 29: literature_ak005
+28/57 Test #29: literature_ak005 ...........................   Passed    0.01 sec
+      Start 30: literature_ak004
+29/57 Test #30: literature_ak004 ...........................   Passed    0.03 sec
+      Start 31: literature_corpus
+30/57 Test #25: literature_ak009 ...........................   Passed    1.61 sec
+      Start 32: literature_etudes
+31/57 Test #32: literature_etudes ..........................   Passed    0.21 sec
+      Start 33: literature_gambit
+32/57 Test #33: literature_gambit ..........................   Passed    0.01 sec
+      Start 34: literature_vienna
+33/57 Test #34: literature_vienna ..........................   Passed    0.18 sec
+      Start 35: cache_equivalence
+34/57 Test #35: cache_equivalence ..........................   Passed    0.03 sec
+      Start 36: table_game_rules
+35/57 Test #36: table_game_rules ...........................   Passed    0.01 sec
+      Start 37: misere_exposure_boundary
+36/57 Test #37: misere_exposure_boundary ...................   Passed    0.00 sec
+      Start 38: misere_open_smoke
+37/57 Test #31: literature_corpus ..........................   Passed    1.64 sec
+      Start 39: misere_open_invalid
+38/57 Test #39: misere_open_invalid ........................   Passed    0.00 sec
+      Start 40: training_information_boundary
+39/57 Test #38: misere_open_smoke ..........................   Passed    0.03 sec
+      Start 41: strong_opponent_smoke
+40/57 Test #40: training_information_boundary ..............   Passed    0.01 sec
+      Start 42: misere_tactical_and_selection
+41/57 Test #41: strong_opponent_smoke ......................   Passed    0.01 sec
+      Start 43: misere_selection_smoke
+42/57 Test #42: misere_tactical_and_selection ..............   Passed    0.02 sec
+      Start 44: misere_selection_invalid
+43/57 Test #44: misere_selection_invalid ...................   Passed    0.00 sec
+      Start 45: misere_study_smoke
+44/57 Test #45: misere_study_smoke .........................   Passed    0.01 sec
+      Start 46: misere_study_help
+45/57 Test #46: misere_study_help ..........................   Passed    0.00 sec
+      Start 47: misere_study_invalid
+46/57 Test #47: misere_study_invalid .......................   Passed    0.00 sec
+      Start 48: differential
+47/57 Test #43: misere_selection_smoke .....................   Passed    0.13 sec
+      Start 49: headless_smoke
+48/57 Test #49: headless_smoke .............................   Passed    0.01 sec
+      Start 50: cli_help
+49/57 Test #50: cli_help ...................................   Passed    0.00 sec
+      Start 51: cli_benchmark_help
+50/57 Test #51: cli_benchmark_help .........................   Passed    0.00 sec
+      Start 52: cli_invalid_cards
+51/57 Test #52: cli_invalid_cards ..........................   Passed    0.00 sec
+      Start 53: cli_invalid_misere
+52/57 Test #53: cli_invalid_misere .........................   Passed    0.00 sec
+      Start 54: cli_unknown_option
+53/57 Test #54: cli_unknown_option .........................   Passed    0.00 sec
+      Start 55: cli_missing_value
+54/57 Test #55: cli_missing_value ..........................   Passed    0.00 sec
+      Start 56: cli_duplicate_option
+55/57 Test #56: cli_duplicate_option .......................   Passed    0.00 sec
+      Start 57: cli_legacy
+56/57 Test #57: cli_legacy .................................   Passed    0.01 sec
+57/57 Test #48: differential ...............................   Passed    1.13 sec
+
+100% tests passed, 0 tests failed out of 57
+
+Total Test time (real) =   5.56 sec

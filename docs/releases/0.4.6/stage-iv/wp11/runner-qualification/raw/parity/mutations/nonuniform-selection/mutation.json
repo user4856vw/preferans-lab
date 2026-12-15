@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-wp11-runner-003/tested-clean/src/experiment.cpp",
+  "original_sha256": "ab201e5c48999b85098e669d014e65a8e9313563c323d665fd732361b2a23b61",
+  "mutation_sha256": "014ff08c30869913d8f357a1383da0e28e9e6df293c6e3d57162bf98722af522",
+  "original": "if (!selected.insert(bounded_random(rng, rank + 1)).second) selected.insert(rank);",
+  "mutated": "selected.insert(rank);"
+}

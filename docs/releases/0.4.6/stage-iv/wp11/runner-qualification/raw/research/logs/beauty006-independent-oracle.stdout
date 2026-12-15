@@ -1,0 +1,10 @@
+root value 0 cache CacheInfo(hits=32049, misses=54188, maxsize=None, currsize=54188)
+SJ 1
+S9 1
+HT 1
+H8 1
+D9 1
+CQ 0
+CJ 0
+CJ CA SQ ST SJ S8 S9 S7 D7 CQ DQ H7 D9 DK DA D8 H8 HQ HA HT HK terminal True declarer 0
+CJ CA SQ ST SJ S8 S9 S7 D7 CQ HQ D8 HT HK HA H7 H8 DQ D9 DK DA terminal True declarer 0

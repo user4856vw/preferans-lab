@@ -1,0 +1,28 @@
+historical seat=1 already=0 value=2 HJ=1 H8=1 DA=1 DT=2 D9=2 D8=2 CA=0 CK=0 CQ=0 CJ=0
+historical seat=2 already=0 value=1 HK=1 HT=1
+historical seat=3 already=0 value=1 HA=1 HQ=3 H9=3 H7=3
+historical seat=3 already=1 value=1 ST=4 S9=4 S8=4 S7=4 HQ=2 H9=4 H7=4 D7=4 C9=1
+historical seat=1 already=1 value=1 CA=1 CK=1 CQ=1 CJ=1
+diamond plan seat=2 already=0 value=2 DQ=2
+diamond plan seat=3 already=0 value=2 D7=2
+diamond plan seat=2 already=0 value=2 SA=2 SK=2 SQ=2 SJ=2 HK=1 HT=1 CT=0 C8=0 C7=0
+diamond plan seat=3 already=0 value=2 ST=2 S9=2 S8=2 S7=2
+diamond plan seat=1 already=0 value=2 HJ=1 H8=1 DA=0 DT=0 D9=0 CA=2 CK=2 CQ=2 CJ=2
+diamond plan seat=2 already=0 value=2 SK=2 SQ=2 SJ=2 HK=1 HT=1 CT=0 C8=0 C7=0
+diamond plan seat=3 already=0 value=2 ST=2 S9=2 S8=2
+diamond plan seat=1 already=0 value=2 HJ=1 H8=1 DA=0 DT=0 D9=0 CA=2 CK=2 CQ=2
+diamond plan seat=2 already=0 value=2 SQ=2 SJ=2 HK=1 HT=1 CT=0 C8=0 C7=0
+diamond plan seat=3 already=0 value=2 ST=2 S9=2
+diamond plan seat=1 already=0 value=2 HJ=1 H8=1 DA=0 DT=0 D9=0 CA=2 CK=2
+diamond plan seat=2 already=0 value=2 SJ=2 HK=1 HT=1 CT=0 C8=0 C7=0
+diamond plan seat=3 already=0 value=2 ST=2
+diamond plan seat=1 already=0 value=2 HJ=1 H8=1 DA=0 DT=0 D9=0 CA=2
+diamond plan seat=2 already=0 value=2 HK=2 HT=2 CT=0 C8=1 C7=1
+retained DJ root seat=1 already=0 value=0 HJ=0 H8=0 DA=0 DT=0 D9=0 D8=0 CA=0 CK=0 CQ=0 CJ=0
+retained DJ diamond seat=2 already=0 value=0 DQ=0
+retained DJ response seat=3 already=0 value=0 DJ=0 D7=2
+retained DJ safe response seat=2 already=0 value=0 SA=0 SK=0 SQ=0 SJ=0 HK=0 HT=0 CT=0 C8=0 C7=0
+retained DJ mistaken response seat=2 already=0 value=2 SA=2 SK=2 SQ=2 SJ=2 HK=2 HT=1 CT=0 C8=0 C7=0
+retained DJ heart seat=2 already=0 value=0 HK=0 HT=0
+retained DJ interception seat=3 already=0 value=0 HA=1 HQ=0 H9=0 H7=3
+AK-O-007 verified candidate_values=143 actual=2 historical=1 alternative=0

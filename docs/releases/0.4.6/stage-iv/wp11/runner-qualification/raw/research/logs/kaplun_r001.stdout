@@ -1,0 +1,10 @@
+historical=5/1/4 alternative=3/5/2 support=21 baseline=13
+card=10 sum=63 actual_greedy=3 fullinfo_tie_asc=3 fullinfo_tie_desc=3 histogram=2:2,3:17,4:2,
+card=11 sum=63 actual_greedy=3 fullinfo_tie_asc=3 fullinfo_tie_desc=3 histogram=2:2,3:17,4:2,
+card=13 sum=48 actual_greedy=3 fullinfo_tie_asc=5 fullinfo_tie_desc=3 histogram=2:17,3:2,4:2,
+card=14 sum=48 actual_greedy=3 fullinfo_tie_asc=5 fullinfo_tie_desc=3 histogram=2:17,3:2,4:2,
+kaplun_preferred=NO
+budget=8 choices=10:0,11:0,13:128,14:0,
+budget=32 choices=10:0,11:0,13:128,14:0,
+budget=128 choices=10:0,11:0,13:128,14:0,
+exit=7C support=1
