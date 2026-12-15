@@ -1,0 +1,18 @@
+Exact command: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD" python3 /workspace/work/otk-wp11-priority-008/verify-proposal.py
+5dc9d296904293e3469aceb10b67bd1385c1ce88
+9988806a0de2c834c399c9e2fe9640b42f847fb8
+Python 3.12.14
+git version 2.56.1
+Linux x86_64
+test_app_product_frozen_in_proposal (__main__.ProposedRoute.test_app_product_frozen_in_proposal) ... ok
+test_full_reviewed_instrumentation_inventory_matches_actual_source (__main__.ProposedRoute.test_full_reviewed_instrumentation_inventory_matches_actual_source) ... ok
+test_manual_route_does_not_advance_or_modify_either_existing_job (__main__.ProposedRoute.test_manual_route_does_not_advance_or_modify_either_existing_job) ... ok
+test_proposal_rejects_unauthorized_invocation_before_state_creation (__main__.ProposedRoute.test_proposal_rejects_unauthorized_invocation_before_state_creation) ... ok
+test_result_counts_require_verified_outcomes_and_keep_fault_distinct (__main__.ProposedRoute.test_result_counts_require_verified_outcomes_and_keep_fault_distinct) ... ok
+test_scripts_parse_and_product_checkout_is_separate_from_build (__main__.ProposedRoute.test_scripts_parse_and_product_checkout_is_separate_from_build) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.059s
+
+OK
+Exit status 0

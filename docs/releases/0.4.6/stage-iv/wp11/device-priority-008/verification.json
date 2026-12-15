@@ -1,0 +1,82 @@
+{
+  "schema": "preferans.wp11.device-candidate-proposal/1",
+  "request_id": "OTK-WP11-PRIORITY-008",
+  "owner_comment": 7750477486,
+  "product": {
+    "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+    "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+  },
+  "reviewed_evidence": "8e746113dc0e588ec79046976e794f455c37796d",
+  "paused_checkpoint": {
+    "source": "6d074589715f5358eec5c8f619eecb15c00dc96b",
+    "evidence": "8d35bfd9ff194d4d42ea772ee3ab25b26108de98",
+    "ref": "engineering/0.4.6-wp11-existing-services-007"
+  },
+  "workflow": {
+    "provider_id": 436102236,
+    "path": ".github/workflows/android-ui.yml",
+    "product_source": {
+      "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+      "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+    },
+    "draft_commit": "5dc9d296904293e3469aceb10b67bd1385c1ce88",
+    "draft_tree": "9988806a0de2c834c399c9e2fe9640b42f847fb8",
+    "draft_workflow_blob": "6008398575d391037e2d30c4d05945add490859f",
+    "draft_workflow_sha256": "b1d52ffa3909aa7859279baf0ae0c4cb2387fa983866d5c66cd8098e2c41adae",
+    "draft_patch_sha256": "1e9a306d6a64f1014098081447ffe41b5353cb8e0b743ce6bce321e0b73c2d49",
+    "draft_workflow_pushed": false,
+    "proposed_execution_ref": "engineering/0.4.6-wp11-device-candidate-008",
+    "review_status": "pending"
+  },
+  "predecessor": {
+    "application_id": "org.preferanslab",
+    "version_name": "0.4.5",
+    "version_code": 12,
+    "apk_sha256": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+    "certificate_sha256": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0",
+    "artifact_id": 16678323715,
+    "provider_run_id": 49115557875,
+    "verified_locally": true
+  },
+  "verification": {
+    "offline_proposal_checks_passed": [
+      "test_app_product_frozen_in_proposal",
+      "test_full_reviewed_instrumentation_inventory_matches_actual_source",
+      "test_manual_route_does_not_advance_or_modify_either_existing_job",
+      "test_proposal_rejects_unauthorized_invocation_before_state_creation",
+      "test_result_counts_require_verified_outcomes_and_keep_fault_distinct",
+      "test_scripts_parse_and_product_checkout_is_separate_from_build"
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "patch_apply_check_exit_status": 0,
+    "pinned_instrumentation_methods": 52,
+    "android_methods_executed": 0
+  },
+  "planned": {
+    "hosted_runner": "ubuntu-24.04",
+    "bounded_total_minutes": 265,
+    "maximum_signed_pairs": 1,
+    "automatic_retries": 0,
+    "additional_spending_cap_usd": 0,
+    "maximum_artifact_bytes": 67108864,
+    "artifact_retention_days": 1,
+    "billing_entitlement": "confirmation_required"
+  },
+  "actual": {
+    "hosted_dispatches": 0,
+    "app_apks_built": 0,
+    "instrumentation_apks_built": 0,
+    "signing_operations": 0,
+    "artifact_uploads": 0,
+    "additional_expenditure_usd": 0
+  },
+  "outstanding": [
+    "independent caller review",
+    "candidate-bound verified Android toolchain and offline Gradle supply",
+    "account zero-charge artifact allowance and approved transfer audience",
+    "chat authorization for hosted dispatch, established signing and artifact transfer",
+    "actual Android runtime, signed migration and non-destructive physical device acceptance",
+    "original predecessor matrices, full independent host replay, live deduplication, external supervision and formal atomic acceptance"
+  ]
+}

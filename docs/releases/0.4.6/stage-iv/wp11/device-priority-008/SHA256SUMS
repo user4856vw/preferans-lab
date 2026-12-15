@@ -1,0 +1,12 @@
+4050fc70ab7b7ed4b61f9f8bed4a2a805fe7c3a1bb6c91671d57fc8ff2596391  ./PLAN.md
+1e9a306d6a64f1014098081447ffe41b5353cb8e0b743ce6bce321e0b73c2d49  ./PROPOSED-CALLER.patch
+4034e7663dbb4a0a539d5416cda49d8355c737094bd36484ae89157e3f57a448  ./REPRODUCE.md
+92294a78387db74ac59925d0dd812cbc736cde19a4b05c28e84edee753eac5a2  ./VERIFY-PROPOSAL.py
+b04fa6bb5f0a26ef82f71ed49a957e1caf2770a7d9765326917411c0049d5ebf  ./raw/draft-identities.txt
+51c8a9048685a3541be4c749c41d2441f34df54d71ca2d66df6481d114f46729  ./raw/old-run-job.json
+7fe556bc51987fd6549b62ba3318157f6d66896330d463f91df9059b0b118945  ./raw/patch-verification.log
+94a7af11dc34951906778da95c9a99b92b88fd8b5d51f66e3b56408111da2b62  ./raw/predecessor-local.log
+753193c74e5e2803e0196809b02132afde3d77e6e87c5b6c851e304a91a04703  ./raw/predecessor-provider.json
+7c5d78015d1ffa95d9748f126a4f09ae9777797ff4eff330bd64a3a84b301186  ./raw/provider-workflow.json
+626502a87eb8fd58c26f717e594fecce170a4dcad10bfeed4842549a02b2eae7  ./raw/static-verification.log
+bda684171f467efe6a0dcc8726287f0c9f897e90f5df6eaaade4e0111d4aeeca  ./verification.json

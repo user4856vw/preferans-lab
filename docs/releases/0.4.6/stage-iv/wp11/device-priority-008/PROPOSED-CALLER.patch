@@ -1,0 +1,745 @@
+From 5dc9d296904293e3469aceb10b67bd1385c1ce88 Mon Sep 17 00:00:00 2001
+From: Ariel Burbaickij <ariel.burbaickij@gmail.com>
+Date: Tue, 15 Dec 2026 23:06:56 +0100
+Subject: [PATCH] Draft isolated WP11 device-candidate caller for review [skip
+ ci]
+
+---
+ .github/scripts/wp11-device-008.py | 298 +++++++++++++++++++++++++++++
+ .github/scripts/wp11-device-008.sh | 276 ++++++++++++++++++++++++++
+ .github/workflows/android-ui.yml   | 113 ++++++++++-
+ 3 files changed, 685 insertions(+), 2 deletions(-)
+ create mode 100644 .github/scripts/wp11-device-008.py
+ create mode 100644 .github/scripts/wp11-device-008.sh
+
+diff --git a/.github/scripts/wp11-device-008.py b/.github/scripts/wp11-device-008.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b058daa78efa0bc4132076453f5809ed112f3c3
+--- /dev/null
++++ b/.github/scripts/wp11-device-008.py
+@@ -0,0 +1,298 @@
++"""Proposed candidate-only observations. Run solely on an authorized disposable emulator."""
++import argparse
++from collections import defaultdict
++from datetime import datetime, timezone
++import importlib.util
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++
++from tools.release_engineering.artifact import APPLICATION_ID, apk_identity, verify_identity
++from tools.release_engineering.common import Rejected, read_json, require, sha, write_json
++from tools.release_engineering.evidence import Repository, environment
++from tools.release_engineering.integrations import installed_sha, parse_instrumentation
++from tools.release_engineering.migration_contract import verify_matrix
++from tools.run_stage_one_saf import CASES, run as run_saf
++from tools.saved_session import OBSERVATION, RUNNER, SESSION, STATS, TEST_PACKAGE
++from tools.wp11_045_upgrade import DELIVERED_045, DeliveredPredecessorMatrix, verify_upgrade_inputs
++
++SOURCE = "4d4036ef51357056db4e7593023c5c500cd38cb5"
++TREE = "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
++TWO_DEALS = "wp11-008-two-settlements"
++MIGRATION_CLASS = f"{APPLICATION_ID}.MigrationSessionTest"
++WP10_CLASS = f"{APPLICATION_ID}.StageFourDeviceTest"
++
++
++class CandidateMatrix(DeliveredPredecessorMatrix):
++    def configure(self, repository, candidate, context, output, apk, actual, instrument):
++        super().configure(repository, candidate, context, output, apk, actual, instrument)
++        previous = Path(context["delivered_045_apk"])
++        measured = verify_identity(apk_identity(previous), DELIVERED_045)
++        verify_upgrade_inputs(measured, self.new)
++        self.old["0.4.5"] = previous
++        self.predecessors["0.4.5"] = measured
++        self.retention_count = 0
++        self.retention = None
++
++    def instrument(self, case, method, apk):
++        observed = super().instrument(case, method, apk)
++        test_digest = installed_sha(self.device, TEST_PACKAGE)
++        require(test_digest == self.instrument_hash, "wrong on-device instrumentation APK")
++        proof = self.output / "instrumentation" / f"{self.observations:03}-{case}-{method}.verified.json"
++        write_json(proof, {"method": f"{MIGRATION_CLASS}#{method}", "application": apk["sha256"],
++                          "instrumentation": test_digest, "public_boundary": observed["publicBoundary"]})
++        return observed
++
++    def single(self, case, variant=None):
++        result = super().single(case, variant)
++        if case == "MIG-06":
++            require(result["settlement"]["deals"] == result["settlement"]["statistics"] == 2,
++                    "WP10 requires two real committed settlements")
++            observed = self.device.adb("emu", "avd", "snapshot", "save", TWO_DEALS, timeout=90)
++            require("OK" in observed.splitlines(), "could not save the disposable two-settlement fixture")
++        return result
++
++
++def check_installation(matrix):
++    matrix.device.package(matrix.new)
++    require(installed_sha(matrix.device) == matrix.new["sha256"]
++            and installed_sha(matrix.device, TEST_PACKAGE) == matrix.instrument_hash,
++            "installed application or test APK differs from the single approved pair")
++
++
++def invoke(matrix, root, name, selection, *, extra=None, fault=False, observation=False):
++    device = matrix.device
++    log = root / "invocations" / name
++    log.mkdir(parents=True)
++    arguments = ["-e", "class", selection]
++    for key, value in (extra or {}).items():
++        arguments.extend(("-e", key, value))
++    argv = [*device.prefix, "shell", "am", "instrument", "-w", "-r", *arguments, RUNNER]
++    status = {"argv": argv, "selected": selection, "state": "started", "exit_status": None, "completed": []}
++    write_json(log / "status.json", status)
++    print(name, selection, flush=True)
++    try:
++        check_installation(matrix)
++        device.adb("logcat", "-c")
++        if observation:
++            device.shell("run-as", APPLICATION_ID, "rm", "-f", OBSERVATION)
++        with (log / "stdout.log").open("wb") as stdout, (log / "stderr.log").open("wb") as stderr:
++            exit_status = subprocess.run(argv, stdout=stdout, stderr=stderr, timeout=600, check=False).returncode
++        status["exit_status"] = exit_status
++        raw = (log / "stdout.log").read_text(errors="replace")
++        proof = device.adb("logcat", "-d", "-v", "raw", "-s", "PreferansApkProof:I", "*:S")
++        (log / "apk-proof.log").write_text(proof)
++        require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", proof, re.M) == [matrix.new["sha256"]],
++                "missing or incorrect in-process application APK evidence")
++        check_installation(matrix)
++        measured = json.loads(device.private_bytes(OBSERVATION)) if observation else None
++        if fault:
++            started = re.search(r"^INSTRUMENTATION_STATUS_CODE: 1\s*$", raw, re.M)
++            require(started and measured["committedBoundary"] is True
++                    and all(measured[key] == extra["retirement_" + key] for key in ("action", "stage"))
++                    and type(measured["pid"]) is int and measured["pid"] > 0
++                    and not re.search(r"^(OK \(|INSTRUMENTATION_STATUS_CODE: 0\s*$)", raw, re.M),
++                    "the retirement interruption was not demonstrated")
++            pids = device.shell(f"pidof {APPLICATION_ID} || true").split()
++            require(str(measured["pid"]) not in pids, "the targeted writer is still running")
++            status["state"] = "expected_process_termination"
++        else:
++            require(exit_status == 0, f"instrumentation transport exited {exit_status}")
++            status["completed"] = parse_instrumentation(raw, set(selection.split(",")))
++            if observation:
++                require(measured.get("publicBoundary") is True, "missing public-information boundary observation")
++            status["state"] = "passed"
++        if observation:
++            write_json(log / "observation.json", measured)
++        return measured
++    except subprocess.TimeoutExpired:
++        status["state"] = "timeout"
++        raise
++    except Exception:
++        status["state"] = "failed"
++        raise
++    finally:
++        write_json(log / "status.json", status)
++
++
++def clean_candidate_installation(matrix):
++    matrix.reset_fixture()
++    matrix.device.install(matrix.apk)
++    matrix.device.install(matrix.instrumentation, test_only=True)
++    matrix.device.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
++    check_installation(matrix)
++
++
++def restore_two_deals(matrix):
++    device = matrix.device
++    response = device.adb("emu", "avd", "snapshot", "load", TWO_DEALS, timeout=90)
++    require("OK" in response.splitlines(), "could not reset the disposable two-settlement fixture")
++    device.adb("wait-for-device", timeout=60)
++    check_installation(matrix)
++
++
++def retirement_controls(matrix, output):
++    for action in ("close", "reset"):
++        for stage in ("before", "after"):
++            restore_two_deals(matrix)
++            prefix = f"{action}-{stage}"
++            settings = {"fixture": "wp11-disposable", "retirement_action": action, "retirement_stage": stage}
++            invoke(matrix, output, prefix + "-prepare", WP10_CLASS + "#adaptRealSettlementsForLegacyRetirementFault",
++                   extra=settings, observation=True)
++            boundary = invoke(matrix, output, prefix + "-interrupt", WP10_CLASS + "#terminateAtRetirementCommitBoundary",
++                              extra=settings, fault=True, observation=True)
++            records = []
++            pids = {boundary["pid"]}
++            for i in (1, 2):
++                matrix.device.stop()
++                before = {key: sha(matrix.device.private_bytes(path)) for key, path in (
++                    ("sessionFileSha256", SESSION), ("indexFileSha256", STATS))}
++                if i == 1:
++                    require(all(boundary[key] == digest for key, digest in before.items()),
++                            "retirement fault marker does not match committed bytes")
++                write_json(output / f"{prefix}-restore-{i}-before.json", before)
++                result = invoke(matrix, output, f"{prefix}-restore-{i}", WP10_CLASS + "#recoverRetirementInFreshProcess",
++                                extra=settings, observation=True)
++                require(type(result["pid"]) is int and result["pid"] not in pids, "recovery reused a writer process")
++                pids.add(result["pid"])
++                records.append({key: value for key, value in result.items() if key != "pid"})
++            require(records[0] == records[1], "repeated retirement recovery changed the observed state")
++
++
++def summary(output, expected):
++    observations = []
++    for item in sorted(output.rglob("status.json")):
++        if item.parent.name == "android-ui":
++            continue
++        row = read_json(item)
++        if "selected" in row:
++            if row["state"] == "passed":
++                credited = set(row["completed"])
++            elif row["state"] == "expected_process_termination":
++                credited = set(row["selected"].split(","))
++            else:
++                credited = set()
++            observations.extend((test, row["state"], str(item.relative_to(output))) for test in sorted(credited))
++    for item in sorted((output / "saf").glob("*.json")):
++        if item.name == "plan.json":
++            continue
++        row = read_json(item)
++        if row["result"] in ("passed", "expected_process_termination"):
++            observations.append((row["command"][row["command"].index("class") + 1], row["result"],
++                                 str(item.relative_to(output))))
++    for item in sorted(output.rglob("*.verified.json")):
++        if item.parent.name == "instrumentation":
++            row = read_json(item)
++            if row["public_boundary"] is True:
++                observations.append((row["method"], "passed", str(item.relative_to(output))))
++    failed_invocations = []
++    for item in sorted(output.rglob("status.json")):
++        row = read_json(item)
++        if row.get("state") in {"failed", "timeout"}:
++            failed_invocations.append(str(item.relative_to(output)))
++    migration_errors = [str(item.relative_to(output)) for item in sorted(output.rglob("failed-fixtures.json"))]
++    administered = {test for test, _, _ in observations}
++    by_method = {test: [label for seen, label, _ in observations if seen == test] for test in sorted(administered)}
++    result = {"expected": sorted(expected), "expected_count": len(expected),
++              "executed_methods_with_verified_outcome": by_method, "executed_count": len(administered),
++              "observed_invocations": observations, "not_verified": sorted(expected - administered),
++              "unexpected": sorted(administered - expected), "failed_invocations": failed_invocations,
++              "migration_failures": migration_errors, "scope": "device_candidate_only"}
++    write_json(output / "inventory-result.json", result)
++    return result
++
++
++def read_legacy_fixture():
++    path = Path(".github/scripts/android-045-migration.py")
++    spec = importlib.util.spec_from_file_location("legacy_android_upgrade_fixture", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10"))
++    parser.add_argument("--state", required=True, type=Path)
++    args = parser.parse_args()
++    state = args.state.resolve()
++    output = state / "evidence"
++    repository = Repository(Path.cwd())
++    candidate = repository.candidate(SOURCE)
++    repository.checkout(candidate)
++    require(candidate["tree"] == TREE and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
++            and os.environ["GITHUB_REF"] == "refs/heads/engineering/0.4.6-wp11-device-candidate-008"
++            and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "unexpected device-candidate invocation")
++    expected = set(read_json(Path("docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"))[
++        "compiled_and_discovered"])
++    require(len(expected) == 52, "device source inventory must contain all 52 pinned methods")
++    frontends = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "MascotTest",
++                 "StageOneSettingsTest", "StageTwoTrainingTest")
++    inputs = {"serial": "emulator-5554", "isolated_fixture": True, "clean_emulator_snapshot": "wp11-008-clean",
++              "instrumentation_apk": state / "pair/instrumentation.apk", "baseline_apk": state / "predecessors/043.apk",
++              "pause_predecessor_apk": state / "predecessors/044.apk", "delivered_045_apk": state / "predecessors/045.apk"}
++    root = output / args.stage
++    root.mkdir(parents=True)
++    matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
++    try:
++        if args.stage == "migration":
++            matrix.capture_clean_fixture()
++            write_json(root / "inputs.json", {"candidate": candidate, "predecessor": DELIVERED_045,
++                       "artifact": matrix.new, "instrumentation_sha256": matrix.instrument_hash,
++                       "environment": environment(), "run_id": os.environ["GITHUB_RUN_ID"],
++                       "start": datetime.now(timezone.utc).isoformat(),
++                       "scope": "device_candidate_only", "independent_attestation": False})
++            verify_matrix(matrix.run(), candidate, matrix.new["sha256"], expected_predecessor=DELIVERED_045)
++            require(matrix.retention_count == 13, "incomplete delivered-predecessor retention inventory")
++            write_json(root / "matrix-outcome.json", {"fixtures": matrix.retention_count,
++                       "invocations": matrix.observations, "scope": "observed_on_disposable_emulator"})
++        elif args.stage == "compatibility":
++            matrix.predecessor_snapshot_version = 1
++            legacy = read_legacy_fixture()
++            legacy.OUTPUT = root
++            legacy.upgrade_044(matrix)
++        elif args.stage == "ui":
++            clean_candidate_installation(matrix)
++            classes = defaultdict(list)
++            for test in sorted(expected):
++                name = test.split("#")[0].rsplit(".", 1)[1]
++                if name in frontends:
++                    classes[name].append(test)
++            for name in frontends:
++                require(classes[name], f"empty instrumentation group {name}")
++                invoke(matrix, root, name, ",".join(classes[name]))
++                matrix.device.shell("settings", "put", "system", "accelerometer_rotation", "1")
++            methods = ",".join(f"{APPLICATION_ID}.TableSmokeTest#{method}" for method in (
++                "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy"))
++            matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
++            try:
++                invoke(matrix, root, "large-font", methods)
++            finally:
++                matrix.device.shell("settings", "put", "system", "font_scale", "1.0")
++        else:
++            clean_candidate_installation(matrix)
++            run_saf(argparse.Namespace(adb="adb", serial=inputs["serial"], output=output / "saf",
++                                      apk_sha256=matrix.new["sha256"], test_apk_sha256=matrix.instrument_hash))
++            expected_saf = {f"{group}#{method}" for group, method in CASES}
++            require(expected_saf <= expected, "SAF test inventory differs")
++            restore_two_deals(matrix)
++            matrix.device.shell("settings", "put", "system", "font_scale", "1.6")
++            for method, settings in (
++                    ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
++                    ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
++                    ("rejectConflictingBatchOnDevice", {})):
++                invoke(matrix, root, method, WP10_CLASS + "#" + method,
++                       extra={"fixture": "wp11-disposable", **settings}, observation=True)
++            retirement_controls(matrix, root)
++    finally:
++        result = summary(output, expected)
++    if args.stage == "saf-wp10":
++        require(result["executed_count"] == 52 and not result["not_verified"] and not result["unexpected"],
++                "candidate device observations do not yet cover the complete 52-method inventory")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/.github/scripts/wp11-device-008.sh b/.github/scripts/wp11-device-008.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c452f56907d0622c018b4cb37ebce8d446d9cf9
+--- /dev/null
++++ b/.github/scripts/wp11-device-008.sh
+@@ -0,0 +1,276 @@
++#!/usr/bin/env bash
++# Proposed manually supervised device-candidate job. No release acceptance is emitted.
++set -euo pipefail
++umask 077
++
++source_commit=4d4036ef51357056db4e7593023c5c500cd38cb5
++source_tree=7eb6a05df9edda7a4cee1ef409975d443b1fb05f
++provider_repo=user4856vw/preferans-lab
++branch=engineering/0.4.6-wp11-device-candidate-008
++state=$RUNNER_TEMP/wp11-device-008
++caller=$GITHUB_WORKSPACE/caller
++driver=$caller/.github/scripts/wp11-device-008.py
++evidence=$state/evidence
++
++require_invocation() {
++  [[ "$GITHUB_REPOSITORY" == "$provider_repo" && "$GITHUB_REPOSITORY_ID" == 1477926718 ]]
++  [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == "refs/heads/$branch" ]]
++  [[ "$GITHUB_ACTOR" == user4856vw && "$GITHUB_TRIGGERING_ACTOR" == user4856vw ]]
++  [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux ]]
++  [[ "$RUNNER_ARCH" == X64 && "$ImageOS" == ubuntu24 && "$GITHUB_SHA" == "$WP11_CALLER_PIN" ]]
++  [[ "$GITHUB_WORKFLOW_SHA" == "$WP11_CALLER_PIN" && "$WP11_REQUESTED_SOURCE" == "$source_commit" ]]
++  [[ "$GITHUB_JOB" == wp11-device-candidate && "$WP11_ZERO_CHARGE_PIN" == "$WP11_CALLER_PIN" ]]
++  [[ "$(git -C "$caller" rev-parse HEAD)" == "$WP11_CALLER_PIN" ]]
++  [[ "$(git rev-parse HEAD)" == "$source_commit" && "$(git rev-parse HEAD^{tree})" == "$source_tree" ]]
++}
++
++retrieve_predecessor() {
++  local artifact=$1 zip_digest=$2 apk_digest=$3 name=$4
++  local zip=$state/predecessors/$name.zip apk=$state/predecessors/$name.apk
++  timeout --kill-after=8s 120 gh api "repos/$provider_repo/actions/artifacts/$artifact/zip" > "$zip"
++  printf '%s  %s\n' "$zip_digest" "$zip" | sha256sum --strict -c
++  unzip -p "$zip" app-debug.apk > "$apk"
++  printf '%s  %s\n' "$apk_digest" "$apk" | sha256sum --strict -c
++  rm -- "$zip"
++}
++
++load_tools() {
++  # The preflight writes only validated absolute paths and a whitelisted Central selector.
++  source "$state/tool-env"
++  export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/build-tools/35.0.0:$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
++  export ANDROID_SDK_ROOT="$ANDROID_HOME" PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD"
++}
++
++qualify_inputs() {
++  require_invocation
++  git remote set-url origin "https://github.com/$provider_repo.git"
++  test -z "$(git status --porcelain --ignored)"
++  mkdir -m 700 "$state" "$evidence" "$state/predecessors"
++  [[ "$WP11_SETUP_URL" == https://* && "$WP11_SETUP_SHA" =~ ^[0-9a-f]{64}$ ]]
++  [[ "$WP11_INPUTS_SHA" =~ ^[0-9a-f]{64}$ ]]
++  expected_run="$GITHUB_RUN_ID"
++  timeout --kill-after=5s 30 gh api \
++    "repos/$provider_repo/actions/workflows/436102236/runs?branch=$branch&event=workflow_dispatch&per_page=100" \
++    > "$evidence/dispatch-inventory.json"
++  jq -e --argjson run "$expected_run" --arg sha "$WP11_CALLER_PIN" \
++    '.total_count == 1 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and
++     .workflow_runs[0].run_attempt == 1 and .workflow_runs[0].event == "workflow_dispatch"' \
++    "$evidence/dispatch-inventory.json" > /dev/null
++
++  curl --disable --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 1048576 \
++    --output "$state/approved-supply.sh" -- "$WP11_SETUP_URL"
++  printf '%s  %s\n' "$WP11_SETUP_SHA" "$state/approved-supply.sh" | sha256sum --strict -c
++  # This reviewed setup only makes the pinned toolchain and read-only Gradle cache available.
++  env -u GH_TOKEN timeout --kill-after=15s 16m bash "$state/approved-supply.sh" \
++    --lane device-candidate --context "$state/inputs.json"
++  printf '%s  %s\n' "$WP11_INPUTS_SHA" "$state/inputs.json" | sha256sum --strict -c
++
++  export WP11_STATE="$state"
++  PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
++from pathlib import Path
++import os
++import shlex
++from tools.release_engineering.common import fields, file_sha, read_json, require, write_json
++from tools.release_engineering.dependencies import checksums, validate_cache, verify_gradle_cache
++
++state = Path(os.environ["WP11_STATE"])
++supply = read_json(state / "inputs.json")
++fields(supply, "jdk gradle sdk cache metadata metadata_sha inventories central", "device-candidate inputs")
++roots = {}
++for key in ("jdk", "gradle", "sdk", "cache", "metadata"):
++    path = Path(supply[key])
++    require(path.is_absolute() and path.resolve() == path and not path.is_relative_to(Path.cwd()),
++            f"unapproved {key} input location")
++    roots[key] = path
++require(supply["central"] in ("primary", "alternate", "mirror"), "unknown reviewed Central endpoint")
++fields(supply["inventories"], "jdk gradle sdk", "installed toolchain inventories")
++verified = {}
++for key, paths in supply["inventories"].items():
++    fields(paths, "manifest sha256", "toolchain manifest")
++    require(file_sha(paths["manifest"]) == paths["sha256"], "toolchain inventory differs from reviewed pin")
++    inventory = checksums(paths["manifest"])
++    verified[key] = validate_cache(roots[key], inventory)
++    required = {
++        "jdk": {"bin/java", "release"},
++        "gradle": {"bin/gradle", "lib/gradle-launcher-8.9.jar"},
++        "sdk": {"platform-tools/adb", "emulator/emulator", "build-tools/35.0.0/apksigner",
++                "build-tools/35.0.0/aapt", "platforms/android-35/android.jar",
++                "ndk/27.2.12479018/source.properties", "cmake/3.22.1/bin/cmake",
++                "system-images/android-35/google_apis/x86_64/system.img"},
++    }[key]
++    require(required <= inventory.keys(), f"unverified required {key} inputs")
++    if key == "sdk":
++        tools = list(roots[key].glob("cmdline-tools/*/bin/avdmanager"))
++        tools = [p for p in tools if p.relative_to(roots[key]).as_posix() in inventory]
++        require(len(tools) == 1, "one pinned avdmanager is required")
++gradle = verify_gradle_cache(roots["cache"], roots["metadata"], supply["metadata_sha"])
++# The JDK release file is part of the reviewed JDK inventory. java -version writes to stderr.
++require("JAVA_VERSION=\"17" in (roots["jdk"] / "release").read_text(), "JDK 17 is required")
++require((roots["gradle"] / "lib/gradle-launcher-8.9.jar").is_file(), "Gradle 8.9 is required")
++environment = dict(JAVA_HOME=roots["jdk"], GRADLE_HOME=roots["gradle"], GRADLE_USER_HOME=roots["cache"],
++                   ANDROID_HOME=roots["sdk"], WP11_GRADLE_METADATA=roots["metadata"],
++                   WP11_AVDMANAGER=tools[0], PREFERANS_CENTRAL_ENDPOINT=supply["central"])
++(state / "tool-env").write_text("".join(f"export {key}={shlex.quote(str(value))}\n" for key, value in environment.items()))
++write_json(state / "evidence/supply-verification.json", {"inputs_sha256": file_sha(state / "inputs.json"),
++           "metadata_sha256": supply["metadata_sha"], "android_and_tool_hash_records": verified,
++           "gradle_modules": gradle, "scope": "device_candidate_only"})
++PY
++  load_tools
++  test -r /dev/kvm && test -w /dev/kvm
++  timeout --kill-after=5s 30 emulator -accel-check
++  (( $(nproc) >= 4 ))
++  (( $(df -PB1 "$RUNNER_TEMP" | awk 'NR==2 {print $4}') >= 20 * 1024 * 1024 * 1024 ))
++  {
++    uname -smr
++    nproc
++    free -mh
++    df -h "$RUNNER_TEMP"
++    java -version
++    gradle --offline --version
++    adb version
++    emulator -version
++  } > "$evidence/environment.log" 2>&1
++
++  retrieve_predecessor 16493277044 \
++    dc3f2c40b1b4cdeb424954091fe3e8b110531815e2f9fddebd6542a03b0b57db \
++    8366f8c133fc08748f39a022684f380e13257c6f55e33bdce68e34051e7cddbf 043
++  retrieve_predecessor 16566287722 \
++    95e053b9af3148cc1e2673eb9acf1c1e9ca2c60193eb8aab5dce2d43fdf0ded8 \
++    8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71 044
++  retrieve_predecessor 16678323715 \
++    ea5541a9183e08ab1b7f2c2635de7720af3dd99196e2b3c5d5f16d09b3e03fd0 \
++    ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca 045
++  python3 - <<'PY'
++import os
++from pathlib import Path
++from tools.release_engineering.artifact import APPLICATION_ID, CERTIFICATE, PREDECESSORS, apk_identity, verify_identity
++from tools.release_engineering.common import write_json
++from tools.wp11_045_upgrade import DELIVERED_045
++
++state = Path(os.environ["WP11_STATE"])
++identities = {"0.4.5": DELIVERED_045}
++for version_code, (digest, name) in PREDECESSORS.items():
++    identities[name] = {"sha256": digest, "application_id": APPLICATION_ID, "version_code": version_code,
++                        "version_name": name, "certificate": CERTIFICATE}
++for name, identity in identities.items():
++    verify_identity(apk_identity(state / "predecessors" / (name.replace(".", "") + ".apk")), identity)
++write_json(state / "evidence/predecessors.json", identities)
++PY
++  git worktree add --detach "$state/build-source" "$source_commit"
++  cd "$state/build-source"
++  timeout --kill-after=10s 3m cmake -S . -B build -DCMAKE_BUILD_TYPE=Release > "$evidence/assets.log" 2>&1
++  timeout --kill-after=10s 6m cmake --build build --parallel 2 --target packed-study >> "$evidence/assets.log" 2>&1
++  timeout --kill-after=10s 4m build/packed-study app/src/main/assets >> "$evidence/assets.log" 2>&1
++}
++
++build_pair() {
++  require_invocation
++  load_tools
++  test -z "$(git status --porcelain --ignored)"
++  cd "$state/build-source"
++  [[ "$(git rev-parse HEAD)" == "$source_commit" && "$(git rev-parse HEAD^{tree})" == "$source_tree" ]]
++  git diff --exit-code
++  test -s "$evidence/supply-verification.json" && test -s "$evidence/predecessors.json"
++  [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" ]]
++  mkdir -m 700 "$state/pair"
++  test ! -e gradle/verification-metadata.xml
++  key=$state/permanent.p12
++  trap 'rm -f -- "$key" gradle/verification-metadata.xml' EXIT
++  printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"
++  unset ANDROID_KEYSTORE_BASE64
++  PREFERANS_KEYSTORE="$key" java .github/scripts/VerifySigningKey.java > "$evidence/signing-validation.log"
++  mkdir -p gradle
++  cp -- "$WP11_GRADLE_METADATA" gradle/verification-metadata.xml
++  env GITHUB_SHA="$source_commit" PREFERANS_PERMANENT_SIGNING=1 PREFERANS_KEYSTORE="$key" \
++    timeout --kill-after=20s 15m gradle --offline --no-daemon --dependency-verification strict \
++      :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest > "$evidence/build.log" 2>&1
++  rm -f -- "$key" gradle/verification-metadata.xml
++  unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS
++  git diff --exit-code
++  grep -F "SOURCE_REVISION = \"$source_commit\"" app/build/generated/source/buildConfig/debug/org/preferanslab/BuildConfig.java \
++    > "$evidence/build-source.log"
++  cp -- app/build/outputs/apk/debug/app-debug.apk "$state/pair/app.apk"
++  cp -- app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$state/pair/instrumentation.apk"
++  test -d app/build/test-results/testDebugUnitTest
++  mkdir -p "$evidence/gradle-unit-tests"
++  cp -- app/build/test-results/testDebugUnitTest/TEST-*.xml "$evidence/gradle-unit-tests/"
++  export WP11_STATE="$state"
++  python3 - <<'PY'
++import os
++from pathlib import Path
++from tools.release_engineering.artifact import APPLICATION_ID, CERTIFICATE, apk_identity, expected_product, verify_identity
++from tools.release_engineering.common import write_json
++from tools.release_engineering.evidence import Repository
++
++state = Path(os.environ["WP11_STATE"])
++repository = Repository(Path.cwd())
++source = repository.candidate(repository.git("rev-parse", "HEAD").decode().strip())
++app = verify_identity(apk_identity(state / "pair/app.apk"), expected_product(repository, source))
++tests = verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
++                        {"application_id": APPLICATION_ID + ".test", "certificate": CERTIFICATE})
++write_json(state / "pair/manifest.json", {"version": 1, "candidate": source, "app": app,
++           "instrumentation": tests, "workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"],
++           "provider_run": os.environ["GITHUB_RUN_ID"], "scope": "device_candidate_only",
++           "independent_acceptance": False})
++PY
++  (cd "$state/pair" && sha256sum app.apk instrumentation.apk manifest.json > SHA256SUMS)
++  cp -- "$state/pair/manifest.json" "$evidence/built-pair.json"
++}
++
++run_device() {
++  require_invocation
++  load_tools
++  test -z "$(git status --porcelain --ignored)"
++  (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
++  export ANDROID_AVD_HOME="$state/avd"
++  mkdir -m 700 "$ANDROID_AVD_HOME"
++  timeout --kill-after=8s 180 "$WP11_AVDMANAGER" create avd -n wp11-008 -k 'system-images;android-35;google_apis;x86_64' \
++    -d pixel_6 <<< 'no'
++  emulator -avd wp11-008 -port 5554 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-load \
++    > "$evidence/emulator.log" 2>&1 &
++  emulator_pid=$!
++  printf '%s\n' "$emulator_pid" > "$evidence/emulator.pid"
++  trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true; wait "$emulator_pid" || true' EXIT
++  export ANDROID_SERIAL=emulator-5554
++  timeout --kill-after=8s 6m bash -c \
++    'adb wait-for-device; while [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" != 1 ]]; do sleep 2; done'
++  adb shell input keyevent 82 || true
++  for key in ro.build.version.sdk ro.build.fingerprint ro.product.cpu.abilist; do
++    adb shell getprop "$key"
++  done > "$evidence/device-profile.log"
++  adb shell wm size >> "$evidence/device-profile.log"
++  adb shell wm density >> "$evidence/device-profile.log"
++  [[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" == 35 ]]
++  mkdir -m 700 "$evidence/processes"
++  for entry in migration:5400 compatibility:1080 ui:2100 saf-wp10:2700; do
++    label=${entry%:*}
++    seconds=${entry#*:}
++    python3 tools/verify_process.py start "$state/process-$label" --timeout "$seconds" -- \
++      python3 "$driver" --stage "$label" --state "$state" > /dev/null
++    while :; do
++      python3 tools/verify_process.py status "$state/process-$label" | tee "$evidence/$label-process.json"
++      current=$(jq -r .state "$evidence/$label-process.json")
++      case "$current" in
++        success|process-failed|process-timeout|monitor-failed|monitor-missing) break ;;
++      esac
++      sleep 15
++    done
++    mkdir -m 700 "$evidence/processes/$label"
++    for diagnostic in plan.json status.json stdout.log stderr.log supervisor.log; do
++      src="$state/process-$label/$diagnostic"
++      if [[ -f "$src" ]]; then cp -- "$src" "$evidence/processes/$label/"; fi
++    done
++    [[ "$current" == success ]]
++  done
++  (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
++  test "$(jq -r '.executed_count' "$evidence/inventory-result.json")" = 52
++  printf '%s\n' 'Device acceptance candidate observations complete. Independent decision pending.' \
++    > "$state/pair/HANDOFF.txt"
++}
++
++case "$1" in
++  qualify) qualify_inputs ;;
++  build) build_pair ;;
++  device) run_device ;;
++  *) exit 2 ;;
++esac
+diff --git a/.github/workflows/android-ui.yml b/.github/workflows/android-ui.yml
+index 2a40c4b9146e69f48b731d0139bde13bc8d55442..6008398575d391037e2d30c4d05945add490859f 100644
+--- a/.github/workflows/android-ui.yml
++++ b/.github/workflows/android-ui.yml
+@@ -1,7 +1,7 @@
+ name: Preferans Lab - Android UI smoke
+ on:
+   push:
+-    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated']
++    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated', 'engineering/0.4.6-wp11-device-candidate-008']
+     paths:
+       - '.github/workflows/android-ui.yml'
+       - '.github/scripts/android-ui-tests.sh'
+@@ -32,6 +32,7 @@ on:
+           - primary
+           - reuse
+           - fault
++          - device-candidate
+ concurrency:
+   group: android-ui-${{ github.sha }}-${{ inputs.wp11_lane == 'fault' && 'wp11-fault' || (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse') && 'wp11-migration' || github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
+   cancel-in-progress: false
+@@ -40,7 +41,9 @@ permissions:
+   actions: read
+ jobs:
+   emulator:
+-    if: github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy'
++    if: >-
++      github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-008'
++      && (github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy')
+     runs-on: ubuntu-24.04
+     timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
+     env:
+@@ -324,3 +327,109 @@ jobs:
+           python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-hosted \
+             --lane "$WP11_LANE" --candidate "$WP11_CANDIDATE" --controller "$WP11_CONTROLLER" \
+             --trust-sha256 "$WP11_TRUST" --context "$RUNNER_TEMP/wp11/context.json"
++
++  wp11-device-candidate:
++    name: WP11 manually supervised device candidate
++    if: >-
++      github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
++      && github.repository_id == '1477926718'
++      && github.ref == 'refs/heads/engineering/0.4.6-wp11-device-candidate-008'
++      && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
++      && github.run_attempt == '1' && inputs.wp11_lane == 'device-candidate' && inputs.retry_run == ''
++      && inputs.candidate == '4d4036ef51357056db4e7593023c5c500cd38cb5'
++      && vars.WP11_DEVICE_CALLER_SHA == github.sha && vars.WP11_DEVICE_ZERO_CHARGE_SHA == github.sha
++      && vars.WP11_DEVICE_ARTIFACT_APPROVAL_SHA == github.sha
++    runs-on: ubuntu-24.04
++    timeout-minutes: 265
++    concurrency:
++      group: wp11-device-4d4036ef51357056db4e7593023c5c500cd38cb5
++      cancel-in-progress: false
++    permissions:
++      contents: read
++      actions: read
++    env:
++      WP11_REQUESTED_SOURCE: ${{ inputs.candidate }}
++      WP11_CALLER_PIN: ${{ vars.WP11_DEVICE_CALLER_SHA }}
++      WP11_ZERO_CHARGE_PIN: ${{ vars.WP11_DEVICE_ZERO_CHARGE_SHA }}
++    steps:
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++        with:
++          ref: ${{ vars.WP11_DEVICE_CALLER_SHA }}
++          path: caller
++          persist-credentials: false
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++        with:
++          ref: '4d4036ef51357056db4e7593023c5c500cd38cb5'
++          path: candidate
++          fetch-depth: 0
++          persist-credentials: false
++      - name: Enable KVM on the disposable runner
++        timeout-minutes: 2
++        shell: bash
++        run: |
++          set -euo pipefail
++          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
++          sudo udevadm control --reload-rules
++          sudo udevadm trigger --name-match=kvm
++      - name: Verify reviewed inputs before granting signing access
++        working-directory: candidate
++        timeout-minutes: 36
++        shell: bash
++        env:
++          GH_TOKEN: ${{ github.token }}
++          WP11_SETUP_URL: ${{ vars.WP11_DEVICE_SETUP_URL }}
++          WP11_SETUP_SHA: ${{ vars.WP11_DEVICE_SETUP_SHA256 }}
++          WP11_INPUTS_SHA: ${{ vars.WP11_DEVICE_INPUTS_SHA256 }}
++        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" qualify
++      - name: Build one app and test pair with the permanent identity
++        working-directory: candidate
++        timeout-minutes: 18
++        shell: bash
++        env:
++          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
++          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
++          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
++        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" build
++      - name: Remove temporary signing input
++        if: always()
++        shell: bash
++        run: rm -f -- "$RUNNER_TEMP/wp11-device-008/permanent.p12"
++      - name: Observe the signed pair on the disposable Android 35 emulator
++        working-directory: candidate
++        timeout-minutes: 200
++        shell: bash
++        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" device
++      - name: Qualify diagnostic and candidate artifact size
++        if: always()
++        shell: bash
++        timeout-minutes: 1
++        run: |
++          set -euo pipefail
++          state="$RUNNER_TEMP/wp11-device-008"
++          if [[ -d "$state/evidence" ]]; then
++            size="$(du -sb "$state/evidence" | cut -f1)"
++            if [[ -f "$state/pair/HANDOFF.txt" ]]; then
++              size=$((size + $(du -sb "$state/pair" | cut -f1)))
++            fi
++            if (( size > 64 * 1024 * 1024 )); then
++              printf '%s\n' 'Artifact limit exceeded. Preserve provider logs and withhold archive upload.'
++              exit 1
++            fi
++            printf '%s\n' 'WP11_ARTIFACT_LIMIT_VERIFIED=1' >> "$GITHUB_ENV"
++          fi
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
++        if: always() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
++        timeout-minutes: 2
++        with:
++          name: wp11-device-candidate-diagnostics
++          retention-days: 1
++          if-no-files-found: error
++          path: ${{ runner.temp }}/wp11-device-008/evidence/
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
++        if: success() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
++        timeout-minutes: 2
++        with:
++          name: wp11-device-candidate-pair
++          retention-days: 1
++          if-no-files-found: error
++          path: ${{ runner.temp }}/wp11-device-008/pair/
+-- 
+2.56.1
+

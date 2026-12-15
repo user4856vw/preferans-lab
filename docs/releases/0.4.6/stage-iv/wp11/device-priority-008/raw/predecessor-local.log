@@ -1,0 +1,13 @@
+Command: sha256sum /workspace/work/otk-wp11-preflight-002/artifacts/16678323715-verified.apk
+ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca  /workspace/work/otk-wp11-preflight-002/artifacts/16678323715-verified.apk
+Command: /workspace/work/release-toolchain/android-15/apksigner verify --print-certs /workspace/work/otk-wp11-preflight-002/artifacts/16678323715-verified.apk
+Signer #1 certificate DN: CN=Preferans Lab, OU=Engineering, O=NIIPROVIST, L=Frankfurt am Main, ST=Hessen, C=DE
+Signer #1 certificate SHA-256 digest: ac5cf8ecdf5e6078e1c3628739f2268a59d447298235e9c410200fa32bc0dbe0
+Signer #1 certificate SHA-1 digest: 84a7d60fbda019919b57c0ac5ce4440956274d5d
+Signer #1 certificate MD5 digest: e5d49d6ca91d05c37b2df37a328cf46e
+Command: /workspace/work/release-toolchain/android-15/aapt dump badging /workspace/work/otk-wp11-preflight-002/artifacts/16678323715-verified.apk
+package: name='org.preferanslab' versionCode='12' versionName='0.4.5' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+native-code: 'arm64-v8a' 'x86_64'
+Exit status 0

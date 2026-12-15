@@ -1,0 +1,3 @@
+Commands: git read-tree 8e746113dc0e588ec79046976e794f455c37796d; git apply --cached --check docs/releases/0.4.6/stage-iv/wp11/device-priority-008/PROPOSED-CALLER.patch
+Applied patch tree: 9988806a0de2c834c399c9e2fe9640b42f847fb8
+Exit status 0
