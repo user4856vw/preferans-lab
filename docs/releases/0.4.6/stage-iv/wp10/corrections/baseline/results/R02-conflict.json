@@ -1,0 +1,9 @@
+{
+  "returnedSuccess": true,
+  "indexSizeBefore": 1,
+  "indexSizeAfter": 3,
+  "existingEntryUnchanged": true,
+  "unrelatedEntryWritten": true,
+  "storedConflictingCategory": "auto",
+  "indexUnchanged": false
+}

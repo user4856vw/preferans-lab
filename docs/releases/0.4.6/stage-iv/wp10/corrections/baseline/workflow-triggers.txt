@@ -1,0 +1,100 @@
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/android-ui.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/android-ui.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/android-ui.yml:18:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/atomic-verification.yml:3:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/atomic-verification.yml:4:  workflow_call:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/build.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/build.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/build.yml:7:  pull_request:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/build.yml:8:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/etude-corpus.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/etude-corpus.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/etude-corpus.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/etudes.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/etudes.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/etudes.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/headless-workers.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/headless-workers.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/headless-workers.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/inference-benchmark.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/inference-benchmark.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/inference-benchmark.yml:8:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/literature.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/literature.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/literature.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-long.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-long.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-long.yml:6:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-open.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-open.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-open.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-selected.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-selected.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-selected.yml:6:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-strong.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-strong.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere-strong.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/misere.yml:6:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/optimization-pilot.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/optimization-pilot.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/optimization-pilot.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/policy-pilot.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/policy-pilot.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/policy-pilot.yml:5:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/scale.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/scale.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/scale.yml:6:  workflow_dispatch:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/solver-latency.yml:2:on:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/solver-latency.yml:3:  push:
+f1566bbfa873af4f542c5f8dd99e391b16649cb3:.github/workflows/solver-latency.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/android-ui.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/android-ui.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/android-ui.yml:13:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/build.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/build.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/build.yml:4:  pull_request:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/build.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/etude-corpus.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/etude-corpus.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/etude-corpus.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/etudes.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/etudes.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/etudes.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/headless-workers.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/headless-workers.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/headless-workers.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/inference-benchmark.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/inference-benchmark.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/inference-benchmark.yml:8:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/literature.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/literature.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/literature.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-long.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-long.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-long.yml:6:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-open.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-open.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-open.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-selected.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-selected.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-selected.yml:6:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-strong.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-strong.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere-strong.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/misere.yml:6:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/optimization-pilot.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/optimization-pilot.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/optimization-pilot.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/policy-pilot.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/policy-pilot.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/policy-pilot.yml:5:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/scale.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/scale.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/scale.yml:6:  workflow_dispatch:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/solver-latency.yml:2:on:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/solver-latency.yml:3:  push:
+b37151842d7a589c5378947fe220897e80567773:.github/workflows/solver-latency.yml:5:  workflow_dispatch:

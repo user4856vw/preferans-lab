@@ -1,0 +1,10 @@
++ bash tests/host-verification/run-host.sh org.preferanslab.ArchiveBoundaryVerification
+Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/workspace/work/otk-wp10-review-001/build/jvm-user -Djava.io.tmpdir=/workspace/work/otk-wp10-review-001/build
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/workspace/work/otk-wp10-review-001/build/jvm-user -Djava.io.tmpdir=/workspace/work/otk-wp10-review-001/build
++ bash tests/host-verification/run-host.sh org.preferanslab.StageTenDataVerification
+Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/workspace/work/otk-wp10-review-001/build/jvm-user -Djava.io.tmpdir=/workspace/work/otk-wp10-review-001/build
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/workspace/work/otk-wp10-review-001/build/jvm-user -Djava.io.tmpdir=/workspace/work/otk-wp10-review-001/build

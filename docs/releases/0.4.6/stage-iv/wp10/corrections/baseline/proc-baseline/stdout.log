@@ -1,0 +1,55 @@
+5f135f99000488d68e7f6183110a12ac04dd4e8d4da5208be9655198201981ed  /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so
+ca5a3c904733307f2438b5fbbd2491907025199efde6de9c2cd4927b6a2f37cb  /workspace/work/otk-wp10-review-001/inputs/OtkWp10InterimBaselineProbe.java
+HOST_DISCOVERED org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedCloseKeepsUnclassifiedHistory
+HOST_DISCOVERED org.preferanslab.OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent
+HOST_DISCOVERED org.preferanslab.OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger
+HOST_DISCOVERED org.preferanslab.OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction
+HOST_DISCOVERED org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedResetKeepsUnclassifiedHistory
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedCloseKeepsUnclassifiedHistory
+E
+HOST_FAILED org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedCloseKeepsUnclassifiedHistory
+.
+HOST_TEST org.preferanslab.OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent
+.
+HOST_TEST org.preferanslab.OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger
+.
+HOST_TEST org.preferanslab.OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction
+E
+HOST_FAILED org.preferanslab.OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction
+.
+HOST_TEST org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedResetKeepsUnclassifiedHistory
+E
+HOST_FAILED org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedResetKeepsUnclassifiedHistory
+
+Time: 5.43
+There were 3 failures:
+1) r01ConfirmedCloseKeepsUnclassifiedHistory(org.preferanslab.OtkWp10InterimBaselineProbe)
+java.lang.AssertionError: Unclassified history disappears from statistics after confirmedClose expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.preferanslab.OtkWp10InterimBaselineProbe.retirement(OtkWp10InterimBaselineProbe.java:182)
+	at org.preferanslab.OtkWp10InterimBaselineProbe.r01ConfirmedCloseKeepsUnclassifiedHistory(OtkWp10InterimBaselineProbe.java:121)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+2) r02ConflictingFreshDuplicateRejectsWholeTransaction(org.preferanslab.OtkWp10InterimBaselineProbe)
+java.lang.AssertionError: Same-batch conflicting key must reject the entire transaction
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.preferanslab.OtkWp10InterimBaselineProbe.r02ConflictingFreshDuplicateRejectsWholeTransaction(OtkWp10InterimBaselineProbe.java:210)
+3) r01ConfirmedResetKeepsUnclassifiedHistory(org.preferanslab.OtkWp10InterimBaselineProbe)
+java.lang.AssertionError: Unclassified history disappears from statistics after confirmedReset expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.preferanslab.OtkWp10InterimBaselineProbe.retirement(OtkWp10InterimBaselineProbe.java:182)
+	at org.preferanslab.OtkWp10InterimBaselineProbe.r01ConfirmedResetKeepsUnclassifiedHistory(OtkWp10InterimBaselineProbe.java:125)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+
+FAILURES!!!
+Tests run: 5,  Failures: 3
+
+HOST_PASSED org.preferanslab.OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent
+HOST_PASSED org.preferanslab.OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger

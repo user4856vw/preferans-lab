@@ -1,0 +1,15 @@
+{
+  "action": "confirmedClose",
+  "legacySnapshotSha256": "a86ee223bf2a7d52403bf7a2eab14e93a2687c1d2d5156b0291b964683f96141",
+  "restoredSnapshotSha256": "ecce24764d6849478ef6e885d34b58cddab5a55dff22a4f5bc4d0b7744dd181b",
+  "afterSnapshotSha256": null,
+  "legacyRowsBefore": 1,
+  "legacyCurrentRowsAfter": 0,
+  "identifiedRowsBefore": 1,
+  "identifiedRowsAfter": 1,
+  "indexEntriesAfter": 1,
+  "activeSnapshotRemoved": true,
+  "activityFinishing": true,
+  "trainingUnchanged": true,
+  "dealArchiveUnchanged": true
+}

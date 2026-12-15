@@ -1,0 +1,235 @@
+{
+  "schema": "preferans.wp10.interim-baseline/1",
+  "review_issue_comment": 7725394137,
+  "source": {
+    "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+    "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+  },
+  "submitted_evidence": "f1566bbfa873af4f542c5f8dd99e391b16649cb3",
+  "probe_source_sha256": "ca5a3c904733307f2438b5fbbd2491907025199efde6de9c2cd4927b6a2f37cb",
+  "pinned_dependencies_verified": 54,
+  "baseline": {
+    "status": {
+      "birth": "1913720",
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "elapsed_ns": 10926411368,
+      "exit_status": 1,
+      "pid": 1330,
+      "state": "process-failed",
+      "supervisor": 1329,
+      "supervisor_birth": "1913717",
+      "version": 1
+    },
+    "command": [
+      "bash",
+      "/workspace/work/otk-wp10-review-001/inputs/run-probe.sh",
+      "/workspace/work/otk-wp10-review-001",
+      "/workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so"
+    ],
+    "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "7b3ed309a052",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "events": {
+      "DISCOVERED": [
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedCloseKeepsUnclassifiedHistory",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedResetKeepsUnclassifiedHistory"
+      ],
+      "TEST": [
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedCloseKeepsUnclassifiedHistory",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedResetKeepsUnclassifiedHistory"
+      ],
+      "FAILED": [
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedCloseKeepsUnclassifiedHistory",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r01ConfirmedResetKeepsUnclassifiedHistory"
+      ],
+      "PASSED": [
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent",
+        "org.preferanslab.OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger"
+      ],
+      "SKIPPED": [],
+      "ABORTED": []
+    },
+    "stdout_sha256": "2d29eb5b0e03c0db1a3dfc3a738e9139b291886ea748a2ecd756eae392d87c11",
+    "stderr_sha256": "342782e38731c340b2426242515915d74ef01f31ad54a1d631e20acc3869b7ca"
+  },
+  "retained": {
+    "status": {
+      "birth": "1919300",
+      "candidate": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "repository": "github.com/user4856vw/preferans-lab#1477926718",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "elapsed_ns": 33029115005,
+      "exit_status": 0,
+      "pid": 1483,
+      "state": "success",
+      "supervisor": 1465,
+      "supervisor_birth": "1919296",
+      "version": 1
+    },
+    "command": [
+      "bash",
+      "/workspace/work/otk-wp10-review-001/inputs/run-retained.sh",
+      "/workspace/work/otk-wp10-review-001"
+    ],
+    "cwd": "/workspace/work/otk-wp10-implement-001/final-clean",
+    "environment": {
+      "cpu_count": 3,
+      "git": "git version 2.56.1",
+      "machine": "x86_64",
+      "node": "7b3ed309a052",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14"
+    },
+    "events": {
+      "DISCOVERED": [
+        "org.preferanslab.ArchiveBoundaryVerification#approvedTerminationClearsOnlyTheCurrentSession",
+        "org.preferanslab.ArchiveBoundaryVerification#completedArchiveAndSharedReplayAreIsolatedAcrossRestart",
+        "org.preferanslab.ArchiveBoundaryVerification#competitiveAdviceLeavesTheTrainingCountersUnchanged",
+        "org.preferanslab.ArchiveBoundaryVerification#activeDealCannotBeArchivedEvenWithRecordedFlag",
+        "org.preferanslab.ArchiveBoundaryVerification#pausedRecoveryDoesNotRestartAuto",
+        "org.preferanslab.ArchiveBoundaryVerification#pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "org.preferanslab.ArchiveBoundaryVerification#auctionWhistAndCardAdviceDriveTheirMoves",
+        "org.preferanslab.ArchiveBoundaryVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks",
+        "org.preferanslab.ArchiveBoundaryVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView",
+        "org.preferanslab.ArchiveBoundaryVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration",
+        "org.preferanslab.ArchiveBoundaryVerification#legacyPoolAndEarlierPreferenceValuesRestore",
+        "org.preferanslab.ArchiveBoundaryVerification#pickupAndDeclarationIndependentOfVisibility",
+        "org.preferanslab.ArchiveBoundaryVerification#corruptSessionPreservedWithoutFreshGame",
+        "org.preferanslab.ArchiveBoundaryVerification#wholeRaspasDealAgreesAcrossVisibilityModes",
+        "org.preferanslab.ArchiveBoundaryVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork",
+        "org.preferanslab.StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft",
+        "org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts",
+        "org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads",
+        "org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact",
+        "org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads",
+        "org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles"
+      ],
+      "TEST": [
+        "org.preferanslab.ArchiveBoundaryVerification#approvedTerminationClearsOnlyTheCurrentSession",
+        "org.preferanslab.ArchiveBoundaryVerification#completedArchiveAndSharedReplayAreIsolatedAcrossRestart",
+        "org.preferanslab.ArchiveBoundaryVerification#competitiveAdviceLeavesTheTrainingCountersUnchanged",
+        "org.preferanslab.ArchiveBoundaryVerification#activeDealCannotBeArchivedEvenWithRecordedFlag",
+        "org.preferanslab.ArchiveBoundaryVerification#pausedRecoveryDoesNotRestartAuto",
+        "org.preferanslab.ArchiveBoundaryVerification#pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "org.preferanslab.ArchiveBoundaryVerification#auctionWhistAndCardAdviceDriveTheirMoves",
+        "org.preferanslab.ArchiveBoundaryVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks",
+        "org.preferanslab.ArchiveBoundaryVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView",
+        "org.preferanslab.ArchiveBoundaryVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration",
+        "org.preferanslab.ArchiveBoundaryVerification#legacyPoolAndEarlierPreferenceValuesRestore",
+        "org.preferanslab.ArchiveBoundaryVerification#pickupAndDeclarationIndependentOfVisibility",
+        "org.preferanslab.ArchiveBoundaryVerification#corruptSessionPreservedWithoutFreshGame",
+        "org.preferanslab.ArchiveBoundaryVerification#wholeRaspasDealAgreesAcrossVisibilityModes",
+        "org.preferanslab.ArchiveBoundaryVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork",
+        "org.preferanslab.StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft",
+        "org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts",
+        "org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads",
+        "org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact",
+        "org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads",
+        "org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles"
+      ],
+      "FAILED": [],
+      "PASSED": [
+        "org.preferanslab.ArchiveBoundaryVerification#approvedTerminationClearsOnlyTheCurrentSession",
+        "org.preferanslab.ArchiveBoundaryVerification#completedArchiveAndSharedReplayAreIsolatedAcrossRestart",
+        "org.preferanslab.ArchiveBoundaryVerification#competitiveAdviceLeavesTheTrainingCountersUnchanged",
+        "org.preferanslab.ArchiveBoundaryVerification#activeDealCannotBeArchivedEvenWithRecordedFlag",
+        "org.preferanslab.ArchiveBoundaryVerification#pausedRecoveryDoesNotRestartAuto",
+        "org.preferanslab.ArchiveBoundaryVerification#pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "org.preferanslab.ArchiveBoundaryVerification#auctionWhistAndCardAdviceDriveTheirMoves",
+        "org.preferanslab.ArchiveBoundaryVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks",
+        "org.preferanslab.ArchiveBoundaryVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView",
+        "org.preferanslab.ArchiveBoundaryVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration",
+        "org.preferanslab.ArchiveBoundaryVerification#legacyPoolAndEarlierPreferenceValuesRestore",
+        "org.preferanslab.ArchiveBoundaryVerification#pickupAndDeclarationIndependentOfVisibility",
+        "org.preferanslab.ArchiveBoundaryVerification#corruptSessionPreservedWithoutFreshGame",
+        "org.preferanslab.ArchiveBoundaryVerification#wholeRaspasDealAgreesAcrossVisibilityModes",
+        "org.preferanslab.ArchiveBoundaryVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork",
+        "org.preferanslab.StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft",
+        "org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts",
+        "org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads",
+        "org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact",
+        "org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads",
+        "org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles"
+      ],
+      "SKIPPED": [],
+      "ABORTED": []
+    },
+    "stdout_sha256": "a523ce06643c88f9da709785c4fca871e2f4afb156f3375d113915a76aff3257",
+    "stderr_sha256": "413b3f28c80837d18df2689ce1227f447f3cc5b4045f5abc7ec7b2a6fbd510f4"
+  },
+  "observations": {
+    "R01-close": {
+      "action": "confirmedClose",
+      "legacySnapshotSha256": "a86ee223bf2a7d52403bf7a2eab14e93a2687c1d2d5156b0291b964683f96141",
+      "restoredSnapshotSha256": "ecce24764d6849478ef6e885d34b58cddab5a55dff22a4f5bc4d0b7744dd181b",
+      "afterSnapshotSha256": null,
+      "legacyRowsBefore": 1,
+      "legacyCurrentRowsAfter": 0,
+      "identifiedRowsBefore": 1,
+      "identifiedRowsAfter": 1,
+      "indexEntriesAfter": 1,
+      "activeSnapshotRemoved": true,
+      "activityFinishing": true,
+      "trainingUnchanged": true,
+      "dealArchiveUnchanged": true
+    },
+    "R01-reset": {
+      "action": "confirmedReset",
+      "legacySnapshotSha256": "a86ee223bf2a7d52403bf7a2eab14e93a2687c1d2d5156b0291b964683f96141",
+      "restoredSnapshotSha256": "ecce24764d6849478ef6e885d34b58cddab5a55dff22a4f5bc4d0b7744dd181b",
+      "afterSnapshotSha256": "0469444609c1e1594c99a96b0d74ffdd124be2ef1d1f05923217eb2e396a5172",
+      "legacyRowsBefore": 1,
+      "legacyCurrentRowsAfter": 0,
+      "identifiedRowsBefore": 1,
+      "identifiedRowsAfter": 1,
+      "indexEntriesAfter": 1,
+      "activeSnapshotRemoved": false,
+      "activityFinishing": false,
+      "trainingUnchanged": true,
+      "dealArchiveUnchanged": true,
+      "resetDeal": 1,
+      "resetLedgerRows": 0
+    },
+    "R02-canonical": {
+      "malformedRejectedBeforeIndex": true,
+      "invalidSnapshotRetained": true,
+      "validLedgerRoundCount": 2,
+      "validIndexedCount": 2
+    },
+    "R02-conflict": {
+      "returnedSuccess": true,
+      "indexSizeBefore": 1,
+      "indexSizeAfter": 3,
+      "existingEntryUnchanged": true,
+      "unrelatedEntryWritten": true,
+      "storedConflictingCategory": "auto",
+      "indexUnchanged": false
+    },
+    "R02-identical": {
+      "distinctEntries": 2,
+      "idempotent": true
+    }
+  },
+  "branch_state": "unchanged",
+  "independent_wp10_acceptance": "pending",
+  "wp11_authorized": false
+}

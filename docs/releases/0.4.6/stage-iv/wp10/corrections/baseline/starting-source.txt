@@ -1,0 +1,7 @@
+commit 03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a
+Author:     Ariel Burbaickij <ariel.burbaickij@gmail.com>
+AuthorDate: Tue Dec 15 00:33:09 2026 +0100
+Commit:     Ariel Burbaickij <ariel.burbaickij@gmail.com>
+CommitDate: Tue Dec 15 00:33:09 2026 +0100
+
+    Include interrupted run starts in the archive capacity limit [skip ci]
