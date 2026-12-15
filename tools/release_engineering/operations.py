@@ -57,11 +57,11 @@ class Claims:
         self.root = Path(root)
 
     def acquire(self, candidate, scope, owner, *, retry_of=None, validate_evidence=None, max_attempts=2,
-                reuse_only=False):
+                reuse_only=False, before_replace=None):
         require(isinstance(owner, str) and owner and 1 <= max_attempts <= 3, "invalid claim owner or retry policy")
         key = execution_key(candidate, scope)
         path = self.root / (key + ".json")
-        with lock(path.with_suffix(".lock")):
+        with lock(path.with_suffix(".lock"), nonblocking=before_replace is not None):
             prior = read_json(path) if path.exists() else None
             if prior:
                 self.validate(prior, candidate, scope)
@@ -82,7 +82,7 @@ class Claims:
             entry = {"version": 1, "key": key, "candidate": candidate, "scope": scope,
                      "attempt": len(previous) + 1, "owner": owner, "status": "running",
                      "evidence": None, "handover": None, "history": previous, "updated_ns": time.time_ns()}
-            write_json(path, entry)
+            write_json(path, entry, before_replace=before_replace)
             return "acquired", entry
 
     @staticmethod
@@ -94,20 +94,21 @@ class Claims:
         require(type(entry["attempt"]) is int and isinstance(entry["history"], list)
                 and entry["attempt"] == len(entry["history"]) + 1, "invalid claim history")
 
-    def finish(self, candidate, scope, owner, attempt, status, evidence, *, verify, handover=None):
+    def finish(self, candidate, scope, owner, attempt, status, evidence, *, verify, handover=None,
+               before_replace=None):
         require(status in ("passed", "failed", "interrupted"), "invalid claim completion")
         require(digest(evidence), "completion requires evidence")
         require(verify is not None, "claim completion requires evidence validation")
         verify(evidence, status, handover)
         require(status == "passed" or digest(handover), "failed claim requires an independent retry decision")
         path = self.root / (execution_key(candidate, scope) + ".json")
-        with lock(path.with_suffix(".lock")):
+        with lock(path.with_suffix(".lock"), nonblocking=before_replace is not None):
             entry = read_json(path)
             self.validate(entry, candidate, scope)
             require(entry["owner"] == owner and entry["attempt"] == attempt and entry["status"] == "running",
                     "stale or foreign claim completion")
             entry.update(status=status, evidence=evidence, handover=handover, updated_ns=time.time_ns())
-            write_json(path, entry)
+            write_json(path, entry, before_replace=before_replace)
             return entry
 
 

@@ -168,13 +168,13 @@ def resume_progress(previous, repository, revision):
     return {"count": 0, "seen": [*previous["seen"], fingerprint], "iterations": previous["iterations"].copy()}
 
 
-def reserve_operation(root, grant, candidate, operation, seconds, request):
+def reserve_operation(root, grant, candidate, operation, seconds, request, *, before_replace=None):
     """Charge before starting an operation. Interrupted reservations remain charged."""
     grant_valid(grant, candidate)
     require(isinstance(request, str) and request, "budget reservation requires an execution identity")
     identity = sha(canonical(grant))
     path = Path(root) / (identity + ".json")
-    with lock(path.with_suffix(".lock")):
+    with lock(path.with_suffix(".lock"), nonblocking=before_replace is not None):
         ledger = read_json(path) if path.exists() else {
             "version": 1, "authorization_sha256": identity, "candidate": candidate, "reservations": {}}
         fields(ledger, "version authorization_sha256 candidate reservations", "budget ledger")
@@ -190,6 +190,6 @@ def reserve_operation(root, grant, candidate, operation, seconds, request):
         require(request not in spent, "operation already reserved; use verified recovery")
         reservation = authorized(grant, operation, seconds, spent)
         ledger["reservations"][request] = reservation
-        write_json(path, ledger)
+        write_json(path, ledger, before_replace=before_replace)
     return {"authorization_sha256": identity, "reference": grant["reference"], "candidate": candidate,
             "request": request, **reservation}

@@ -83,7 +83,7 @@ def sync_dir(path):
         os.close(descriptor)
 
 
-def atomic_write(path, data):
+def atomic_write(path, data, *, before_replace=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, name = tempfile.mkstemp(prefix=".pending-", dir=path.parent)
@@ -92,14 +92,16 @@ def atomic_write(path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
+        if before_replace is not None:
+            before_replace()
         os.replace(name, path)
         sync_dir(path.parent)
     finally:
         Path(name).unlink(missing_ok=True)
 
 
-def write_json(path, data):
-    atomic_write(path, canonical(data) + b"\n")
+def write_json(path, data, *, before_replace=None):
+    atomic_write(path, canonical(data) + b"\n", before_replace=before_replace)
 
 
 @contextlib.contextmanager

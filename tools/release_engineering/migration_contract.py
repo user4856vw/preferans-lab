@@ -26,7 +26,7 @@ def requirements(path):
     return document
 
 
-def verify_matrix(matrix, candidate, apk_sha256):
+def verify_matrix(matrix, candidate, apk_sha256, *, expected_predecessor=None):
     fields(matrix, "version candidate cases", "Android migration matrix")
     require(type(matrix["version"]) is int and matrix["version"] == 1 and matrix["candidate"] == candidate,
             "migration matrix is stale or unrelated")
@@ -36,11 +36,11 @@ def verify_matrix(matrix, candidate, apk_sha256):
         require(type(results) is list and len(results) == (4 if case == "MIG-08" else 1),
                 f"{case} missing required disposable fixture runs")
         for index, row in enumerate(results):
-            verify_case(case, row, apk_sha256, index)
+            verify_case(case, row, apk_sha256, index, expected_predecessor=expected_predecessor)
     return matrix
 
 
-def verify_case(case, row, apk_sha256, index):
+def verify_case(case, row, apk_sha256, index, *, expected_predecessor=None):
     fields(row, "predecessor candidate_apk instrumentation_sha256 installed phase before_position after_position fixture_counts "
                 "public_boundary pause before_sha256 expected_sha256 after_sha256 fault settlement", case)
     require(row["phase"] == PHASES[case] and row["public_boundary"] is True and
@@ -50,12 +50,14 @@ def verify_case(case, row, apk_sha256, index):
     apk_fields = "sha256 application_id version_code version_name certificate"
     fields(old, apk_fields, "predecessor APK")
     fields(new, apk_fields, "candidate APK")
-    code = 11 if case == "MIG-07" else 10
-    checksum, version = PREDECESSORS[code]
-    require(old == {"sha256": checksum, "application_id": APPLICATION_ID, "version_code": code,
-                    "version_name": version, "certificate": CERTIFICATE} and digest(apk_sha256) and
-            new["sha256"] == apk_sha256 and new["application_id"] == APPLICATION_ID and
-            type(new["version_code"]) is int and new["version_code"] > code and new["certificate"] == CERTIFICATE,
+    if expected_predecessor is None:
+        code = 11 if case == "MIG-07" else 10
+        checksum, version = PREDECESSORS[code]
+        expected_predecessor = {"sha256": checksum, "application_id": APPLICATION_ID, "version_code": code,
+                                "version_name": version, "certificate": CERTIFICATE}
+    require(old == expected_predecessor and digest(apk_sha256) and new["sha256"] == apk_sha256
+            and new["application_id"] == APPLICATION_ID and type(new["version_code"]) is int
+            and new["version_code"] > expected_predecessor["version_code"] and new["certificate"] == CERTIFICATE,
             f"{case} APK identity does not match the candidate or signed predecessor")
     require(row["installed"] == {"application_id": APPLICATION_ID, "version_code": new["version_code"],
                                   "version_name": new["version_name"], "same_installation": True}

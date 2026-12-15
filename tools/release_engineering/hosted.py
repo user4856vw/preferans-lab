@@ -16,6 +16,7 @@ from .checkpoint import authorized, grant_valid, reserve_operation
 from .common import (Rejected, atomic_write, checked, digest, fields, file_sha, lock, oid,
                      path_in, read_json, require, sha, sync_dir, write_json)
 from .contract import Contract
+from .delivered_migration import verify_delivered
 from .evidence import Repository, Trust, run_test, verify_execution
 from .operations import Claims, execution_key
 from .supervision import evaluate, process_start, worker_heartbeat
@@ -124,6 +125,8 @@ def verify_watchdog(trust, context, candidate, identity, permit, now):
             "hosted execution has no matching independently observed worker")
     verdict, diagnostic = evaluate(plan, watchdog, witness, now, lambda _: None)
     require(verdict == "running", diagnostic)
+    require(watchdog["dispatched_at"] <= plan["due"] + plan["dispatch_grace"],
+            "hosted scheduler dispatched after the deadline")
 
 
 def mounted_store(root):
@@ -173,10 +176,10 @@ class Campaign:
             owners.add(entry["owner"])
         return state["lanes"]
 
-    def save(self, lanes):
-        write_json(self.path, {**self.identity, "lanes": lanes})
+    def save(self, lanes, *, check=None):
+        write_json(self.path, {**self.identity, "lanes": lanes}, before_replace=check)
 
-    def admit(self, verify_existing):
+    def admit(self, verify_existing, *, check=None):
         with lock(self.path.with_suffix(".lock"), nonblocking=True):
             lanes = self.load()
             require(self.lane not in lanes and all(e["owner"] != self.owner for e in lanes.values()),
@@ -184,34 +187,34 @@ class Campaign:
             if self.lane != "primary":
                 require(lanes.get("primary", {}).get("stage") == "passed", "controls require the completed primary claim")
             budget = reserve_operation(self.root / "budgets", self.grant, self.candidate, "remote_ci", SECONDS[self.lane],
-                                       f"wp11/{self.candidate['commit']}/{self.lane}")
+                                       f"wp11/{self.candidate['commit']}/{self.lane}", before_replace=check)
             outcome, row = self.claims.acquire(self.candidate, self.scope, self.owner, max_attempts=1,
-                                               validate_evidence=verify_existing, reuse_only=self.lane == "reuse")
+                                               validate_evidence=verify_existing, reuse_only=self.lane == "reuse", before_replace=check)
             expected = "reused" if self.lane == "reuse" else "acquired"
             require(outcome == expected, f"expected {expected} claim, observed {outcome}")
             if outcome == "reused":
                 require(row["evidence"] == lanes["primary"]["evidence"], "primary and reused evidence differ")
             lanes[self.lane] = {"owner": self.owner, "stage": "reused" if outcome == "reused" else "admitted",
                                 "evidence": row["evidence"], "seconds": SECONDS[self.lane]}
-            self.save(lanes)
+            self.save(lanes, check=check)
         return outcome, budget
 
-    def running(self):
-        self.transition("admitted", "executing", None)
+    def running(self, *, check=None):
+        self.transition("admitted", "executing", None, check=check)
 
-    def complete(self, evidence, verify):
+    def complete(self, evidence, verify, *, check=None):
         self.claims.finish(self.candidate, self.scope, self.owner, 1, "passed", evidence,
-                           verify=lambda value, _status, _handover: verify(value))
-        self.transition("executing", "passed", evidence)
+                           verify=lambda value, _status, _handover: verify(value), before_replace=check)
+        self.transition("executing", "passed", evidence, check=check)
 
-    def transition(self, expected, state, evidence):
+    def transition(self, expected, state, evidence, *, check=None):
         with lock(self.path.with_suffix(".lock"), nonblocking=True):
             lanes = self.load()
             entry = lanes.get(self.lane, {})
             require(entry.get("owner") == self.owner and entry.get("stage") == expected,
                     "stale, duplicate or unadmitted hosted execution")
             entry.update(stage=state, evidence=evidence)
-            self.save(lanes)
+            self.save(lanes, check=check)
 
 
 def external_context(path, source):
@@ -226,7 +229,7 @@ def external_context(path, source):
     return context
 
 
-def resource_preflight(context, repository, candidate, contract, grant, work, permit, deadline):
+def resource_preflight(context, repository, candidate, contract, grant, work, permit, deadline, watch):
     android = read_json(context["android_context"])
     require(android.get("trust") == context["trust"] and android.get("authorization") == context["authorization"],
             "dependency context uses another authority")
@@ -248,11 +251,14 @@ def resource_preflight(context, repository, candidate, contract, grant, work, pe
     command, tests = contract.commands[scope], contract.scopes[scope]
     seconds = remaining(deadline, 240)
     budget = reserve_operation(Path(context["state"]) / "budgets", grant, candidate, "local_verify",
-                               seconds, f"wp11/{candidate['commit']}/android-supply")
+                               seconds, f"wp11/{candidate['commit']}/android-supply", before_replace=watch)
     execution = run_test(repository, candidate, scope, command, tests, work, seconds,
-                         context=context["android_context"], budget=budget)
+                         context=context["android_context"], budget=budget, watch=watch)
+    watch()
     verify_execution(work, execution, candidate, scope, command, tests)
+    watch()
     checked([str(emulator_path), "-accel-check"], timeout=remaining(deadline, 10))
+    watch()
 
 
 def remaining(deadline, ceiling):
@@ -273,10 +279,10 @@ def run_driver(executable, repository, work, context, deadline, watch):
         process = subprocess.Popen(argv, cwd=repository.path, env=env, stdin=subprocess.DEVNULL,
                                    stdout=out, stderr=err, start_new_session=True)
         identity = {"pid": process.pid, "birth": process_start(process.pid), "argv": argv, "deadline": deadline}
-        write_json(work / "driver.process.json", {**identity, "state": "running"})
         ends = time.monotonic() + timeout
         error = None
         try:
+            write_json(work / "driver.process.json", {**identity, "state": "running"})
             while process.poll() is None:
                 limit = min(5, ends - time.monotonic(), deadline - time.time())
                 if limit <= 0:
@@ -325,49 +331,68 @@ def execute(args):
     authorized(grant, "remote_ci", SECONDS[args.lane], {})
     deadline = min(deadline, grant["expires_ns"] // 10**9)
     identity = {"run_id": run_id, "run_attempt": 1, "job_id": job, "lane": args.lane, "scope": SCOPES[args.lane]}
-    verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
+
+    def check():
+        remaining(deadline, SECONDS[args.lane])
+        verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
+        remaining(deadline, SECONDS[args.lane])
+
+    check()
     root = Path(context["state"])
     verify_store(root, permit["store"], repository.path)
+    check()
     campaign = Campaign(root, candidate, identity, file_sha(context["permit"]), grant)
 
-    def verify_evidence(value):
-        location = path_in(root, "results/" + value)
+    def verify_at(location, value):
+        check()
         require(file_sha(location / "execution.json") == value, "durable claim evidence hash changed")
         verify_execution(location, read_json(location / "execution.json"), candidate, campaign.scope,
                          contract.commands[campaign.scope], contract.scopes[campaign.scope])
+        check()
         if campaign.scope == "android-migration":
             from .migration_contract import verify_matrix
             claim = read_json(location / "apk-pair.json")
-            verify_primary(location, claim, contract, trust, repository, candidate)
+            verify_primary(location, claim, contract, trust, repository, candidate, check=check)
             verify_matrix(read_json(location / "migration-matrix.json"), candidate, claim["app"])
+        check()
 
-    require(remaining(deadline, SECONDS[args.lane]) > 0, "hosted authorization expired before reservation")
-    outcome, budget = campaign.admit(verify_evidence)
+    def verify_existing(value):
+        verify_at(path_in(root, "results/" + value), value)
+
+    outcome, budget = campaign.admit(verify_existing, check=check)
+    check()
     print(f"{args.lane} {outcome} {run_id}/1", flush=True)
     if outcome == "reused":
         return 0
     work = path_in(root, f"runs/{run_id}-1")
     work.mkdir(parents=True, exist_ok=False)
     write_json(work / "reservation.json", {"identity": identity, "budget": budget, "deadline": deadline})
-    campaign.running()
+    campaign.running(check=check)
     try:
         with worker_heartbeat(work / "heartbeat.json", candidate, campaign.owner):
             if args.lane == "primary":
                 primary(args, context, campaign, permit, repository, candidate, contract, trust, work, deadline)
             else:
-                run_test(repository, candidate, campaign.scope, contract.commands[campaign.scope],
-                         contract.scopes[campaign.scope], work / "scope", remaining(deadline, 540), budget=budget)
+                execution = run_test(repository, candidate, campaign.scope, contract.commands[campaign.scope],
+                                     contract.scopes[campaign.scope], work / "scope", remaining(deadline, 540),
+                                     budget=budget, watch=check)
+                check()
+                require(execution["exit_status"] == 0, f"hosted fault scope exited {execution['exit_status']}")
         result = work / "scope"
         evidence = file_sha(result / "execution.json")
+        verify_at(result, evidence)
         destination = path_in(root, "results/" + evidence)
         destination.parent.mkdir(exist_ok=True)
         require(not destination.exists(), "CI result already published")
+        check()
         os.rename(result, destination)
         sync_dir(destination.parent)
         sync_dir(work)
-        remaining(deadline, SECONDS[args.lane])
-        verify_watchdog(trust, context, candidate, identity, permit, int(time.time()))
-        campaign.complete(evidence, verify_evidence)
+
+        def verify_published(value):
+            require(file_sha(destination / "execution.json") == value, "published CI execution differs from checked evidence")
+
+        campaign.complete(evidence, verify_published, check=check)
     except (OSError, KeyError, TypeError, Rejected) as exc:
         write_json(work / "failure.json", {"identity": identity, "error": str(exc)})
         campaign.transition("executing", "failed", None)
@@ -380,38 +405,46 @@ def primary(args, context, campaign, permit, repository, candidate, contract, tr
     require(sha(driver) == permit["driver_sha256"], "approved primary driver digest mismatch")
     authorized(campaign.grant, "device_verify", 5400, {})
     authorized(campaign.grant, "signing", 2400, {})
-    resource_preflight(context, repository, candidate, contract, campaign.grant, work / "supply", permit, deadline)
-    verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
-    require(remaining(deadline, 2400) == 2400, "insufficient time for the approved signing reservation")
-    signing = reserve_operation(campaign.root / "budgets", campaign.grant, candidate, "signing", 2400,
-                                f"wp11/{candidate['commit']}/one-signed-pair")
-    write_json(work / "one-signed-pair.json", {"reservation": signing, "identity": campaign.info,
-               "deadline": min(deadline, int(time.time()) + 2400)})
 
     def watch():
+        remaining(deadline, SECONDS["primary"])
         verify_watchdog(trust, context, candidate, campaign.info, permit, int(time.time()))
+        remaining(deadline, SECONDS["primary"])
 
+    def check_signing_window():
+        watch()
+        require(remaining(deadline, 2400) == 2400, "insufficient time for the approved signing reservation")
+
+    resource_preflight(context, repository, candidate, contract, campaign.grant, work / "supply", permit, deadline, watch)
+    signing = reserve_operation(campaign.root / "budgets", campaign.grant, candidate, "signing", 2400,
+                                f"wp11/{candidate['commit']}/one-signed-pair", before_replace=check_signing_window)
+    write_json(work / "one-signed-pair.json", {"reservation": signing, "identity": campaign.info,
+               "deadline": min(deadline, int(time.time()) + 2400)}, before_replace=watch)
     with tempfile.TemporaryDirectory(prefix="wp11-approved-", dir=os.environ["RUNNER_TEMP"]) as private:
         executable = Path(private) / "campaign.py"
         atomic_write(executable, driver)
+        watch()
         run_driver(executable, repository, work, args.context, deadline, watch)
     repository.checkout(candidate)
 
 
-def verify_primary(location, pair, contract, trust, repository, candidate):
+def verify_primary(location, pair, contract, trust, repository, candidate, *, check):
     from .artifact import CERTIFICATE, apk_identity, expected_product, verify_identity
     fields(pair, "app instrumentation proof", "hosted APK pair")
     require(digest(pair["app"]) and digest(pair["instrumentation"]), "missing exact built APK digests")
     manifest = trust.verify(read_json(path_in(location, pair["proof"])), "builder")
     require(manifest == {"version": 1, "candidate": candidate, "app": pair["app"],
                          "instrumentation": pair["instrumentation"]}, "untrusted hosted APK pair")
+    check()
     app = apk_identity(path_in(location, "app.apk"))
+    check()
     tests = apk_identity(path_in(location, "instrumentation.apk"), instrumentation=True)
     verify_identity(app, {**expected_product(repository, candidate), "sha256": pair["app"]})
     verify_identity(tests, {"application_id": "org.preferanslab.test", "certificate": CERTIFICATE,
                             "sha256": pair["instrumentation"]})
     primary_scopes = ("android-dependencies", "signed-apk", "android", "android-migration", "android-migration-fault")
     for scope in primary_scopes:
+        check()
         contract.verified_scope(location / "verified", candidate, scope, trust,
                                 apk_sha256=None if scope == "android-dependencies" else pair["app"])
     require(file_sha(location / "execution.json") == file_sha(location / "verified/android-migration/execution.json")
@@ -423,31 +456,7 @@ def verify_primary(location, pair, contract, trust, repository, candidate):
     matrix = read_json(location / "migration-matrix.json")
     require(all(row["candidate_apk"] == app and row["instrumentation_sha256"] == pair["instrumentation"]
                 for rows in matrix["cases"].values() for row in rows), "frozen migration used another built pair")
-    verify_delivered(location / "delivered-045", candidate, app, pair["instrumentation"], trust)
-
-
-def verify_delivered(root, candidate, app, instrumentation, trust):
-    from .migration_contract import CASE_IDS, CORRUPTIONS
-    from tools.wp11_045_upgrade import DELIVERED_045
-    inputs, report, matrix = (read_json(root / name) for name in (
-        "inputs.json", "local-observations.json", "migration-matrix.json"))
-    files = ("inputs.json", "local-observations.json", "migration-matrix.json")
-    proof = trust.verify(read_json(root / "attestation.json"), "producer:android-migration")
-    require(proof == {"version": 1, "scope": "delivered-045", "candidate": candidate, "apk_sha256": app["sha256"],
-                      "instrumentation_sha256": instrumentation, "files": {name: file_sha(root / name) for name in files}},
-            "delivered 0.4.5 migration evidence is not independently authenticated")
-    require(inputs["candidate"] == report["candidate"] == matrix["candidate"] == candidate
-            and inputs["candidate_apk"] == app and inputs["instrumentation_sha256"] == instrumentation
-            and inputs["predecessor"] == DELIVERED_045 and report["cases"] == sorted(CASE_IDS)
-            and report["fixtures"] == len(CASE_IDS) + len(CORRUPTIONS) - 1 and type(report["exit_status"]) is int
-            and report["exit_status"] == 0 and matrix["cases"].keys() == CASE_IDS,
-            "delivered 0.4.5 migration inventory is incomplete or bound to other bytes")
-    for case, rows in matrix["cases"].items():
-        require(isinstance(rows, list) and len(rows) == (len(CORRUPTIONS) if case == "MIG-08" else 1)
-                and all(row["predecessor"] == DELIVERED_045 and row["candidate_apk"] == app
-                        and row["instrumentation_sha256"] == instrumentation and row["public_boundary"] is True
-                        and row["installed"]["same_installation"] is True for row in rows),
-                f"delivered predecessor fixture or APK identity differs: {case}")
+    verify_delivered(location / "delivered-045", candidate, app, pair["instrumentation"], trust, check=check)
 
 
 def add_command(subparsers):

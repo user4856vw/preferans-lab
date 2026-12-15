@@ -136,7 +136,24 @@ def environment():
     }
 
 
-def run_test(repository, candidate, scope, command, expected, output, timeout, *, context=None, budget=None):
+def wait_for_test(process, timeout, watch):
+    if watch is None:
+        return process.wait(timeout=timeout)
+    end = time.monotonic() + timeout
+    while True:
+        watch()
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(process.args, timeout)
+        try:
+            exit_status = process.wait(timeout=min(1, remaining))
+        except subprocess.TimeoutExpired:
+            continue
+        watch()
+        return exit_status
+
+
+def run_test(repository, candidate, scope, command, expected, output, timeout, *, context=None, budget=None, watch=None):
     repository.checkout(candidate)
     output = Path(output).resolve()
     require(not output.is_relative_to(repository.path), "store evidence outside the checkout")
@@ -161,6 +178,8 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
     started_monotonic = time.monotonic_ns()
     usage_before = resource.getrusage(resource.RUSAGE_CHILDREN)
     identity = environment()
+    if watch is not None:
+        watch()
     with (output / "stdout.log").open("xb") as log, (output / "stderr.log").open("xb") as errors:
         try:
             process = subprocess.Popen(argv, cwd=repository.path, env=env,
@@ -171,19 +190,21 @@ def run_test(repository, candidate, scope, command, expected, output, timeout, *
         else:
             process_id = {"pid": process.pid, "process_birth": process_start(process.pid),
                           "started_ns": started, "timeout_seconds": timeout}
-            write_json(output / "process.json", {**process_id, "status": "running"})
             try:
-                exit_code = process.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
+                write_json(output / "process.json", {**process_id, "status": "running"})
+                exit_code = wait_for_test(process, timeout, watch)
+                state = "success" if exit_code == 0 else "process-timeout" if exit_code == 124 else "process-failed"
+            except (subprocess.TimeoutExpired, Rejected, OSError, KeyError, TypeError) as exc:
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 process.wait()
-                errors.write(b"test execution exceeded its time budget\n")
-                exit_code = 124
-            write_json(output / "process.json", {**process_id, "exit_status": exit_code,
-                "status": "process-timeout" if exit_code == 124 else "success" if exit_code == 0 else "process-failed"})
+                timed_out = isinstance(exc, subprocess.TimeoutExpired)
+                errors.write(b"test execution exceeded its time budget\n" if timed_out else
+                             f"authorized supervision failed: {exc}\n".encode())
+                exit_code, state = (124, "process-timeout") if timed_out else (125, "supervision-failed")
+            write_json(output / "process.json", {**process_id, "exit_status": exit_code, "status": state})
     usage_after = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = {
         "version": 1, "candidate": candidate, "scope": scope, "command": command, "argv": argv,
