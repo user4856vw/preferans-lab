@@ -1,0 +1,11 @@
+prefix=0 seat=1 total=3 S9=3 HK=4 HQ=4 HJ=4 HT=4 DK=4 D9=4 CA=4 C8=4 C7=4
+prefix=1 seat=2 total=3 SK=3 SJ=3 ST=3
+prefix=2 seat=3 total=3 SA=4 SQ=3 S8=5 S7=5
+prefix=3 seat=3 total=3 SA=4 S8=3 S7=3 H8=4 DA=4 DJ=4 CK=4 CT=4 C9=4
+prefix=4 seat=1 total=3 DK=3 D9=4
+prefix=5 seat=2 total=3 SK=3 SJ=3
+prefix=6 seat=1 total=3 HK=4 HQ=4 HJ=4 HT=4 D9=3 CA=4 C8=4 C7=4
+prefix=7 seat=2 total=3 DQ=3 DT=3 D8=3 D7=3
+low_ruff SK=4 SJ=4
+low_ruff_after_SJ HK=4 HQ=4 HJ=4 HT=4 DK=4 CA=4 C8=4 C7=4
+AK-O-002 verified prefixes=8 alternative_prefixes=2 candidate_values=52 terminal=3

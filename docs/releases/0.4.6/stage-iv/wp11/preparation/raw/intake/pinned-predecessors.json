@@ -1,0 +1,18 @@
+[
+  {
+    "github_artifact": 16493277044,
+    "sha256": "8366f8c133fc08748f39a022684f380e13257c6f55e33bdce68e34051e7cddbf",
+    "application_id": "org.preferanslab",
+    "version_code": 10,
+    "version_name": "0.4.3",
+    "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0"
+  },
+  {
+    "github_artifact": 16566287722,
+    "sha256": "8a0fd024ab4149239bc4ce496918b0e7753e982dbcdddd3cd86895ba87916c71",
+    "application_id": "org.preferanslab",
+    "version_code": 11,
+    "version_name": "0.4.4",
+    "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0"
+  }
+]

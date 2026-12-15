@@ -1,0 +1,24 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+Invalid ID 0x000007d0.
+fatal: path 'app/src/androidTest/java/org/preferanslab/StageFourDeviceTest.java' exists on disk, but not in 'fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76'
+Traceback (most recent call last):
+  File "<stdin>", line 33, in <module>
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'show', 'fd8d95ac8c3efc1212ea122ecc3d6e7039f29e76:app/src/androidTest/java/org/preferanslab/StageFourDeviceTest.java']' returned non-zero exit status 128.

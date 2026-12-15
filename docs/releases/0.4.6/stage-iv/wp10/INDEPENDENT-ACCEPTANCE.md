@@ -1,0 +1,10 @@
+# WP10 scoped independent acceptance
+
+ОТК accepted WP10 for advancement within reviewed source and selected host evidence. **WP10-R01 and WP10-R02 are closed within that scope.** The reviewed source is `44ffadc1e81047adb1861de376a842869851b926` with tree `b0e555cc92feec4912de29b6a10f554ce96be93c`. The reviewed evidence is its direct child `91aab1b605b221c92c242e310761491528819fe8` with tree `537da93771645829b5e4c8cbb2d34ef771c637cd`. [Formal disposition OTK-WP10-ACCEPT-003](https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626)
+
+- **R01** retains the legacy rows and their ordinals and provenance through the same convention-store commit as close or reset. The selected evidence covers failed and unconfirmed writes and four intentional terminations at the two commit boundaries. Both repeated recovery digests agree for each operation. The original probes' current-only assertions remain recorded. The accepted conservation checks cover active and retained rows together. [Corrective evidence](corrections/final/REPORT.md)
+- **R02** rejects conflicts against both pending and persisted index entries before writing the batch. All three original R02 probes pass with their original assertions. [Failed baseline and controls](corrections/baseline/verification.json) · [Unchanged probe rerun](corrections/final/raw/process/original-on-corrected/stdout.log)
+
+The formal review covers source and selected host observations. Independent full host reproduction and independent verification of all 914 evidence hashes remain outstanding. The earlier 236 registered cases, 10 corrective methods, five immutable earlier archive probes, and original failing probes and controls remain part of the record.
+
+The same decision authorizes WP11-A qualification preparation and offline controls. Android execution, signed upgrade, production signing, packaging, hosted execution, independent REL/FI/B6/B7 acceptance and release require their designated later gates. [WP11 preparation](../wp11/preparation/REPORT.md)

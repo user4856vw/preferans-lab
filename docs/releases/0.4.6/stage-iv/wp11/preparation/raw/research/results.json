@@ -1,0 +1,1173 @@
+{
+  "schema_version": 1,
+  "candidate": "db96bb2a084e715afbe1a263c5b78fd7e8993c95",
+  "tree": "de8b5075ad33b622888d0a1ee076baaa5e0d2a7d",
+  "cases": [
+    {
+      "id": "corpus-regeneration",
+      "cmd": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/tools/stage_two_corpus.py",
+        "--check"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 30,
+      "elapsed_seconds": 3.272991,
+      "exit_status": 0,
+      "reference": null,
+      "artifacts": {
+        "logs/corpus-regeneration.stdout": "134309e17f3404e7fa029b2d3292cc8e6843cc27550e6978d8ab7b06b41e5004",
+        "logs/corpus-regeneration.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "beauty006-independent-oracle",
+      "cmd": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/docs/releases/0.4.6/stage-ii/corrections/corpus/beauty006_independent_oracle.py"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 20,
+      "elapsed_seconds": 0.164205,
+      "exit_status": 0,
+      "reference": null,
+      "artifacts": {
+        "logs/beauty006-independent-oracle.stdout": "0ff92becc19e8f24572eb19bdfc10d3ac252f4525d3b937ba7d85214fae66787",
+        "logs/beauty006-independent-oracle.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "candidate-native-configure",
+      "cmd": [
+        "cmake",
+        "-S",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+        "-B",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native",
+        "-DCMAKE_BUILD_TYPE=Release"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 0.21574,
+      "exit_status": 0,
+      "reference": null,
+      "artifacts": {
+        "logs/candidate-native-configure.stdout": "aa8ea761e38928f071144c563042f44ea8c97396be0d8d62878351caa129015d",
+        "logs/candidate-native-configure.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "candidate-native-build",
+      "cmd": [
+        "cmake",
+        "--build",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native",
+        "--parallel",
+        "2",
+        "--target",
+        "pref",
+        "upstream"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 240,
+      "elapsed_seconds": 16.051047,
+      "exit_status": 0,
+      "reference": null,
+      "artifacts": {
+        "logs/candidate-native-build.stdout": "1409dbabf586b4647bc822c69cb0eea424397d9217943ffc06095e99e83ce5ae",
+        "logs/candidate-native-build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open001-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open001.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open001"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.406808,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open001-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open001-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open001",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open001"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.085619,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open001.stdout": "e83a6723219a48edecad8afd67be0a4e4882ab0a67460ca200b9386aae8606f5",
+        "logs/kaplun_open001.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open002-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open002.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open002"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.357239,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open002-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open002-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open002",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open002"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.031986,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open002.stdout": "52179961d44f064fd10a648d59dc03de83d7e516ff91243dde82c5e13bbd06b6",
+        "logs/kaplun_open002.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open003-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open003.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open003"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.193936,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open003-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open003-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open003",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open003"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.056545,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open003.stdout": "08220bfd99857e3ecd4803cc131f958fb1dd1a4772a9db7590a14708d5119954",
+        "logs/kaplun_open003.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open004-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open004.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open004"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.637466,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open004-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open004-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open004",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open004"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.09001,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open004.stdout": "52af1c7ddf842cd69aec666a7381ed4b35e0673096195f39832c16bfa03512f4",
+        "logs/kaplun_open004.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open005-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open005.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open005"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.303564,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open005-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open005-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open005",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open005"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.060501,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open005.stdout": "5069e300324f47e21049a60f8fcff5489eee04f6653c3db93ba9a7363da1042e",
+        "logs/kaplun_open005.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open006-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open006.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open006"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.336322,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open006-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open006-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open006",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open006"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.124782,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open006.stdout": "515a4ad70dd8b77160b805436d1d2b826a413e25fba24e0d42a8b5315e094e70",
+        "logs/kaplun_open006.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open007-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open007.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open007"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.259444,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open007-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open007-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open007",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open007"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.085607,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open007.stdout": "2eef9c4544c34fcf63539215b2fe5117b466c3c54fd3f121183a61ff2a1007cb",
+        "logs/kaplun_open007.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open008-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open008.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open008"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.307005,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open008-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open008-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open008",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open008"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.073062,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open008.stdout": "3573d0634012647546d82fd3a129650b24f0e48bb0049388b42891738bbdc3d8",
+        "logs/kaplun_open008.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open009-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open009.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open009"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.622153,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open009-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open009-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open009",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open009"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.072032,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open009.stdout": "f05f1f25e94763dc93fc848a4e4ff99c0c0113f503700ef912f83183081977ec",
+        "logs/kaplun_open009.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open010-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open010.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open010"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.320861,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open010-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open010-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open010",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open010"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.074768,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open010.stdout": "31d6784ea14766082b29e2126cc8b4f7f1db30703a9f3ecce4a6b052e25c8932",
+        "logs/kaplun_open010.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open011-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open011.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open011"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.376229,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open011-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open011-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open011",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open011"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.49204,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open011.stdout": "6099ef5098c2f766c75af75ae39a1b0d960f03a54325ebcafea82cf4e17f189f",
+        "logs/kaplun_open011.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open012-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open012.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open012"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.64242,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open012-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open012-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open012",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open012"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.081308,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open012.stdout": "a6b420e222bfbcd7d33396b7418ec9d85913cb20d36a681b23b021887b890f5f",
+        "logs/kaplun_open012.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open013-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open013.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open013"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.327119,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open013-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open013-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open013",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open013"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.084766,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open013.stdout": "f7e10736db2bcb5e6a94c465ef5a3ee5c9d7bad66a72a21fd1adb9fa187b4adb",
+        "logs/kaplun_open013.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open014-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open014.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open014"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.309668,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open014-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open014-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open014",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open014"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.086401,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open014.stdout": "f4c198490dc63ff82682d541304a93f76b47f30e79ae08e2bc5df310a9d02078",
+        "logs/kaplun_open014.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open015-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_open015.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open015"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.254369,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open015-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_open015-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_open015",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_open015"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.143333,
+      "exit_status": 0,
+      "reference": "91618f5dca9681cae5469feb9cbc8895e18ae67c",
+      "artifacts": {
+        "logs/kaplun_open015.stdout": "d944c2d2cf62961f907e46f491d1860bc62a4a0b952c128e6713a6246dc00335",
+        "logs/kaplun_open015.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem002-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem002.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem002"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.607676,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem002-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem002-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem002",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem002",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.094694,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem002.stdout": "c74f4e0d69d5ec24c9fa01e57c8353ca1bf8acd8881c6a2bb899792b9c7f82df",
+        "logs/kaplun_problem002.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem004-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem004.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem004"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.600374,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem004-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem004-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem004",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem004",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.096247,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem004.stdout": "34331b03247c165bd36af09c606957521ee9aa81df42e965373f862a02a8cfca",
+        "logs/kaplun_problem004.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem005-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem005.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem005"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.398062,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem005-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem005-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem005",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem005",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.056075,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem005.stdout": "e7f39300bda47a643fabe341e9303b462268227eafa397b905cc25052bc88579",
+        "logs/kaplun_problem005.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem006-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem006.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem006"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.537526,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem006-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem006-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem006",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem006",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.058697,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem006.stdout": "a9a54052104c070db3a4f9fb1dfaf1a34687cb26cbae1ba3141dca2cbd409c45",
+        "logs/kaplun_problem006.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem007-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem007.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem007"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.537343,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem007-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem007-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem007",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem007",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.090719,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem007.stdout": "41c56ee612bbffe3be607871b91fd79de6bf63c15220eaece9416286713ebfb2",
+        "logs/kaplun_problem007.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem009-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem009.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem009"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.352592,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem009-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem009-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem009",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem009",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.036375,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem009.stdout": "4791b8361fb299753295127a23a6e49e24d0298bcd6c2ee00ee7a5c4cceff42f",
+        "logs/kaplun_problem009.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem010-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/sources/kaplun_problem010.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem010"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 1.610588,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem010-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_problem010-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_problem010",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_problem010",
+        "line"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.101867,
+      "exit_status": 0,
+      "reference": "0ebe8002f952cbf161dea83eebf2b44ab4120b33",
+      "artifacts": {
+        "logs/kaplun_problem010.stdout": "cb8f3707cc0f32b2fca368527b91df93daa4bf02182ef71844edf3c997d2bd60",
+        "logs/kaplun_problem010.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "beauty-inventory",
+      "cmd": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tests/literature/kaplun/beauty/check_inventory.py"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun-beauty-008",
+      "timeout_seconds": 20,
+      "elapsed_seconds": 0.034267,
+      "exit_status": 0,
+      "reference": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "artifacts": {
+        "logs/beauty-inventory.stdout": "53c0c6dbbf754dbd68847655c18569f0d48b421203e89fcb794668b21237290c",
+        "logs/beauty-inventory.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "beauty018-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-I",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun-beauty-008/tests/literature/kaplun/beauty/beauty018.cpp",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libpref.a",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/candidate-native/libupstream.a",
+        "-pthread",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/beauty018"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 40,
+      "elapsed_seconds": 2.715285,
+      "exit_status": 0,
+      "reference": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "artifacts": {
+        "logs/beauty018-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/beauty018-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "beauty018",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/beauty018"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-clean",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.137781,
+      "exit_status": 0,
+      "reference": "a6ff35b2873e6a9c32adcc05d9a0cd062d88ff26",
+      "artifacts": {
+        "logs/beauty018.stdout": "a9c682e1e33d029309043a72a456cd667fdb8cebdfe885774b2831e101521091",
+        "logs/beauty018.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "erik-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O2",
+        "-Isrc",
+        "tests/literature/erik_suit_audit.cpp",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/erik-audit"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/hybrid-contract-order",
+      "timeout_seconds": 45,
+      "elapsed_seconds": 2.24961,
+      "exit_status": 0,
+      "reference": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "artifacts": {
+        "logs/erik-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/erik-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "erik-audit",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/erik-audit",
+        "tests/literature/erik"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/hybrid-contract-order",
+      "timeout_seconds": 65,
+      "elapsed_seconds": 0.550458,
+      "exit_status": 0,
+      "reference": "7676c701fa9187ce1ef5dc93ead3a8df86ed2106",
+      "artifacts": {
+        "logs/erik-audit.stdout": "ecf2f08fe81a122507e7d7257b0b37f51f397eaa26a65748af24f4d8a24ca2ca",
+        "logs/erik-audit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_r001-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O3",
+        "-Isrc",
+        "-pthread",
+        "tests/literature/kaplun_r001.cpp",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_r001"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/raspas-literature-regression",
+      "timeout_seconds": 45,
+      "elapsed_seconds": 2.328839,
+      "exit_status": 0,
+      "reference": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "artifacts": {
+        "logs/kaplun_r001-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_r001-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_r001",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_r001"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/raspas-literature-regression",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.214161,
+      "exit_status": 0,
+      "reference": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "artifacts": {
+        "logs/kaplun_r001.stdout": "3863a915e5845d9ba9b7b151e132e319175f0670d4d4e7e6fb14fda45a5b4da0",
+        "logs/kaplun_r001.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_r002-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O3",
+        "-Isrc",
+        "-pthread",
+        "tests/literature/kaplun_r002.cpp",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_r002"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/raspas-literature-regression",
+      "timeout_seconds": 45,
+      "elapsed_seconds": 2.736345,
+      "exit_status": 0,
+      "reference": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "artifacts": {
+        "logs/kaplun_r002-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_r002-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_r002",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_r002"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/raspas-literature-regression",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.514855,
+      "exit_status": 0,
+      "reference": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "artifacts": {
+        "logs/kaplun_r002.stdout": "560895b66b8c00e305f642296f91e59c75c039744738dfb436569210831d3dcf",
+        "logs/kaplun_r002.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_passouts-compile",
+      "cmd": [
+        "c++",
+        "-std=c++20",
+        "-O3",
+        "-Isrc",
+        "-pthread",
+        "tests/literature/kaplun_passouts.cpp",
+        "-o",
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_passouts"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/raspas-literature-regression",
+      "timeout_seconds": 45,
+      "elapsed_seconds": 2.726382,
+      "exit_status": 0,
+      "reference": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "artifacts": {
+        "logs/kaplun_passouts-compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/kaplun_passouts-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "kaplun_passouts",
+      "cmd": [
+        "/workspace/work/otk-wp11-a-accept-003/qualified-research/kaplun_passouts"
+      ],
+      "cwd": "/workspace/work/otk-wp11-a-accept-003/qualified-research/raspas-literature-regression",
+      "timeout_seconds": 80,
+      "elapsed_seconds": 0.102061,
+      "exit_status": 0,
+      "reference": "70d7a7f131584beabb5963a1441bb9fceadef5f8",
+      "artifacts": {
+        "logs/kaplun_passouts.stdout": "6da818fe42c52f6ea1760dab382734458719ebcf23d0578eddf506efeb723e76",
+        "logs/kaplun_passouts.stderr": "ebae9d24297a89f7d55edbdd94aaa444bd05908f5344153a1ca1ab1e69f31873"
+      }
+    }
+  ]
+}

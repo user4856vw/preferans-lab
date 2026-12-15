@@ -1,0 +1,50 @@
+{
+  "receipt": {
+    "schema": "org.preferanslab.retired-legacy-ledger\/1",
+    "profile": 0,
+    "id": "ef9fe10d-28df-47a7-a6cb-784eb1cf8403",
+    "operation": "close",
+    "sourceSnapshotVersion": 2,
+    "sourceSnapshotSha256": "ecce24764d6849478ef6e885d34b58cddab5a55dff22a4f5bc4d0b7744dd181b",
+    "rows": [
+      {
+        "number": 1,
+        "contract": "6 ♠",
+        "settlement": {
+          "pool": [
+            2,
+            0,
+            0
+          ],
+          "mountain": [
+            0,
+            0,
+            0
+          ],
+          "whists": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    ],
+    "sha256": "0b442eb00224737875ce1e9808a8365c4dbc79cbffbcfa095cb57d1a78ae88a3"
+  },
+  "before": "[I@5786dda5",
+  "after": "[I@1f5faecf",
+  "hostConfirmationWallNs": 20715101,
+  "receiptBytes": 447
+}

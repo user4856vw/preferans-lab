@@ -1,0 +1,2 @@
+db96bb2a084e715afbe1a263c5b78fd7e8993c95 de8b5075ad33b622888d0a1ee076baaa5e0d2a7d Register the eight additional WP11 device methods without changing the prior inventory [skip ci]
+f9efe94bf1eb259a5ff6de43a39c8e0dc4df7e85 07878be3c91f558efff6d92fc9f4b230aea5ead2 Prepare signed 0.4.5 upgrade and Stage IV device qualification probes [skip ci]

@@ -1,0 +1,1564 @@
+{
+  "schema": "preferans.wp11.preparation-gates/1",
+  "request": "OTK-WP10-ACCEPT-003",
+  "source": {
+    "commit": "db96bb2a084e715afbe1a263c5b78fd7e8993c95",
+    "tree": "de8b5075ad33b622888d0a1ee076baaa5e0d2a7d"
+  },
+  "atomic_contract_sha256": "6e494b2372daea923a687af256c9057324e9bab568b3443db4822831eab807f0",
+  "migration_contract_sha256": "732b4a01cfcd7f142c3c6d9dab635bf5c7973dd8974f52575b2e79674af8dd01",
+  "status_vocabulary": {
+    "PASS": "Successful execution for the exact stated scope",
+    "FAIL": "Execution observed and failed its assertion or planned result",
+    "BLOCKED": "A mandatory prerequisite is missing",
+    "NOT RUN": "Execution is outstanding. Source, compilation and discovery can be recorded separately."
+  },
+  "overall_release_gate": "BLOCKED",
+  "requirements": {
+    "FI-01": {
+      "requirement": "Fabricate PASS evidence and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-01"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-02": {
+      "requirement": "Use a nonexistent claimed commit and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-02"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-03": {
+      "requirement": "Repeat status-only iterations and verify that the persisted breaker trips.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-03"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-04": {
+      "requirement": "Inject a circular stage dependency and verify rejection before executing stages.",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-04"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-05": {
+      "requirement": "Supply stale or unrelated test evidence and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-05"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-06": {
+      "requirement": "Substitute an APK and verify delivery rejection.",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-06"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "signed-apk",
+          "status": "BLOCKED",
+          "required_tests": [
+            "signed-apk-identity"
+          ],
+          "owner": "Authorized signing operator and reviewer",
+          "environment": "Approved candidate, external builder attestation, package bytes and public SDK verifiers",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "The candidate APK is unavailable. The verified 0.4.5 predecessor is a separate artifact.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/artifact.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "FI-07": {
+      "requirement": "Supply a valid APK signed with an unexpected certificate and verify rejection.",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-07"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "signed-apk",
+          "status": "BLOCKED",
+          "required_tests": [
+            "signed-apk-unexpected-certificate"
+          ],
+          "owner": "Authorized signing operator and reviewer",
+          "environment": "Approved candidate, external builder attestation, package bytes and public SDK verifiers",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "The candidate APK is unavailable. The verified 0.4.5 predecessor is a separate artifact.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/artifact.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "FI-08": {
+      "requirement": "Exhaust bounded transient dependency retries and verify terminal diagnostics.",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-08"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-09": {
+      "requirement": "Submit equivalent workflow executions and verify safe scope-specific deduplication.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-09"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "github",
+          "status": "BLOCKED",
+          "required_tests": [
+            "workflow-dispatch-and-dedup"
+          ],
+          "owner": "Authorized CI operator and independent reviewer",
+          "environment": "Qualified runner, durable claim store and exact candidate approved scope",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "The prior 0.4.5 live claim is historical. The 0.4.6 candidate claim/retry tests are outstanding.",
+          "independent_status": "BLOCKED",
+          "test_reference": ".github/workflows/atomic-verification.yml"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "FI-10": {
+      "requirement": "Race a remote branch update and verify atomic expected-head rejection.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-10"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-11": {
+      "requirement": "Interrupt a worker and verify recovery from a validated checkpoint.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-11"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-12": {
+      "requirement": "Stop the watchdog and verify independent detection or fail-closed behavior.",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "checks": [
+        {
+          "scope": "external-supervision",
+          "status": "BLOCKED",
+          "required_tests": [
+            "independent-supervision"
+          ],
+          "owner": "Independent operations witness",
+          "environment": "Separate scheduler, observer and trust/storage failure domains",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Local failure controls cannot establish independently observed external dispatch, watchdog or completion.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/supervision.py"
+        },
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-12"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "FI-13": {
+      "requirement": "Omit scheduled dispatch and detect it independently of worker completion.",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "checks": [
+        {
+          "scope": "external-supervision",
+          "status": "BLOCKED",
+          "required_tests": [
+            "independent-supervision"
+          ],
+          "owner": "Independent operations witness",
+          "environment": "Separate scheduler, observer and trust/storage failure domains",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Local failure controls cannot establish independently observed external dispatch, watchdog or completion.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/supervision.py"
+        },
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-13"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "FI-14": {
+      "requirement": "Lose a genuine saved Android session during upgrade and verify release rejection.",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "checks": [
+        {
+          "scope": "android-migration-fault",
+          "status": "BLOCKED",
+          "required_tests": [
+            "genuine-saved-session-rejects-loss"
+          ],
+          "owner": "Independent device executor",
+          "environment": "Attested MIG-09 evidence from the original signed device matrix",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Genuine deleted-session evidence is still required for this candidate.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/saved_session.py"
+        },
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-14"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "FI-15": {
+      "requirement": "Run a valid authorized end-to-end non-publishing rehearsal without manual handoffs.",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-15"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "rehearsal",
+          "status": "PASS",
+          "required_tests": [
+            "local-release-rehearsal"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/rehearsal/execution.json",
+            "raw/local/rehearsal/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tools/release_guard.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "FI-16": {
+      "requirement": "Remove or weaken a mandatory requirement including REL-12 and verify acceptance rejection.",
+      "implementation": [
+        "tools/release_engineering/contract.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-16"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-01": {
+      "requirement": "Authenticate repository, commit, tree and exact substantive patch.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-02",
+            "test_exact_patch_and_tree"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-02": {
+      "requirement": "Bind execution to the immutable source, command, inventory, environment, exit and artifact hashes.",
+      "implementation": [
+        "tools/release_engineering/evidence.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-01",
+            "FI-05",
+            "test_real_runner_record"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "native",
+          "status": "PASS",
+          "required_tests": [
+            "native-regressions"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/native/execution.json",
+            "raw/local/native/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "release/atomic/verify-native.sh"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-03": {
+      "requirement": "Validate a deterministic, recoverable, acyclic, owned release state machine.",
+      "implementation": [
+        "tools/release_engineering/controller.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-04",
+            "FI-11",
+            "FI-15"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-04": {
+      "requirement": "Persist a circuit breaker after two consecutive iterations without substantive progress.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-03"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-05": {
+      "requirement": "Qualify repository, permissions, dependencies, toolchain, resources, network and budget before work.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "test_qualification_failure",
+            "FI-08"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-06": {
+      "requirement": "Deduplicate immutable candidate and verification scope, and apply explicit retry policy.",
+      "implementation": [
+        "tools/release_engineering/operations.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-09"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "github",
+          "status": "BLOCKED",
+          "required_tests": [
+            "workflow-dispatch-and-dedup"
+          ],
+          "owner": "Authorized CI operator and independent reviewer",
+          "environment": "Qualified runner, durable claim store and exact candidate approved scope",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "The prior 0.4.5 live claim is historical. The 0.4.6 candidate claim/retry tests are outstanding.",
+          "independent_status": "BLOCKED",
+          "test_reference": ".github/workflows/atomic-verification.yml"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "REL-07": {
+      "requirement": "Deny unauthorized local, remote, paid, signing, publishing and integration-ref actions and audit the budget.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "test_authorization_and_budget",
+            "FI-10"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    },
+    "REL-08": {
+      "requirement": "Verify pinned dependencies on cache reuse and bound transient retries with offline execution.",
+      "implementation": [
+        "tools/release_engineering/dependencies.py"
+      ],
+      "checks": [
+        {
+          "scope": "android-dependencies",
+          "status": "BLOCKED",
+          "required_tests": [
+            "verified-android-dependencies"
+          ],
+          "owner": "Android build owner",
+          "environment": "Approved Android SDK, NDK, Gradle and dependency cache with authenticated inventory",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "The 54-file host cache does not include the trusted Android build cache.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/dependencies.py"
+        },
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-08",
+            "test_verified_cache"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "host-dependencies",
+          "status": "PASS",
+          "required_tests": [
+            "verified-host-dependencies"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/host-dependencies/execution.json",
+            "raw/local/host-dependencies/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/host-verification/dependencies.sha256"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "REL-09": {
+      "requirement": "Restore a genuine unfinished competitive game through an in-place Android upgrade and prove legal continuation and exactly-once settlement.",
+      "implementation": [
+        "tools/saved_session.py"
+      ],
+      "checks": [
+        {
+          "scope": "android-migration",
+          "status": "BLOCKED",
+          "required_tests": [
+            "genuine-saved-session"
+          ],
+          "owner": "Independent device executor",
+          "environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Run the 13 original fixture variants and retain installed APK proof.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/saved_session.py"
+        },
+        {
+          "scope": "android-migration-fault",
+          "status": "BLOCKED",
+          "required_tests": [
+            "genuine-saved-session-rejects-loss"
+          ],
+          "owner": "Independent device executor",
+          "environment": "Attested MIG-09 evidence from the original signed device matrix",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Genuine deleted-session evidence is still required for this candidate.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/saved_session.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "REL-10": {
+      "requirement": "Verify the byte identity, expected certificate, application version and source of the tested and delivered APK.",
+      "implementation": [
+        "tools/release_engineering/artifact.py"
+      ],
+      "checks": [
+        {
+          "scope": "android",
+          "status": "BLOCKED",
+          "required_tests": [
+            "android-regressions-and-installed-apk"
+          ],
+          "owner": "Independent device executor",
+          "environment": "Reserved emulator and exact signed APK/instrumentation pair",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Reflection discovered 52 methods. Device invocations and installed-byte proof are outstanding.",
+          "independent_status": "BLOCKED",
+          "test_reference": ".github/scripts/android-ui-tests.sh"
+        },
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-06",
+            "FI-07"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        },
+        {
+          "scope": "signed-apk",
+          "status": "BLOCKED",
+          "required_tests": [
+            "signed-apk-identity"
+          ],
+          "owner": "Authorized signing operator and reviewer",
+          "environment": "Approved candidate, external builder attestation, package bytes and public SDK verifiers",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "The candidate APK is unavailable. The verified 0.4.5 predecessor is a separate artifact.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/artifact.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "REL-11": {
+      "requirement": "Independently detect failed, stalled, disappearing, missing or contradictory worker and supervisor executions.",
+      "implementation": [
+        "tools/release_engineering/supervision.py"
+      ],
+      "checks": [
+        {
+          "scope": "external-supervision",
+          "status": "BLOCKED",
+          "required_tests": [
+            "independent-supervision"
+          ],
+          "owner": "Independent operations witness",
+          "environment": "Separate scheduler, observer and trust/storage failure domains",
+          "proof": [
+            "DEVICE-PLAN.md",
+            "ARTIFACTS-AND-ENVIRONMENT.md"
+          ],
+          "limitation": "Local failure controls cannot establish independently observed external dispatch, watchdog or completion.",
+          "independent_status": "BLOCKED",
+          "test_reference": "tools/release_engineering/supervision.py"
+        },
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-12",
+            "FI-13",
+            "test_worker_signals"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "BLOCKED",
+      "independent_acceptance": "BLOCKED"
+    },
+    "REL-12": {
+      "requirement": "Validate durable versioned checkpoints and recover without losing work or repeating irreversible operations.",
+      "implementation": [
+        "tools/release_engineering/checkpoint.py"
+      ],
+      "checks": [
+        {
+          "scope": "fault",
+          "status": "PASS",
+          "required_tests": [
+            "FI-11",
+            "test_checkpoint_validation"
+          ],
+          "owner": "Implementation executor",
+          "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+          "proof": [
+            "raw/local/fault/execution.json",
+            "raw/local/fault/results.json"
+          ],
+          "independent_status": "NOT RUN",
+          "test_reference": "tests/test_atomic_release.py"
+        }
+      ],
+      "implementation_verification": "PASS",
+      "independent_acceptance": "NOT RUN"
+    }
+  },
+  "migration_findings": {
+    "MIG-AUD-01": {
+      "description": "Strict full schema and type-aware canonical comparison.",
+      "required_tests": [
+        "test_every_mandatory_field_changed_and_removed",
+        "test_schema_matches_both_production_writers",
+        "test_strict_serialization_version_and_numeric_types"
+      ],
+      "release_status": "BLOCKED",
+      "local_scope_proof": "raw/local/migration-local/results.json",
+      "plan": "DEVICE-PLAN.md",
+      "owner": "Independent device executor and reviewer",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors"
+    },
+    "MIG-AUD-02": {
+      "description": "Exact logical position before any explicit move.",
+      "required_tests": [
+        "test_exact_histories_and_derived_actor_tricks"
+      ],
+      "release_status": "BLOCKED",
+      "local_scope_proof": "raw/local/migration-local/results.json",
+      "plan": "DEVICE-PLAN.md",
+      "owner": "Independent device executor and reviewer",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors"
+    },
+    "MIG-AUD-03": {
+      "description": "Production gameplay fixture generation for all seven phases.",
+      "required_tests": [
+        "MIG-01",
+        "MIG-02",
+        "MIG-03",
+        "MIG-04",
+        "MIG-05",
+        "MIG-06",
+        "MIG-07"
+      ],
+      "release_status": "BLOCKED",
+      "local_scope_proof": "raw/local/migration-local/results.json",
+      "plan": "DEVICE-PLAN.md",
+      "owner": "Independent device executor and reviewer",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors"
+    },
+    "MIG-AUD-04": {
+      "description": "Genuine damaged, lost and interrupted persistence scenarios.",
+      "required_tests": [
+        "MIG-08",
+        "MIG-09",
+        "MIG-10"
+      ],
+      "release_status": "BLOCKED",
+      "local_scope_proof": "raw/local/migration-local/results.json",
+      "plan": "DEVICE-PLAN.md",
+      "owner": "Independent device executor and reviewer",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors"
+    },
+    "MIG-AUD-05": {
+      "description": "Qualified bounded Android run with durable supervision and full instrumentation discovery.",
+      "required_tests": [
+        "migration-instrumentation-discovery",
+        "migration-supervision-local"
+      ],
+      "release_status": "BLOCKED",
+      "local_scope_proof": "raw/local/migration-local/results.json",
+      "plan": "DEVICE-PLAN.md",
+      "owner": "Independent device executor and reviewer",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors"
+    },
+    "MIG-AUD-06": {
+      "description": "Persist paused automatic state across upgrade and restart with explicit action gates.",
+      "required_tests": [
+        "MIG-07",
+        "pausedAutoRestoreIsQuiescentUntilIntentionalResume",
+        "test_versioned_pause_transition"
+      ],
+      "release_status": "BLOCKED",
+      "local_scope_proof": "raw/local/migration-local/results.json",
+      "plan": "DEVICE-PLAN.md",
+      "owner": "Independent device executor and reviewer",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors"
+    }
+  },
+  "migration_cases": {
+    "MIG-01": {
+      "description": "Unfinished auction with public calls and a pending human turn.",
+      "phase": "unfinished-auction",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-02": {
+      "description": "Human talon pickup with one selected card and an unconfirmed discard.",
+      "phase": "partial-discard",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-03": {
+      "description": "Unfinished whisted ordinary contract after at least one completed trick.",
+      "phase": "ordinary-contract",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-04": {
+      "description": "Unfinished misère after at least one completed trick.",
+      "phase": "misere",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-05": {
+      "description": "Unfinished raspas after a genuine three-pass auction and at least one trick.",
+      "phase": "raspas",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-06": {
+      "description": "Completed played deal before the next deal, followed by one intentional next deal.",
+      "phase": "completed-deal",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-07": {
+      "description": "An unfinished automatic deal stopped with the predecessor's public Stop control.",
+      "phase": "paused-autoplay",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-08": {
+      "description": "Malformed JSON, missing field, invalid type and inconsistent history in separate genuine fixtures.",
+      "phase": "corrupt-session",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-09": {
+      "description": "Genuine saved session removed after package replacement, with release rejection.",
+      "phase": "deleted-session",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    },
+    "MIG-10": {
+      "description": "Committed checkpoint, process termination, SharedPreferences backup recovery and statistics repair.",
+      "phase": "interrupted-recovery",
+      "pinned_predecessors_execution": "NOT RUN",
+      "delivered_045_execution": "NOT RUN",
+      "independent_acceptance": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ]
+    }
+  },
+  "additional_atomic_scopes": {
+    "android": {
+      "scope": "android",
+      "status": "BLOCKED",
+      "required_tests": [
+        "android-regressions-and-installed-apk"
+      ],
+      "owner": "Independent device executor",
+      "environment": "Reserved emulator and exact signed APK/instrumentation pair",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "Reflection discovered 52 methods. Device invocations and installed-byte proof are outstanding.",
+      "independent_status": "BLOCKED"
+    },
+    "android-dependencies": {
+      "scope": "android-dependencies",
+      "status": "BLOCKED",
+      "required_tests": [
+        "verified-android-dependencies"
+      ],
+      "owner": "Android build owner",
+      "environment": "Approved Android SDK, NDK, Gradle and dependency cache with authenticated inventory",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "The 54-file host cache does not include the trusted Android build cache.",
+      "independent_status": "BLOCKED"
+    },
+    "android-migration": {
+      "scope": "android-migration",
+      "status": "BLOCKED",
+      "required_tests": [
+        "genuine-saved-session"
+      ],
+      "owner": "Independent device executor",
+      "environment": "Reserved emulator and authorized permanently signed app, test APK and pinned predecessors",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "Run the 13 original fixture variants and retain installed APK proof.",
+      "independent_status": "BLOCKED"
+    },
+    "android-migration-fault": {
+      "scope": "android-migration-fault",
+      "status": "BLOCKED",
+      "required_tests": [
+        "genuine-saved-session-rejects-loss"
+      ],
+      "owner": "Independent device executor",
+      "environment": "Attested MIG-09 evidence from the original signed device matrix",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "Genuine deleted-session evidence is still required for this candidate.",
+      "independent_status": "BLOCKED"
+    },
+    "external-supervision": {
+      "scope": "external-supervision",
+      "status": "BLOCKED",
+      "required_tests": [
+        "independent-supervision"
+      ],
+      "owner": "Independent operations witness",
+      "environment": "Separate scheduler, observer and trust/storage failure domains",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "Local failure controls cannot establish independently observed external dispatch, watchdog or completion.",
+      "independent_status": "BLOCKED"
+    },
+    "fault": {
+      "scope": "fault",
+      "status": "PASS",
+      "required_tests": [
+        "FI-01",
+        "FI-02",
+        "FI-03",
+        "FI-04",
+        "FI-05",
+        "FI-06",
+        "FI-07",
+        "FI-08",
+        "FI-09",
+        "FI-10",
+        "FI-11",
+        "FI-12",
+        "FI-13",
+        "FI-14",
+        "FI-15",
+        "FI-16",
+        "test_authorization_and_budget",
+        "test_checkpoint_validation",
+        "test_exact_patch_and_tree",
+        "test_qualification_failure",
+        "test_real_runner_record",
+        "test_verified_cache",
+        "test_worker_signals"
+      ],
+      "owner": "Implementation executor",
+      "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+      "proof": [
+        "raw/local/fault/execution.json",
+        "raw/local/fault/results.json"
+      ],
+      "independent_status": "NOT RUN"
+    },
+    "github": {
+      "scope": "github",
+      "status": "BLOCKED",
+      "required_tests": [
+        "workflow-dispatch-and-dedup"
+      ],
+      "owner": "Authorized CI operator and independent reviewer",
+      "environment": "Qualified runner, durable claim store and exact candidate approved scope",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "The prior 0.4.5 live claim is historical. The 0.4.6 candidate claim/retry tests are outstanding.",
+      "independent_status": "BLOCKED"
+    },
+    "host-dependencies": {
+      "scope": "host-dependencies",
+      "status": "PASS",
+      "required_tests": [
+        "verified-host-dependencies"
+      ],
+      "owner": "Implementation executor",
+      "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+      "proof": [
+        "raw/local/host-dependencies/execution.json",
+        "raw/local/host-dependencies/results.json"
+      ],
+      "independent_status": "NOT RUN"
+    },
+    "migration-local": {
+      "scope": "migration-local",
+      "status": "PASS",
+      "required_tests": [
+        "migration-comparator",
+        "migration-host",
+        "migration-instrumentation-discovery",
+        "migration-supervision-local"
+      ],
+      "owner": "Implementation executor",
+      "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+      "proof": [
+        "raw/local/migration-local/execution.json",
+        "raw/local/migration-local/results.json"
+      ],
+      "independent_status": "NOT RUN"
+    },
+    "native": {
+      "scope": "native",
+      "status": "PASS",
+      "required_tests": [
+        "native-regressions"
+      ],
+      "owner": "Implementation executor",
+      "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+      "proof": [
+        "raw/local/native/execution.json",
+        "raw/local/native/results.json"
+      ],
+      "independent_status": "NOT RUN"
+    },
+    "physical": {
+      "scope": "physical",
+      "status": "BLOCKED",
+      "required_tests": [
+        "physical-device-acceptance"
+      ],
+      "owner": "Independent device tester",
+      "environment": "Authorized non-destructive physical arm64 acceptance of the tested APK",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "Record compatibility, continuity and actual APK identity on hardware.",
+      "independent_status": "BLOCKED"
+    },
+    "rehearsal": {
+      "scope": "rehearsal",
+      "status": "PASS",
+      "required_tests": [
+        "local-release-rehearsal"
+      ],
+      "owner": "Implementation executor",
+      "environment": "Clean pinned source on the verified offline Linux/Java/JNI host",
+      "proof": [
+        "raw/local/rehearsal/execution.json",
+        "raw/local/rehearsal/results.json"
+      ],
+      "independent_status": "NOT RUN"
+    },
+    "signed-apk": {
+      "scope": "signed-apk",
+      "status": "BLOCKED",
+      "required_tests": [
+        "signed-apk-identity",
+        "signed-apk-unexpected-certificate"
+      ],
+      "owner": "Authorized signing operator and reviewer",
+      "environment": "Approved candidate, external builder attestation, package bytes and public SDK verifiers",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "limitation": "The candidate APK is unavailable. The verified 0.4.5 predecessor is a separate artifact.",
+      "independent_status": "BLOCKED"
+    }
+  },
+  "wp11": {
+    "WP11-A-FREEZE": {
+      "requirement": "Verify the scoped WP10 decision, immutable candidate, historical corpus, tests and evidence.",
+      "status": "PASS",
+      "owner": "Implementation executor",
+      "required_environment": "Verified Git objects and exact host qualification",
+      "proof": [
+        "../../wp10/INDEPENDENT-ACCEPTANCE.md",
+        "verification.json"
+      ]
+    },
+    "WP11-A-HOST": {
+      "requirement": "Execute the complete retained host suite and new offline preparation controls.",
+      "status": "PASS",
+      "owner": "Implementation executor",
+      "required_environment": "Verified 54-file cache and pinned Linux host",
+      "proof": [
+        "verification.json",
+        "REPRODUCE.md"
+      ]
+    },
+    "WP11-INDEPENDENT-HOST": {
+      "requirement": "Independently reproduce the complete host execution for the release source.",
+      "status": "NOT RUN",
+      "owner": "Independent reviewer",
+      "required_environment": "Reviewer-controlled checkout, pinned dependencies and independently executed verification",
+      "proof": [
+        "REPRODUCE.md"
+      ],
+      "outstanding": "The implementation-side run is available for comparison."
+    },
+    "WP11-PREDECESSOR": {
+      "requirement": "Authenticate the actual delivered signed release from which to upgrade.",
+      "status": "PASS",
+      "owner": "Implementation executor",
+      "required_environment": "Existing signed 0.4.5 APK and Android public verification tools",
+      "proof": [
+        "ARTIFACTS-AND-ENVIRONMENT.md",
+        "raw/intake/predecessor-verified.json"
+      ]
+    },
+    "P0-RELEASE": {
+      "requirement": "Maintain package, certificate, APIs and ABIs, and verify advancing 0.4.6 versionCode and exact tested APK.",
+      "status": "BLOCKED",
+      "owner": "Release owner and independent verifier",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ],
+      "outstanding": "Version allocation, approval, final signed app/test artifacts and exact installed/delivery bytes are pending."
+    },
+    "RELEASE-MIGRATION": {
+      "requirement": "Validate real signed in-place upgrade of 0.4.5 across all required phases, data and faults.",
+      "status": "BLOCKED",
+      "owner": "Independent device executor",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ],
+      "outstanding": "No signed candidate and no reserved Android environment. The two migration inventories remain mandatory."
+    },
+    "WP11-DEVICE-REGRESSIONS": {
+      "requirement": "Execute every device check at the specified API, ABI, layout and lifecycle configurations.",
+      "status": "NOT RUN",
+      "owner": "Independent device executor",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "ANDROID-INVENTORY.json",
+        "DEVICE-PLAN.md"
+      ],
+      "outstanding": "Android methods are host-compiled and discovered. The APK test package has not been built."
+    },
+    "WP11-SAF": {
+      "requirement": "Use the real Android picker, provider and grants for both accepted and failing portable operations.",
+      "status": "NOT RUN",
+      "owner": "Independent device executor",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "DEVICE-PLAN.md"
+      ],
+      "outstanding": "Run the six existing provider methods and the WP10 report format checks."
+    },
+    "WP11-WP10-DATA": {
+      "requirement": "Verify real device retirement, rollback, engine compatibility, interruption and stats isolation.",
+      "status": "NOT RUN",
+      "owner": "Independent device executor",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "ANDROID-INVENTORY.json"
+      ],
+      "outstanding": "Host results are separate. Verify close/reset at both commit boundaries with PID exits and exact data hashes."
+    },
+    "WP11-BYTE-IDENTITY": {
+      "requirement": "Bind the entire signed candidate and installed instrumentation inventory to the immutable source.",
+      "status": "BLOCKED",
+      "owner": "Independent artifact verifier",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "ARTIFACTS-AND-ENVIRONMENT.md",
+        "DEVICE-PLAN.md"
+      ]
+    },
+    "B6": {
+      "requirement": "Observe worker, dispatch, interruption, evidence completion and supervisor failure independently.",
+      "status": "BLOCKED",
+      "owner": "Independent operations witness",
+      "required_environment": "Separate scheduler, observer and trust/storage failure domains",
+      "proof": [
+        "raw/local/fault/results.json",
+        "DEVICE-PLAN.md"
+      ],
+      "outstanding": "Local failure controls cannot establish independently observed external dispatch, watchdog or completion."
+    },
+    "B7": {
+      "requirement": "Execute unchanged independent acceptance over every REL/FI, Android, physical and migration scope.",
+      "status": "BLOCKED",
+      "owner": "Independent release reviewer",
+      "required_environment": "Reviewer-controlled checkout, pinned dependencies and independently executed verification",
+      "proof": [
+        "raw/process/atomic-denied/stderr.log",
+        "DEVICE-PLAN.md"
+      ],
+      "outstanding": "Requires approved external scope evidence and an independent acceptance signature."
+    },
+    "RELEASE-ACCEPTANCE": {
+      "requirement": "Independently accept all release scopes and obtain explicit owner release approval.",
+      "status": "BLOCKED",
+      "owner": "Independent release reviewer and owner",
+      "required_environment": "Reviewer-controlled checkout, pinned dependencies and independently executed verification",
+      "proof": [
+        "DEVICE-PLAN.md",
+        "REPRODUCE.md"
+      ]
+    },
+    "WP11-HOSTED-AUTHORIZATION": {
+      "requirement": "Verify cost and time budget, candidate claim and authorization for any hosted execution.",
+      "status": "BLOCKED",
+      "owner": "Release owner and CI operator",
+      "required_environment": "Qualified runner, durable claim store and exact candidate approved scope",
+      "proof": [
+        "ARTIFACTS-AND-ENVIRONMENT.md"
+      ]
+    },
+    "WP11-DELIVERY": {
+      "requirement": "Deliver approved exact tested bytes and retain recovery path to the prior approved artifact.",
+      "status": "NOT RUN",
+      "owner": "Authorized delivery operator",
+      "required_environment": "Authorized instance with the exact app, test APK, predecessor and disposable device profile",
+      "proof": [
+        "DEVICE-PLAN.md"
+      ],
+      "outstanding": "Release approval is separate from WP11 preparation and independent acceptance."
+    }
+  },
+  "authorization": {
+    "wp11_a_offline_preparation": true,
+    "signed_execution": false,
+    "hosted_ci": false,
+    "signing": false,
+    "packaging": false,
+    "release": false
+  }
+}

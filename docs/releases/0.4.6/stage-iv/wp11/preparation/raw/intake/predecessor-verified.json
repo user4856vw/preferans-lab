@@ -1,0 +1,15 @@
+{
+  "identity": {
+    "sha256": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+    "application_id": "org.preferanslab",
+    "version_code": 12,
+    "version_name": "0.4.5",
+    "certificate": "AC5CF8ECDF5E6078E1C3628739F2268A59D447298235E9C410200FA32BC0DBE0"
+  },
+  "source": {
+    "repository": "github.com/user4856vw/preferans-lab#1477926718",
+    "commit": "91523be027d004b8accd575ba91a1eac2cd285af",
+    "tree": "393e3eb7f703d807367f727854f4203743f8ea03"
+  },
+  "bytes": 9000068
+}

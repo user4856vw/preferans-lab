@@ -1,0 +1,22 @@
+{
+  "preparation_candidate": "db96bb2a084e715afbe1a263c5b78fd7e8993c95",
+  "changed": {
+    "app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java": {
+      "previous": "a7109f2dc86cc3a90ada6290007650039b5d2908b14f2506c9d2a350147db189",
+      "candidate": "2e47389b713bc1084fd57df358f4ecdb8e15f20918aa6a0688b268cfb807fb5b"
+    },
+    "release/atomic/migration/verify-local.sh": {
+      "previous": "c0f81da7bbc2542f4882a6bee74e3aab915a1fe459b678cf5b68e497f8293a1b",
+      "candidate": "d72c72ed3203bdf2fd25de8bede9dcf0d66c052d2a92814d19dabf5d0a2ec63f"
+    },
+    "release/atomic/verify-host.sh": {
+      "previous": "15f38eff5547185d76f4a2644086a480d31febaa330e56b7412ba7b2989739a4",
+      "candidate": "3658609b8d63bff3deb6504049e49092861f98d39e6ecfbc1abf9adbd90376cf"
+    },
+    "tools/saved_session.py": {
+      "previous": "5cca9a4b2c37af866740fd1672c3fef8fe1a8aad733d2284a6e5f9048e836ef4",
+      "candidate": "0e5f6db32e6b4f08abad1aa414f35fde6d8a16fb167743314f2b724bf9723904"
+    }
+  },
+  "external_reviewer_pin_update": "pending"
+}

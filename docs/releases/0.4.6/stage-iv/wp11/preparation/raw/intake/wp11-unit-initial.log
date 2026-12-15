@@ -1,0 +1,9 @@
+test_candidate_update_must_increase_version_and_keep_identity (__main__.QualificationInputs.test_candidate_update_must_increase_version_and_keep_identity) ... ok
+test_exact_delivered_predecessor_and_higher_version (__main__.QualificationInputs.test_exact_delivered_predecessor_and_higher_version) ... ok
+test_restore_cannot_discard_or_replace_existing_archive_data (__main__.QualificationInputs.test_restore_cannot_discard_or_replace_existing_archive_data) ... ok
+test_substitute_predecessor_or_wrong_valid_identity_is_rejected (__main__.QualificationInputs.test_substitute_predecessor_or_wrong_valid_identity_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

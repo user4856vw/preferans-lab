@@ -1,0 +1,7 @@
+M	app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java
+A	app/src/androidTest/java/org/preferanslab/StageFourDeviceTest.java
+M	release/atomic/migration/verify-local.sh
+M	release/atomic/verify-host.sh
+A	tests/test_wp11_qualification.py
+M	tools/saved_session.py
+A	tools/wp11_045_upgrade.py

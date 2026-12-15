@@ -1,0 +1,5 @@
+f2b2dbde47722b007aec0bb6490d0699f750e124e9665a426e1d195053fe18b4  release/atomic/acceptance-v1.json
+6e494b2372daea923a687af256c9057324e9bab568b3443db4822831eab807f0  release/atomic/contract-v1.json
+732b4a01cfcd7f142c3c6d9dab635bf5c7973dd8974f52575b2e79674af8dd01  release/atomic/migration/requirements-v1.json
+3594d16509581e26978dd287352653203e29cc0806222ca4f943288ba2e55ca8  docs/releases/0.4.6-engineering-specification.md
+18868b0a1d6ac3925c94bb1631274aad7a5d6a72c6217472669fa6f1f2d74204  tests/host-verification/dependencies.sha256

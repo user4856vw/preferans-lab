@@ -350,19 +350,22 @@
         "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp8_wp9_accepted_for_local_scope_advancement_wp10_authorized",
+      "review_status": "wp8_wp9_wp10_accepted_for_local_scope_advancement_wp11_preparation_only",
       "independently_accepted_work_packages": [
         "WP8",
-        "WP9"
+        "WP9",
+        "WP10"
       ],
       "verification": "stage-iv/archive-corrections/final/verification.json",
       "unresolved": [
-        "WP10_INDEPENDENT_ACCEPTANCE",
-        "WP11_NOT_YET_AUTHORIZED",
         "STAGE_III_INDEPENDENT_FULL_HOST_REPRODUCTION",
         "WP11_DEVICE_VERIFICATION",
         "WP11_SIGNED_UPGRADE",
-        "REL_FI_B6_B7_INDEPENDENT_RELEASE_GATES"
+        "REL_FI_B6_B7_INDEPENDENT_RELEASE_GATES",
+        "WP11_PREPARATION_INDEPENDENT_REVIEW",
+        "WP11_SIGNED_EXECUTION_NOT_AUTHORIZED",
+        "WP11_PREDECESSOR_AND_CANDIDATE_DATA_UPGRADE",
+        "WP11_INDEPENDENT_FULL_HOST_REPRODUCTION"
       ],
       "previous_wp8_wp9_submission": {
         "candidate": {
@@ -432,7 +435,7 @@
       },
       "wp10_submission": {
         "status": "tested",
-        "independent_acceptance": "pending",
+        "independent_acceptance": "independently_accepted",
         "starting_evidence_commit": "f1566bbfa873af4f542c5f8dd99e391b16649cb3",
         "tested_candidate": {
           "commit": "44ffadc1e81047adb1861de376a842869851b926",
@@ -455,7 +458,10 @@
           "retained_immutable_reviewer_probes": 5,
           "android_compiled_discovered": 44,
           "android_device_executed": 0
-        }
+        },
+        "independent_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+        "acceptance_record": "stage-iv/wp10/INDEPENDENT-ACCEPTANCE.md",
+        "evidence_commit": "91aab1b605b221c92c242e310761491528819fe8"
       },
       "previous_wp10_submission": {
         "status": "tested",
@@ -469,6 +475,63 @@
         "verification": "stage-iv/wp10/verification.json",
         "evidence": "stage-iv/wp10/REPORT.md",
         "evidence_commit": "f1566bbfa873af4f542c5f8dd99e391b16649cb3"
+      },
+      "wp10_scoped_acceptance": {
+        "decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+        "record": "stage-iv/wp10/INDEPENDENT-ACCEPTANCE.md",
+        "scope": "reviewed source and selected host evidence for advancement",
+        "accepted_source": {
+          "commit": "44ffadc1e81047adb1861de376a842869851b926",
+          "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c",
+          "repository": "github.com/user4856vw/preferans-lab#1477926718"
+        },
+        "evidence_commit": "91aab1b605b221c92c242e310761491528819fe8",
+        "evidence_tree": "537da93771645829b5e4c8cbb2d34ef771c637cd",
+        "independent_full_host_execution": false,
+        "independent_full_seal_verification": false,
+        "findings": {
+          "WP10-R01": "closed_scoped",
+          "WP10-R02": "closed_scoped"
+        }
+      },
+      "authorized_subscopes": [
+        "WP11-A"
+      ],
+      "wp11_preparation_authorized": true,
+      "wp11_signed_execution_authorized": false,
+      "wp11_preparation": {
+        "id": "WP11-A",
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+        "starting_evidence_commit": "91aab1b605b221c92c242e310761491528819fe8",
+        "tested_source": {
+          "commit": "db96bb2a084e715afbe1a263c5b78fd7e8993c95",
+          "tree": "de8b5075ad33b622888d0a1ee076baaa5e0d2a7d"
+        },
+        "accepted_predecessor_apk_sha256": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+        "local_gate": {
+          "registered_passed": 246,
+          "new_offline_controls": 4,
+          "failed": 0,
+          "skipped": 0,
+          "undiscovered": 0,
+          "android_retained": 44,
+          "android_added": 8,
+          "android_compiled_discovered": 52,
+          "android_device_executed": 0
+        },
+        "gate_inventory": "stage-iv/wp11/preparation/GATES.json",
+        "verification": "stage-iv/wp11/preparation/verification.json",
+        "android_inventory": "stage-iv/wp11/preparation/ANDROID-INVENTORY.json",
+        "device_plan": "stage-iv/wp11/preparation/DEVICE-PLAN.md",
+        "report": "stage-iv/wp11/preparation/REPORT.md",
+        "reproduction": "stage-iv/wp11/preparation/REPRODUCE.md",
+        "device_execution_authorized": false,
+        "hosted_ci_authorized": false,
+        "signing_authorized": false,
+        "packaging_authorized": false,
+        "release_authorized": false
       }
     }
   },
@@ -1683,27 +1746,27 @@
       "stage": "IV",
       "title": "Presentation, statistics and migration",
       "status": "tested",
-      "independent_acceptance": "pending",
+      "independent_acceptance": "independently_accepted",
       "requirements": {
         "DESIGN-ACCESSIBILITY": {
           "description": "Use shared localized styling appropriate to orientation, form factor and large font.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [],
           "verification": "stage-iv/wp10/TRACEABILITY.json",
           "scope": [
             "WP10-A"
           ],
           "remaining_gates": [
-            "WP10_INDEPENDENT_ACCEPTANCE",
             "WP11_DEVICE_VERIFICATION",
             "WP11_SIGNED_UPGRADE"
-          ]
+          ],
+          "acceptance_scope": "reviewed source and selected host evidence for advancement"
         },
         "STATS-EXPORT": {
           "description": "Unify user and historical statistics with independent experiment records and versioned export.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [],
           "verification": "stage-iv/wp10/TRACEABILITY.json",
           "scope": [
@@ -1711,7 +1774,6 @@
             "WP10-C"
           ],
           "remaining_gates": [
-            "WP10_INDEPENDENT_ACCEPTANCE",
             "WP11_DEVICE_VERIFICATION",
             "WP11_SIGNED_UPGRADE"
           ],
@@ -1719,19 +1781,19 @@
             "WP10-R01",
             "WP10-R02"
           ],
-          "corrective_traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
+          "corrective_traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json",
+          "acceptance_scope": "reviewed source and selected host evidence for advancement"
         },
         "DATA-MIGRATION": {
           "description": "Migrate stored records atomically and idempotently and prove data and replay parity.",
           "status": "tested",
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "evidence": [],
           "verification": "stage-iv/wp10/TRACEABILITY.json",
           "scope": [
             "WP10-D"
           ],
           "remaining_gates": [
-            "WP10_INDEPENDENT_ACCEPTANCE",
             "WP11_DEVICE_VERIFICATION",
             "WP11_SIGNED_UPGRADE"
           ],
@@ -1739,7 +1801,8 @@
             "WP10-R01",
             "WP10-R02"
           ],
-          "corrective_traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
+          "corrective_traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json",
+          "acceptance_scope": "reviewed source and selected host evidence for advancement"
         }
       },
       "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716867545",
@@ -1752,7 +1815,7 @@
       "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json",
       "findings": "stage-iv/wp10/corrections/final/FINDINGS.json",
       "evidence": "stage-iv/wp10/corrections/final/REPORT.md",
-      "delivery_state": "corrective_submission_for_independent_wp10_review",
+      "delivery_state": "accepted_for_local_scope_advancement",
       "local_gate": {
         "registered_passed": 246,
         "failed": 0,
@@ -1797,44 +1860,72 @@
         "WP10-R01": {
           "status": "tested",
           "implemented": true,
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "source_commit": "9f50e3b62a12105e99ffe91deb740bac385a6385",
           "verification": "stage-iv/wp10/corrections/final/verification.json",
-          "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
+          "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json",
+          "disposition": "closed_scoped",
+          "independent_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+          "acceptance_scope": "reviewed source and selected host evidence for advancement"
         },
         "WP10-R02": {
           "status": "tested",
           "implemented": true,
-          "independent_acceptance": "pending",
+          "independent_acceptance": "independently_accepted",
           "source_commit": "3a905647a979a5801cb0c65aa6ba7d232efcca23",
           "verification": "stage-iv/wp10/corrections/final/verification.json",
-          "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
+          "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json",
+          "disposition": "closed_scoped",
+          "independent_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+          "acceptance_scope": "reviewed source and selected host evidence for advancement"
         }
-      }
+      },
+      "scoped_acceptance": {
+        "decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+        "record": "stage-iv/wp10/INDEPENDENT-ACCEPTANCE.md",
+        "scope": "reviewed source and selected host evidence for advancement",
+        "accepted_source": {
+          "commit": "44ffadc1e81047adb1861de376a842869851b926",
+          "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c",
+          "repository": "github.com/user4856vw/preferans-lab#1477926718"
+        },
+        "evidence_commit": "91aab1b605b221c92c242e310761491528819fe8",
+        "evidence_tree": "537da93771645829b5e4c8cbb2d34ef771c637cd",
+        "independent_full_host_execution": false,
+        "independent_full_seal_verification": false,
+        "findings": {
+          "WP10-R01": "closed_scoped",
+          "WP10-R02": "closed_scoped"
+        }
+      },
+      "formal_acceptance": "stage-iv/wp10/INDEPENDENT-ACCEPTANCE.md"
     },
     "WP11": {
       "stage": "IV",
       "title": "Independent acceptance and release",
-      "status": "pending",
+      "status": "blocked",
       "independent_acceptance": "pending",
       "requirements": {
         "P0-RELEASE": {
           "description": "Retain package ID, signer, ABIs and API range, and deliver version 0.4.6 with higher versionCode after authorized exact-byte upgrade verification.",
-          "status": "pending",
+          "status": "blocked",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "preparation_evidence": "stage-iv/wp11/preparation/GATES.json"
         },
         "RELEASE-MIGRATION": {
           "description": "Verify signed 0.4.5 in-place upgrades for genuine positions and all persistent data, including exactly-once settlement.",
-          "status": "pending",
+          "status": "blocked",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "preparation_evidence": "stage-iv/wp11/preparation/GATES.json"
         },
         "RELEASE-ACCEPTANCE": {
           "description": "Complete independent acceptance, unchanged REL/FI and migration gates, external supervision, and explicit release authorization.",
-          "status": "pending",
+          "status": "blocked",
           "independent_acceptance": "pending",
-          "evidence": []
+          "evidence": [],
+          "preparation_evidence": "stage-iv/wp11/preparation/GATES.json"
         }
       },
       "mandatory_stage_one_android_cases": {
@@ -1865,6 +1956,40 @@
         "status": "pending",
         "evidence": "stage-iii/REPRODUCE.md",
         "test_scope": "paired UI, cancel and lifecycle, SAF, signed predecessor upgrade and record isolation"
+      },
+      "preparation": {
+        "id": "WP11-A",
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7727265626",
+        "starting_evidence_commit": "91aab1b605b221c92c242e310761491528819fe8",
+        "tested_source": {
+          "commit": "db96bb2a084e715afbe1a263c5b78fd7e8993c95",
+          "tree": "de8b5075ad33b622888d0a1ee076baaa5e0d2a7d"
+        },
+        "accepted_predecessor_apk_sha256": "ffd8c95981cc098ff0ade734ab22583505eaad1d0379dc19b21d67d8f30583ca",
+        "local_gate": {
+          "registered_passed": 246,
+          "new_offline_controls": 4,
+          "failed": 0,
+          "skipped": 0,
+          "undiscovered": 0,
+          "android_retained": 44,
+          "android_added": 8,
+          "android_compiled_discovered": 52,
+          "android_device_executed": 0
+        },
+        "gate_inventory": "stage-iv/wp11/preparation/GATES.json",
+        "verification": "stage-iv/wp11/preparation/verification.json",
+        "android_inventory": "stage-iv/wp11/preparation/ANDROID-INVENTORY.json",
+        "device_plan": "stage-iv/wp11/preparation/DEVICE-PLAN.md",
+        "report": "stage-iv/wp11/preparation/REPORT.md",
+        "reproduction": "stage-iv/wp11/preparation/REPRODUCE.md",
+        "device_execution_authorized": false,
+        "hosted_ci_authorized": false,
+        "signing_authorized": false,
+        "packaging_authorized": false,
+        "release_authorized": false
       }
     }
   }

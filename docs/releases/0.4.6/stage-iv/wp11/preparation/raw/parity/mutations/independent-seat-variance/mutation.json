@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-wp11-a-accept-003/qualified-clean/app/src/main/java/org/preferanslab/PairedExperiment.java",
+  "original_sha256": "2bb6deb7d4e793f98649cedd6d4565f293857af579c23647be9e9f389e7bc854",
+  "mutation_sha256": "65429ce8bae5a21d618ecb9448324fb2f024e56141ca45f27ce783b194be139f",
+  "original": "double error=Math.sqrt((completed*squares-sum*sum)/(double)completed/(completed-1)/completed)/3;",
+  "mutated": "double error=Math.sqrt((completed*squares-sum*sum)/(double)completed/(completed-1)/completed)/Math.sqrt(27);"
+}

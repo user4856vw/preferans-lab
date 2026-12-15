@@ -1,0 +1,4 @@
+Command python3 tools/release_guard.py record migration-local --timeout 360 --output /workspace/work/otk-wp11-a-accept-003/final-local/migration-local
+release guard rejected: execution log or result missing
+migration-local: process exit 1; evidence /workspace/work/otk-wp11-a-accept-003/final-local/migration-local
+Exit status 1

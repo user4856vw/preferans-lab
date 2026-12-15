@@ -1,0 +1,3 @@
+state,reference,candidate,opponents,sampling,seed,trump,misere,cards,budget,completed,failed,censored,wins,ties,losses,different_lines,mean_signed_delta,cluster_se,normal_95_low,normal_95_high,elapsed_ms,cpu_ms,requested,started,not_started,interval_method,interval_95_low,interval_95_high,deal_protocol,analysis_root,schema,run_id,source_revision,evaluated_worlds,strategic_decisions,forced_decisions,message
+failed,voting@1,expected-tricks@1,voting@1,uniform-distinct@1,491,4,false,1,1,0,1,0,0,0,0,0,,,,,,,2,1,1,student-t-on-deal-means@2,,,separate-streams@1,,org.preferanslab.paired-summary-csv/1,,,0,0,0,"Ошибка, ""мир""
+Next line"

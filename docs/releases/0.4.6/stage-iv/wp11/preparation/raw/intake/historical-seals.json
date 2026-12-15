@@ -1,0 +1,56 @@
+[
+  {
+    "commit": "ce97f2b6725518d16e3a8793ac4cbc0fb8d5e2f7",
+    "path": "docs/releases/0.4.6/stage-iv",
+    "files_verified": 970,
+    "seal_sha256": "f54aff6dba5628445e22d559744a861c8e61a229c6e2903094ecc195119d4312"
+  },
+  {
+    "commit": "528e08d746da931f29846e9b74875524f8729dfa",
+    "path": "docs/releases/0.4.6/stage-iv/corrections",
+    "files_verified": 866,
+    "seal_sha256": "f55745d16d7ec2811f599cf97191dbd413fccc20cac26668616a21bdd5e58d14"
+  },
+  {
+    "commit": "6a6a4e99d1f8b43bfd63b6d3a99ae1aed10b77ce",
+    "path": "docs/releases/0.4.6/stage-iv/archive-corrections/baseline",
+    "files_verified": 26,
+    "seal_sha256": "663975a784d246bf85969813152398592e645dd9d6ff7c065bf5cd5d6ef8b361"
+  },
+  {
+    "commit": "7383607ef34966f0ca443397994eb20c5511c460",
+    "path": "docs/releases/0.4.6/stage-iv/archive-corrections/final",
+    "files_verified": 835,
+    "seal_sha256": "42804b1d37ccab88e3212ae47f6f727c5010b5e50b86e76752e43d67688552a2"
+  },
+  {
+    "commit": "f1566bbfa873af4f542c5f8dd99e391b16649cb3",
+    "path": "docs/releases/0.4.6/stage-iv/wp10",
+    "files_verified": 869,
+    "seal_sha256": "886a6dac42bfeaf9b025368530d54a3fe51756cdd4c0190f61be38fbde833008"
+  },
+  {
+    "commit": "58c026adc6bb70dee14e0798121ec250bf5cbf24",
+    "path": "docs/releases/0.4.6/stage-iv/wp10/corrections/baseline",
+    "files_verified": 25,
+    "seal_sha256": "779ab9b979af394734d4da9664318d0fc0b45ed1db8efb22dbead24707a46017"
+  },
+  {
+    "commit": "91aab1b605b221c92c242e310761491528819fe8",
+    "path": "docs/releases/0.4.6/stage-iv/wp10/corrections/final",
+    "files_verified": 914,
+    "seal_sha256": "5f9a87f9b8200db757dd37d60f60329b989dda8f01364c63980cb1d27b5d3a5c"
+  },
+  {
+    "commit": "11b07fae18e46b2cb345e220a2003007c09480fc",
+    "path": "docs/releases/0.4.6/stage-iii/qualification",
+    "files_verified": 592,
+    "seal_sha256": "50c6f23db9738a8ebce95e5f5302ef3d883a6b966daa4499f99f4c355ab5cc13"
+  },
+  {
+    "commit": "6694fe245105863788656d4433147c3ab4620192",
+    "path": "release/0.4.5/evidence",
+    "files_verified": 595,
+    "seal_sha256": "5845d3d8709b8b1619034d691e28ce8152443a452954fe1e906c762b9d5757a0"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "c++",
+    "-std=c++20",
+    "-O2",
+    "-pthread",
+    "-DCONSOLE",
+    "-DFINAL_RELEASE",
+    "-I",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-clean/src",
+    "-I",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-clean/vendor/solver",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-clean/tests/stage_three_probe.cpp",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-parity/mutations/hidden-allocation/experiment.cpp",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-parity/build/libpref.a",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-parity/build/libupstream.a",
+    "-o",
+    "/workspace/work/otk-wp11-a-accept-003/qualified-parity/mutations/hidden-allocation/probe"
+  ],
+  "elapsed_ns": 2313258184,
+  "exit": 0,
+  "stdout": "",
+  "stderr": ""
+}
