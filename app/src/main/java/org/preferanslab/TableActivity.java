@@ -60,7 +60,6 @@ public final class TableActivity extends Activity {
     int autoTrickDelay(){return customAutoDelay==0?TableSettings.AUTO_TRICK_MS[autoSpeed]:customAutoDelay;}
     int[] initialMountain=new int[3];
     String profileName(){return new String[]{tr("sochi","Сочи"),tr("rostov","Ростов"),tr("leningrad","Ленинград")}[profile];}
-    String sessionName(){return profile==0?SESSION:SESSION+"_"+profile;}
     static final String OPEN_TRAINING="full_open_training";
     static final String ARCHIVE_ID="training_archive_id";
     private String archiveId;
@@ -1007,6 +1006,7 @@ public final class TableActivity extends Activity {
         awaitingResume=false;paused=false;declared=bid;load();
     }
     static final String SESSION="competitive_session";
+    private String committedCompetitiveState;
     JSONObject snapshot() throws JSONException {
         JSONObject j=new JSONObject();
         j.put("version",SessionSnapshot.VERSION).put("modernBotPolicy",modernBotPolicy).put("profile",profile).put("streak",streak).put("initialMountain",new JSONArray(initialMountain)).put("seed",seed).put("analysis",analysis).put("leader",leader)
@@ -1034,8 +1034,9 @@ public final class TableActivity extends Activity {
         if(!competitive||!sessionReady||model==null)return;
         try{
             // One transaction: history and ledger cannot be persisted separately.
-            if(!getSharedPreferences(sessionName(),0).edit().putString("state",snapshot().toString()).commit())
-                throw new IllegalStateException("commit failed");
+            String raw=snapshot().toString();
+            if(!CompetitiveSessionStore.save(this,profile,raw))throw new IllegalStateException("commit failed");
+            committedCompetitiveState=raw;
             // The score and history are the authority. Rebuild the derived
             // statistics only after the committed snapshot exists.
             if(finishedRecorded&&rounds.length()>0&&!LabStats.recordRound(this,rounds.getJSONObject(rounds.length()-1)))
@@ -1082,31 +1083,32 @@ public final class TableActivity extends Activity {
         if(!(flag instanceof Boolean))throw new JSONException("invalid opponent policy flag");
         return (Boolean)flag;
     }
+    private void applyCompetitiveSnapshot(JSONObject j)throws JSONException{
+        modernBotPolicy=snapshotPolicy(j);
+        streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
+        if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
+        seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
+        declared=j.getInt("declared");discard=j.getLong("discard");selected=j.getLong("selected");
+        open=j.getBoolean("open");revealUnplayed=j.optBoolean("revealUnplayed",false);finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
+        adviceLog=j.optJSONArray("adviceLog");if(adviceLog==null)adviceLog=new JSONArray();
+        if(adviceLog.length()>256)throw new JSONException("invalid advice log");
+        for(int i=0;i<adviceLog.length();i++)if(adviceLog.optJSONObject(i)==null)throw new JSONException("invalid advice entry");
+        adviceLogTruncated=j.optBoolean("adviceLogTruncated",false);
+        if(leader<0||leader>2||dealNumber<1||selected<0||selected>0xffffffffL||Long.bitCount(selected)>2)throw new JSONException("invalid snapshot");
+        readList(j.getJSONArray("auction"),auction,60,-1,25);readList(j.getJSONArray("defence"),defence,2,0,1);readList(j.getJSONArray("path"),path,30,0,31);
+        readTotals(j.getJSONArray("pool"),pool);readTotals(j.getJSONArray("mountain"),mountain);
+        JSONArray w=j.getJSONArray("whists");if(w.length()!=3)throw new JSONException("invalid whists");for(int i=0;i<3;i++)readTotals(w.getJSONArray(i),whists[i]);
+        rounds=j.getJSONArray("rounds");
+        paused=j.getBoolean("paused");
+    }
+
     boolean restoreSession(){
         try{
-            String raw=getSharedPreferences(sessionName(),0).getString("state",null);
-            if(raw==null){
-                java.io.File file=new java.io.File(getApplicationInfo().dataDir,"shared_prefs/"+sessionName()+".xml");
-                if(new java.io.File(file.getPath()+".bak").exists()||(file.exists()&&!SessionSnapshot.emptyPreferences(file)))
-                    throw new JSONException("missing session record");
-                return false;
-            }
-            JSONObject j=SessionSnapshot.read(raw,profile);
-            modernBotPolicy=snapshotPolicy(j);
-            streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
-            if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
-            seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
-            declared=j.getInt("declared");discard=j.getLong("discard");selected=j.getLong("selected");
-            open=j.getBoolean("open");revealUnplayed=j.optBoolean("revealUnplayed",false);finishedRecorded=j.getBoolean("recorded");usedHint=j.getBoolean("hint");usedAuto=j.getBoolean("autoUsed");
-            adviceLog=j.optJSONArray("adviceLog");if(adviceLog==null)adviceLog=new JSONArray();
-            if(adviceLog.length()>256)throw new JSONException("invalid advice log");
-            for(int i=0;i<adviceLog.length();i++)if(adviceLog.optJSONObject(i)==null)throw new JSONException("invalid advice entry");
-            adviceLogTruncated=j.optBoolean("adviceLogTruncated",false);
-            if(leader<0||leader>2||dealNumber<1||selected<0||selected>0xffffffffL||Long.bitCount(selected)>2)throw new JSONException("invalid snapshot");
-            readList(j.getJSONArray("auction"),auction,60,-1,25);readList(j.getJSONArray("defence"),defence,2,0,1);readList(j.getJSONArray("path"),path,30,0,31);
-            readTotals(j.getJSONArray("pool"),pool);readTotals(j.getJSONArray("mountain"),mountain);
-            JSONArray w=j.getJSONArray("whists");if(w.length()!=3)throw new JSONException("invalid whists");for(int i=0;i<3;i++)readTotals(w.getJSONArray(i),whists[i]);
-            rounds=j.getJSONArray("rounds");
+            java.util.Map<String,?> stored=CompetitiveSessionStore.snapshot(this,profile);
+            committedCompetitiveState=CompetitiveSessionStore.rawState(stored);
+            CompetitiveSessionStore.validateRestoration(this,profile,stored,committedCompetitiveState);
+            if(committedCompetitiveState==null)return false;
+            applyCompetitiveSnapshot(SessionSnapshot.read(committedCompetitiveState,profile));
             model=read(0);syncModel();
             if(finishedRecorded!=done())throw new JSONException("ledger completion differs from the replayed game");
             if(finishedRecorded){
@@ -1122,7 +1124,6 @@ public final class TableActivity extends Activity {
             if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
             if((selected&~model.optLong("own"))!=0||(!selecting()&&selected!=0))throw new JSONException("invalid selection");
             cancelDecisions();
-            paused=j.getBoolean("paused");
             // Legacy and current unfinished sessions open at the committed position.
             // Rebuilding the UI never queues autoplay, bot turns or analysis.
             awaitingResume=!done();
@@ -1142,9 +1143,44 @@ public final class TableActivity extends Activity {
         }
     }
     void resetPool(){
-        if(sessionReady&&!indexBeforeClosing())return;
-        Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
-        rounds=new JSONArray();dealNumber=0;leader=0;streak=0;model=null;fresh(false);
+        if(!competitive){
+            Arrays.fill(pool,0);Arrays.fill(mountain,0);for(int[] a:whists)Arrays.fill(a,0);
+            rounds=new JSONArray();dealNumber=0;leader=0;streak=0;model=null;fresh(false);
+            return;
+        }
+        try{
+            TableSettings settings=new TableSettings(this);
+            int nextLeader=rng.nextInt(3);
+            long nextSeed=rng.nextLong(),nextAnalysis=rng.nextLong();
+            int[] empty=new int[0],zero=new int[3];
+            JSONObject replacement=snapshot().put("modernBotPolicy",true).put("streak",0)
+                .put("seed",nextSeed).put("analysis",nextAnalysis).put("leader",nextLeader).put("number",1)
+                .put("declared",-1).put("discard",0L).put("selected",0L)
+                .put("open",settings.openMisere).put("revealUnplayed",settings.revealUnplayed[profile])
+                .put("recorded",false).put("hint",false).put("autoUsed",false).put("paused",false)
+                .put("adviceLog",new JSONArray()).put("adviceLogTruncated",false)
+                .put("auction",new JSONArray()).put("defence",new JSONArray()).put("path",new JSONArray())
+                .put("initialMountain",new JSONArray(zero)).put("mountain",new JSONArray(zero))
+                .put("pool",new JSONArray(zero)).put("rounds",new JSONArray())
+                .put("whists",new JSONArray().put(new JSONArray(zero)).put(new JSONArray(zero)).put(new JSONArray(zero)));
+            JSONObject nextModel=new JSONObject(profileStateVersioned(nextSeed,nextAnalysis,nextLeader,empty,0L,-1,
+                empty,empty,settings.samples,settings.openMisere,0,profile,0,zero,true));
+            if(nextModel.getBoolean("done")||nextModel.getInt("phase")!=0)
+                throw new JSONException("Replacement pool did not start at auction");
+            String raw=replacement.toString();
+            if(!CompetitiveSessionStore.retire(this,profile,committedCompetitiveState,sessionReady?rounds:null,raw)){
+                poolWriteFailed();
+                return;
+            }
+            committedCompetitiveState=raw;
+            cancelDecisions();readSettings(settings);applyCompetitiveSnapshot(replacement);
+            practiceAuction=false;practiceRaspasStart=false;usedReplay=false;branches.clear();
+            sessionReady=true;awaitingResume=false;auto=false;hold=false;
+            model=nextModel;syncModel();detail.setText("");render();schedule();
+        }catch(java.io.IOException|JSONException|RuntimeException failure){
+            android.util.Log.w("PreferansLab","Competitive pool replacement could not be completed",failure);
+            poolWriteFailed();
+        }
     }
     void confirmNewPool(){
         new AlertDialog.Builder(this).setTitle(tr("new_pool","Новая пуля"))
@@ -1157,18 +1193,22 @@ public final class TableActivity extends Activity {
             .setNegativeButton(tr("cancel","Отмена"),null)
             .setPositiveButton(tr("end_pool","Завершить текущую пулю"),(d,w)->endPool()).show();
     }
-    private boolean indexBeforeClosing(){
-        if(LabStats.recordRounds(this,rounds))return true;
+    private void poolWriteFailed(){
         Toast.makeText(this,tr("save_failed","Не удалось сохранить раздачу"),Toast.LENGTH_LONG).show();
-        return false;
     }
     void endPool(){
-        if(!competitive||!indexBeforeClosing())return;
-        if(!getSharedPreferences(sessionName(),0).edit().remove("state").commit()){
-            saveSession();
-            Toast.makeText(this,tr("save_failed","Не удалось сохранить раздачу"),Toast.LENGTH_LONG).show();
+        if(!competitive||!sessionReady)return;
+        try{
+            if(!CompetitiveSessionStore.retire(this,profile,committedCompetitiveState,rounds,null)){
+                poolWriteFailed();
+                return;
+            }
+        }catch(java.io.IOException|JSONException|RuntimeException failure){
+            android.util.Log.w("PreferansLab","Competitive pool closure could not be completed",failure);
+            poolWriteFailed();
             return;
         }
+        committedCompetitiveState=null;
         cancelDecisions();sessionReady=false;auto=false;paused=true;
         finish();
     }

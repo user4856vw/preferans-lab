@@ -5,6 +5,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -14,9 +16,16 @@ final class StatisticsSnapshot {
     private static final String[] COMPETITIVE = {"manual","assisted","auto","unknown"};
 
     static JSONObject read(Context context) throws JSONException, java.io.IOException {
+        Map<String,?> indexedRows;
+        List<Map<String,?>> sessions=new ArrayList<>(3);
+        synchronized(LabStats.class) {
+            indexedRows=context.getSharedPreferences(LabStats.ROUNDS,0).getAll();
+            for(int profile=0;profile<3;profile++)sessions.add(CompetitiveSessionStore.snapshot(context,profile));
+        }
         Map<String,Round> rounds = new TreeMap<>();
-        int unreadIndex = 0, unreadLedgers = 0, unidentified = 0, conflicts = 0;
-        for (Map.Entry<String,?> entry : context.getSharedPreferences(LabStats.ROUNDS,0).getAll().entrySet()) {
+        int unreadIndex = 0, unreadLedgers = 0, unidentified = 0, conflicts = 0, unreadRetirements = 0;
+        long retired = 0;
+        for (Map.Entry<String,?> entry : indexedRows.entrySet()) {
             try {
                 if (!(entry.getValue() instanceof String)) throw new JSONException("round index value");
                 Round round = new Round(new JSONObject((String)entry.getValue()));
@@ -27,12 +36,20 @@ final class StatisticsSnapshot {
             }
         }
         for (int profile=0;profile<3;profile++) {
-            String name=profile==0?TableActivity.SESSION:TableActivity.SESSION+"_"+profile;
-            Object saved=context.getSharedPreferences(name,0).getAll().get("state");
-            if (saved==null) continue;
+            Map<String,?> session=sessions.get(profile);
+            for(Map.Entry<String,?> entry:session.entrySet()) {
+                if(!entry.getKey().startsWith(CompetitiveSessionStore.RETIRED_PREFIX))continue;
+                try {
+                    retired+=CompetitiveSessionStore.retiredCount(profile,entry.getKey(),entry.getValue());
+                } catch(Exception invalid) {
+                    unreadRetirements++;
+                }
+            }
             try {
-                if (!(saved instanceof String)) throw new JSONException("session state value");
-                JSONArray ledger=SessionSnapshot.read((String)saved,profile).getJSONArray("rounds");
+                String saved=CompetitiveSessionStore.rawState(session);
+                CompetitiveSessionStore.validateLifecycle(session,saved);
+                if(saved==null)continue;
+                JSONArray ledger=SessionSnapshot.read(saved,profile).getJSONArray("rounds");
                 for(int index=0;index<ledger.length();index++) {
                     JSONObject row=ledger.getJSONObject(index);
                     if(!row.has("id")) { unidentified++; continue; }
@@ -74,7 +91,8 @@ final class StatisticsSnapshot {
         try {automaticRuns=new AutomaticExperimentArchive(context).runs().size();}
         catch(java.io.IOException unavailable) {automaticRuns=JSONObject.NULL;}
         return new JSONObject().put("schema",SCHEMA).put("competitive",competitive)
-                .put("unidentifiedCurrentLedgerRows",unidentified).put("unreadableIndexRows",unreadIndex)
+                .put("unidentifiedCurrentLedgerRows",unidentified).put("unidentifiedRetiredLedgerRows",retired)
+                .put("unreadableRetiredLedgers",unreadRetirements).put("unreadableIndexRows",unreadIndex)
                 .put("unreadableLedgers",unreadLedgers).put("indexConflicts",conflicts)
                 .put("training",training).put("research",new JSONObject()
                     .put("pairedRuns",new PairedExperimentArchive(context).runs().size())

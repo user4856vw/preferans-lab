@@ -74,6 +74,12 @@ public final class StatisticsActivity extends Activity {
         if(snapshot.optInt("unidentifiedCurrentLedgerRows")>0)
             line(competitive,t("Старые строки текущей пули без идентификатора","Legacy rows in the current ledgers without identity")+
                 " · "+snapshot.optInt("unidentifiedCurrentLedgerRows"));
+        if(snapshot.optLong("unidentifiedRetiredLedgerRows")>0)
+            line(competitive,t("Сохранённые строки завершённых пуль без идентификатора",
+                    "Retained rows from closed pools without a deal identity")+" · "+snapshot.optLong("unidentifiedRetiredLedgerRows"));
+        if(snapshot.optInt("unreadableRetiredLedgers")>0)
+            line(competitive,t("Часть сохранённых исторических записей недоступна",
+                    "Some retained historical records are unreadable")+" · "+snapshot.optInt("unreadableRetiredLedgers"));
         long warnings=(long)snapshot.optInt("unreadableIndexRows")+snapshot.optInt("unreadableLedgers")+snapshot.optInt("indexConflicts");
         if(warnings>0)line(competitive,t("Неполные или противоречивые записи","Incomplete or conflicting records")+" · "+warnings);
 

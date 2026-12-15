@@ -43,10 +43,14 @@ final class SessionSnapshot {
     }
 
     static JSONObject read(String raw, int profile) throws IOException, JSONException {
+        return normalize(readObject(raw), profile);
+    }
+
+    static JSONObject readObject(String raw) throws IOException, JSONException {
         try (JsonReader reader = new JsonReader(new StringReader(raw))) {
             Object value = readValue(reader, 0);
             expect(value instanceof JSONObject && reader.peek() == JsonToken.END_DOCUMENT, "invalid session JSON");
-            return normalize((JSONObject)value, profile);
+            return (JSONObject)value;
         }
     }
 
@@ -87,7 +91,7 @@ final class SessionSnapshot {
         }
     }
 
-    private static JSONObject normalize(JSONObject j, int profile) throws JSONException {
+    static JSONObject normalize(JSONObject j, int profile) throws JSONException {
         long version = integer(j.get("version"), 1, VERSION);
         if (version == 1) {
             Set<String> actual = keys(j);
@@ -263,6 +267,16 @@ final class SessionSnapshot {
         for (int i = 0; i < sum.length; i++) {
             for (int p = 0; p < 3; p++) expect(sum[i][p] == stored[i].getLong(p), "inconsistent cumulative score");
         }
+    }
+
+    static int unclassifiedOrdinal(JSONObject row) throws JSONException {
+        expect(keys(row).equals(names(ROUND)), "invalid unclassified ledger fields");
+        int ordinal=(int)integer(row.get("number"),1,Integer.MAX_VALUE);
+        text(row,"contract");
+        JSONObject settlement=row.getJSONObject("settlement");
+        expect(keys(settlement).equals(names("pool mountain whists")), "invalid settlement fields");
+        totals(settlement);
+        return ordinal;
     }
 
     static boolean sameSettlement(JSONObject stored, JSONObject replayed) throws JSONException {

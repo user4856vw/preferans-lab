@@ -15,7 +15,8 @@ printf -v classpath '%s:' "$deps"/host-deps/*.jar "$deps"/downloads/android.jar 
     "$harness_dir/StageFourExperimentVerification.java" "$harness_dir/StageFourTriageVerification.java" \
     "$harness_dir/StageFourArchiveIntegrityVerification.java" \
     "$harness_dir/OtkStageFourArchiveProbe.java" "$harness_dir/StageTenCompatibilityVerification.java" \
-    "$harness_dir/StageTenDataVerification.java" "$harness_dir/StageTenLayoutVerification.java"
+    "$harness_dir/StageTenDataVerification.java" "$harness_dir/StageTenLayoutVerification.java" \
+    "$harness_dir/StageTenRetirementVerification.java"
 run_host() {
     # Robolectric's ParcelFileDescriptor interceptor uses the host JDK's descriptor fields.
     "$java_cmd" --add-opens=java.base/java.io=ALL-UNNAMED -Djava.library.path="$scratch" \
@@ -35,7 +36,7 @@ run_research() {
     run_host org.preferanslab.PairedExperimentVerification org.preferanslab.StageThreeQualificationVerification \
         org.preferanslab.StageFourExperimentVerification org.preferanslab.StageFourTriageVerification \
         org.preferanslab.StageFourArchiveIntegrityVerification org.preferanslab.OtkStageFourArchiveProbe org.preferanslab.StageTenCompatibilityVerification \
-        org.preferanslab.StageTenDataVerification org.preferanslab.StageTenLayoutVerification
+        org.preferanslab.StageTenDataVerification org.preferanslab.StageTenLayoutVerification org.preferanslab.StageTenRetirementVerification
 }
 if [[ "$#" == 1 && "$1" == --reverse-lanes ]]; then
     run_research
