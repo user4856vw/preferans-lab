@@ -1,0 +1,3 @@
+Command python3 tools/release_guard.py verify-record host-dependencies --output /workspace/work/otk-wp10-correct-002/final-local/host-dependencies
+host-dependencies: revalidated 1 verification identifiers
+Exit status 0

@@ -1,0 +1,88 @@
+{
+  "schema": "preferans.wp10.corrective-traceability/1",
+  "request": "OTK-WP10-CORRECT-002",
+  "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7725781890",
+  "original_source": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+  "original_evidence": "f1566bbfa873af4f542c5f8dd99e391b16649cb3",
+  "baseline_evidence": "58c026adc6bb70dee14e0798121ec250bf5cbf24",
+  "candidate": {
+    "commit": "44ffadc1e81047adb1861de376a842869851b926",
+    "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c"
+  },
+  "findings": {
+    "WP10-R01": {
+      "observed_baseline": "Both real host confirmation callbacks reduced the unclassified active count from one to zero with no retired history",
+      "requirements": [
+        "WP10-B",
+        "WP10-D",
+        "DATA-MIGRATION"
+      ],
+      "implementation": [
+        "CompetitiveSessionStore.java",
+        "SessionSnapshot.java",
+        "TableActivity.java",
+        "StatisticsSnapshot.java",
+        "StatisticsActivity.java"
+      ],
+      "permanent_tests": [
+        "StageTenRetirementVerification#confirmedClosePreservesExactUnclassifiedRowsAcrossReopen",
+        "StageTenRetirementVerification#confirmedResetPreservesExactUnclassifiedRowsAcrossReopen",
+        "StageTenRetirementVerification#failedCloseRestoresPreferenceCacheAndKeepsPoolUsable",
+        "StageTenRetirementVerification#failedResetRestoresPreferenceCacheAndKeepsPoolUsable",
+        "StageTenRetirementVerification#conflictingIdentifiedIndexBlocksRetirementWithoutLosingLegacyRows",
+        "StageTenRetirementVerification#independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions",
+        "StageTenRetirementVerification#malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible",
+        "StageTenRetirementVerification#losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose",
+        "StageTenRetirementVerification#lostCommitAcknowledgementRestoresPreviouslyDurableValues"
+      ],
+      "supplemental_tests": [
+        "StageTenRetirementCrashVerification#actualRetirementCommitBoundary"
+      ],
+      "evidence": [
+        "../baseline/verification.json",
+        "raw/local/migration-local/robolectric.log",
+        "raw/local/migration-local/wp10-correct-R01-close.json",
+        "raw/local/migration-local/wp10-correct-R01-reset.json",
+        "raw/local/migration-local/wp10-correct-R01-close-fault.json",
+        "raw/local/migration-local/wp10-correct-R01-reset-fault.json",
+        "raw/retirement-crash/results.json",
+        "raw/controls/retirement-file-comparison.json",
+        "raw/local/migration-local/wp10-correct-R01-unconfirmed.json"
+      ],
+      "acceptance": "pending"
+    },
+    "WP10-R02": {
+      "observed_baseline": "A previously absent conflicting key and an unrelated entry reached the same editor and were both committed",
+      "requirements": [
+        "WP10-B",
+        "WP10-E",
+        "STATS-EXPORT"
+      ],
+      "implementation": [
+        "LabStats.java"
+      ],
+      "permanent_tests": [
+        "StageTenRetirementVerification#conflictingFreshDuplicatesRejectUnrelatedWritesInBothOrders",
+        "StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact"
+      ],
+      "supplemental_original_tests": [
+        "OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction",
+        "OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent",
+        "OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger"
+      ],
+      "evidence": [
+        "../baseline/results/R02-conflict.json",
+        "raw/process/original-on-corrected/stdout.log",
+        "raw/local/migration-local/wp10-correct-R02-orders.json"
+      ],
+      "acceptance": "pending"
+    }
+  },
+  "pending": [
+    "Independent WP10 acceptance",
+    "Independent full host reproduction",
+    "WP11 authorization",
+    "Android device provider and signed upgrade",
+    "Independent REL/FI/B6/B7"
+  ]
+}

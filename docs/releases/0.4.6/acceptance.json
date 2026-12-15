@@ -433,6 +433,33 @@
       "wp10_submission": {
         "status": "tested",
         "independent_acceptance": "pending",
+        "starting_evidence_commit": "f1566bbfa873af4f542c5f8dd99e391b16649cb3",
+        "tested_candidate": {
+          "commit": "44ffadc1e81047adb1861de376a842869851b926",
+          "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c",
+          "repository": "github.com/user4856vw/preferans-lab#1477926718"
+        },
+        "verification": "stage-iv/wp10/corrections/final/verification.json",
+        "evidence": "stage-iv/wp10/corrections/final/REPORT.md",
+        "corrective_baseline_commit": "58c026adc6bb70dee14e0798121ec250bf5cbf24",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7725781890",
+        "correction_request": "OTK-WP10-CORRECT-002",
+        "wp11_authorized": false,
+        "local_gate": {
+          "registered_passed": 246,
+          "failed": 0,
+          "skipped": 0,
+          "undiscovered": 0,
+          "retained_registered": 236,
+          "new_wp10_corrective_regressions": 10,
+          "retained_immutable_reviewer_probes": 5,
+          "android_compiled_discovered": 44,
+          "android_device_executed": 0
+        }
+      },
+      "previous_wp10_submission": {
+        "status": "tested",
+        "independent_acceptance": "pending",
         "starting_evidence_commit": "7383607ef34966f0ca443397994eb20c5511c460",
         "tested_candidate": {
           "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
@@ -440,7 +467,8 @@
           "repository": "github.com/user4856vw/preferans-lab#1477926718"
         },
         "verification": "stage-iv/wp10/verification.json",
-        "evidence": "stage-iv/wp10/REPORT.md"
+        "evidence": "stage-iv/wp10/REPORT.md",
+        "evidence_commit": "f1566bbfa873af4f542c5f8dd99e391b16649cb3"
       }
     }
   },
@@ -1686,7 +1714,12 @@
             "WP10_INDEPENDENT_ACCEPTANCE",
             "WP11_DEVICE_VERIFICATION",
             "WP11_SIGNED_UPGRADE"
-          ]
+          ],
+          "corrective_findings": [
+            "WP10-R01",
+            "WP10-R02"
+          ],
+          "corrective_traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
         },
         "DATA-MIGRATION": {
           "description": "Migrate stored records atomically and idempotently and prove data and replay parity.",
@@ -1701,34 +1734,83 @@
             "WP10_INDEPENDENT_ACCEPTANCE",
             "WP11_DEVICE_VERIFICATION",
             "WP11_SIGNED_UPGRADE"
-          ]
+          ],
+          "corrective_findings": [
+            "WP10-R01",
+            "WP10-R02"
+          ],
+          "corrective_traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
         }
       },
       "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7716867545",
       "tested_candidate": {
-        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
-        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01",
+        "commit": "44ffadc1e81047adb1861de376a842869851b926",
+        "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c",
         "repository": "github.com/user4856vw/preferans-lab#1477926718"
       },
-      "verification": "stage-iv/wp10/verification.json",
-      "traceability": "stage-iv/wp10/TRACEABILITY.json",
-      "findings": "stage-iv/wp10/FINDINGS.json",
-      "evidence": "stage-iv/wp10/REPORT.md",
-      "delivery_state": "submitted_for_independent_wp10_review",
+      "verification": "stage-iv/wp10/corrections/final/verification.json",
+      "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json",
+      "findings": "stage-iv/wp10/corrections/final/FINDINGS.json",
+      "evidence": "stage-iv/wp10/corrections/final/REPORT.md",
+      "delivery_state": "corrective_submission_for_independent_wp10_review",
       "local_gate": {
-        "registered_passed": 236,
+        "registered_passed": 246,
         "failed": 0,
         "skipped": 0,
         "undiscovered": 0,
-        "retained_registered": 218,
-        "new_wp10_regressions": 13,
-        "newly_registered_reviewer_probes": 5,
+        "retained_registered": 236,
+        "new_wp10_corrective_regressions": 10,
+        "retained_immutable_reviewer_probes": 5,
         "android_compiled_discovered": 44,
         "android_device_executed": 0
       },
       "implementation_scope": "OTK-WP10-IMPLEMENT-001",
       "wp11_authorized": false,
-      "independent_full_host_reproduction": "pending"
+      "independent_full_host_reproduction": "pending",
+      "original_submission": {
+        "tested_candidate": {
+          "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+          "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01",
+          "repository": "github.com/user4856vw/preferans-lab#1477926718"
+        },
+        "verification": "stage-iv/wp10/verification.json",
+        "traceability": "stage-iv/wp10/TRACEABILITY.json",
+        "findings": "stage-iv/wp10/FINDINGS.json",
+        "evidence": "stage-iv/wp10/REPORT.md",
+        "local_gate": {
+          "registered_passed": 236,
+          "failed": 0,
+          "skipped": 0,
+          "undiscovered": 0,
+          "retained_registered": 218,
+          "new_wp10_regressions": 13,
+          "newly_registered_reviewer_probes": 5,
+          "android_compiled_discovered": 44,
+          "android_device_executed": 0
+        },
+        "evidence_commit": "f1566bbfa873af4f542c5f8dd99e391b16649cb3"
+      },
+      "corrective_authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7725781890",
+      "corrective_baseline_commit": "58c026adc6bb70dee14e0798121ec250bf5cbf24",
+      "correction_request": "OTK-WP10-CORRECT-002",
+      "corrections": {
+        "WP10-R01": {
+          "status": "tested",
+          "implemented": true,
+          "independent_acceptance": "pending",
+          "source_commit": "9f50e3b62a12105e99ffe91deb740bac385a6385",
+          "verification": "stage-iv/wp10/corrections/final/verification.json",
+          "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
+        },
+        "WP10-R02": {
+          "status": "tested",
+          "implemented": true,
+          "independent_acceptance": "pending",
+          "source_commit": "3a905647a979a5801cb0c65aa6ba7d232efcca23",
+          "verification": "stage-iv/wp10/corrections/final/verification.json",
+          "traceability": "stage-iv/wp10/corrections/final/TRACEABILITY.json"
+        }
+      }
     },
     "WP11": {
       "stage": "IV",

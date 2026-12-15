@@ -1,0 +1,9 @@
++ bash tests/host-verification/compile-java.sh
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-correct-002/target-third/user -Djava.io.tmpdir=/workspace/work/otk-wp10-correct-002/target-third
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
++ bash tests/host-verification/run-host.sh org.preferanslab.StageTenRetirementVerification org.preferanslab.StageTenDataVerification
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-correct-002/target-third/user -Djava.io.tmpdir=/workspace/work/otk-wp10-correct-002/target-third
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-correct-002/target-third/user -Djava.io.tmpdir=/workspace/work/otk-wp10-correct-002/target-third

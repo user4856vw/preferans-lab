@@ -1,0 +1,42 @@
+[
+  {
+    "path": "close/fixture/after/competitive_rounds_v1.xml",
+    "bytes": 517,
+    "sha256": "240ee3958a7e79e08a10e0dfdb6b1b46f38a2338f0496ab3e6cc9055f9d315d6"
+  },
+  {
+    "path": "close/fixture/after/competitive_session.xml",
+    "bytes": 854,
+    "sha256": "a7b511b22abb9e65b5cdd3dfb60838420cddb4d5162f688ee5c273d71266c380"
+  },
+  {
+    "path": "close/fixture/before/competitive_rounds_v1.xml",
+    "bytes": 517,
+    "sha256": "240ee3958a7e79e08a10e0dfdb6b1b46f38a2338f0496ab3e6cc9055f9d315d6"
+  },
+  {
+    "path": "close/fixture/before/competitive_session.xml",
+    "bytes": 1409,
+    "sha256": "31bddd91533e9c639273bdddb4e199eb675b0a5b7823b867babd40b676eb2ad6"
+  },
+  {
+    "path": "reset/fixture/after/competitive_rounds_v1.xml",
+    "bytes": 517,
+    "sha256": "240ee3958a7e79e08a10e0dfdb6b1b46f38a2338f0496ab3e6cc9055f9d315d6"
+  },
+  {
+    "path": "reset/fixture/after/competitive_session.xml",
+    "bytes": 1620,
+    "sha256": "9ac2aa89db4ca73957bb914cabebde2d8de2c400a3309dca1fe20ee6f8f8c3e9"
+  },
+  {
+    "path": "reset/fixture/before/competitive_rounds_v1.xml",
+    "bytes": 517,
+    "sha256": "240ee3958a7e79e08a10e0dfdb6b1b46f38a2338f0496ab3e6cc9055f9d315d6"
+  },
+  {
+    "path": "reset/fixture/before/competitive_session.xml",
+    "bytes": 1409,
+    "sha256": "31bddd91533e9c639273bdddb4e199eb675b0a5b7823b867babd40b676eb2ad6"
+  }
+]

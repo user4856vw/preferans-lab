@@ -1,0 +1,5 @@
+{
+  "firstWriteDurable": true,
+  "acknowledgementLost": true,
+  "oldValuesRestoredInCacheAndOnDisk": true
+}

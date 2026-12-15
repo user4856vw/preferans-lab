@@ -1,0 +1,388 @@
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#lostCommitAcknowledgementRestoresPreviouslyDurableValues
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#failedResetRestoresPreferenceCacheAndKeepsPoolUsable
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#confirmedClosePreservesExactUnclassifiedRowsAcrossReopen
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#confirmedResetPreservesExactUnclassifiedRowsAcrossReopen
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#failedCloseRestoresPreferenceCacheAndKeepsPoolUsable
+HOST_DISCOVERED org.preferanslab.StageTenRetirementVerification#conflictingFreshDuplicatesRejectUnrelatedWritesInBothOrders
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#approvedTerminationClearsOnlyTheCurrentSession
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#completedArchiveAndSharedReplayAreIsolatedAcrossRestart
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#competitiveAdviceLeavesTheTrainingCountersUnchanged
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#activeDealCannotBeArchivedEvenWithRecordedFlag
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#pausedRecoveryDoesNotRestartAuto
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#pausedAutoRestoreIsQuiescentUntilIntentionalResume
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#auctionWhistAndCardAdviceDriveTheirMoves
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#legacyPoolAndEarlierPreferenceValuesRestore
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#pickupAndDeclarationIndependentOfVisibility
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#corruptSessionPreservedWithoutFreshGame
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#wholeRaspasDealAgreesAcrossVisibilityModes
+HOST_DISCOVERED org.preferanslab.ArchiveBoundaryVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads
+HOST_DISCOVERED org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#lostCommitAcknowledgementRestoresPreviouslyDurableValues
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#failedResetRestoresPreferenceCacheAndKeepsPoolUsable
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#failedResetRestoresPreferenceCacheAndKeepsPoolUsable
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#confirmedClosePreservesExactUnclassifiedRowsAcrossReopen
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#confirmedClosePreservesExactUnclassifiedRowsAcrossReopen
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#confirmedResetPreservesExactUnclassifiedRowsAcrossReopen
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#confirmedResetPreservesExactUnclassifiedRowsAcrossReopen
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#failedCloseRestoresPreferenceCacheAndKeepsPoolUsable
+E
+HOST_FAILED org.preferanslab.StageTenRetirementVerification#failedCloseRestoresPreferenceCacheAndKeepsPoolUsable
+.
+HOST_TEST org.preferanslab.StageTenRetirementVerification#conflictingFreshDuplicatesRejectUnrelatedWritesInBothOrders
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#approvedTerminationClearsOnlyTheCurrentSession
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#approvedTerminationClearsOnlyTheCurrentSession
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#completedArchiveAndSharedReplayAreIsolatedAcrossRestart
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#completedArchiveAndSharedReplayAreIsolatedAcrossRestart
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#competitiveAdviceLeavesTheTrainingCountersUnchanged
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#competitiveAdviceLeavesTheTrainingCountersUnchanged
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#activeDealCannotBeArchivedEvenWithRecordedFlag
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#activeDealCannotBeArchivedEvenWithRecordedFlag
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#pausedRecoveryDoesNotRestartAuto
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#pausedRecoveryDoesNotRestartAuto
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#pausedAutoRestoreIsQuiescentUntilIntentionalResume
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#pausedAutoRestoreIsQuiescentUntilIntentionalResume
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#auctionWhistAndCardAdviceDriveTheirMoves
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#auctionWhistAndCardAdviceDriveTheirMoves
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#equivalentMovesAreOptionalAndUseSeededPublicMasks
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#openAndClosedTrainingOfferAllStartsAndKeepTheirView
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#stopCancelsQueuedWorkAndPreventsDelayedDeclaration
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#legacyPoolAndEarlierPreferenceValuesRestore
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#legacyPoolAndEarlierPreferenceValuesRestore
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#pickupAndDeclarationIndependentOfVisibility
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#pickupAndDeclarationIndependentOfVisibility
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#corruptSessionPreservedWithoutFreshGame
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#corruptSessionPreservedWithoutFreshGame
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#wholeRaspasDealAgreesAcrossVisibilityModes
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#wholeRaspasDealAgreesAcrossVisibilityModes
+.
+HOST_TEST org.preferanslab.ArchiveBoundaryVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork
+E
+HOST_FAILED org.preferanslab.ArchiveBoundaryVerification#mandatorySingleLegalCardStillRunsWithoutRecommendationWork
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads
+.
+HOST_TEST org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles
+
+Time: 13.291
+There were 22 failures:
+1) losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose(org.preferanslab.StageTenRetirementVerification)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at org.junit.Assert.assertNotNull(Assert.java:723)
+	at org.preferanslab.StageTenRetirementVerification.losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose(StageTenRetirementVerification.java:294)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+2) independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions(org.preferanslab.StageTenRetirementVerification)
+java.lang.AssertionError: expected null, but was:<{"version":2,"modernBotPolicy":true,"profile":0,"streak":0,"initialMountain":[0,0,0],"seed":2026120604,"analysis":123,"leader":0,"number":2,"declared":0,"discard":10,"selected":0,"open":true,"revealUnplayed":false,"recorded":true,"hint":false,"autoUsed":false,"paused":false,"adviceLog":[],"adviceLogTruncated":false,"auction":[0,-1,-1],"defence":[0,0],"path":[],"pool":[4,0,0],"mountain":[0,0,0],"rounds":[{"number":1,"contract":"6 ♠","settlement":{"pool":[2,0,0],"mountain":[0,0,0],"whists":[[0,0,0],[0,0,0],[0,0,0]]}},{"number":2,"contract":"6 ♠","settlement":{"pool":[2,0,0],"mountain":[0,0,0],"whists":[[0,0,0],[0,0,0],[0,0,0]]}}],"whists":[[0,0,0],[0,0,0],[0,0,0]]}>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at org.preferanslab.StageTenRetirementVerification.independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions(StageTenRetirementVerification.java:246)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+3) failedResetRestoresPreferenceCacheAndKeepsPoolUsable(org.preferanslab.StageTenRetirementVerification)
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at org.preferanslab.StageTenRetirementVerification.failedRetirement(StageTenRetirementVerification.java:201)
+	at org.preferanslab.StageTenRetirementVerification.failedResetRestoresPreferenceCacheAndKeepsPoolUsable(StageTenRetirementVerification.java:172)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+4) confirmedClosePreservesExactUnclassifiedRowsAcrossReopen(org.preferanslab.StageTenRetirementVerification)
+java.lang.AssertionError: expected:<true> but was:<false>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at org.preferanslab.StageTenRetirementVerification.retirement(StageTenRetirementVerification.java:135)
+	at org.preferanslab.StageTenRetirementVerification.confirmedClosePreservesExactUnclassifiedRowsAcrossReopen(StageTenRetirementVerification.java:114)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+5) confirmedResetPreservesExactUnclassifiedRowsAcrossReopen(org.preferanslab.StageTenRetirementVerification)
+java.lang.AssertionError: expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at org.preferanslab.StageTenRetirementVerification.retirement(StageTenRetirementVerification.java:139)
+	at org.preferanslab.StageTenRetirementVerification.confirmedResetPreservesExactUnclassifiedRowsAcrossReopen(StageTenRetirementVerification.java:118)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+6) malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible(org.preferanslab.StageTenRetirementVerification)
+java.util.NoSuchElementException
+	at java.base/java.util.TreeMap$PrivateEntryIterator.nextEntry(TreeMap.java:1519)
+	at java.base/java.util.TreeMap$KeyIterator.next(TreeMap.java:1575)
+	at org.preferanslab.StageTenRetirementVerification.malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible(StageTenRetirementVerification.java:266)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+7) failedCloseRestoresPreferenceCacheAndKeepsPoolUsable(org.preferanslab.StageTenRetirementVerification)
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at org.preferanslab.StageTenRetirementVerification.failedRetirement(StageTenRetirementVerification.java:201)
+	at org.preferanslab.StageTenRetirementVerification.failedCloseRestoresPreferenceCacheAndKeepsPoolUsable(StageTenRetirementVerification.java:168)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+8) approvedTerminationClearsOnlyTheCurrentSession(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+9) completedArchiveAndSharedReplayAreIsolatedAcrossRestart(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+10) competitiveAdviceLeavesTheTrainingCountersUnchanged(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+11) activeDealCannotBeArchivedEvenWithRecordedFlag(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+12) pausedRecoveryDoesNotRestartAuto(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+13) pausedAutoRestoreIsQuiescentUntilIntentionalResume(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+14) auctionWhistAndCardAdviceDriveTheirMoves(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+15) equivalentMovesAreOptionalAndUseSeededPublicMasks(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+16) openAndClosedTrainingOfferAllStartsAndKeepTheirView(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+17) stopCancelsQueuedWorkAndPreventsDelayedDeclaration(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+18) legacyPoolAndEarlierPreferenceValuesRestore(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+19) pickupAndDeclarationIndependentOfVisibility(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+20) corruptSessionPreservedWithoutFreshGame(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+21) wholeRaspasDealAgreesAcrossVisibilityModes(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+22) mandatorySingleLegalCardStillRunsWithoutRecommendationWork(org.preferanslab.ArchiveBoundaryVerification)
+java.lang.UnsatisfiedLinkError: Native Library /workspace/work/otk-wp10-implement-001/final-supplemental/build-java/libpreferans_jni.so already loaded in another classloader
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:167)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/jdk.internal.loader.NativeLibraries.findFromPaths(NativeLibraries.java:259)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:251)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2451)
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:916)
+	at java.base/java.lang.System.loadLibrary(System.java:2064)
+	at org.preferanslab.LabApplication.<clinit>(LabApplication.java:10)
+	at org.preferanslab.LocalTableVerification.open(LocalTableVerification.java:39)
+	at org.preferanslab.ArchiveBoundaryVerification.approvedTerminationClearsOnlyTheCurrentSession(ArchiveBoundaryVerification.java:86)
+
+FAILURES!!!
+Tests run: 30,  Failures: 22
+
+HOST_PASSED org.preferanslab.StageTenRetirementVerification#lostCommitAcknowledgementRestoresPreviouslyDurableValues
+HOST_PASSED org.preferanslab.StageTenRetirementVerification#conflictingFreshDuplicatesRejectUnrelatedWritesInBothOrders
+HOST_PASSED org.preferanslab.StageTenDataVerification#openingAndImportingPairedReplayNeverReplacesTheTrainingDraft
+HOST_PASSED org.preferanslab.StageTenDataVerification#batchPartialExportsNeverContainUnfinishedHandsOrInventedEvaluationCounts
+HOST_PASSED org.preferanslab.StageTenDataVerification#committedLedgerBridgesInterruptedIndexingAndLegacyBytesSurviveReads
+HOST_PASSED org.preferanslab.StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact
+HOST_PASSED org.preferanslab.StageTenDataVerification#mixedCountersAndUnknownLegacyRemainDisjointAcrossRepeatedReads
+HOST_PASSED org.preferanslab.StageTenDataVerification#verifiedExportUsesExactUtf8AndPreservesCollisionAndInterruptedFiles

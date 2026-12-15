@@ -1,0 +1,5 @@
+44ffadc1e81047adb1861de376a842869851b926 b0e555cc92feec4912de29b6a10f554ce96be93c Qualify reset at the auction boundary and verify both retirement crash points [skip ci]
+f52d76c14d857dc9910c56f42d2b833cee9cfd94 224a4723172ab9ca3a99728365a491026cd19389 Dispatch host confirmation callbacks before checking retirement [skip ci]
+9f50e3b62a12105e99ffe91deb740bac385a6385 d47a611b8180dd8b8c23d84edd5f6b8688db696b Retain unclassified pool history in the same commit as retirement [skip ci]
+3a905647a979a5801cb0c65aa6ba7d232efcca23 d95cfab3aa4d1592bd6503980292e98abf590e6d Preflight settlement batches against pending and committed identities [skip ci]
+58c026adc6bb70dee14e0798121ec250bf5cbf24 c93d6d9e2ccbfd0ed8c34c35185cdc8af57307e2 Preserve the exact WP10 interim baseline probes and failing evidence [skip ci]

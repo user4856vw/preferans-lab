@@ -1,0 +1,8 @@
+{"action": "close", "stage": "before", "pid": 13367, "exit_status": -9, "failure_reason": null}
+{"action": "close", "stage": "after", "pid": 13410, "exit_status": -9, "failure_reason": null}
+{"action": "close", "stage": "recover", "pid": 13440, "exit_status": 0, "failure_reason": null}
+{"action": "close", "stage": "recover", "pid": 13482, "exit_status": 0, "failure_reason": null}
+{"action": "reset", "stage": "before", "pid": 13535, "exit_status": -9, "failure_reason": null}
+{"action": "reset", "stage": "after", "pid": 13571, "exit_status": -9, "failure_reason": null}
+{"action": "reset", "stage": "recover", "pid": 13601, "exit_status": 0, "failure_reason": null}
+{"action": "reset", "stage": "recover", "pid": 13645, "exit_status": 0, "failure_reason": null}

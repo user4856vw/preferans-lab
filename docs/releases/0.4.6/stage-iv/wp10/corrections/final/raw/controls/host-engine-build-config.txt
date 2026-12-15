@@ -1,0 +1,2 @@
+package org.preferanslab;
+public final class BuildConfig { public static final String VERSION_NAME = "0.4.5", SOURCE_REVISION = "local-unidentified", EXPERIMENT_ENGINE_SOURCES = "8d7b92428bc570c8abb4d85e648b5ce409283ab58aa0bd725ba22f7e4c8c9d71", EXPERIMENT_ENGINE_PLATFORM = "host-verification-Linux-cxx20-O3"; }

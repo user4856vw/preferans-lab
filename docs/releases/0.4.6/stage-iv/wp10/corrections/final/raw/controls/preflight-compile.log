@@ -1,0 +1,6 @@
+app/src/main/java/org/preferanslab/StatisticsSnapshot.java:53: error: variable index is already defined in method read(Context)
+                for(int index=0;index<ledger.length();index++) {
+                        ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error

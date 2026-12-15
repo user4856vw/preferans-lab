@@ -1,0 +1,10 @@
+A	app/src/main/java/org/preferanslab/CompetitiveSessionStore.java
+M	app/src/main/java/org/preferanslab/LabStats.java
+M	app/src/main/java/org/preferanslab/SessionSnapshot.java
+M	app/src/main/java/org/preferanslab/StatisticsActivity.java
+M	app/src/main/java/org/preferanslab/StatisticsSnapshot.java
+M	app/src/main/java/org/preferanslab/TableActivity.java
+A	tests/host-verification/StageTenRetirementCrashVerification.java
+A	tests/host-verification/StageTenRetirementVerification.java
+M	tests/host-verification/run-host.sh
+A	tests/verify_wp10_retirement_recovery.py

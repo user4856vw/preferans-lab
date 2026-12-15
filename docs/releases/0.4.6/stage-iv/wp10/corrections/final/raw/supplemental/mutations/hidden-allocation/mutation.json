@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-wp10-correct-002/final-clean/src/experiment.cpp",
+  "original_sha256": "ab201e5c48999b85098e669d014e65a8e9313563c323d665fd732361b2a23b61",
+  "mutation_sha256": "ba2675430a27f907328e9dd1614099d4f294586b8b863cf75cadf7e2eea014e9",
+  "original": "    return view;",
+  "mutated": "    if (auto hand=position.hand[(actor+2)%seats])\n        view.forbidden[(actor+1)%seats] |= bit(std::countr_zero(hand));\n    return view;"
+}

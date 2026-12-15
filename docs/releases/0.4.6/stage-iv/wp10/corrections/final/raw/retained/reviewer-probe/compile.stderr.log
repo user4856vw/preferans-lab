@@ -1,0 +1,3 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp10-correct-002/jvm-user -Djava.io.tmpdir=/workspace/work/otk-wp10-correct-002/final-retained/java-tmp
+Note: /workspace/work/otk-wp10-correct-002/retained-inputs/probe-source/OtkStageThreeProbe.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.

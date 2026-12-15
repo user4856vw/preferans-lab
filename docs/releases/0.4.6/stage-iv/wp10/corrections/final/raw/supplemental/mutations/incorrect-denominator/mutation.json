@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-wp10-correct-002/final-clean/src/experiment.cpp",
+  "original_sha256": "ab201e5c48999b85098e669d014e65a8e9313563c323d665fd732361b2a23b61",
+  "mutation_sha256": "72930f1aeee901869da2f46bc4de51b3631902b53d9d5bc2b975f312fd1a8bec",
+  "original": "    ++result.denominator;",
+  "mutated": "    result.denominator+=2;"
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "preferans.wp10.corrective-findings/1",
+  "request": "OTK-WP10-CORRECT-002",
+  "findings": [
+    {
+      "id": "WP10-R01",
+      "requirements": [
+        "WP10-B",
+        "WP10-D",
+        "DATA-MIGRATION"
+      ],
+      "original_source": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "reproduction": [
+        "../baseline/inputs/run-probe.sh",
+        "../baseline/results/R01-close.json",
+        "../baseline/results/R01-reset.json",
+        "REPRODUCE.md"
+      ],
+      "expected": "Retire each original unclassified settlement once while preserving identified totals, regardless of close or reset.",
+      "observed": "After confirmed close and reset, retired history had no durable authority and the current-only unclassified count fell from one to zero.",
+      "root_cause": "The derived index intentionally carries only stable IDs. Close removed and reset replaced the sole snapshot holding legacy rows without stable IDs.",
+      "correction_commits": [
+        "9f50e3b62a12105e99ffe91deb740bac385a6385",
+        "44ffadc1e81047adb1861de376a842869851b926"
+      ],
+      "regressions": [
+        "StageTenRetirementVerification#confirmedClosePreservesExactUnclassifiedRowsAcrossReopen",
+        "StageTenRetirementVerification#confirmedResetPreservesExactUnclassifiedRowsAcrossReopen",
+        "StageTenRetirementVerification#failedCloseRestoresPreferenceCacheAndKeepsPoolUsable",
+        "StageTenRetirementVerification#failedResetRestoresPreferenceCacheAndKeepsPoolUsable",
+        "StageTenRetirementVerification#conflictingIdentifiedIndexBlocksRetirementWithoutLosingLegacyRows",
+        "StageTenRetirementVerification#independentRetirementsKeepIdenticalRowsSeparateAndIsolateConventions",
+        "StageTenRetirementVerification#malformedRetirementIsReportedAndPreservedWhileValidHistoryStaysVisible",
+        "StageTenRetirementVerification#losingActiveSnapshotAfterReopenDoesNotLookLikeACommittedClose",
+        "StageTenRetirementVerification#lostCommitAcknowledgementRestoresPreviouslyDurableValues",
+        "StageTenRetirementCrashVerification#actualRetirementCommitBoundary"
+      ],
+      "evidence": [
+        "../baseline/verification.json",
+        "raw/local/migration-local/robolectric.log",
+        "raw/local/migration-local/wp10-correct-R01-close.json",
+        "raw/local/migration-local/wp10-correct-R01-reset.json",
+        "raw/local/migration-local/wp10-correct-R01-close-fault.json",
+        "raw/local/migration-local/wp10-correct-R01-reset-fault.json",
+        "raw/retirement-crash/results.json",
+        "raw/controls/retirement-file-comparison.json",
+        "raw/local/migration-local/wp10-correct-R01-unconfirmed.json"
+      ],
+      "remaining_limitations": [
+        "Host callbacks and host preference filesystem only. Device execution and signed migration are WP11 gates.",
+        "Two original assertions still report active-only counts. Permanent tests verify the total across active and retained rows."
+      ],
+      "disposition": "corrected_and_locally_verified",
+      "independent_acceptance": "pending",
+      "tested_source": {
+        "commit": "44ffadc1e81047adb1861de376a842869851b926",
+        "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c"
+      },
+      "classification": "data_loss"
+    },
+    {
+      "id": "WP10-R02",
+      "requirements": [
+        "WP10-B",
+        "WP10-E",
+        "STATS-EXPORT"
+      ],
+      "original_source": {
+        "commit": "03f2d3c70e1a0f25a5eee8419a7ea16ab06a750a",
+        "tree": "9ae9a291f76a1b07cc68bb9006d6b0d31a330a01"
+      },
+      "reproduction": [
+        "../baseline/inputs/run-probe.sh",
+        "../baseline/results/R02-conflict.json",
+        "REPRODUCE.md"
+      ],
+      "expected": "A conflicting batch leaves the persistent index byte-identical with no unrelated writes.",
+      "observed": "The batch returned success. A pending conflicting value and an unrelated value reached storage and grew the index from one to three.",
+      "root_cause": "The indexer consulted persisted values only while adding edits to the same uncommitted editor.",
+      "correction_commits": [
+        "3a905647a979a5801cb0c65aa6ba7d232efcca23"
+      ],
+      "regressions": [
+        "StageTenRetirementVerification#conflictingFreshDuplicatesRejectUnrelatedWritesInBothOrders",
+        "StageTenDataVerification#abortedIndexRepairLeavesEveryPreviouslyCommittedRecordIntact",
+        "OtkWp10InterimBaselineProbe#r02ConflictingFreshDuplicateRejectsWholeTransaction",
+        "OtkWp10InterimBaselineProbe#r02IdenticalDuplicateAndUnrelatedRowAreIdempotent",
+        "OtkWp10InterimBaselineProbe#r02CanonicalRestoreRejectsDuplicateBeforeIndexAndAcceptsValidLedger"
+      ],
+      "evidence": [
+        "../baseline/results/R02-conflict.json",
+        "raw/process/original-on-corrected/stdout.log",
+        "raw/local/migration-local/wp10-correct-R02-orders.json",
+        "raw/original-on-corrected/results/R02-conflict.json"
+      ],
+      "remaining_limitations": [
+        "Host indexer and restoration execution. Valid canonical restoration passed on both sources."
+      ],
+      "disposition": "corrected_and_locally_verified",
+      "independent_acceptance": "pending",
+      "tested_source": {
+        "commit": "44ffadc1e81047adb1861de376a842869851b926",
+        "tree": "b0e555cc92feec4912de29b6a10f554ce96be93c"
+      },
+      "classification": "index_batch_atomicity"
+    }
+  ]
+}

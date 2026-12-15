@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-c",
+    "\nfrom pathlib import Path\nimport sys\n\nwith Path(sys.argv[1]).open('wb') as marker:\n    print('created', flush=True)\n    if sys.stdin.buffer.read(1) != b'1':\n        raise SystemExit(3)\n    marker.write(sys.argv[2].encode('ascii'))\n",
+    "/workspace/work/otk-wp10-correct-002/final-retained/readiness-controls/original-existence-read-race/ready",
+    "manifest-temporary"
+  ],
+  "expected_marker_hex": "6d616e69666573742d74656d706f72617279",
+  "child_pid": 15604,
+  "cleanup_kill_sent": false,
+  "exit_status": 0,
+  "original_assertion_failed": true,
+  "before_release": {
+    "exists": true,
+    "marker_hex": "",
+    "child_exit_status": null,
+    "elapsed_ns": 12958837
+  },
+  "after_release": {
+    "marker_hex": "6d616e69666573742d74656d706f72617279",
+    "child_exit_status": 0,
+    "elapsed_ns": 15160763
+  },
+  "error": null,
+  "assertion_message": "manifest-temporary",
+  "elapsed_ns": 15302957
+}

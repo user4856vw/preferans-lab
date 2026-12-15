@@ -1,0 +1,2 @@
+{"action": "close", "stage": "before", "pid": 4929, "exit_status": -9, "failure_reason": "readiness_timeout_absent"}
+{"action": "reset", "stage": "before", "pid": 7453, "exit_status": -9, "failure_reason": "readiness_timeout_absent"}

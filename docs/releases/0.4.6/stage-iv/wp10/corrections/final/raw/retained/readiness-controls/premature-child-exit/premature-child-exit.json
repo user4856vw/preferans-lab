@@ -1,0 +1,53 @@
+{
+  "mode": "premature-child-exit",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-c",
+    "raise SystemExit(7)"
+  ],
+  "started_utc": "2026-12-15T06:43:16.639175+00:00",
+  "pid": 15602,
+  "exit_status": 7,
+  "readiness": {
+    "outcome": "premature_child_exit",
+    "expected_marker_hex": "6d616e69666573742d74656d706f72617279",
+    "elapsed_ns": 25550093,
+    "timeout_seconds": 5,
+    "deadline_reached": false,
+    "poll_count": 2,
+    "observations": [
+      {
+        "marker_state": "absent",
+        "marker_hex": null,
+        "elapsed_ns": 416666,
+        "child_exit_before_read": null,
+        "child_exit_status": null
+      },
+      {
+        "marker_state": "absent",
+        "marker_hex": null,
+        "elapsed_ns": 25550093,
+        "child_exit_before_read": 7,
+        "child_exit_status": 7
+      }
+    ]
+  },
+  "marker_after_cleanup": {
+    "marker_state": "absent",
+    "marker_hex": null
+  },
+  "intentional_kill_sent": false,
+  "cleanup_kill_sent": false,
+  "child_status_before_cleanup": 7,
+  "cleanup_exit_status": 7,
+  "cleanup_error": null,
+  "failure_reason": "premature_child_exit",
+  "error": null,
+  "readiness_timeout_seconds": 5,
+  "exit_timeout_seconds": 20,
+  "cleanup_timeout_seconds": 5,
+  "stdout": "premature-child-exit.stdout",
+  "stderr": "premature-child-exit.stderr",
+  "elapsed_ns": 25569261,
+  "passed": false
+}
