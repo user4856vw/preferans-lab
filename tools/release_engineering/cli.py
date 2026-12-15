@@ -465,6 +465,8 @@ def main(argv=None):
         if command == "inspect-apks":
             p.add_argument("--historical", type=Path)
         p.set_defaults(handler=integrations)
+    from .hosted import add_command
+    add_command(sub)
     args = parser.parse_args(argv)
     try:
         return args.handler(args)

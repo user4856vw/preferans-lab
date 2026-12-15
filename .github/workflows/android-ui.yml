@@ -18,19 +18,29 @@ on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Exact 40-character commit for the dedicated 0.4.5 integration ref
+        description: Exact 40-character candidate for the selected release route
         type: string
       retry_run:
-        description: Previous failed or cancelled run ID for an authorized retry of the same candidate
+        description: Previous failed or cancelled 0.4.5 run ID
         type: string
+      wp11_lane:
+        description: Authorized WP11 lane. Legacy retains the prior manual route.
+        type: choice
+        default: legacy
+        options:
+          - legacy
+          - primary
+          - reuse
+          - fault
 concurrency:
-  group: android-ui-${{ github.sha }}-${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
+  group: android-ui-${{ github.sha }}-${{ inputs.wp11_lane == 'fault' && 'wp11-fault' || (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse') && 'wp11-migration' || github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
   cancel-in-progress: false
 permissions:
   contents: read
   actions: read
 jobs:
   emulator:
+    if: github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy'
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
     env:
@@ -244,3 +254,73 @@ jobs:
           name: ${{ env.RELEASE_045 == '1' && 'Preferans-Lab-0.4.5-signed-APK' || (env.SIGNED_BUILD == 'true' && 'preferans-lab-permanent-signed-experimental-apk' || 'preferans-lab-debug-apk') }}
           path: verified-apk/
           if-no-files-found: error
+
+  wp11-hosted:
+    name: WP11 standard hosted qualification
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
+      && github.repository_id == '1477926718' && github.ref == 'refs/heads/engineering/0.4.6-implementation'
+      && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
+      && github.run_attempt == '1' && inputs.candidate == github.sha && inputs.retry_run == ''
+      && (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse' || inputs.wp11_lane == 'fault')
+      && vars.WP11_HOSTED_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.wp11_lane == 'primary' && 340 || 10 }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check protected admission settings
+        shell: bash
+        env:
+          CONTROLLER_SHA: ${{ vars.WP11_CONTROLLER_SHA }}
+          SETUP_SHA256: ${{ vars.WP11_SETUP_SHA256 }}
+          SETUP_URL: ${{ vars.WP11_SETUP_URL }}
+          TRUST_SHA256: ${{ vars.WP11_TRUST_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ && "$SETUP_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$TRUST_SHA256" =~ ^[0-9a-f]{64}$ && "$SETUP_URL" == https://* ]]
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ vars.WP11_CONTROLLER_SHA }}
+          path: approved-controller
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.candidate }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Obtain the approved external admission inputs
+        shell: bash
+        env:
+          SETUP_SHA256: ${{ vars.WP11_SETUP_SHA256 }}
+          SETUP_URL: ${{ vars.WP11_SETUP_URL }}
+          WP11_LANE: ${{ inputs.wp11_lane }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/wp11"
+          curl --disable --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 1048576 \
+            --output "$RUNNER_TEMP/wp11/setup.sh" -- "$SETUP_URL"
+          printf '%s  %s\n' "$SETUP_SHA256" "$RUNNER_TEMP/wp11/setup.sh" | sha256sum --strict -c
+          timeout --kill-after=5s 120 bash "$RUNNER_TEMP/wp11/setup.sh" --lane "$WP11_LANE" \
+            --context "$RUNNER_TEMP/wp11/context.json"
+      - name: Verify the authorization and execute the single admitted scope
+        working-directory: candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WP11_LANE: ${{ inputs.wp11_lane }}
+          WP11_CANDIDATE: ${{ inputs.candidate }}
+          WP11_CONTROLLER: ${{ vars.WP11_CONTROLLER_SHA }}
+          WP11_TRUST: ${{ vars.WP11_TRUST_SHA256 }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-hosted \
+            --lane "$WP11_LANE" --candidate "$WP11_CANDIDATE" --controller "$WP11_CONTROLLER" \
+            --trust-sha256 "$WP11_TRUST" --context "$RUNNER_TEMP/wp11/context.json"

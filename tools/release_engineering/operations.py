@@ -56,7 +56,8 @@ class Claims:
     def __init__(self, root):
         self.root = Path(root)
 
-    def acquire(self, candidate, scope, owner, *, retry_of=None, validate_evidence=None, max_attempts=2):
+    def acquire(self, candidate, scope, owner, *, retry_of=None, validate_evidence=None, max_attempts=2,
+                reuse_only=False):
         require(isinstance(owner, str) and owner and 1 <= max_attempts <= 3, "invalid claim owner or retry policy")
         key = execution_key(candidate, scope)
         path = self.root / (key + ".json")
@@ -68,12 +69,14 @@ class Claims:
                     require(validate_evidence is not None, "existing success requires revalidation before reuse")
                     validate_evidence(prior["evidence"])
                     return "reused", prior
+                require(not reuse_only, "reuse requires a previously verified successful claim")
                 if prior["status"] == "running":
                     return "duplicate", prior
                 require(type(retry_of) is int and retry_of == prior["attempt"] and prior["handover"],
                         "retry requires the exact failed attempt and an independent handover")
                 require(prior["attempt"] < max_attempts, "retry budget exhausted")
             else:
+                require(not reuse_only, "reuse requires a previously verified successful claim")
                 require(retry_of is None, "retry has no prior attempt")
             previous = [] if prior is None else [*prior["history"], {k: v for k, v in prior.items() if k != "history"}]
             entry = {"version": 1, "key": key, "candidate": candidate, "scope": scope,
