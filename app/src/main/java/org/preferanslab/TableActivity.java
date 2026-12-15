@@ -1165,7 +1165,7 @@ public final class TableActivity extends Activity {
                 .put("whists",new JSONArray().put(new JSONArray(zero)).put(new JSONArray(zero)).put(new JSONArray(zero)));
             JSONObject nextModel=new JSONObject(profileStateVersioned(nextSeed,nextAnalysis,nextLeader,empty,0L,-1,
                 empty,empty,settings.samples,settings.openMisere,0,profile,0,zero,true));
-            if(nextModel.getBoolean("done")||nextModel.getInt("phase")!=0)
+            if(nextModel.optBoolean("done")||nextModel.getInt("phase")!=0)
                 throw new JSONException("Replacement pool did not start at auction");
             String raw=replacement.toString();
             if(!CompetitiveSessionStore.retire(this,profile,committedCompetitiveState,sessionReady?rounds:null,raw)){

@@ -134,7 +134,9 @@ public class StageTenRetirementVerification {
             assertTrue(t.sessionReady&&t.done());
             String source=raw(0);
             JSONObject unclassified=SessionSnapshot.read(source,0).getJSONArray("rounds").getJSONObject(0);
+            long started=System.nanoTime();
             confirm(t,close);
+            long wall=System.nanoTime()-started;
             assertEquals(close,t.isFinishing());
             if(close)assertNull(raw(0));
             else {
@@ -156,7 +158,9 @@ public class StageTenRetirementVerification {
             if(close)t.endPool();
             assertEquals(records,receipts(0));
             log(close?"R01-close":"R01-reset",new JSONObject().put("receipt",receipt)
-                    .put("before",new int[]{1,0,1}).put("after",new int[]{0,1,1}));
+                    .put("before",new int[]{1,0,1}).put("after",new int[]{0,1,1})
+                    .put("hostConfirmationWallNs",wall).put("receiptBytes",receipt.toString().getBytes(
+                        java.nio.charset.StandardCharsets.UTF_8).length));
         }
         for(int repeat=0;repeat<2;repeat++)try(ActivityController<TableActivity> screen=table(0)) {
             assertTrue(screen.get().sessionReady);
@@ -236,6 +240,28 @@ public class StageTenRetirementVerification {
             Files.delete(backup);
             Files.move(held,file);
             Files.delete(held.getParent());
+        }
+    }
+
+    @Test public void conflictingIdentifiedIndexBlocksRetirementWithoutLosingLegacyRows() throws Exception {
+        installLegacy(0,true);
+        try(ActivityController<TableActivity> screen=table(0)) {
+            TableActivity t=screen.get();
+            assertTrue(t.sessionReady&&t.done());
+            JSONObject known=t.rounds.getJSONObject(1);
+            String key=StatisticsSnapshot.roundKey(known);
+            String conflicting=new JSONObject(known.toString()).put("category","auto").toString();
+            assertTrue(prefs(LabStats.ROUNDS).edit().putString(key,conflicting).commit());
+            String source=raw(0);
+            byte[] xml=Files.readAllBytes(preferencesXml(CompetitiveSessionStore.name(0)));
+            confirm(t,true);
+            assertFalse(t.isFinishing());
+            assertTrue(t.sessionReady&&t.done());
+            assertEquals(source,raw(0));
+            assertArrayEquals(xml,Files.readAllBytes(preferencesXml(CompetitiveSessionStore.name(0))));
+            assertEquals(conflicting,prefs(LabStats.ROUNDS).getString(key,null));
+            assertTrue(receipts(0).isEmpty());
+            assertCounts(1,0,1);
         }
     }
 
