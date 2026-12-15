@@ -1,0 +1,198 @@
+test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline (test_wp11_review.ChildIntegration.test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline) ... FAIL
+test_fault_child_is_reaped_when_witness_disappears (test_wp11_review.ChildIntegration.test_fault_child_is_reaped_when_witness_disappears) ... FAIL
+test_healthy_fault_child_publishes_the_claim (test_wp11_review.ChildIntegration.test_healthy_fault_child_publishes_the_claim) ... ok
+test_healthy_reuse_succeeds_without_new_claim (test_wp11_review.ChildIntegration.test_healthy_reuse_succeeds_without_new_claim) ... ok
+test_reuse_expiration_during_verification_cannot_publish_success (test_wp11_review.ChildIntegration.test_reuse_expiration_during_verification_cannot_publish_success) ... FAIL
+test_authenticated_duplicate_settlement_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_duplicate_settlement_is_rejected) ... FAIL
+test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) ... 
+  test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) (case='MIG-08') ... FAIL
+  test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) (case='MIG-09') ... FAIL
+  test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) (case='MIG-10') ... FAIL
+test_authenticated_missing_retention_observation_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_retention_observation_is_rejected) ... FAIL
+test_authenticated_replaced_inventory_or_archive_failure_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_replaced_inventory_or_archive_failure_is_rejected) ... 
+  test_authenticated_replaced_inventory_or_archive_failure_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_replaced_inventory_or_archive_failure_is_rejected) (number='01-MIG-01.json') ... FAIL
+  test_authenticated_replaced_inventory_or_archive_failure_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_replaced_inventory_or_archive_failure_is_rejected) (number='06-MIG-06.json') ... FAIL
+test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) ... 
+  test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) (case='MIG-04') ... FAIL
+  test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) (case='MIG-07') ... FAIL
+  test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) (case='MIG-02') ... FAIL
+test_authenticated_wrong_restored_hash_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_restored_hash_is_rejected) ... FAIL
+test_authenticated_wrong_restored_position_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_restored_position_is_rejected) ... FAIL
+test_signed_positive_fixture_and_frozen_old_predecessors (test_wp11_review.DeliveredSemantics.test_signed_positive_fixture_and_frozen_old_predecessors) ... ok
+test_unbound_or_substituted_raw_observation_is_rejected (test_wp11_review.DeliveredSemantics.test_unbound_or_substituted_raw_observation_is_rejected) ... FAIL
+test_late_but_running_signed_dispatch (test_wp11_review.ReviewWatchdog.test_late_but_running_signed_dispatch) ... FAIL
+
+======================================================================
+FAIL: test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline (test_wp11_review.ChildIntegration.test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 370, in test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline
+    with self.assertRaisesRegex(Rejected, "deadline"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_fault_child_is_reaped_when_witness_disappears (test_wp11_review.ChildIntegration.test_fault_child_is_reaped_when_witness_disappears)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 356, in test_fault_child_is_reaped_when_witness_disappears
+    self.assertFalse(self.finished.exists(), "fault child completed after witness loss")
+AssertionError: True is not false : fault child completed after witness loss
+
+======================================================================
+FAIL: test_reuse_expiration_during_verification_cannot_publish_success (test_wp11_review.ChildIntegration.test_reuse_expiration_during_verification_cannot_publish_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 344, in test_reuse_expiration_during_verification_cannot_publish_success
+    with self.assertRaisesRegex(Rejected, "deadline"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_duplicate_settlement_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_duplicate_settlement_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 201, in test_authenticated_duplicate_settlement_is_rejected
+    self.reject_row("MIG-05", lambda row: row["settlement"].update(deals=2, statistics=2),
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) (case='MIG-08')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 209, in test_authenticated_missing_and_rejected_fault_proofs_are_rejected
+    self.reject_row(case, update, diagnostic)
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) (case='MIG-09')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 209, in test_authenticated_missing_and_rejected_fault_proofs_are_rejected
+    self.reject_row(case, update, diagnostic)
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_missing_and_rejected_fault_proofs_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected) (case='MIG-10')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 209, in test_authenticated_missing_and_rejected_fault_proofs_are_rejected
+    self.reject_row(case, update, diagnostic)
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_missing_retention_observation_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_missing_retention_observation_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 213, in test_authenticated_missing_retention_observation_is_rejected
+    with self.assertRaises(Rejected):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_replaced_inventory_or_archive_failure_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_replaced_inventory_or_archive_failure_is_rejected) (number='01-MIG-01.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 226, in test_authenticated_replaced_inventory_or_archive_failure_is_rejected
+    with self.assertRaises(Rejected):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_replaced_inventory_or_archive_failure_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_replaced_inventory_or_archive_failure_is_rejected) (number='06-MIG-06.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 226, in test_authenticated_replaced_inventory_or_archive_failure_is_rejected
+    with self.assertRaises(Rejected):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) (case='MIG-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 198, in test_authenticated_wrong_phase_and_pause_are_rejected
+    self.reject_row(case, update, diagnostic)
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) (case='MIG-07')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 198, in test_authenticated_wrong_phase_and_pause_are_rejected
+    self.reject_row(case, update, diagnostic)
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_wrong_phase_and_pause_are_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected) (case='MIG-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 198, in test_authenticated_wrong_phase_and_pause_are_rejected
+    self.reject_row(case, update, diagnostic)
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_wrong_restored_hash_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_restored_hash_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 188, in test_authenticated_wrong_restored_hash_is_rejected
+    self.reject_row("MIG-01", lambda row: row.update(after_sha256="a" * 64), "restored position changed")
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_authenticated_wrong_restored_position_is_rejected (test_wp11_review.DeliveredSemantics.test_authenticated_wrong_restored_position_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 185, in test_authenticated_wrong_restored_position_is_rejected
+    self.reject_row("MIG-03", lambda row: row["after_position"].update(actor=1), "restored position changed")
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 166, in reject_row
+    with self.assertRaisesRegex(Rejected, diagnostic):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_unbound_or_substituted_raw_observation_is_rejected (test_wp11_review.DeliveredSemantics.test_unbound_or_substituted_raw_observation_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 235, in test_unbound_or_substituted_raw_observation_is_rejected
+    with self.assertRaises(Rejected):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_late_but_running_signed_dispatch (test_wp11_review.ReviewWatchdog.test_late_but_running_signed_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/otk-wp11-review-005/baseline-tests/test_wp11_review.py", line 265, in test_late_but_running_signed_dispatch
+    with self.assertRaisesRegex(Rejected, "dispatch.*deadline"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 9.180s
+
+FAILED (failures=17)

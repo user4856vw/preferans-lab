@@ -350,7 +350,7 @@
         "tree": "a28b347dcaa322d89447bea34ff1a68c874179c6"
       },
       "status": "tested",
-      "review_status": "wp11_version_locally_accepted_hosted_extension_submitted_deployment_blocked",
+      "review_status": "wp11_hosted_review_corrections_and_existing_services_design_submitted",
       "independently_accepted_work_packages": [
         "WP8",
         "WP9",
@@ -368,7 +368,9 @@
         "WP11_HOSTED_ADMISSION_AND_ZERO_COST_CONFIRMATION",
         "WP11_VERIFIED_ANDROID_SUPPLY_AND_DURABLE_EVIDENCE_RETENTION",
         "WP11_LIVE_CI_AND_INDEPENDENT_SUPERVISION",
-        "WP11_HOSTED_EXTENSION_AND_EXTERNAL_TEST_PINS_INDEPENDENT_REVIEW"
+        "WP11_HOSTED_EXTENSION_AND_EXTERNAL_TEST_PINS_INDEPENDENT_REVIEW",
+        "WP11_H01_H02_CORRECTIONS_INDEPENDENT_REVIEW",
+        "WP11_EXISTING_SERVICES_DESIGN_INDEPENDENT_REVIEW"
       ],
       "previous_wp8_wp9_submission": {
         "candidate": {
@@ -653,6 +655,66 @@
         "release_authorized": false,
         "hosted_dispatches": 0,
         "additional_expenditure_usd": 0
+      },
+      "wp11_hosted_review_corrections": {
+        "request_id": "OTK-WP11-HOSTED-REVIEW-005",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7748829388",
+        "acknowledged": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7749271999",
+        "baseline_evidence": "991989d722636ced3c14a38f8e856bbd320c7ab7",
+        "reviewed_source": {
+          "commit": "89e20d3cb59d257b90145afd96def807cddafa67",
+          "tree": "035b5b00f9c4bc54cf6a223480c77f37360383f1"
+        },
+        "tested_source": {
+          "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+          "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+        },
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "findings": {
+          "H01": "corrected_and_tested_offline",
+          "H02": "corrected_and_tested_offline"
+        },
+        "baseline_control_failures": 17,
+        "retained_regressions_passed": 246,
+        "new_review_controls_passed": 15,
+        "original_hosted_controls_passed": 21,
+        "wp11_a_controls_passed": 4,
+        "research_checks_passed": 30,
+        "android_compiled_discovered": 52,
+        "android_device_executed": 0,
+        "reports": {
+          "report": "stage-iv/wp11/hosted-review-005/REPORT.md",
+          "verification": "stage-iv/wp11/hosted-review-005/verification.json",
+          "traceability": "stage-iv/wp11/hosted-review-005/TRACEABILITY.json",
+          "external_pin_delta": "stage-iv/wp11/hosted-review-005/raw/intake/test-pin-delta.json",
+          "reproduction": "stage-iv/wp11/hosted-review-005/REPRODUCE.md",
+          "seal": "stage-iv/wp11/hosted-review-005/SHA256SUMS"
+        },
+        "hosted_execution_authorized": false,
+        "packaging_authorized": false,
+        "signing_authorized": false,
+        "release_authorized": false,
+        "full_independent_host_verification": "pending",
+        "external_integration_status": "blocked"
+      },
+      "wp11_existing_services_design": {
+        "request_id": "OTK-WP11-EXISTING-SERVICES-006",
+        "owner_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7748973587",
+        "design_handoff": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7749365852",
+        "status": "submitted_for_independent_design_review",
+        "owner_approved_services": [
+          "GitHub",
+          "Google Drive (MyDrive)"
+        ],
+        "proposed_claim_authority": "versioned Git commit journal with expected-old-ref compare and swap",
+        "proposed_binary_store": "private Drive objects with exact IDs and SHA-256 readback bound by the journal",
+        "local_git_controls_passed": 5,
+        "live_github_journal": "unverified",
+        "direct_runner_drive_access": "unverified",
+        "independent_supervision": "blocked",
+        "broad_storage_implementation_authorized": false,
+        "execution_authorized": false
       }
     }
   },
@@ -2230,6 +2292,66 @@
         "release_authorized": false,
         "hosted_dispatches": 0,
         "additional_expenditure_usd": 0
+      },
+      "hosted_review_corrections": {
+        "request_id": "OTK-WP11-HOSTED-REVIEW-005",
+        "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7748829388",
+        "acknowledged": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7749271999",
+        "baseline_evidence": "991989d722636ced3c14a38f8e856bbd320c7ab7",
+        "reviewed_source": {
+          "commit": "89e20d3cb59d257b90145afd96def807cddafa67",
+          "tree": "035b5b00f9c4bc54cf6a223480c77f37360383f1"
+        },
+        "tested_source": {
+          "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+          "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+        },
+        "status": "tested",
+        "independent_acceptance": "pending",
+        "findings": {
+          "H01": "corrected_and_tested_offline",
+          "H02": "corrected_and_tested_offline"
+        },
+        "baseline_control_failures": 17,
+        "retained_regressions_passed": 246,
+        "new_review_controls_passed": 15,
+        "original_hosted_controls_passed": 21,
+        "wp11_a_controls_passed": 4,
+        "research_checks_passed": 30,
+        "android_compiled_discovered": 52,
+        "android_device_executed": 0,
+        "reports": {
+          "report": "stage-iv/wp11/hosted-review-005/REPORT.md",
+          "verification": "stage-iv/wp11/hosted-review-005/verification.json",
+          "traceability": "stage-iv/wp11/hosted-review-005/TRACEABILITY.json",
+          "external_pin_delta": "stage-iv/wp11/hosted-review-005/raw/intake/test-pin-delta.json",
+          "reproduction": "stage-iv/wp11/hosted-review-005/REPRODUCE.md",
+          "seal": "stage-iv/wp11/hosted-review-005/SHA256SUMS"
+        },
+        "hosted_execution_authorized": false,
+        "packaging_authorized": false,
+        "signing_authorized": false,
+        "release_authorized": false,
+        "full_independent_host_verification": "pending",
+        "external_integration_status": "blocked"
+      },
+      "existing_services_design": {
+        "request_id": "OTK-WP11-EXISTING-SERVICES-006",
+        "owner_decision": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7748973587",
+        "design_handoff": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7749365852",
+        "status": "submitted_for_independent_design_review",
+        "owner_approved_services": [
+          "GitHub",
+          "Google Drive (MyDrive)"
+        ],
+        "proposed_claim_authority": "versioned Git commit journal with expected-old-ref compare and swap",
+        "proposed_binary_store": "private Drive objects with exact IDs and SHA-256 readback bound by the journal",
+        "local_git_controls_passed": 5,
+        "live_github_journal": "unverified",
+        "direct_runner_drive_access": "unverified",
+        "independent_supervision": "blocked",
+        "broad_storage_implementation_authorized": false,
+        "execution_authorized": false
       }
     }
   }

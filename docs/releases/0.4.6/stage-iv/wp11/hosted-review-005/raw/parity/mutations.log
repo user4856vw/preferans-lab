@@ -1,0 +1,12 @@
+Command python3 tests/stage_three_mutations.py /workspace/work/otk-wp11-review-005/candidate /workspace/work/otk-wp11-review-005/final-parity/build /workspace/work/otk-wp11-review-005/final-parity/probe /workspace/work/otk-wp11-review-005/final-parity/build-java/classes /workspace/work/preferans-stage-iii-host-deps.ZzzDlt/extracted-cache /workspace/work/otk-wp11-review-005/final-parity/mutations
+hidden-allocation positive control passed, defective implementation detected
+support-off-by-one positive control passed, defective implementation detected
+nonuniform-selection positive control passed, defective implementation detected
+incorrect-denominator positive control passed, defective implementation detected
+reversed-b-minus-a positive control passed, defective implementation detected
+independent-seat-variance positive control passed, defective implementation detected
+duplicate-recovered-record positive control passed, defective implementation detected
+publish-partial-record positive control passed, defective implementation detected
+strict discovery passed positive control and rejected ignored, aborted, duplicate and empty cases
+Exit status 0
+Duration seconds 48

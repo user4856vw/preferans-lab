@@ -1,0 +1,14 @@
+{
+  "native": [
+    "hidden-allocation",
+    "support-off-by-one",
+    "nonuniform-selection",
+    "incorrect-denominator",
+    "reversed-b-minus-a"
+  ],
+  "jvm": [
+    "independent-seat-variance",
+    "duplicate-recovered-record",
+    "publish-partial-record"
+  ]
+}

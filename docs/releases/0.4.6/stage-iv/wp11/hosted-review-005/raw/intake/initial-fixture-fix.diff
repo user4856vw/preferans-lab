@@ -1,0 +1,19 @@
+--- first-fixture
++++ corrected-fixture
+@@ -282,14 +282,14 @@
+         self.first.running()
+         marker = self.root / "began"
+         self.finished = self.root / "finished"
+-        self.proof = sha(b"local fixture evidence")
++        self.proof = sha(b'{"fixture":"local evidence"}')
+         src = self.root / "src"
+         src.mkdir()
+         self.repo = argparse.Namespace(path=src, candidate=lambda _: CANDIDATE, checkout=lambda _: None, git=lambda *args: b"fixture")
+         self.first.complete(self.proof, lambda _: None)
+         result = self.state / "results" / self.proof
+         result.mkdir(parents=True)
+-        (result / "execution.json").write_bytes(b"local fixture evidence")
++        (result / "execution.json").write_bytes(b'{"fixture":"local evidence"}')
+         write_json(result / "apk-pair.json", {"app": H})
+         write_json(result / "migration-matrix.json", {})
+         self.command = ["python3", "-c", (

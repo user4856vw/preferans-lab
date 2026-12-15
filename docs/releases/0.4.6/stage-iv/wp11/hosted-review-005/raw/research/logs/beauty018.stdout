@@ -1,0 +1,84 @@
+root 0 actor 0 total 6 options SJ:7 ST:7 S8:7 HA:6 H9:6 H7:6 DT:7 CA:8 CQ:8 CT:8
+root 2 actor 2 total 7 options SA:7 SK:7 SQ:7 S7:5 DA:7 D7:5 CK:7 CJ:7 C8:7 C7:7
+root 1 actor 1 total 6 options S9:7 HK:6 HQ:6 HT:6 DK:7 DQ:7 DJ:7 D9:7 D8:7 C9:7
+heart HA HK CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart HA HK CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart HA HK C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart HA HK C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+heart HA HQ CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart HA HQ CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart HA HQ C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart HA HQ C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+heart HA HT CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart HA HT CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart HA HT C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart HA HT C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+continuation HA DA totals 4
+continuation HA SA totals 5 6
+continuation HA C7 totals 5 6
+continuation HA C8 totals 5 6
+heart H9 HK CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart H9 HK CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart H9 HK C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart H9 HK C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+heart H9 HQ CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart H9 HQ CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart H9 HQ C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart H9 HQ C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+heart H9 HT CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart H9 HT CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart H9 HT C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart H9 HT C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+continuation H9 DA totals 4
+continuation H9 SA totals 5 6
+continuation H9 C7 totals 5 6
+continuation H9 C8 totals 5 6
+heart H7 HK CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart H7 HK CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart H7 HK C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart H7 HK C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+heart H7 HQ CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart H7 HQ CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart H7 HQ C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart H7 HQ C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+heart H7 HT CK actor 2 total 5 options SA:5 SK:5 SQ:5 S7:4 DA:5 D7:3 CJ:5 C8:5 C7:5
+heart H7 HT CJ actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:5 C8:6 C7:6
+heart H7 HT C8 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C7:6
+heart H7 HT C7 actor 2 total 6 options SA:6 SK:6 SQ:6 S7:5 DA:6 D7:3 CK:6 CJ:6 C8:6
+continuation H7 DA totals 4
+continuation H7 SA totals 5 6
+continuation H7 C7 totals 5 6
+continuation H7 C8 totals 5 6
+reference 0 actor 0 total 3 options SJ:6 H9:5 H7:5 CA:3
+reference 1 actor 2 total 5 options SK:5 SQ:5 D7:4 C7:4
+reference 2 actor 0 total 3 options HA:3 H7:3 CA:3 CT:5
+reference 3 actor 0 total 6 options SJ:6 HA:6 H7:6 CA:6
+reference 4 actor 2 total 6 options SK:6 SQ:6 DA:6 D7:5
+reference 5 actor 2 total 7 options SK:7 S7:6 CK:7 C8:7
+reference 6 actor 0 total 3 options SJ:6 ST:6 H7:6 CQ:3
+reference 7 actor 0 total 6 options H9:6 H7:6 DT:6 CQ:6
+reference 8 actor 0 total 5 options SJ:5 HA:5 H9:5 H7:5
+reference 9 actor 0 total 5 options HA:6 H9:6 DT:7 CA:5
+reference 10 actor 0 total 6 options ST:6 HA:6 H7:6 CQ:6
+reference 11 actor 2 total 6 options SK:6 S7:5 CJ:4 C8:4
+reference 12 actor 2 total 6 options SK:6 SQ:6 DA:6 D7:5
+reference 13 actor 2 total 5 options SA:5 SK:5 S7:4 DA:5
+reference 14 actor 2 total 6 options SA:6 SQ:6 DA:6 D7:4
+reference 15 actor 0 total 5 options S8:6 H9:5 H7:5 DT:6
+reference 16 actor 2 total 6 options SA:6 SK:6 D7:5 C7:5
+reference 17 actor 2 total 6 options SK:5 D7:6 CJ:4 C7:4
+reference 18 actor 0 total 6 options HA:6 H9:6 H7:6 CA:6
+reference 19 actor 1 total 7 options HK:7 HQ:7 HT:7 D9:7
+reference 20 actor 0 total 7 options HA:7 H7:7 CQ:7 CT:7
+reference 21 actor 0 total 6 options ST:6 HA:6 H9:6 CT:6
+reference 22 actor 0 total 7 options ST:7 HA:7 H9:7 H7:7
+reference 23 actor 0 total 6 options SJ:6 HA:6 H7:6 CT:6
+reference 24 actor 2 total 6 options SK:6 DA:6 CK:4 C7:4
+reference 25 actor 0 total 7 options ST:7 S8:7 H9:7 H7:7
+reference 26 actor 0 total 6 options ST:6 HA:6 H9:6 H7:6
+reference 27 actor 0 total 6 options HA:6 H7:6 DT:7 CT:7
+reference 28 actor 2 total 6 options SK:6 SQ:6 DA:6 D7:5
+reference 29 actor 2 total 6 options SK:6 SQ:6 S7:5 D7:6
+reference 30 actor 0 total 5 options SJ:6 H9:5 H7:5 DT:6
+reference 31 actor 2 total 7 options SA:6 DA:7 D7:4 C7:5
+stats nodes 51337 hits 20689 memo 29638 plain 128 audits 71 uncached 553 cached 416 plain_nodes 51309 elapsed_ms 145

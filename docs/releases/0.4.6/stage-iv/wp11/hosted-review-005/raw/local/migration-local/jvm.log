@@ -1,0 +1,38 @@
+HOST_DISCOVERED org.preferanslab.AnalysisBudgetTest#labelsExplainAllChoices
+HOST_DISCOVERED org.preferanslab.AnalysisBudgetTest#existingBudgetsAndDefaultAreUnchanged
+HOST_DISCOVERED org.preferanslab.CardOrderTest#allIdentitiesSizesPermutationsAndModes
+HOST_DISCOVERED org.preferanslab.CardOrderTest#everyOrderedTwoCardHolding
+HOST_DISCOVERED org.preferanslab.CardOrderTest#historicalSevenDiamondsRegression
+HOST_DISCOVERED org.preferanslab.CardOrderTest#fullDeckStress
+HOST_DISCOVERED org.preferanslab.WorkerLimitsTest#heterogeneousDevices
+HOST_DISCOVERED org.preferanslab.WorkerLimitsTest#safeLimits
+JUnit version 4.13.2
+.
+HOST_TEST org.preferanslab.AnalysisBudgetTest#labelsExplainAllChoices
+.
+HOST_TEST org.preferanslab.AnalysisBudgetTest#existingBudgetsAndDefaultAreUnchanged
+.
+HOST_TEST org.preferanslab.CardOrderTest#allIdentitiesSizesPermutationsAndModes
+.
+HOST_TEST org.preferanslab.CardOrderTest#everyOrderedTwoCardHolding
+.
+HOST_TEST org.preferanslab.CardOrderTest#historicalSevenDiamondsRegression
+.
+HOST_TEST org.preferanslab.CardOrderTest#fullDeckStress
+.
+HOST_TEST org.preferanslab.WorkerLimitsTest#heterogeneousDevices
+.
+HOST_TEST org.preferanslab.WorkerLimitsTest#safeLimits
+
+Time: 0.293
+
+OK (8 tests)
+
+HOST_PASSED org.preferanslab.AnalysisBudgetTest#labelsExplainAllChoices
+HOST_PASSED org.preferanslab.AnalysisBudgetTest#existingBudgetsAndDefaultAreUnchanged
+HOST_PASSED org.preferanslab.CardOrderTest#allIdentitiesSizesPermutationsAndModes
+HOST_PASSED org.preferanslab.CardOrderTest#everyOrderedTwoCardHolding
+HOST_PASSED org.preferanslab.CardOrderTest#historicalSevenDiamondsRegression
+HOST_PASSED org.preferanslab.CardOrderTest#fullDeckStress
+HOST_PASSED org.preferanslab.WorkerLimitsTest#heterogeneousDevices
+HOST_PASSED org.preferanslab.WorkerLimitsTest#safeLimits

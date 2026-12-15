@@ -1,0 +1,9 @@
+{
+  "retirementIds": [
+    "retired-ledger\/a8ea81bd-a9d5-42e3-913d-06ea2266d54d",
+    "retired-ledger\/dc9e8d19-882c-43a8-b9b6-6adf4c68dc46"
+  ],
+  "sameRows": true,
+  "independentlyRetiredRows": 4,
+  "otherConventionUnchanged": true
+}

@@ -1,0 +1,6 @@
+Command cmake --version
+cmake version 4.2.3
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+Exit status 0
+Duration seconds 0

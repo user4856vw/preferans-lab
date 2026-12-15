@@ -1,0 +1,75 @@
+--- first-valid-fixture
++++ isolated-fixture
+@@ -158,11 +158,15 @@
+     def verify(self):
+         return hosted.verify_delivered(self.evidence, CANDIDATE, APP, INSTRUMENTATION, self.policy)
+ 
+-    def reject_row(self, case, action):
+-        action(self.matrix["cases"][case][0])
+-        self.fixture()
+-        with self.assertRaises(Rejected):
+-            self.verify()
++    def reject_row(self, case, action, diagnostic):
++        original = deepcopy(self.matrix)
++        try:
++            action(self.matrix["cases"][case][0])
++            self.fixture()
++            with self.assertRaisesRegex(Rejected, diagnostic):
++                self.verify()
++        finally:
++            self.matrix = original
+ 
+     def test_signed_positive_fixture_and_frozen_old_predecessors(self):
+         self.fixture()
+@@ -178,27 +182,31 @@
+             verify_matrix(self.matrix, CANDIDATE, H)
+ 
+     def test_authenticated_wrong_restored_position_is_rejected(self):
+-        self.reject_row("MIG-03", lambda row: row["after_position"].update(actor=1))
++        self.reject_row("MIG-03", lambda row: row["after_position"].update(actor=1), "restored position changed")
+ 
+     def test_authenticated_wrong_restored_hash_is_rejected(self):
+-        self.reject_row("MIG-01", lambda row: row.update(after_sha256="a" * 64))
++        self.reject_row("MIG-01", lambda row: row.update(after_sha256="a" * 64), "restored position changed")
+ 
+     def test_authenticated_wrong_phase_and_pause_are_rejected(self):
+-        for case, update in (("MIG-04", lambda row: row["before_position"].update(bid=7)),
+-                             ("MIG-07", lambda row: row["pause"].update(after=False)),
+-                             ("MIG-02", lambda row: row["pause"].update(samples_after=16))):
++        def wrong_contract(row):
++            row["before_position"]["bid"] = row["after_position"]["bid"] = 7
++
++        for case, update, diagnostic in (("MIG-04", wrong_contract, "required phase"),
++                ("MIG-07", lambda row: row["pause"].update(after=False), "automatic play did not remain paused"),
++                ("MIG-02", lambda row: row["pause"].update(samples_after=16), "solver budget observations")):
+             with self.subTest(case=case):
+-                self.reject_row(case, update)
++                self.reject_row(case, update, diagnostic)
+ 
+     def test_authenticated_duplicate_settlement_is_rejected(self):
+-        self.reject_row("MIG-05", lambda row: row["settlement"].update(deals=2, statistics=2))
++        self.reject_row("MIG-05", lambda row: row["settlement"].update(deals=2, statistics=2),
++                        "exactly-once settlement changed")
+ 
+     def test_authenticated_missing_and_rejected_fault_proofs_are_rejected(self):
+-        for case, update in (("MIG-08", lambda row: row["fault"].update(rejected=False)),
+-                             ("MIG-09", lambda row: row.update(fault=None)),
+-                             ("MIG-10", lambda row: row["fault"].update(statistics_repaired_once=False))):
++        for case, update, diagnostic in (("MIG-08", lambda row: row["fault"].update(rejected=False), "fault or recovery"),
++                ("MIG-09", lambda row: row.update(fault=None), "deletion did not block restoration"),
++                ("MIG-10", lambda row: row["fault"].update(statistics_repaired_once=False), "fault or recovery")):
+             with self.subTest(case=case):
+-                self.reject_row(case, update)
++                self.reject_row(case, update, diagnostic)
+ 
+     def test_authenticated_missing_retention_observation_is_rejected(self):
+         self.fixture(omit_retention=True)
+@@ -316,7 +324,7 @@
+                        "external_context": lambda *_: self.context, "check_campaign": lambda *_: None,
+                        "verify_store": lambda *_: None, "verify_watchdog": watchdog,
+                        "checked": lambda *_: (CONTROLLER + "\n").encode(), "Trust": lambda _: TrustFixture(),
+-                       "Contract": lambda *args, **kw: self.contract, "verify_primary": lambda *_: None,
++                       "Contract": lambda *args, **kw: self.contract, "verify_primary": lambda *_, **__: None,
+                        "verify_execution": verify}
+             for key, value in patches.items():
+                 stack.enter_context(patch.object(hosted, key, value))

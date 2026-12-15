@@ -1,0 +1,41 @@
+{
+  "starting_evidence": "991989d722636ced3c14a38f8e856bbd320c7ab7",
+  "baseline_pins": 35,
+  "candidate_pins": 36,
+  "frozen_scope_count": 13,
+  "review": "pending",
+  "changes": {
+    "tools/release_engineering/checkpoint.py": {
+      "baseline": "68b0ec1df38a3718e148ae23c8217ccc8416c79a7f358e5809487a8310289cdf",
+      "corrected": "a1a60b10504af15d45a4b0f28b7326705eaa633bbe79b1534c4dc0a3cd7b11c7"
+    },
+    "tools/release_engineering/common.py": {
+      "baseline": "b8a7c2a1a98fefedbd156b8359e8334498824c7d8ae149de2f1be40e580109ea",
+      "corrected": "2eacbfd5ed71be006216a4baacc9ecb89d379c59e554c6040a35a1bd76d85f71"
+    },
+    "tools/release_engineering/delivered_migration.py": {
+      "baseline": null,
+      "corrected": "08fd7e3b7a9daeb133e80321b9083968e2026703349f60c88d9c4152b3bb305c"
+    },
+    "tools/release_engineering/evidence.py": {
+      "baseline": "938e6dba996ca79a3315ae55c1ffe159c724a2c4f8f102850780bbba110969a0",
+      "corrected": "4750ff4f41d81975233f2f22f42a7416f632a17831ea10e7e6e97d248a9b266f"
+    },
+    "tools/release_engineering/hosted.py": {
+      "baseline": "6410da98e4200db8c44e5d582a1460e3478d397ec0c9ca71417f7653931e25f9",
+      "corrected": "c20e814aa663a34d7d43470d13efb1e2363e5c8b833356fa036edc4989824ee9"
+    },
+    "tools/release_engineering/migration_contract.py": {
+      "baseline": "ca5d6555b0f0228fdbcd9f3de1f22ed2c21ff60ff881ce8d265b070192637fc6",
+      "corrected": "0cd782fd399cf973274dbbdad17ca75fe62c7ae3fc3ff87dbfb6f5afa1991e20"
+    },
+    "tools/release_engineering/operations.py": {
+      "baseline": "39590c2de13b41d4a2b74883c7f5a302fd9c4fca15987edbb60eb0566eb0ff19",
+      "corrected": "52ecc0590bf0f30240a21bc80f04df4e58a9d03f12b641337db5ec4337b8aaaa"
+    }
+  },
+  "supplemental_review_inputs": {
+    "tests/test_wp11_review.py": "be32c7bdc2339e4b2450438dd29dbc7b3f1f4e01899a89a4fb0372c56982d1b9",
+    ".github/workflows/android-ui.yml": "5b924321036573648cabbf17e887272a530a889f8188f9c726c2b8199a1a9956"
+  }
+}

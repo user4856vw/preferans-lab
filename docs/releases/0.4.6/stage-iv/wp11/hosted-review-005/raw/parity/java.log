@@ -1,0 +1,7 @@
+Command java -version
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/work/otk-wp11-review-005/jvm-user
+openjdk version "21.0.13" 2026-10-20
+OpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13+9-1-deb13u2-Debian, mixed mode, sharing)
+Exit status 0
+Duration seconds 0

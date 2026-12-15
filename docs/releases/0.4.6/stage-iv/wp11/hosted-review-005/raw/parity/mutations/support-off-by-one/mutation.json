@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/work/otk-wp11-review-005/candidate/src/engine.cpp",
+  "original_sha256": "8c0cecddd4229e6c9a1b5c6a38d26b185852fda2824a309342e0e91325433a53",
+  "mutation_sha256": "7427d0a3a7445ff6ef96da6737c1967b94a05303672b021ed01555d2775ddf06",
+  "original": "return count[0][info.remaining[a]][info.remaining[b]];",
+  "mutated": "return count[0][info.remaining[a]][info.remaining[b]]+1;"
+}

@@ -1,0 +1,18 @@
+4d4036ef51357056db4e7593023c5c500cd38cb5 7eb6a05df9edda7a4cee1ef409975d443b1fb05f 09037efcc1329114862281938e55360525d0b41f
+.github/workflows 2c3334ecfd871746c7bb88d42691c21562b5a1c1a66afbddd8a26a74f7e55740 matches reviewed baseline
+release/atomic 906782177c95bd25904511e6e9103ff26291efe65abafd790b6333161fe50673 matches reviewed baseline
+app 0e65b48ff33802a5b06fab4e5d2bc7f401d31b286d4b52660160e111a2dcce3f matches reviewed baseline
+src afff4e98fd4aaeda8410c54670c38f775e0a8298cb7346f0ecb19a6d2bdcffc2 matches reviewed baseline
+tests/host-verification 9c7a4cab111c6cc17ffc53a8537496d89f5d05aacd88ce875caae2d9da477aa6 matches reviewed baseline
+vendor ec826d65bdac0533d0d7e76969540a0c36c8fe5fc4a818f2e14daefa132b737d matches reviewed baseline
+Proposed changes:
+A	docs/releases/0.4.6/stage-iv/wp11/hosted-review-005/HOSTED-CORRECTIONS.md
+A	tests/test_wp11_review.py
+M	tools/release_engineering/checkpoint.py
+M	tools/release_engineering/common.py
+A	tools/release_engineering/delivered_migration.py
+M	tools/release_engineering/evidence.py
+M	tools/release_engineering/hosted.py
+M	tools/release_engineering/migration_contract.py
+M	tools/release_engineering/operations.py
+

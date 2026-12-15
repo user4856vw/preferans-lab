@@ -1,0 +1,89 @@
+{
+  "schema": "preferans.wp11.hosted-review-traceability/1",
+  "reviewed_source": {
+    "commit": "89e20d3cb59d257b90145afd96def807cddafa67",
+    "tree": "035b5b00f9c4bc54cf6a223480c77f37360383f1"
+  },
+  "tested_source": {
+    "commit": "4d4036ef51357056db4e7593023c5c500cd38cb5",
+    "tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+  },
+  "request_id": "OTK-WP11-HOSTED-REVIEW-005",
+  "authorization": "https://github.com/user4856vw/preferans-lab/issues/4#issuecomment-7748829388",
+  "untouched_frozen_scopes": 13,
+  "findings": {
+    "H01": {
+      "baseline_result": "confirmed_on_signed_synthetic_fixture",
+      "corrected_result": "passed_offline",
+      "mandatory_obligations": [
+        "REL-02",
+        "REL-09",
+        "REL-10",
+        "FI-01",
+        "FI-05",
+        "FI-14",
+        "B7"
+      ],
+      "implementation": [
+        "tools/release_engineering/delivered_migration.py",
+        "tools/release_engineering/migration_contract.py",
+        "tools/release_engineering/hosted.py"
+      ],
+      "tests": [
+        "test_wp11_review.DeliveredSemantics.test_authenticated_duplicate_settlement_is_rejected#test_authenticated_duplicate_settlement_is_rejected",
+        "test_wp11_review.DeliveredSemantics.test_authenticated_missing_and_rejected_fault_proofs_are_rejected#test_authenticated_missing_and_rejected_fault_proofs_are_rejected",
+        "test_wp11_review.DeliveredSemantics.test_authenticated_missing_retention_observation_is_rejected#test_authenticated_missing_retention_observation_is_rejected",
+        "test_wp11_review.DeliveredSemantics.test_authenticated_replaced_inventory_or_archive_failure_is_rejected#test_authenticated_replaced_inventory_or_archive_failure_is_rejected",
+        "test_wp11_review.DeliveredSemantics.test_authenticated_wrong_phase_and_pause_are_rejected#test_authenticated_wrong_phase_and_pause_are_rejected",
+        "test_wp11_review.DeliveredSemantics.test_authenticated_wrong_restored_hash_is_rejected#test_authenticated_wrong_restored_hash_is_rejected",
+        "test_wp11_review.DeliveredSemantics.test_authenticated_wrong_restored_position_is_rejected#test_authenticated_wrong_restored_position_is_rejected",
+        "test_wp11_review.DeliveredSemantics.test_signed_positive_fixture_and_frozen_old_predecessors#test_signed_positive_fixture_and_frozen_old_predecessors",
+        "test_wp11_review.DeliveredSemantics.test_unbound_or_substituted_raw_observation_is_rejected#test_unbound_or_substituted_raw_observation_is_rejected"
+      ],
+      "remaining_gate": "genuine signed device evidence, external current-source pin approval and independent acceptance"
+    },
+    "H02": {
+      "baseline_result": "confirmed_on_signed_clock_fixture_and_real_local_child",
+      "corrected_result": "passed_offline",
+      "mandatory_obligations": [
+        "REL-06",
+        "REL-07",
+        "REL-11",
+        "REL-12",
+        "FI-09",
+        "FI-11",
+        "FI-12",
+        "FI-13",
+        "B6",
+        "B7"
+      ],
+      "implementation": [
+        "tools/release_engineering/hosted.py",
+        "tools/release_engineering/evidence.py",
+        "tools/release_engineering/operations.py",
+        "tools/release_engineering/checkpoint.py",
+        "tools/release_engineering/common.py"
+      ],
+      "tests": [
+        "test_wp11_review.ChildIntegration.test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline#test_claim_completion_is_blocked_if_evidence_validation_crosses_deadline",
+        "test_wp11_review.ChildIntegration.test_fault_child_is_reaped_when_witness_disappears#test_fault_child_is_reaped_when_witness_disappears",
+        "test_wp11_review.ChildIntegration.test_healthy_fault_child_publishes_the_claim#test_healthy_fault_child_publishes_the_claim",
+        "test_wp11_review.ChildIntegration.test_healthy_reuse_succeeds_without_new_claim#test_healthy_reuse_succeeds_without_new_claim",
+        "test_wp11_review.ChildIntegration.test_reuse_expiration_during_verification_cannot_publish_success#test_reuse_expiration_during_verification_cannot_publish_success",
+        "test_wp11_review.ReviewWatchdog.test_late_but_running_signed_dispatch#test_late_but_running_signed_dispatch"
+      ],
+      "remaining_gate": "actual provider timing, qualified state and witness services, live scope checks and independent acceptance"
+    }
+  },
+  "baseline_logs": [
+    "raw/process/baseline/stderr.log",
+    "raw/process/baseline-corrected-fixture/stderr.log",
+    "raw/process/baseline-isolated/stderr.log"
+  ],
+  "current_logs": [
+    "raw/process/target/stderr.log",
+    "raw/process/target/status.json",
+    "verification.json"
+  ],
+  "independent_test_pin_delta": "raw/intake/test-pin-delta.json"
+}

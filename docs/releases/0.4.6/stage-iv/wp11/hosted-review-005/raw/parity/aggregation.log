@@ -1,0 +1,10 @@
+Command python3 tests/stage_three_records.py aggregation /workspace/work/otk-wp11-review-005/final-local/migration-local /workspace/work/otk-wp11-review-005/final-parity/probe
+{"experiment": "recovered-host-records", "replays": 30, "fixtures": 6, "summary": {"wins": 0, "ties": 15, "losses": 0, "differentLines": 0, "meanSignedDelta": 0, "clusterSE": 0.0, "completed": 5, "comparisons": 15, "sumSeatDeltas": 0, "sumSquaredDealTotals": 0}, "state": {"requested": 6, "started": 6, "failed": 0, "censored": 1, "notStarted": 0}}
+{"trump": 0, "misere": 0, "replacement": 0, "paired_records": 12, "outcomes": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+{"trump": 0, "misere": 0, "replacement": 1, "paired_records": 12, "outcomes": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+{"trump": 4, "misere": 0, "replacement": 0, "paired_records": 12, "outcomes": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+{"trump": 4, "misere": 0, "replacement": 1, "paired_records": 12, "outcomes": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+{"trump": 4, "misere": 1, "replacement": 0, "paired_records": 12, "outcomes": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+{"trump": 4, "misere": 1, "replacement": 1, "paired_records": 12, "outcomes": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]}
+Exit status 0
+Duration seconds 0
