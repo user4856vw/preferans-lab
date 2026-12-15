@@ -1,36 +1,73 @@
 package org.preferanslab;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 final class LabStats {
     static final String ROUNDS = "competitive_rounds_v1";
     static final String TRAINING = "cardplay_stats_v1";
     private static SharedPreferences rounds(Context c){return c.getSharedPreferences(ROUNDS,Context.MODE_PRIVATE);}
 
-    static boolean recordRound(Context c, org.json.JSONObject row) {
-        return recordRounds(c, new org.json.JSONArray().put(row));
+    static boolean recordRound(Context c, JSONObject row) {
+        return recordRounds(c, new JSONArray().put(row));
     }
 
-    static synchronized boolean recordRounds(Context c, org.json.JSONArray rows) {
+    static synchronized boolean recordRounds(Context c, JSONArray rows) {
         SharedPreferences store=rounds(c);
-        SharedPreferences.Editor transaction=store.edit();
-        boolean changed=false;
+        Map<String,?> before=store.getAll();
+        Map<String,String> staged=new LinkedHashMap<>();
         try {
             for(int i=0;i<rows.length();i++) {
-                org.json.JSONObject row=rows.getJSONObject(i);
-                if(!row.has("id")) continue; // History predating stable deal identities.
+                JSONObject row=rows.getJSONObject(i);
+                if(!row.has("id"))continue; // The index only represents stable deal identities.
                 String key=StatisticsSnapshot.roundKey(row);
                 String raw=row.toString();
-                if(store.contains(key)) {
-                    if(!raw.equals(store.getString(key,null))) return false;
+                if(before.containsKey(key)) {
+                    if(!raw.equals(before.get(key)))return false;
                 } else {
-                    transaction.putString(key,raw);
-                    changed=true;
+                    String pending=staged.putIfAbsent(key,raw);
+                    if(pending!=null&&!pending.equals(raw))return false;
                 }
             }
-        } catch(org.json.JSONException|ClassCastException invalid) {
+        } catch(JSONException invalid) {
             return false;
         }
-        return !changed||transaction.commit();
+        return publishStrings(store,before,staged);
+    }
+
+    /**
+     * Call under the LabStats lock. An unsuccessful Android commit can have
+     * already updated the process cache. Restore the exact touched values so
+     * a retry cannot mistake an uncommitted entry for a durable one.
+     */
+    static boolean publishStrings(SharedPreferences store,Map<String,?> before,Map<String,String> changes) {
+        if(changes.isEmpty())return true;
+        SharedPreferences.Editor transaction=store.edit(), rollback=store.edit();
+        for(Map.Entry<String,String> change:changes.entrySet()) {
+            String key=change.getKey();
+            Object old=before.get(key);
+            if(old!=null&&!(old instanceof String))return false;
+            if(old==null)rollback.remove(key);else rollback.putString(key,(String)old);
+            String value=change.getValue();
+            if(value==null)transaction.remove(key);else transaction.putString(key,value);
+        }
+        try {
+            if(transaction.commit())return true;
+        } catch(RuntimeException failure) {
+            Log.w("PreferansLab","Preference write was not confirmed",failure);
+        }
+        try {
+            if(!rollback.commit())Log.w("PreferansLab","Preference rollback was not confirmed on disk");
+        } catch(RuntimeException failure) {
+            Log.w("PreferansLab","Preference rollback failed",failure);
+        }
+        return false;
     }
 
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences(TRAINING,Context.MODE_PRIVATE);}
