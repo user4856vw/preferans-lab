@@ -113,14 +113,15 @@ PY
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
   ;;
 report)
-  args=()
-  if [[ "$WP11_DEVICE_COMPLETE" == 1 ]]; then args+=(--require-complete); fi
-  python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state" "${args[@]}"
+  python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state"
   cd "$state/public-evidence"
   sha256sum --strict -c SHA256SUMS
   bytes=$(stat -c %s device-observations.json SHA256SUMS | awk '{n+=$1} END{print n}')
   test "$bytes" -le 1048576
   echo "WP11_REPORT_READY=1" >> "$GITHUB_ENV"
+  if [[ "$WP11_DEVICE_COMPLETE" == 1 ]]; then
+    jq -e '.review_ready == true' device-observations.json
+  fi
   ;;
 *) exit 2 ;;
 esac
