@@ -26,9 +26,14 @@ SUCCESSES = {"passed", "expected_process_termination"}
 STATES = {"success", "running", "process-timeout", "process-failed", "monitor-failed", "monitor-missing"}
 UNSIGNED_COMMANDS = (
     "build-checkout", "build-directory", "metadata-absent", "metadata-directory", "metadata-copy",
-    "dependency-offline", "unsigned-build-graph", "supply-gate", "kernel", "cpu-count", "memory",
-    "storage", "java-version", "gradle-version", "adb-version", "emulator-version",
+    "dependency-offline", "unsigned-build-graph", "supply-gate",
 )
+PREDECESSOR_PHASES = {f"predecessor-{version}-{check}" for version in ("043", "044", "045")
+                      for check in ("download", "archive", "apk")}
+GATE_LOGS = {"publisher-inputs": "supply-materialize", "supply-recheck": "supply-pre-signing",
+             "permanent-certificate": "signing-validation", "signed-build": "build", "emulator-boot": "emulator"}
+PUBLIC_GATE_EXCERPTS = {"publisher-inputs", "native-configure", "native-compile", "native-assets",
+                        "device-avd", "emulator-boot"}
 UNSIGNED_FAILURES = (
     ("storage-exhausted", (b"no space left on device", b"disk quota exceeded")),
     ("permission-denied", (b"permission denied", b"read-only file system")),
@@ -41,6 +46,7 @@ UNSIGNED_FAILURES = (
     ("ndk-unavailable", (b"ndk not configured", b"no versions of ndk", b"ndk was not found",
                          b"ndk is not installed", b"ndk did not have a source.properties file")),
     ("cmake-unavailable", (b"cmake was not found", b"cmake not found", b"failed to find cmake")),
+    ("native-build-failed", (b"cmake error", b"ninja: build stopped")),
     ("file-missing", (b"no such file or directory",)),
 )
 UNSIGNED_LOG_HALF = 16 * 1024
@@ -267,8 +273,10 @@ def public_supply(root, product):
 def earlier_gates(root):
     phases = {
         "qualification": {"runner-resources", "dispatch-identity", "publisher-inputs",
-                          "unsigned-dependency-and-build-graph", "predecessor-identity", "native-assets"},
+                          "unsigned-dependency-and-build-graph", "predecessor-identity",
+                          "native-configure", "native-compile", "native-assets"} | PREDECESSOR_PHASES,
         "build": {"supply-recheck", "permanent-certificate", "signed-build", "pair-identity"},
+        "device": {"device-pair", "device-avd", "emulator-boot", "device-profile", "device-pair-recheck", *STAGES},
     }
     gates = {}
     for gate, allowed in phases.items():
@@ -276,10 +284,13 @@ def earlier_gates(root):
         if not path.is_file():
             gates[gate] = {"state": "missing"}
             continue
+        require(not path.is_symlink() and path.stat().st_size <= 512, "invalid private gate record")
         row = read_json(path)
         fields(row, "phase state exit_status", "private stage decision")
-        require(row["phase"] in allowed and row["state"] in {"active", "passed", "failed"}
-                and (row["exit_status"] is None or type(row["exit_status"]) is int), "unexpected private gate record")
+        state, code = row["state"], row["exit_status"]
+        require(row["phase"] in allowed and ((state == "active" and code is None) or
+                (type(code) is int and ((state == "passed" and code == 0) or
+                                        (state == "failed" and 1 <= code <= 255)))), "unexpected private gate record")
         gates[gate] = row
     return gates
 
@@ -300,11 +311,13 @@ def unsigned_log(root, command):
 
 
 def unsigned_failure(command, code, chunks):
+    sample = b"\n".join(chunks).lower()
+    if b"error while loading shared libraries" in sample:
+        return "shared-library-load-failed"
     if code in (124, 126, 127):
-        return {124: "timeout-exit", 126: "command-not-executable", 127: "command-not-found"}[code]
+        return {124: "timeout-exit", 126: "command-not-executable", 127: "exit-127"}[code]
     if command == "metadata-absent" and code == 1:
         return "metadata-already-present"
-    sample = b"\n".join(chunks).lower()
     for label, markers in UNSIGNED_FAILURES:
         if any(marker in sample for marker in markers):
             return label
@@ -375,6 +388,22 @@ def supply_admission_failure(root):
     else:
         require(changes is None, "unexpected supply inventory changes")
     return {**row, "message": SUPPLY_CHECK_MESSAGES[check]}
+
+
+def gate_failures(root, gates):
+    failures = {}
+    for gate, row in gates.items():
+        if row["state"] != "failed":
+            continue
+        phase, code = row["phase"], row["exit_status"]
+        log = phase.rsplit("-", 1)[0] if phase in PREDECESSOR_PHASES else GATE_LOGS.get(phase, phase)
+        chunks, truncated = unsigned_log(root, log)
+        record = {"phase": phase, "exit_status": code, "diagnostic": unsigned_failure(phase, code, chunks),
+                  "log_sampled": any(chunks), "sample_truncated": truncated}
+        if phase in PUBLIC_GATE_EXCERPTS:
+            record["excerpt"] = unsigned_error_excerpt(chunks, truncated)
+        failures[gate] = record
+    return failures
 
 
 def unsigned_commands(root):
@@ -456,10 +485,12 @@ def safe_report(state, source):
     unexpected = actual_private - set(migration) - set(device) - set(saf)
     ready = bool(pair and supply["state"] == "verified" and fixtures["state"] == "passed"
                  and all(row.get("exit_status") == 0 and row["state"] == "passed" for row in gates.values())
+                 and set(commands) == set(UNSIGNED_COMMANDS) and all(row["state"] == "passed" for row in commands.values())
                  and not missing and not failed and not unexpected
                  and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
                                                             for row in stages.values()))
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply, "earlier_gates": gates,
+            "gate_failures": gate_failures(root, gates),
             "unsigned_commands": commands, "unsigned_error_excerpts": excerpts,
             "unsigned_supply_failure": supply_failure,
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),

@@ -399,6 +399,7 @@ jobs:
         shell: bash
         run: rm -f -- "$RUNNER_TEMP/wp11-device-008/permanent.p12"
       - name: Observe the signed pair on the disposable Android 35 emulator
+        id: wp11-device
         working-directory: candidate
         timeout-minutes: 200
         shell: bash
@@ -408,6 +409,8 @@ jobs:
         working-directory: candidate
         shell: bash
         timeout-minutes: 1
+        env:
+          WP11_DEVICE_COMPLETE: ${{ steps.wp11-device.outcome == 'success' && '1' || '0' }}
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" redact
       - name: Qualify sanitized diagnostics and candidate artifact size
         if: always()
