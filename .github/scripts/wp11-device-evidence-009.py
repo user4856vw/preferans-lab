@@ -59,6 +59,16 @@ URL_START = re.compile(r"\b(?:[a-z][a-z0-9+.-]*://|(?:https?|ftp|file)(?::|%3a)(
 ABSOLUTE_PATH = re.compile(r"(?<![\w.])(?:[a-zA-Z]:[/\\]|/)[^\s'\"<>]+")
 OPAQUE_VALUE = re.compile(r"\b(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]+|"
                           r"\beyJ[\w-]*\.[\w-]+\.[\w-]+|[a-zA-Z0-9_+/%=-]{24,}")
+SUPPLY_PATH = re.compile(r"(?:sdk|jdk|gradle)/[A-Za-z0-9._+/-]{1,140}")
+PRIVATE_SUPPLY_PATH = re.compile(r"token|secret|password|credential|keystore|private|signed[-_]?url", re.IGNORECASE)
+SUPPLY_CHECK_MESSAGES = {
+    "locked-inputs": "The caller or Gradle inputs do not match the reviewed supply lock.",
+    "maven-cache-digests": "The sealed Maven cache does not match the pinned dependency files.",
+    "maven-mirror-links": "The offline Maven repository does not match the sealed cache layout or links.",
+    "installed-toolchain-snapshot": "The installed publisher input snapshot is missing or incomplete.",
+    "installed-toolchain-inspection": "The installed toolchain could not be inspected with the required path boundaries.",
+    "immutable-toolchain-inventory": "Published toolchain inputs changed or the package contains unexpected files.",
+}
 COMPATIBILITY = ("prepare044UpgradeData", "observeRestoredPosition", "verifyArchived044Deal",
                  "continueAndSettle", "observeRestoredPosition", "observeRestoredPosition")
 
@@ -338,6 +348,35 @@ def unsigned_error_excerpt(chunks, truncated):
             "truncated": truncated or len(text) > UNSIGNED_EXCERPT_LIMIT, "redacted": redacted}
 
 
+def supply_admission_failure(root):
+    path = root / "unsigned-supply-admission.json"
+    if not path.exists():
+        return None
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 8192, "invalid supply receipt file")
+    row = read_json(path)
+    fields(row, "check changes", "unsigned supply receipt")
+    check, changes = row["check"], row["changes"]
+    require(isinstance(check, str) and check in SUPPLY_CHECK_MESSAGES, "unexpected supply check")
+    if check == "immutable-toolchain-inventory":
+        fields(changes, "counts paths truncated", "supply inventory changes")
+        counts, paths = changes["counts"], changes["paths"]
+        fields(counts, "added removed modified", "supply inventory counts")
+        fields(paths, "added removed modified", "supply inventory paths")
+        require(all(type(count) is int and count >= 0 for count in counts.values()) and any(counts.values()),
+                "invalid supply change counts")
+        for kind, names in paths.items():
+            require(isinstance(names, list) and len(names) <= min(6, counts[kind]) and all(
+                isinstance(name, str) and SUPPLY_PATH.fullmatch(name) and not PRIVATE_SUPPLY_PATH.search(name)
+                and all(part not in ("", ".", "..") for part in name.split("/")) for name in names),
+                "invalid supply change paths")
+            require(names == sorted(set(names)), "duplicate or unordered supply change paths")
+        require(changes["truncated"] is any(len(paths[kind]) < counts[kind] for kind in counts),
+                "supply sample does not match its counts")
+    else:
+        require(changes is None, "unexpected supply inventory changes")
+    return {**row, "message": SUPPLY_CHECK_MESSAGES[check]}
+
+
 def unsigned_commands(root):
     results = {}
     excerpts = {}
@@ -358,7 +397,8 @@ def unsigned_commands(root):
         if state == "failed":
             chunks, truncated = unsigned_log(root, command)
             results[command] = {**row, "diagnostic": unsigned_failure(command, code, chunks)}
-            excerpts[command] = unsigned_error_excerpt(chunks, truncated)
+            if command != "supply-gate":
+                excerpts[command] = unsigned_error_excerpt(chunks, truncated)
     return results, excerpts
 
 
@@ -388,6 +428,16 @@ def safe_report(state, source):
     supply = public_supply(root, product)
     gates = earlier_gates(root)
     commands, excerpts = unsigned_commands(root)
+    supply_failure = None
+    if commands.get("supply-gate", {}).get("state") == "failed":
+        supply_failure = supply_admission_failure(root)
+        if supply_failure is not None:
+            commands["supply-gate"]["diagnostic"] = "verification-failed"
+        excerpts["supply-gate"] = {
+            "text": supply_failure["message"] if supply_failure is not None else
+                    "Supply admission exited before it recorded a structured rejection.",
+            "truncated": False, "redacted": True,
+        }
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -411,6 +461,7 @@ def safe_report(state, source):
                                                             for row in stages.values()))
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply, "earlier_gates": gates,
             "unsigned_commands": commands, "unsigned_error_excerpts": excerpts,
+            "unsigned_supply_failure": supply_failure,
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),

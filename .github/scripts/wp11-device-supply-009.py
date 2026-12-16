@@ -11,9 +11,10 @@ import tarfile
 import tempfile
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 import zipfile
 
-from tools.release_engineering.common import checked, digest, fields, file_sha, read_json, require, write_json
+from tools.release_engineering.common import Rejected, checked, digest, fields, file_sha, read_json, require, write_json
 from tools.release_engineering.dependencies import verify_gradle_cache
 from tools.release_engineering.evidence import Repository
 
@@ -31,12 +32,25 @@ LAYOUT = {
     "jdk": "jdk",
 }
 LIMIT_BYTES = 4 * 1024**3
+MAX_GENERATED_XML = 64 * 1024
+SDK_METADATA_ROOTS = {
+    "{http://schemas.android.com/repository/android/common/01}repository",
+    "{http://schemas.android.com/repository/android/common/02}repository",
+}
+SUPPLY_PATH = re.compile(r"(?:sdk|jdk|gradle)/[A-Za-z0-9._+/-]{1,140}")
+PRIVATE_PATH = re.compile(r"token|secret|password|credential|keystore|private|signed[-_]?url", re.IGNORECASE)
 REQUIRED_FILES = {
     "jdk/release", "jdk/bin/java", "gradle/bin/gradle", "gradle/lib/gradle-launcher-8.9.jar",
     "sdk/cmdline-tools/19.0/bin/avdmanager", "sdk/platform-tools/adb", "sdk/platforms/android-35/android.jar",
     "sdk/build-tools/35.0.0/apksigner", "sdk/build-tools/35.0.0/aapt", "sdk/ndk/27.2.12479018/source.properties",
     "sdk/cmake/3.22.1/bin/cmake", "sdk/emulator/emulator", "sdk/system-images/android-35/google_apis/x86_64/system.img",
 }
+
+
+class AdmissionRejected(Rejected):
+    def __init__(self, check, changes=None, private_detail=None):
+        super().__init__(private_detail or f"reviewed supply check failed: {check}")
+        self.receipt = {"check": check, "changes": changes}
 
 
 def publisher_url(entry):
@@ -207,26 +221,34 @@ def materialize_maven(state, rows, fetch=download):
 
 def verify_maven(state, metadata, metadata_sha, rows):
     module_seal = state / "module-seal"
-    ids = verify_gradle_cache(module_seal, metadata, metadata_sha)
-    sealed = module_seal / "caches/modules-2/files-2.1"
-    mirror = state / "maven"
-    seen = set()
-    for path in mirror.rglob("*"):
-        require(not path.is_symlink(), "indirect sealed Maven repository input")
-        if path.is_file():
-            relative = path.relative_to(mirror).as_posix()
-            require(relative in rows and path.samefile(sealed / rows[relative]["seal"]),
-                    "Maven repository contains an extra or unsealed byte source")
-            seen.add(relative)
-    require(len(ids) == len(rows) and seen == rows.keys(), "Maven repository coverage differs from the sealed inputs")
+    check = "maven-cache-digests"
+    try:
+        ids = verify_gradle_cache(module_seal, metadata, metadata_sha)
+        check = "maven-mirror-links"
+        sealed = module_seal / "caches/modules-2/files-2.1"
+        mirror = state / "maven"
+        seen = set()
+        for path in mirror.rglob("*"):
+            require(not path.is_symlink(), "indirect sealed Maven repository input")
+            if path.is_file():
+                relative = path.relative_to(mirror).as_posix()
+                require(relative in rows and path.samefile(sealed / rows[relative]["seal"]),
+                        "Maven repository contains an extra or unsealed byte source")
+                seen.add(relative)
+        require(len(ids) == len(rows) and seen == rows.keys(), "Maven repository coverage differs from the sealed inputs")
+    except (Rejected, OSError, ElementTree.ParseError) as error:
+        raise AdmissionRejected(check, private_detail=str(error)) from error
     return ids
 
 
-def executable_inventory(root):
+def executable_inventory(root, immutable=None):
     files = {}
     for prefix in LAYOUT.values():
         installation = root / prefix
-        require(installation.is_dir(), f"missing tool installation: {prefix}")
+        if immutable is not None and not installation.exists() and not installation.is_symlink():
+            continue
+        require(installation.is_dir() and installation.resolve() == installation,
+                f"missing or indirect tool installation: {prefix}")
         for path in sorted(installation.rglob("*")):
             relative = path.relative_to(root).as_posix()
             if path.is_symlink():
@@ -234,17 +256,85 @@ def executable_inventory(root):
                 require(destination.is_relative_to(installation), "installed link leaves pinned package")
                 files[relative] = {"link": os.readlink(path)}
             elif path.is_file():
-                files[relative] = {"sha256": file_sha(path)}
+                files[relative] = {"sha256": file_sha(path)} if immutable is None or relative in immutable else {}
             else:
                 require(path.is_dir(), "unexpected file type in installed toolchain")
-    require(REQUIRED_FILES <= files.keys(), "installed archive omits a required tool")
+    if immutable is None:
+        require(REQUIRED_FILES <= files.keys(), "installed archive omits a required tool")
     return files
+
+
+def generated_sdk_metadata(path, entry):
+    if path.is_symlink() or not path.is_file():
+        return False
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_GENERATED_XML + 1)
+    if len(raw) > MAX_GENERATED_XML or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        return False
+    try:
+        descriptor = ElementTree.fromstring(raw.decode("utf-8"))
+    except (ElementTree.ParseError, UnicodeDecodeError):
+        return False
+    if descriptor.tag not in SDK_METADATA_ROOTS or any(
+            child.tag not in ("license", "localPackage") for child in descriptor):
+        return False
+    packages = descriptor.findall("localPackage")
+    if len(packages) != 1 or packages[0].get("path") != entry["package"]:
+        return False
+    revision = packages[0].find("revision")
+    if revision is None:
+        return False
+    names = ("major", "minor", "micro")
+    revision_tags = [child.tag for child in revision]
+    if ("major" not in revision_tags or len(revision_tags) != len(set(revision_tags))
+            or any(name not in names for name in revision_tags)):
+        return False
+    observed = [revision.findtext(name, "0") for name in names]
+    expected = entry["revision"].split(".")
+    return (len(expected) <= 3 and all(re.fullmatch(r"[0-9]{1,12}", value) for value in observed + expected)
+            and list(map(int, observed)) == list(map(int, expected + ["0"] * (3 - len(expected)))))
+
+
+def inventory_changes(changes):
+    counts = {kind: len(names) for kind, names in changes.items()}
+    samples = {
+        kind: [name for name in sorted(names) if SUPPLY_PATH.fullmatch(name)
+               and not PRIVATE_PATH.search(name) and all(part not in ("", ".", "..") for part in name.split("/"))][:6]
+        for kind, names in changes.items()
+    }
+    return {"counts": counts, "paths": samples,
+            "truncated": any(len(samples[kind]) != count for kind, count in counts.items())}
+
+
+def verify_installed_toolchain(state, archives):
+    try:
+        immutable = read_json(state / "installed-toolchain.json")
+        require(isinstance(immutable, dict) and REQUIRED_FILES <= immutable.keys(), "incomplete installed snapshot")
+    except Rejected as error:
+        raise AdmissionRejected("installed-toolchain-snapshot") from error
+    root = state / "toolchain"
+    try:
+        actual = executable_inventory(root, immutable)
+        added = actual.keys() - immutable
+        # SDK discovery can create missing local descriptors alongside publisher files.
+        generated = {
+            entry["install"] + "/package.xml" for entry in archives
+            if entry["install"].startswith("sdk/") and entry["install"] + "/source.properties" in immutable
+            and entry["install"] + "/package.xml" in added
+            and generated_sdk_metadata(root / entry["install"] / "package.xml", entry)
+        }
+    except (Rejected, OSError, RuntimeError) as error:
+        raise AdmissionRejected("installed-toolchain-inspection") from error
+    changes = {"added": added - generated, "removed": immutable.keys() - actual,
+               "modified": {name for name in immutable.keys() & actual.keys() if immutable[name] != actual[name]}}
+    if any(changes.values()):
+        raise AdmissionRejected("immutable-toolchain-inventory", inventory_changes(changes))
+    return immutable
 
 
 def check_admission(state, lock_file, lock, metadata, rows):
     cache_ids = verify_maven(state, metadata, lock["gradle_metadata_sha256"], rows)
-    toolchain = read_json(state / "installed-toolchain.json")
-    require(executable_inventory(state / "toolchain") == toolchain, "verified toolchain changed")
+    toolchain = verify_installed_toolchain(state, lock["archives"])
     identity = {"product": lock["product"], "lock_sha256": file_sha(lock_file),
                 "metadata_sha256": lock["gradle_metadata_sha256"],
                 "installed_inventory_sha256": file_sha(state / "installed-toolchain.json"),
@@ -266,8 +356,13 @@ def main():
     state = args.state.absolute()
     require(state.resolve() == state and state.is_dir() and not state.is_relative_to(source),
             "Android supply state must be an existing isolated scratch directory")
-    lock = load_inputs(args.lock, source, args.metadata, args.resolver)
-    rows = maven_inputs(args.lock.with_name("maven-inputs.tsv"))
+    try:
+        lock = load_inputs(args.lock, source, args.metadata, args.resolver)
+        rows = maven_inputs(args.lock.with_name("maven-inputs.tsv"))
+    except (ValueError, KeyError, TypeError, OSError):
+        if args.operation == "admit":
+            write_json(state / "evidence/unsigned-supply-admission.json", AdmissionRejected("locked-inputs").receipt)
+        raise
     if args.operation == "materialize":
         root = state / "toolchain"
         root.mkdir(mode=0o700)
@@ -278,7 +373,12 @@ def main():
         materialize_maven(state, rows)
         verify_maven(state, args.metadata, lock["gradle_metadata_sha256"], rows)
     else:
-        actual = check_admission(state, args.lock, lock, args.metadata, rows)
+        try:
+            actual = check_admission(state, args.lock, lock, args.metadata, rows)
+        except AdmissionRejected as error:
+            if args.operation == "admit":
+                write_json(state / "evidence/unsigned-supply-admission.json", error.receipt)
+            raise
         report = state / "evidence/supply-verification.json"
         if args.operation == "admit":
             write_json(report, actual)
