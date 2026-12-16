@@ -6,7 +6,7 @@ umask 077
 source_commit=4d4036ef51357056db4e7593023c5c500cd38cb5
 source_tree=7eb6a05df9edda7a4cee1ef409975d443b1fb05f
 provider_repo=user4856vw/preferans-lab
-branch=engineering/0.4.6-wp11-device-candidate-008
+branch=engineering/0.4.6-wp11-device-candidate-013
 state=$RUNNER_TEMP/wp11-device-008
 caller=$GITHUB_WORKSPACE/caller
 driver=$caller/.github/scripts/wp11-device-008.py
@@ -89,6 +89,35 @@ run_unsigned() {
   return "$code"
 }
 
+qualify_unsigned_graph() (
+  unset GH_TOKEN GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD \
+    ANDROID_KEY_ALIAS PREFERANS_KEYSTORE PREFERANS_PERMANENT_SIGNING
+  run_unsigned build-checkout git worktree add --detach "$state/build-source" "$source_commit" \
+    > "$evidence/build-checkout.log" 2>&1
+  (
+    run_unsigned build-directory cd "$state/build-source" > "$evidence/build-directory.log" 2>&1
+    run_unsigned metadata-absent test ! -e gradle/verification-metadata.xml > "$evidence/metadata-absent.log" 2>&1
+    run_unsigned metadata-directory mkdir -p gradle > "$evidence/metadata-directory.log" 2>&1
+    run_unsigned metadata-copy cp -- "$metadata" gradle/verification-metadata.xml > "$evidence/metadata-copy.log" 2>&1
+    run_unsigned dependency-offline env -u GH_TOKEN timeout --kill-after=15s 3m gradle --offline --no-daemon --max-workers 3 \
+      --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
+      :app:wp11ResolveExternalInputs > "$evidence/dependency-offline.log" 2>&1
+    run_unsigned unsigned-build-graph env -u GH_TOKEN timeout --kill-after=15s 2m gradle --offline --no-daemon --dry-run \
+      --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
+      :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
+      > "$evidence/unsigned-build-graph.log" 2>&1
+  )
+  run_unsigned supply-gate supply_step admit > "$evidence/supply-gate.log" 2>&1
+  run_unsigned kernel uname -smr > "$evidence/kernel.log" 2>&1
+  run_unsigned cpu-count nproc > "$evidence/cpu-count.log" 2>&1
+  run_unsigned memory free -mh > "$evidence/memory.log" 2>&1
+  run_unsigned storage df -h "$RUNNER_TEMP" > "$evidence/storage.log" 2>&1
+  run_unsigned java-version java -version > "$evidence/java-version.log" 2>&1
+  run_unsigned gradle-version gradle --offline --version > "$evidence/gradle-version.log" 2>&1
+  run_unsigned adb-version adb version > "$evidence/adb-version.log" 2>&1
+  run_unsigned emulator-version emulator -version > "$evidence/emulator-version.log" 2>&1
+)
+
 qualify_inputs() {
   require_invocation
   git remote set-url origin "https://github.com/$provider_repo.git"
@@ -119,31 +148,8 @@ qualify_inputs() {
   timeout --kill-after=5s 30 emulator -accel-check > "$evidence/emulator-acceleration.log" 2>&1
   # The reviewed producer checkout stays clean. Gradle writes only to disposable attempt state.
   begin_gate_phase unsigned-dependency-and-build-graph
-  run_unsigned build-checkout git worktree add --detach "$state/build-source" "$source_commit" \
-    > "$evidence/build-checkout.log" 2>&1
-  (
-    run_unsigned build-directory cd "$state/build-source" > "$evidence/build-directory.log" 2>&1
-    run_unsigned metadata-absent test ! -e gradle/verification-metadata.xml > "$evidence/metadata-absent.log" 2>&1
-    run_unsigned metadata-directory mkdir -p gradle > "$evidence/metadata-directory.log" 2>&1
-    run_unsigned metadata-copy cp -- "$metadata" gradle/verification-metadata.xml > "$evidence/metadata-copy.log" 2>&1
-    run_unsigned dependency-offline env -u GH_TOKEN timeout --kill-after=15s 3m gradle --offline --no-daemon --max-workers 3 \
-      --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
-      :app:wp11ResolveExternalInputs > "$evidence/dependency-offline.log" 2>&1
-    run_unsigned unsigned-build-graph env -u GH_TOKEN timeout --kill-after=15s 2m gradle --offline --no-daemon --dry-run \
-      --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
-      :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
-      > "$evidence/unsigned-build-graph.log" 2>&1
-  )
-  run_unsigned supply-gate supply_step admit > "$evidence/supply-gate.log" 2>&1
+  qualify_unsigned_graph
   export WP11_STATE="$state"
-  run_unsigned kernel uname -smr > "$evidence/kernel.log" 2>&1
-  run_unsigned cpu-count nproc > "$evidence/cpu-count.log" 2>&1
-  run_unsigned memory free -mh > "$evidence/memory.log" 2>&1
-  run_unsigned storage df -h "$RUNNER_TEMP" > "$evidence/storage.log" 2>&1
-  run_unsigned java-version java -version > "$evidence/java-version.log" 2>&1
-  run_unsigned gradle-version gradle --offline --version > "$evidence/gradle-version.log" 2>&1
-  run_unsigned adb-version adb version > "$evidence/adb-version.log" 2>&1
-  run_unsigned emulator-version emulator -version > "$evidence/emulator-version.log" 2>&1
 
   begin_gate_phase predecessor-identity
   retrieve_predecessor 16493277044 \

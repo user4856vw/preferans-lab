@@ -43,6 +43,22 @@ UNSIGNED_FAILURES = (
     ("cmake-unavailable", (b"cmake was not found", b"cmake not found", b"failed to find cmake")),
     ("file-missing", (b"no such file or directory",)),
 )
+UNSIGNED_LOG_HALF = 16 * 1024
+UNSIGNED_EXCERPT_LIMIT = 768
+TERMINAL_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+ERROR_PREFIX = re.compile(r"^(?:fatal|error|caused by|cp|mkdir|git|timeout|bash|"
+                          r"[a-z_][\w.]*(?:error|exception)):\s", re.IGNORECASE)
+ENVIRONMENT_HEADER = re.compile(r"^(?:env|environment(?: dump| variables)?):", re.IGNORECASE)
+ENVIRONMENT_VALUE = re.compile(r"^(?:export\s+|declare\s+|set\s+|[a-z_][a-z_0-9]*\s*=)", re.IGNORECASE)
+SENSITIVE_LINE = re.compile(
+    r"(?<![a-z0-9])(?:authorization|bearer|credential|credentials|cookie|secret|password|passwd|"
+    r"passphrase|token|keystore|private[-_ ]key|api[-_ ]key|client[-_ ]secret)(?![a-z0-9])|"
+    r"\b(?:sig|signature|x-amz-credential|x-amz-security-token)\s*=", re.IGNORECASE)
+URL_START = re.compile(r"\b(?:[a-z][a-z0-9+.-]*://|(?:https?|ftp|file)(?::|%3a)(?:[/\\]|%2f)|www\.)",
+                       re.IGNORECASE)
+ABSOLUTE_PATH = re.compile(r"(?<![\w.])(?:[a-zA-Z]:[/\\]|/)[^\s'\"<>]+")
+OPAQUE_VALUE = re.compile(r"\b(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]+|"
+                          r"\beyJ[\w-]*\.[\w-]+\.[\w-]+|[a-zA-Z0-9_+/%=-]{24,}")
 COMPATIBILITY = ("prepare044UpgradeData", "observeRestoredPosition", "verifyArchived044Deal",
                  "continueAndSettle", "observeRestoredPosition", "observeRestoredPosition")
 
@@ -258,26 +274,73 @@ def earlier_gates(root):
     return gates
 
 
-def unsigned_failure(root, command, code):
+def unsigned_log(root, command):
+    log = root / (command + ".log")
+    if not log.is_file() or log.is_symlink():
+        return (), False
+    with log.open("rb") as stream:
+        head = stream.read(UNSIGNED_LOG_HALF)
+        tail_start = max(len(head), os.fstat(stream.fileno()).st_size - UNSIGNED_LOG_HALF)
+        stream.seek(tail_start)
+        tail = stream.read(UNSIGNED_LOG_HALF)
+    if tail_start == len(head):
+        return (head + tail,), False
+    # Drop fragments at the read boundaries before parsing or redaction.
+    return (head.rpartition(b"\n")[0], tail.partition(b"\n")[2]), True
+
+
+def unsigned_failure(command, code, chunks):
     if code in (124, 126, 127):
         return {124: "timeout-exit", 126: "command-not-executable", 127: "command-not-found"}[code]
     if command == "metadata-absent" and code == 1:
         return "metadata-already-present"
-    log = root / (command + ".log")
-    if log.is_file() and not log.is_symlink():
-        with log.open("rb") as stream:
-            # Inspect bounded portions of private output. Only the fixed code may leave scratch.
-            head = stream.read(16384)
-            stream.seek(max(len(head), log.stat().st_size - 16384))
-            sample = (head + b"\n" + stream.read(16384)).lower()
-        for label, markers in UNSIGNED_FAILURES:
-            if any(marker in sample for marker in markers):
-                return label
+    sample = b"\n".join(chunks).lower()
+    for label, markers in UNSIGNED_FAILURES:
+        if any(marker in sample for marker in markers):
+            return label
     return "unclassified-command-failure"
+
+
+def unsigned_error_excerpt(chunks, truncated):
+    lines = []
+    redacted = False
+    for chunk in chunks:
+        gradle_error = False
+        for raw in chunk.decode("utf-8", errors="replace").splitlines():
+            line = TERMINAL_ESCAPE.sub("", raw).strip()
+            line = "".join(character if character.isprintable() else " " for character in line).strip()
+            if line == "* What went wrong:":
+                gradle_error = True
+                continue
+            if not line or line.startswith("* "):
+                gradle_error = False
+                continue
+            line = line.lstrip("> \t")
+            if ENVIRONMENT_HEADER.match(line) or line.startswith(("{", '["', "[{", "-----BEGIN ", "-----END ")):
+                gradle_error = False
+                redacted = True
+                continue
+            if not gradle_error and not ERROR_PREFIX.match(line):
+                continue
+            link = URL_START.search(line)
+            if link:
+                line = line[:link.start()].rstrip() + " [URL redacted]"
+                redacted = True
+                gradle_error = False
+            if ENVIRONMENT_VALUE.match(line) or SENSITIVE_LINE.search(line):
+                redacted = True
+                continue
+            cleaned = OPAQUE_VALUE.sub("[value redacted]", ABSOLUTE_PATH.sub("[path redacted]", line))
+            redacted |= cleaned != line
+            lines.append(cleaned)
+    text = "\n".join(lines)
+    return {"text": text[:UNSIGNED_EXCERPT_LIMIT].rstrip(),
+            "truncated": truncated or len(text) > UNSIGNED_EXCERPT_LIMIT, "redacted": redacted}
 
 
 def unsigned_commands(root):
     results = {}
+    excerpts = {}
     for command in UNSIGNED_COMMANDS:
         path = root / ("unsigned-" + command + ".json")
         if not path.exists():
@@ -291,9 +354,12 @@ def unsigned_commands(root):
                 (type(code) is int and ((state == "passed" and code == 0) or
                                         (state == "failed" and 1 <= code <= 255))),
                 "unsigned command state disagrees with exit status")
-        results[command] = row if state != "failed" else {
-            **row, "diagnostic": unsigned_failure(root, command, code)}
-    return results
+        results[command] = row
+        if state == "failed":
+            chunks, truncated = unsigned_log(root, command)
+            results[command] = {**row, "diagnostic": unsigned_failure(command, code, chunks)}
+            excerpts[command] = unsigned_error_excerpt(chunks, truncated)
+    return results, excerpts
 
 
 def safe_report(state, source):
@@ -321,6 +387,7 @@ def safe_report(state, source):
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
     supply = public_supply(root, product)
     gates = earlier_gates(root)
+    commands, excerpts = unsigned_commands(root)
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -343,7 +410,7 @@ def safe_report(state, source):
                  and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
                                                             for row in stages.values()))
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply, "earlier_gates": gates,
-            "unsigned_commands": unsigned_commands(root),
+            "unsigned_commands": commands, "unsigned_error_excerpts": excerpts,
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),
