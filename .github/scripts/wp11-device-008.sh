@@ -6,7 +6,7 @@ umask 077
 source_commit=4d4036ef51357056db4e7593023c5c500cd38cb5
 source_tree=7eb6a05df9edda7a4cee1ef409975d443b1fb05f
 provider_repo=user4856vw/preferans-lab
-branch=engineering/0.4.6-wp11-device-candidate-013
+branch=engineering/0.4.6-wp11-device-candidate-016
 state=$RUNNER_TEMP/wp11-device-008
 caller=$GITHUB_WORKSPACE/caller
 driver=$caller/.github/scripts/wp11-device-008.py

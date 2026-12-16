@@ -6,6 +6,7 @@ on:
       - 'engineering/0.4.5-consolidated'
       - 'engineering/0.4.6-wp11-device-candidate-008'
       - 'engineering/0.4.6-wp11-device-candidate-013'
+      - 'engineering/0.4.6-wp11-device-candidate-016'
     paths:
       - '.github/workflows/android-ui.yml'
       - '.github/scripts/android-ui-tests.sh'
@@ -48,6 +49,7 @@ jobs:
     if: >-
       github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-008'
       && github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-013'
+      && github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-016'
       && (github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy')
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
@@ -338,7 +340,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
       && github.repository_id == '1477926718'
-      && github.ref == 'refs/heads/engineering/0.4.6-wp11-device-candidate-013'
+      && github.ref == 'refs/heads/engineering/0.4.6-wp11-device-candidate-016'
       && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
       && github.run_attempt == '1' && inputs.wp11_lane == 'device-candidate' && inputs.retry_run == ''
       && inputs.candidate == '4d4036ef51357056db4e7593023c5c500cd38cb5'

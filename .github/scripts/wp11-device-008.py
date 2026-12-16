@@ -226,7 +226,7 @@ def main():
     candidate = repository.candidate(SOURCE)
     repository.checkout(candidate)
     require(candidate["tree"] == TREE and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
-            and os.environ["GITHUB_REF"] == "refs/heads/engineering/0.4.6-wp11-device-candidate-013"
+            and os.environ["GITHUB_REF"] == "refs/heads/engineering/0.4.6-wp11-device-candidate-016"
             and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "unexpected device-candidate invocation")
     expected = set(read_json(Path("docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"))[
         "compiled_and_discovered"])
