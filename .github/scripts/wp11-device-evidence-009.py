@@ -24,6 +24,25 @@ UI_GROUPS = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "M
 STAGE_FOUR = "org.preferanslab.StageFourDeviceTest#"
 SUCCESSES = {"passed", "expected_process_termination"}
 STATES = {"success", "running", "process-timeout", "process-failed", "monitor-failed", "monitor-missing"}
+UNSIGNED_COMMANDS = (
+    "build-checkout", "build-directory", "metadata-absent", "metadata-directory", "metadata-copy",
+    "dependency-offline", "unsigned-build-graph", "supply-gate", "kernel", "cpu-count", "memory",
+    "storage", "java-version", "gradle-version", "adb-version", "emulator-version",
+)
+UNSIGNED_FAILURES = (
+    ("storage-exhausted", (b"no space left on device", b"disk quota exceeded")),
+    ("permission-denied", (b"permission denied", b"read-only file system")),
+    ("verification-failed", (b"dependency verification failed", b"verified toolchain changed",
+                             b"maven repository contains an extra or unsealed byte source")),
+    ("pinned-offline-dependency-missing", (b"no cached version", b"not available for offline mode",
+                                          b"verified wp11 maven file repository is unavailable")),
+    ("android-platform-missing", (b"failed to find target with hash string", b"sdk location not found")),
+    ("android-build-tools-missing", (b"failed to find build tools revision",)),
+    ("ndk-unavailable", (b"ndk not configured", b"no versions of ndk", b"ndk was not found",
+                         b"ndk is not installed", b"ndk did not have a source.properties file")),
+    ("cmake-unavailable", (b"cmake was not found", b"cmake not found", b"failed to find cmake")),
+    ("file-missing", (b"no such file or directory",)),
+)
 COMPATIBILITY = ("prepare044UpgradeData", "observeRestoredPosition", "verifyArchived044Deal",
                  "continueAndSettle", "observeRestoredPosition", "observeRestoredPosition")
 
@@ -239,6 +258,44 @@ def earlier_gates(root):
     return gates
 
 
+def unsigned_failure(root, command, code):
+    if code in (124, 126, 127):
+        return {124: "timeout-exit", 126: "command-not-executable", 127: "command-not-found"}[code]
+    if command == "metadata-absent" and code == 1:
+        return "metadata-already-present"
+    log = root / (command + ".log")
+    if log.is_file() and not log.is_symlink():
+        with log.open("rb") as stream:
+            # Inspect bounded portions of private output. Only the fixed code may leave scratch.
+            head = stream.read(16384)
+            stream.seek(max(len(head), log.stat().st_size - 16384))
+            sample = (head + b"\n" + stream.read(16384)).lower()
+        for label, markers in UNSIGNED_FAILURES:
+            if any(marker in sample for marker in markers):
+                return label
+    return "unclassified-command-failure"
+
+
+def unsigned_commands(root):
+    results = {}
+    for command in UNSIGNED_COMMANDS:
+        path = root / ("unsigned-" + command + ".json")
+        if not path.exists():
+            continue
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 512,
+                "invalid unsigned command receipt file")
+        row = read_json(path)
+        fields(row, "state exit_status", "unsigned command receipt")
+        state, code = row["state"], row["exit_status"]
+        require((state == "active" and code is None) or
+                (type(code) is int and ((state == "passed" and code == 0) or
+                                        (state == "failed" and 1 <= code <= 255))),
+                "unsigned command state disagrees with exit status")
+        results[command] = row if state != "failed" else {
+            **row, "diagnostic": unsigned_failure(root, command, code)}
+    return results
+
+
 def safe_report(state, source):
     repository = Repository(source)
     product = repository.candidate(SOURCE)
@@ -286,6 +343,7 @@ def safe_report(state, source):
                  and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
                                                             for row in stages.values()))
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply, "earlier_gates": gates,
+            "unsigned_commands": unsigned_commands(root),
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),

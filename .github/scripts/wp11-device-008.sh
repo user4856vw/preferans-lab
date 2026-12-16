@@ -76,6 +76,19 @@ finish_gate() {
   record_gate "$outcome" "$code"
 }
 
+run_unsigned() {
+  local command=$1 code=0 outcome=passed
+  local receipt="$evidence/unsigned-$command.json"
+  shift
+  printf '{"state":"active","exit_status":null}\n' > "$receipt.pending"
+  mv -- "$receipt.pending" "$receipt"
+  "$@" || code=$?
+  if (( code != 0 )); then outcome=failed; fi
+  printf '{"state":"%s","exit_status":%s}\n' "$outcome" "$code" > "$receipt.pending"
+  mv -- "$receipt.pending" "$receipt"
+  return "$code"
+}
+
 qualify_inputs() {
   require_invocation
   git remote set-url origin "https://github.com/$provider_repo.git"
@@ -106,32 +119,31 @@ qualify_inputs() {
   timeout --kill-after=5s 30 emulator -accel-check > "$evidence/emulator-acceleration.log" 2>&1
   # The reviewed producer checkout stays clean. Gradle writes only to disposable attempt state.
   begin_gate_phase unsigned-dependency-and-build-graph
-  git worktree add --detach "$state/build-source" "$source_commit" > "$evidence/build-checkout.log" 2>&1
+  run_unsigned build-checkout git worktree add --detach "$state/build-source" "$source_commit" \
+    > "$evidence/build-checkout.log" 2>&1
   (
-    cd "$state/build-source"
-    test ! -e gradle/verification-metadata.xml
-    mkdir -p gradle
-    cp -- "$metadata" gradle/verification-metadata.xml
-    env -u GH_TOKEN timeout --kill-after=15s 3m gradle --offline --no-daemon --max-workers 3 \
+    run_unsigned build-directory cd "$state/build-source" > "$evidence/build-directory.log" 2>&1
+    run_unsigned metadata-absent test ! -e gradle/verification-metadata.xml > "$evidence/metadata-absent.log" 2>&1
+    run_unsigned metadata-directory mkdir -p gradle > "$evidence/metadata-directory.log" 2>&1
+    run_unsigned metadata-copy cp -- "$metadata" gradle/verification-metadata.xml > "$evidence/metadata-copy.log" 2>&1
+    run_unsigned dependency-offline env -u GH_TOKEN timeout --kill-after=15s 3m gradle --offline --no-daemon --max-workers 3 \
       --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
       :app:wp11ResolveExternalInputs > "$evidence/dependency-offline.log" 2>&1
-    env -u GH_TOKEN timeout --kill-after=15s 2m gradle --offline --no-daemon --dry-run \
+    run_unsigned unsigned-build-graph env -u GH_TOKEN timeout --kill-after=15s 2m gradle --offline --no-daemon --dry-run \
       --dependency-verification strict -Pandroid.builder.sdkDownload=false -I "$resolver" \
       :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
       > "$evidence/unsigned-build-graph.log" 2>&1
   )
-  supply_step admit > "$evidence/supply-gate.log" 2>&1
+  run_unsigned supply-gate supply_step admit > "$evidence/supply-gate.log" 2>&1
   export WP11_STATE="$state"
-  {
-    uname -smr
-    nproc
-    free -mh
-    df -h "$RUNNER_TEMP"
-    java -version
-    gradle --offline --version
-    adb version
-    emulator -version
-  } > "$evidence/environment.log" 2>&1
+  run_unsigned kernel uname -smr > "$evidence/kernel.log" 2>&1
+  run_unsigned cpu-count nproc > "$evidence/cpu-count.log" 2>&1
+  run_unsigned memory free -mh > "$evidence/memory.log" 2>&1
+  run_unsigned storage df -h "$RUNNER_TEMP" > "$evidence/storage.log" 2>&1
+  run_unsigned java-version java -version > "$evidence/java-version.log" 2>&1
+  run_unsigned gradle-version gradle --offline --version > "$evidence/gradle-version.log" 2>&1
+  run_unsigned adb-version adb version > "$evidence/adb-version.log" 2>&1
+  run_unsigned emulator-version emulator -version > "$evidence/emulator-version.log" 2>&1
 
   begin_gate_phase predecessor-identity
   retrieve_predecessor 16493277044 \
