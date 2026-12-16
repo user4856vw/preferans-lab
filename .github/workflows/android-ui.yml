@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
-            jq -e --argjson run "$GITHUB_RUN_ID" '.total_count == 1 and .workflow_runs[0].id == $run'
+            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 2 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 49908449598'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}

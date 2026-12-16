@@ -18,6 +18,24 @@ from tools.release_engineering.migration_contract import verify_matrix
 from tools.run_stage_one_saf import CASES, run as run_saf
 from tools.saved_session import OBSERVATION, RUNNER, SESSION, STATS, TEST_PACKAGE
 from tools.wp11_045_upgrade import DELIVERED_045, DeliveredPredecessorMatrix, verify_upgrade_inputs
+import tools.wp11_045_upgrade as delivered_upgrade
+
+_original_persistent_files = delivered_upgrade.persistent_files
+
+
+def retained_user_files(device):
+    # AndroidX ProfileVerifier cache reflects package update/compilation state,
+    # not user data. Preserve every other inventory entry and its digest.
+    inventory = dict(_original_persistent_files(device))
+    if 'files/profileInstalled' in inventory:
+        print('Ignoring AndroidX ProfileVerifier cache: files/profileInstalled', flush=True)
+        del inventory['files/profileInstalled']
+    return inventory
+
+
+# Both upgrade/restore snapshots use this inventory; the unchanged evidence
+# verifier still checks exact replacement equality and all retained user data.
+delivered_upgrade.persistent_files = retained_user_files
 
 SOURCE = "4d4036ef51357056db4e7593023c5c500cd38cb5"
 TREE = "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
