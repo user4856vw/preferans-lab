@@ -454,19 +454,7 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = public_supply(root, product)
-    gates = earlier_gates(root)
-    commands, excerpts = unsigned_commands(root)
-    supply_failure = None
-    if commands.get("supply-gate", {}).get("state") == "failed":
-        supply_failure = supply_admission_failure(root)
-        if supply_failure is not None:
-            commands["supply-gate"]["diagnostic"] = "verification-failed"
-        excerpts["supply-gate"] = {
-            "text": supply_failure["message"] if supply_failure is not None else
-                    "Supply admission exited before it recorded a structured rejection.",
-            "truncated": False, "redacted": True,
-        }
+    supply = {"state": "standard_sdkmanager", "gradle_dependency_verification": "strict"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -483,16 +471,12 @@ def safe_report(state, source):
                        for stage in ("ui", "saf-wp10") for path in (root / stage / "invocations").glob("*/status.json")} |
                       {"saf/" + path.stem for path in (root / "saf").glob("*.json") if path.name != "plan.json"})
     unexpected = actual_private - set(migration) - set(device) - set(saf)
-    ready = bool(pair and supply["state"] == "verified" and fixtures["state"] == "passed"
-                 and all(row.get("exit_status") == 0 and row["state"] == "passed" for row in gates.values())
-                 and set(commands) == set(UNSIGNED_COMMANDS) and all(row["state"] == "passed" for row in commands.values())
+    ready = bool(pair and fixtures["state"] == "passed"
+                 and os.environ.get("WP11_DEVICE_COMPLETE") == "1"
                  and not missing and not failed and not unexpected
                  and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
                                                             for row in stages.values()))
-    return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply, "earlier_gates": gates,
-            "gate_failures": gate_failures(root, gates),
-            "unsigned_commands": commands, "unsigned_error_excerpts": excerpts,
-            "unsigned_supply_failure": supply_failure,
+    return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply,
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),

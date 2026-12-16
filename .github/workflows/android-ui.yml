@@ -1,369 +1,46 @@
 name: Preferans Lab - Android UI smoke
 on:
-  push:
-    branches-ignore:
-      - 'engineering/atomic-release-harness'
-      - 'engineering/0.4.5-consolidated'
-      - 'engineering/0.4.6-wp11-device-candidate-008'
-      - 'engineering/0.4.6-wp11-device-candidate-013'
-      - 'engineering/0.4.6-wp11-device-candidate-016'
-      - 'engineering/0.4.6-wp11-device-candidate-019'
-    paths:
-      - '.github/workflows/android-ui.yml'
-      - '.github/scripts/android-ui-tests.sh'
-      - '.github/scripts/android-build-preflight.sh'
-      - '.github/scripts/verify-apk-certificate.sh'
-      - '.github/scripts/VerifySigningKey.java'
-      - 'settings.gradle'
-      - 'build.gradle'
-      - 'gradle.properties'
-      - 'app/**'
-      - 'src/**'
-      - 'CMakeLists.txt'
-      - 'vendor/**'
   workflow_dispatch:
     inputs:
       candidate:
-        description: Exact 40-character candidate for the selected release route
+        description: Reviewed 0.4.6 product commit
+        required: true
+        default: '4d4036ef51357056db4e7593023c5c500cd38cb5'
         type: string
-      retry_run:
-        description: Previous failed or cancelled 0.4.5 run ID
-        type: string
-      wp11_lane:
-        description: Authorized WP11 lane. Legacy retains the prior manual route.
-        type: choice
-        default: legacy
-        options:
-          - legacy
-          - primary
-          - reuse
-          - fault
-          - device-candidate
-concurrency:
-  group: android-ui-${{ github.sha }}-${{ inputs.wp11_lane == 'fault' && 'wp11-fault' || (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse') && 'wp11-migration' || github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 'release-045' || 'ui' }}
-  cancel-in-progress: false
+      retain_built_pair:
+        description: Retain signed pair for one day even if device tests fail (public repository; NOT qualified for installation)
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: preferans-046-standard-recovery
+  cancel-in-progress: false
 jobs:
   emulator:
     if: >-
-      github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-008'
-      && github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-013'
-      && github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-016'
-      && github.ref != 'refs/heads/engineering/0.4.6-wp11-device-candidate-019'
-      && (github.event_name != 'workflow_dispatch' || inputs.wp11_lane == 'legacy')
-    runs-on: ubuntu-24.04
-    timeout-minutes: ${{ github.ref == 'refs/heads/engineering/0.4.5-consolidated' && 120 || 60 }}
-    env:
-      RELEASE_045: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/engineering/0.4.5-consolidated' && '1' || '0' }}
-      SIGNED_BUILD: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/engineering/0.4.5-consolidated') || (github.event_name == 'push' && github.ref == 'refs/heads/integration/consolidated-rc1') }}
-    steps:
-      - name: Claim candidate and bound duplicate execution
-        id: claim
-        if: env.RELEASE_045 == '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_INPUT: ${{ inputs.candidate }}
-          RETRY_RUN: ${{ inputs.retry_run }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_REPOSITORY" == 'user4856vw/preferans-lab' ]]
-          [[ "$CANDIDATE_INPUT" =~ ^[0-9a-f]{40}$ && "$CANDIDATE_INPUT" == "$GITHUB_SHA" ]]
-          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&head_sha=$GITHUB_SHA&per_page=100" |
-            jq -cs --arg ref "${GITHUB_REF#refs/heads/}" --argjson run "$GITHUB_RUN_ID" '
-               [.[].workflow_runs[] | select(.id < $run and .head_branch == $ref)] | sort_by(.id)')
-          published=$(jq -r '[.[] | select(.conclusion == "success")] | last | .id // empty' <<< "$runs")
-          if [[ -n "$published" ]]; then
-            echo "::error::Existing completed release verification in run $published. Revalidate its retained artifacts."
-            exit 1
-          fi
-          previous=$(jq -c 'last // empty' <<< "$runs")
-          if [[ -n "$previous" ]]; then
-            id=$(jq -er .id <<< "$previous")
-            state=$(jq -er .status <<< "$previous")
-            result=$(jq -r .conclusion <<< "$previous")
-            if [[ "$state" != completed || ! "$result" =~ ^(failure|cancelled|timed_out|startup_failure)$ || "$RETRY_RUN" != "$id" ]]; then
-              echo "::error::Existing run $id ($state/$result) requires explicit retry of an eligible failure."
-              exit 1
-            fi
-          elif [[ -n "$RETRY_RUN" ]]; then
-            echo "::error::Retry was requested without a matching earlier candidate execution"
-            exit 1
-          fi
-          echo "Reserved workflow scope release-045 for $GITHUB_SHA, run $GITHUB_RUN_ID"
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: ${{ env.RELEASE_045 == '1' && '0' || '1' }}
-          persist-credentials: false
-      - name: Verify the checked-out candidate
-        if: env.RELEASE_045 == '1'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git remote set-url origin https://github.com/user4856vw/preferans-lab.git
-          git show -s --format='%H %T'
-          java -version
-          uname -sm
-          df -h .
-          free -mh
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Validate permanent signing inputs
-        if: env.SIGNED_BUILD == 'true'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS; do
-            if [[ -z "${!name:-}" ]]; then
-              echo "::error::Missing or empty signing input: $name"
-              exit 1
-            fi
-          done
-          key="$RUNNER_TEMP/preferans-release.p12"
-          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key"; then
-            echo "::error::Invalid keystore Base64"
-            exit 1
-          fi
-          if [[ ! -s "$key" ]]; then
-            echo "::error::Decoded keystore is empty"
-            exit 1
-          fi
-          PREFERANS_KEYSTORE="$key" java .github/scripts/VerifySigningKey.java
-          echo "Signing inputs and expected certificate verified"
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: SDK
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDKMANAGER="$(command -v sdkmanager || true)"
-          if [[ -z "$SDKMANAGER" ]]; then SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
-          test -x "$SDKMANAGER"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          "$SDKMANAGER" --licenses < <(yes)
-          "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1'
-      - name: Prepare verified tablebase assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 2 --target packed-study
-          build/packed-study app/src/main/assets | tee endgame-validation.txt
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-          cache-read-only: ${{ env.RELEASE_045 != '1' && github.ref_name != github.event.repository.default_branch }}
-      - name: Build APK and instrumentation prerequisites
-        env:
-          PREFERANS_PERMANENT_SIGNING: ${{ env.SIGNED_BUILD == 'true' && '1' || '0' }}
-          PREFERANS_KEYSTORE: ${{ runner.temp }}/preferans-release.p12
-          ANDROID_KEYSTORE_PASSWORD: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-          ANDROID_KEY_ALIAS: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
-          PREFERANS_INITIAL_CENTRAL: ${{ env.RELEASE_045 == '1' && 'mirror' || 'primary' }}
-        shell: bash
-        run: bash .github/scripts/android-build-preflight.sh
-      - name: Retrieve verified 0.4.3 upgrade baseline
-        if: env.SIGNED_BUILD == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p ui-proof/upgrade-baseline
-          gh api repos/${{ github.repository }}/actions/artifacts/16493277044/zip > "$RUNNER_TEMP/baseline.zip"
-          echo "dc3f2c40b1b4cdeb424954091fe3e8b110531815e2f9fddebd6542a03b0b57db  $RUNNER_TEMP/baseline.zip" | sha256sum -c
-          unzip -q "$RUNNER_TEMP/baseline.zip" -d ui-proof/upgrade-baseline
-          (cd ui-proof/upgrade-baseline && sha256sum -c SHA256SUMS)
-          bash .github/scripts/verify-apk-certificate.sh ui-proof/upgrade-baseline/app-debug.apk ui-proof/upgrade-baseline-certificate.txt
-      - name: Retrieve verified 0.4.4 upgrade baseline
-        if: env.RELEASE_045 == '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p ui-proof/upgrade-044
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16566287722/zip" > "$RUNNER_TEMP/0.4.4.zip"
-          echo "95e053b9af3148cc1e2673eb9acf1c1e9ca2c60193eb8aab5dce2d43fdf0ded8  $RUNNER_TEMP/0.4.4.zip" | sha256sum -c
-          unzip -q "$RUNNER_TEMP/0.4.4.zip" -d ui-proof/upgrade-044
-          (cd ui-proof/upgrade-044 && sha256sum -c SHA256SUMS)
-          bash .github/scripts/verify-apk-certificate.sh ui-proof/upgrade-044/app-debug.apk ui-proof/upgrade-044-certificate.txt
-          bash .github/scripts/verify-apk-certificate.sh app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk ui-proof/instrumentation-certificate.txt
-          PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' | tee ui-proof/android-package-identities.json
-          import json, os
-          from pathlib import Path
-          from tools.release_engineering.artifact import apk_identity, expected_product, verify_identity
-          from tools.release_engineering.evidence import Repository
-          repository = Repository(Path.cwd())
-          release = repository.candidate(os.environ["GITHUB_SHA"])
-          expected = expected_product(repository, release)
-          app = verify_identity(apk_identity("app/build/outputs/apk/debug/app-debug.apk"), expected)
-          instrument = verify_identity(
-              apk_identity("app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk", instrumentation=True),
-              {"application_id": "org.preferanslab.test", "certificate": expected["certificate"]})
-          print(json.dumps({"application": app, "instrumentation": instrument}, sort_keys=True))
-          PY
-      - uses: reactivecircus/android-emulator-runner@v2
-        if: env.RELEASE_045 != '1'
-        env:
-          PREFERANS_PERMANENT_SIGNING: ${{ env.SIGNED_BUILD == 'true' && '1' || '0' }}
-          PREFERANS_KEYSTORE: ${{ runner.temp }}/preferans-release.p12
-          ANDROID_KEYSTORE_PASSWORD: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-          ANDROID_KEY_ALIAS: ${{ env.SIGNED_BUILD == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          script: bash .github/scripts/android-ui-tests.sh
-      - name: Remove temporary signing key before release instrumentation
-        if: env.RELEASE_045 == '1'
-        run: rm -f "$RUNNER_TEMP/preferans-release.p12"
-      - uses: reactivecircus/android-emulator-runner@v2
-        if: env.RELEASE_045 == '1'
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash .github/scripts/android-045-emulator.sh
-      - name: Remove temporary signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/preferans-release.p12"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: android-ui-test-results
-          retention-days: 7
-          if-no-files-found: ignore
-          path: |
-            test-evidence/
-            ui-proof/
-            !ui-proof/upgrade-baseline/
-            !ui-proof/upgrade-044/
-            endgame-validation.txt
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: ${{ env.RELEASE_045 == '1' && 'Preferans-Lab-0.4.5-signed-APK' || (env.SIGNED_BUILD == 'true' && 'preferans-lab-permanent-signed-experimental-apk' || 'preferans-lab-debug-apk') }}
-          path: verified-apk/
-          if-no-files-found: error
-
-  wp11-hosted:
-    name: WP11 standard hosted qualification
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
-      && github.repository_id == '1477926718' && github.ref == 'refs/heads/engineering/0.4.6-implementation'
-      && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
-      && github.run_attempt == '1' && inputs.candidate == github.sha && inputs.retry_run == ''
-      && (inputs.wp11_lane == 'primary' || inputs.wp11_lane == 'reuse' || inputs.wp11_lane == 'fault')
-      && vars.WP11_HOSTED_ENABLED == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.wp11_lane == 'primary' && 340 || 10 }}
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: Check protected admission settings
-        shell: bash
-        env:
-          CONTROLLER_SHA: ${{ vars.WP11_CONTROLLER_SHA }}
-          SETUP_SHA256: ${{ vars.WP11_SETUP_SHA256 }}
-          SETUP_URL: ${{ vars.WP11_SETUP_URL }}
-          TRUST_SHA256: ${{ vars.WP11_TRUST_SHA256 }}
-        run: |
-          set -euo pipefail
-          [[ "$CONTROLLER_SHA" =~ ^[0-9a-f]{40}$ && "$SETUP_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          [[ "$TRUST_SHA256" =~ ^[0-9a-f]{64}$ && "$SETUP_URL" == https://* ]]
-          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]]
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ vars.WP11_CONTROLLER_SHA }}
-          path: approved-controller
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ inputs.candidate }}
-          path: candidate
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Obtain the approved external admission inputs
-        shell: bash
-        env:
-          SETUP_SHA256: ${{ vars.WP11_SETUP_SHA256 }}
-          SETUP_URL: ${{ vars.WP11_SETUP_URL }}
-          WP11_LANE: ${{ inputs.wp11_lane }}
-        run: |
-          set -euo pipefail
-          umask 077
-          mkdir "$RUNNER_TEMP/wp11"
-          curl --disable --fail --silent --show-error --proto '=https' --max-time 25 --max-filesize 1048576 \
-            --output "$RUNNER_TEMP/wp11/setup.sh" -- "$SETUP_URL"
-          printf '%s  %s\n' "$SETUP_SHA256" "$RUNNER_TEMP/wp11/setup.sh" | sha256sum --strict -c
-          timeout --kill-after=5s 120 bash "$RUNNER_TEMP/wp11/setup.sh" --lane "$WP11_LANE" \
-            --context "$RUNNER_TEMP/wp11/context.json"
-      - name: Verify the authorization and execute the single admitted scope
-        working-directory: candidate
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          WP11_LANE: ${{ inputs.wp11_lane }}
-          WP11_CANDIDATE: ${{ inputs.candidate }}
-          WP11_CONTROLLER: ${{ vars.WP11_CONTROLLER_SHA }}
-          WP11_TRUST: ${{ vars.WP11_TRUST_SHA256 }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          set -euo pipefail
-          python3 "$GITHUB_WORKSPACE/approved-controller/tools/release_guard.py" ci-hosted \
-            --lane "$WP11_LANE" --candidate "$WP11_CANDIDATE" --controller "$WP11_CONTROLLER" \
-            --trust-sha256 "$WP11_TRUST" --context "$RUNNER_TEMP/wp11/context.json"
-
-  wp11-device-candidate:
-    name: WP11 manually supervised device candidate
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.repository == 'user4856vw/preferans-lab'
-      && github.repository_id == '1477926718'
-      && github.ref == 'refs/heads/engineering/0.4.6-wp11-device-candidate-019'
-      && github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw'
-      && github.run_attempt == '1' && inputs.wp11_lane == 'device-candidate' && inputs.retry_run == ''
-      && inputs.candidate == '4d4036ef51357056db4e7593023c5c500cd38cb5'
-      && vars.WP11_DEVICE_CALLER_SHA == github.sha && vars.WP11_DEVICE_ZERO_CHARGE_SHA == github.sha
-      && vars.WP11_DEVICE_ARTIFACT_APPROVAL_SHA == github.sha
+      github.repository == 'user4856vw/preferans-lab' &&
+      github.repository_id == '1477926718' &&
+      github.ref == 'refs/heads/engineering/0.4.6-standard-recovery' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw' &&
+      github.run_attempt == 1 &&
+      inputs.candidate == '4d4036ef51357056db4e7593023c5c500cd38cb5'
     runs-on: ubuntu-24.04
     timeout-minutes: 265
-    concurrency:
-      group: wp11-device-4d4036ef51357056db4e7593023c5c500cd38cb5
-      cancel-in-progress: false
-    permissions:
-      contents: read
-      actions: read
-    env:
-      WP11_REQUESTED_SOURCE: ${{ inputs.candidate }}
-      WP11_CALLER_PIN: ${{ vars.WP11_DEVICE_CALLER_SHA }}
-      WP11_ZERO_CHARGE_PIN: ${{ vars.WP11_DEVICE_ZERO_CHARGE_SHA }}
     steps:
+      - name: Confirm one manually authorized execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
+            jq -e --argjson run "$GITHUB_RUN_ID" '.total_count == 1 and .workflow_runs[0].id == $run'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ vars.WP11_DEVICE_CALLER_SHA }}
+          ref: ${{ github.sha }}
           path: caller
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -372,93 +49,88 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Enable KVM on the disposable runner
-        timeout-minutes: 2
-        shell: bash
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Enable KVM
         run: |
-          set -euo pipefail
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Verify reviewed inputs before granting signing access
-        working-directory: candidate
-        timeout-minutes: 36
+      - name: Standard Android SDK setup
+        timeout-minutes: 15
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" qualify
-      - name: Build one app and test pair with the permanent identity
-        working-directory: candidate
-        timeout-minutes: 18
-        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [[ -z "$SDKMANAGER" ]]; then SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+          test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --licenses < <(yes)
+          "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;34.0.0' 'build-tools;35.0.0' 'platform-tools'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: '8.9'
+          cache-read-only: true
+      - name: Prepare native assets and verified dependency metadata
+        timeout-minutes: 15
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" prepare
+      - name: Build and verify signed APK pair
+        timeout-minutes: 30
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" build
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" build
       - name: Remove temporary signing input
         if: always()
-        shell: bash
-        run: rm -f -- "$RUNNER_TEMP/wp11-device-008/permanent.p12"
-      - name: Observe the signed pair on the disposable Android 35 emulator
-        id: wp11-device
-        working-directory: candidate
-        timeout-minutes: 200
-        shell: bash
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" device
-      - name: Render allowlisted public observations
-        if: always()
-        working-directory: candidate
-        shell: bash
-        timeout-minutes: 1
+        run: rm -f -- "$RUNNER_TEMP/wp11-recovery/permanent.p12"
+      - name: Retain exact built pair before device qualification (only if authorized)
+        if: success() && inputs.retain_built_pair && env.WP11_PAIR_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preferans-046-built-pair-NOT-YET-QUALIFIED
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-recovery/pair/
+      - name: Retrieve exact predecessor APKs
+        timeout-minutes: 7
         env:
-          WP11_DEVICE_COMPLETE: ${{ steps.wp11-device.outcome == 'success' && '1' || '0' }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.sh" redact
-      - name: Qualify sanitized diagnostics and candidate artifact size
-        if: always()
-        shell: bash
-        timeout-minutes: 1
-        run: |
-          set -euo pipefail
-          state="$RUNNER_TEMP/wp11-device-008"
-          public="$state/public-evidence"
-          files=("$public/device-observations.json" "$public/SHA256SUMS")
-          [[ -d "$public" && ! -L "$public" ]]
-          if [[ -f "$state/pair/HANDOFF.txt" ]]; then
-            jq -e '.review_ready == true' "$public/device-observations.json" >/dev/null
-            [[ -d "$state/pair" && ! -L "$state/pair" ]]
-            files+=("$state/pair/app.apk" "$state/pair/instrumentation.apk" "$state/pair/manifest.json"
-                    "$state/pair/SHA256SUMS" "$state/pair/HANDOFF.txt")
-            (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-          fi
-          size=0
-          for file in "${files[@]}"; do
-            [[ -f "$file" && ! -L "$file" ]]
-            size=$((size + $(stat -c %s -- "$file")))
-          done
-          (( size <= 64 * 1024 * 1024 ))
-          (cd "$public" && sha256sum --strict -c SHA256SUMS)
-          printf '%s\n' 'WP11_ARTIFACT_LIMIT_VERIFIED=1' >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
-        timeout-minutes: 2
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" predecessors
+      - name: Boot real Android and execute migration and regression tests
+        id: device
+        timeout-minutes: 200
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
-          name: wp11-device-candidate-diagnostics
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-port: 5554
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          working-directory: candidate
+          script: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" device
+      - name: Verify and export Android evidence
+        if: always() && env.WP11_PAIR_READY == '1'
+        env:
+          WP11_DEVICE_COMPLETE: ${{ steps.device.outcome == 'success' && '1' || '0' }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" report
+      - name: Publish device evidence
+        if: always() && env.WP11_REPORT_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preferans-046-device-observations
           retention-days: 1
           if-no-files-found: error
-          path: |
-            ${{ runner.temp }}/wp11-device-008/public-evidence/device-observations.json
-            ${{ runner.temp }}/wp11-device-008/public-evidence/SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success() && env.WP11_ARTIFACT_LIMIT_VERIFIED == '1'
-        timeout-minutes: 2
+          path: ${{ runner.temp }}/wp11-recovery/public-evidence/
+      - name: Retain qualified pair if not previously retained
+        if: success() && !inputs.retain_built_pair && env.WP11_PAIR_READY == '1' && env.WP11_REPORT_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: wp11-device-candidate-pair
+          name: preferans-046-device-candidate-pair
           retention-days: 1
           if-no-files-found: error
-          path: |
-            ${{ runner.temp }}/wp11-device-008/pair/app.apk
-            ${{ runner.temp }}/wp11-device-008/pair/instrumentation.apk
-            ${{ runner.temp }}/wp11-device-008/pair/manifest.json
-            ${{ runner.temp }}/wp11-device-008/pair/SHA256SUMS
-            ${{ runner.temp }}/wp11-device-008/pair/HANDOFF.txt
+          path: ${{ runner.temp }}/wp11-recovery/pair/
