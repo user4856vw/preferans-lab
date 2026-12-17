@@ -233,9 +233,59 @@ def read_legacy_fixture():
     return module
 
 
+def print_fixture_diagnostic(trial):
+    # Only instrumentation exception text and Java stack frames from the
+    # disposable, synthetic test; never dump application data or host logs.
+    captures = sorted((trial / "instrumentation").glob("*.stdout"))
+    if not captures:
+        print("No instrumentation stdout captured", flush=True)
+        return
+    print("Last instrumentation invocation: " + captures[-1].name, flush=True)
+    lines = captures[-1].read_text(errors="replace").splitlines()
+    count = 0
+    for line in lines:
+        if (line.startswith("INSTRUMENTATION_STATUS: stack=")
+                or re.match(r"^\s+(?:at |Caused by: |Suppressed: )", line)
+                or line.startswith("Caused by: ")
+                or line.startswith("INSTRUMENTATION_STATUS_CODE:")):
+            # Remove control characters, cap diagnostic size.
+            print("  " + "".join(c for c in line if c.isprintable())[:400], flush=True)
+            count += 1
+            if count >= 45:
+                break
+
+
+def diagnostic_trials(repository, candidate, inputs, root, apk, first):
+    first.capture_clean_fixture()
+    failures = 0
+    for index in range(1, 4):
+        trial = root / f"trial-{index}"
+        trial.mkdir()
+        matrix = first if index == 1 else CandidateMatrix.observe_hosted_build(
+            repository, candidate, inputs, trial, apk)
+        matrix.output = trial
+        print(f"DIAGNOSTIC trial {index}/3: MIG-08 missing-field", flush=True)
+        try:
+            result = matrix.single("MIG-08", "missing-field")
+            require(matrix.retention_count == 1, "expected exactly one retention observation")
+            write_json(trial / "result.json", {"state": "passed", "fixture": "MIG-08:missing-field",
+                                             "observations": matrix.observations})
+            print(f"DIAGNOSTIC trial {index}: PASS ({matrix.observations} invocations)", flush=True)
+        except Exception as exc:
+            failures += 1
+            print(f"DIAGNOSTIC trial {index}: FAIL ({type(exc).__name__})", flush=True)
+            if isinstance(exc, Rejected):
+                print("Harness rejection: " + "".join(c for c in str(exc) if c.isprintable())[:400], flush=True)
+            print_fixture_diagnostic(trial)
+            write_json(trial / "result.json", {"state": "failed", "fixture": "MIG-08:missing-field",
+                                             "observations": matrix.observations})
+    print(f"DIAGNOSTIC result: {3 - failures}/3 passed; NOT full qualification", flush=True)
+    require(failures == 0, "targeted MIG-08 diagnostic had failures")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10"))
+    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic"))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -257,6 +307,9 @@ def main():
     root = output / args.stage
     root.mkdir(parents=True)
     matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
+    if args.stage == "diagnostic":
+        diagnostic_trials(repository, candidate, inputs, root, state / "pair/app.apk", matrix)
+        return
     try:
         if args.stage == "migration":
             matrix.capture_clean_fixture()

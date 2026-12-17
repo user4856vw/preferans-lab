@@ -7,10 +7,11 @@ on:
         required: true
         default: '4d4036ef51357056db4e7593023c5c500cd38cb5'
         type: string
-      retain_built_pair:
-        description: Retain signed pair for one day even if device tests fail (public repository; NOT qualified for installation)
+      diagnostic_only:
+        description: Run three MIG-08 missing-field trials using the exact run 95 APKs
         type: boolean
-        default: false
+        required: true
+        default: true
 permissions:
   contents: read
   actions: read
@@ -26,9 +27,10 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw' &&
       github.run_attempt == 1 &&
+      inputs.diagnostic_only &&
       inputs.candidate == '4d4036ef51357056db4e7593023c5c500cd38cb5'
     runs-on: ubuntu-24.04
-    timeout-minutes: 265
+    timeout-minutes: 25
     steps:
       - name: Confirm one manually authorized execution
         env:
@@ -37,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
-            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 2 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 49908449598'
+            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 3 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50001015857 and .workflow_runs[2].id == 49908449598'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -69,39 +71,29 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           "$SDKMANAGER" --licenses < <(yes)
           "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;34.0.0' 'build-tools;35.0.0' 'platform-tools'
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: '8.9'
-          cache-read-only: true
-      - name: Prepare native assets and verified dependency metadata
-        timeout-minutes: 15
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" prepare
-      - name: Build and verify signed APK pair
-        timeout-minutes: 30
+      - name: Reuse and verify the exact signed APK pair from run 95
+        timeout-minutes: 4
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" build
-      - name: Remove temporary signing input
-        if: always()
-        run: rm -f -- "$RUNNER_TEMP/wp11-recovery/permanent.p12"
-      - name: Retain exact built pair before device qualification (only if authorized)
-        if: success() && inputs.retain_built_pair && env.WP11_PAIR_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-built-pair-NOT-YET-QUALIFIED
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/pair/
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          state="$RUNNER_TEMP/wp11-recovery"
+          mkdir -p "$state/pair" "$state/predecessors" "$state/evidence"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17091162184/zip" > "$state/pair.zip"
+          printf '%s  %s\n' '3780b8ae1815876e68e81e99887f41403aeb4f1539d7a0c544ee70ff9a3a9b5d' "$state/pair.zip" | sha256sum --strict -c
+          unzip -q "$state/pair.zip" -d "$state/pair"
+          (cd "$state/pair" && sha256sum --strict -c SHA256SUMS && jq -e '.provider_run == "50001015857" and .workflow_commit == "8a8b1087d559449fb7b82efa974d49afeb170df9"' manifest.json)
+          rm "$state/pair.zip"
       - name: Retrieve exact predecessor APKs
         timeout-minutes: 7
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" predecessors
-      - name: Boot real Android and execute migration and regression tests
+      - name: Boot Android and run three targeted MIG-08 trials
         id: device
-        timeout-minutes: 200
+        timeout-minutes: 18
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
@@ -112,25 +104,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           working-directory: candidate
-          script: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" device
-      - name: Verify and export Android evidence
-        if: always() && env.WP11_PAIR_READY == '1'
-        env:
-          WP11_DEVICE_COMPLETE: ${{ steps.device.outcome == 'success' && '1' || '0' }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" report
-      - name: Publish device evidence
-        if: always() && env.WP11_REPORT_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-device-observations
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/public-evidence/
-      - name: Retain qualified pair if not previously retained
-        if: success() && !inputs.retain_built_pair && env.WP11_PAIR_READY == '1' && env.WP11_REPORT_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-device-candidate-pair
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/pair/
+          script: >-
+            bash -c 'set -euo pipefail;
+            unset GH_TOKEN GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN;
+            export PYTHONPATH="$GITHUB_WORKSPACE/candidate" PYTHONDONTWRITEBYTECODE=1 ANDROID_SERIAL=emulator-5554;
+            (cd "$RUNNER_TEMP/wp11-recovery/pair" && sha256sum --strict -c SHA256SUMS);
+            timeout --kill-after=20s 900 python3 -u "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-device-008.py" --stage diagnostic --state "$RUNNER_TEMP/wp11-recovery"'
