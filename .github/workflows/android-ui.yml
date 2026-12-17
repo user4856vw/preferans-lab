@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
-            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 3 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50001015857 and .workflow_runs[2].id == 49908449598'
+            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 4 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50160366974 and .workflow_runs[2].id == 50001015857 and .workflow_runs[3].id == 49908449598'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -91,6 +91,39 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" predecessors
+      - name: Verify repository and diagnostic inputs before starting Android
+        working-directory: candidate
+        timeout-minutes: 2
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          git remote set-url origin https://github.com/user4856vw/preferans-lab.git
+          python3 - <<'PY'
+          import ast
+          import os
+          from pathlib import Path
+          from tools.release_engineering.evidence import Repository
+          from tools.release_engineering.artifact import APPLICATION_ID, CERTIFICATE, apk_identity, expected_product, pair, verify_identity
+          from tools.wp11_045_upgrade import DELIVERED_045, verify_upgrade_inputs
+          repo = Repository(Path.cwd())
+          candidate = repo.candidate("4d4036ef51357056db4e7593023c5c500cd38cb5")
+          repo.checkout(candidate)
+          assert candidate["tree"] == "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+          state = Path(os.environ["RUNNER_TEMP"]) / "wp11-recovery"
+          expected = expected_product(repo, candidate)
+          app = verify_identity(apk_identity(state / "pair/app.apk"), expected)
+          verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
+                          {"application_id": APPLICATION_ID + ".test", "certificate": CERTIFICATE})
+          for name, code in (("043", 10), ("044", 11)):
+              pair(apk_identity(state / f"predecessors/{name}.apk"), app, expected, predecessor_code=code)
+          previous = verify_identity(apk_identity(state / "predecessors/045.apk"), DELIVERED_045)
+          verify_upgrade_inputs(previous, app)
+          script = Path(os.environ["GITHUB_WORKSPACE"]) / "caller/.github/scripts/wp11-device-008.py"
+          ast.parse(script.read_text(), filename=str(script))
+          print("Actual Repository checks, exact APK identities and diagnostic Python syntax passed")
+          PY
       - name: Boot Android and run three targeted MIG-08 trials
         id: device
         timeout-minutes: 18
