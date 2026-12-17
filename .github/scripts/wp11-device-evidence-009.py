@@ -232,11 +232,8 @@ def approved_pair(state, product, repository):
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and ((pair["provider_run"] == "50001015857"
-                  and pair["workflow_commit"] == "8a8b1087d559449fb7b82efa974d49afeb170df9")
-                 if os.environ.get("WP11_REMAINING_ONLY") == "1"
-                 else (pair["provider_run"] == os.environ.get("GITHUB_RUN_ID")
-                       and pair["workflow_commit"] == os.environ.get("GITHUB_WORKFLOW_SHA"))),
+            and pair["provider_run"] == os.environ.get("GITHUB_RUN_ID")
+            and pair["workflow_commit"] == os.environ.get("GITHUB_WORKFLOW_SHA"),
             "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
     for name, package in (("app", APPLICATION_ID), ("instrumentation", APPLICATION_ID + ".test")):
@@ -250,6 +247,27 @@ def approved_pair(state, product, repository):
         else:
             require(apk["version_code"] is None or type(apk["version_code"]) is int, "invalid test package code")
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
+    original = read_json(directory / "original-manifest.json")
+    provenance = read_json(directory / "instrumentation-provenance.json")
+    require(original["candidate"] == product and original["app"] == pair["app"]
+            and original["provider_run"] == "50001015857"
+            and original["workflow_commit"] == "8a8b1087d559449fb7b82efa974d49afeb170df9"
+            and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
+            "application was replaced or corrected instrumentation is not distinct")
+    require(provenance["app_original_build_run"] == original["provider_run"]
+            and provenance["app_retained_artifact"] == 17172230527
+            and provenance["app_retained_archive_sha256"] == "a80d5dc81c47ccc4b38e32f8b55b4a8a8247e946ef43097b1c5c7b1f1d9b214b"
+            and provenance["app_sha256"] == pair["app"]["sha256"]
+            and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
+            and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
+            and provenance["instrumentation_build_run"] == pair["provider_run"]
+            and provenance["instrumentation_workflow_commit"] == pair["workflow_commit"],
+            "corrected test-pair provenance differs")
+    caller = Path(os.environ["GITHUB_WORKSPACE"]) / "caller"
+    paths = ["app/src/androidTest/java/org/preferanslab/" + name for name in
+             ("MigrationSessionTest.java", "PortableSafDevice.java", "StageOneSafPlatformTest.java", "TableSmokeTest.java")]
+    require(provenance["test_source_sha256"] == {path: file_sha(caller / path) for path in paths},
+            "corrected test source hashes differ")
     return pair
 
 
@@ -447,6 +465,12 @@ def safe_report(state, source):
     require(product["tree"] == TREE, "unexpected product tree")
     expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
     migration, device, saf = method_inventory(expected)
+    remaining = os.environ.get("WP11_REMAINING_ONLY") == "1"
+    if remaining:
+        device.update({
+            "probe-ui/invocations/targeted": (["org.preferanslab.TableSmokeTest#onDemandPanels"], "passed", {}),
+            "probe-saf/invocations/targeted": (["org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal"], "passed", {}),
+        })
     root = state / "evidence"
     pair = None
     if (state / "pair/manifest.json").is_file():
@@ -477,7 +501,7 @@ def safe_report(state, source):
                        for stage in ("migration", "compatibility") for path in (root / stage / "instrumentation").glob("*.json")
                        if not path.name.endswith(".verified.json")} |
                       {path.parent.relative_to(root).as_posix()
-                       for stage in ("ui", "saf-wp10") for path in (root / stage / "invocations").glob("*/status.json")} |
+                       for stage in ("ui", "saf-wp10", "probe-ui", "probe-saf") for path in (root / stage / "invocations").glob("*/status.json")} |
                       {"saf/" + path.stem for path in (root / "saf").glob("*.json") if path.name != "plan.json"})
     unexpected = actual_private - set(migration) - set(device) - set(saf)
     ready = bool(pair and fixtures["state"] == "passed"
@@ -485,20 +509,22 @@ def safe_report(state, source):
                  and not missing and not failed and not unexpected
                  and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
                                                             for row in stages.values()))
-    remaining = os.environ.get("WP11_REMAINING_ONLY") == "1"
     partial = {}
     if remaining:
-        stages["fixture-setup"] = check_stage(root, "fixture-setup", product)
+        for stage in ("fixture-setup", "probe-ui", "probe-saf"):
+            stages[stage] = check_stage(root, stage, product)
         compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
                                lambda: verify_compatibility(root, product, app, instrument))
         targeted = [row for row in rows if not row["id"].startswith("migration/")]
-        partial = {"qualification_scope": "remaining_regressions_only", "test_provider_run": os.environ["GITHUB_RUN_ID"],
+        partial = {"qualification_scope": "remaining_regressions_with_corrected_instrumentation_only", "test_provider_run": os.environ["GITHUB_RUN_ID"],
+                   "instrumentation_provenance": read_json(state / "pair/instrumentation-provenance.json"),
+                   "historical_evidence_not_relabelled": True,
                    "compatibility_proof": compatibility, "remaining_required_invocations": len(targeted),
                    "remaining_verified_invocations": sum(row["state"] in SUCCESSES for row in targeted),
                    "remaining_regressions_passed": bool(pair and compatibility["state"] == "passed"
                        and all(row["state"] in SUCCESSES for row in targeted) and not unexpected
                        and all(stages[name]["state"] == "success" and stages[name]["exit_status"] == 0
-                               for name in ("fixture-setup", "compatibility", "ui", "saf-wp10")))}
+                               for name in ("fixture-setup", "compatibility", "probe-ui", "probe-saf", "ui", "saf-wp10")))}
         ready = False
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply,
             **partial,

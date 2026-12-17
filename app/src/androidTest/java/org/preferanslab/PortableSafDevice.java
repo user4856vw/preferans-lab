@@ -7,11 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.BySelector;
+import androidx.test.uiautomator.StaleObjectException;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
@@ -63,7 +65,7 @@ final class PortableSafDevice {
         open(new Intent(target, DealArchiveActivity.class).putExtra(DealArchiveActivity.EXPORT_PAYLOAD, payload)
                 .putExtra(DealArchiveActivity.EXPORT_TITLE, filename));
         assertEquals(filename, object(By.res(target.getPackageName(), "portable_filename")).getText());
-        object(By.res("android", "button1")).click();
+        clickFresh(By.res("android", "button1").pkg(target.getPackageName()));
     }
 
     UiObject2 object(BySelector selector) {
@@ -72,26 +74,57 @@ final class PortableSafDevice {
         return item;
     }
 
+    private static final Pattern DOCUMENTS_UI =
+        Pattern.compile("(?:com\\.android|com\\.google\\.android)\\.documentsui");
+
+    // A DocumentsUI transition can invalidate the accessibility node between
+    // findObject() and click(). Reacquire only that node; never retry the test
+    // or a publication, or turn a missing/disabled control into a success.
+    void clickFresh(BySelector selector) {
+        long deadline = SystemClock.elapsedRealtime() + 15000;
+        int stale = 0;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            UiObject2 item = device.wait(Until.findObject(selector),
+                    Math.max(1, deadline - SystemClock.elapsedRealtime()));
+            assertNotNull("Missing application or system picker control: " + selector, item);
+            try {
+                assertTrue("Disabled control: " + selector, item.isEnabled());
+                item.click();
+                return;
+            } catch (StaleObjectException invalidated) {
+                android.util.Log.i("PreferansLab", "Reacquiring stale accessibility node " + (++stale));
+                SystemClock.sleep(100);
+            }
+        }
+        fail("Control kept becoming stale: " + selector + " (" + stale + " invalidations)");
+    }
+
+    void clickPicker(BySelector selector) {
+        clickFresh(selector.pkg(DOCUMENTS_UI));
+    }
+
     void root(String title) {
-        // Restrict system controls to DocumentsUI rather than the app's buttons.
-        Pattern documentsUi = Pattern.compile("(?:com\\.android|com\\.google\\.android)\\.documentsui");
-        assertTrue("System DocumentsUI did not open", device.wait(Until.hasObject(By.pkg(documentsUi)), 15000));
-        BySelector drawer = By.desc(Pattern.compile("(?i)show roots|open navigation drawer"));
-        UiObject2 toggle = device.wait(Until.findObject(drawer), 5000);
-        if (toggle != null) toggle.click();
-        object(By.text(title)).click();
+        assertTrue("System DocumentsUI did not open", device.wait(Until.hasObject(By.pkg(DOCUMENTS_UI)), 15000));
+        BySelector targetRoot = By.text(title).pkg(DOCUMENTS_UI);
+        // A toolbar can show the same root title; open the navigation drawer
+        // whenever its explicit open action is available before locating a row.
+        BySelector drawer = By.desc(Pattern.compile("(?i)show roots|open navigation drawer")).pkg(DOCUMENTS_UI);
+        if (device.wait(Until.hasObject(drawer), 5000)) clickFresh(drawer);
+        device.waitForIdle(5000);
+        clickFresh(targetRoot);
     }
 
     void confirmFolder() {
-        object(By.text(Pattern.compile("(?i)use this folder"))).click();
-        object(By.text(Pattern.compile("(?i)allow"))).click();
+        clickPicker(By.text(Pattern.compile("(?i)use this folder")));
+        // The confirmation may be a system dialog; retain the exact semantic label.
+        clickFresh(By.text(Pattern.compile("(?i)allow")));
     }
 
     Uri awaitSaved() {
         object(By.text("Файл сохранён"));
         Uri remembered = storage.remembered();
         assertNotNull("Provider did not grant persistent read/write access", remembered);
-        object(By.res("android", "button1")).click();
+        clickFresh(By.res("android", "button1").pkg(target.getPackageName()));
         return remembered;
     }
 
@@ -123,15 +156,15 @@ final class PortableSafDevice {
         Instrumentation.ActivityMonitor monitor = instrumentation.addMonitor(TableActivity.class.getName(), null, false);
         try {
             open(new Intent(target, DealArchiveActivity.class));
-            object(By.text("Загрузить файл раздачи")).click();
+            clickFresh(By.text("Загрузить файл раздачи").pkg(target.getPackageName()));
             root(rootTitle);
-            if (subdirectory != null) object(By.text(subdirectory)).click();
-            object(By.text(name)).click();
+            if (subdirectory != null) clickPicker(By.text(subdirectory));
+            clickPicker(By.text(name));
             TableActivity replay = (TableActivity) instrumentation.waitForMonitorWithTimeout(monitor, 15000);
             assertNotNull("Imported deal did not open training", replay);
             assertTrue(main(() -> !replay.competitive && replay.openTraining() && replay.model != null && replay.path.isEmpty()));
             object(By.text("Тренировка · открытые карты"));
-            object(By.text("Вперёд на ход")).click();
+            clickFresh(By.text("Вперёд на ход").pkg(target.getPackageName()));
             assertEquals(1, main(() -> replay.path.size()).intValue());
             assertEquals(entries + 1, new DealArchive(target).list().size());
             assertEquals(pool, checkpoint());

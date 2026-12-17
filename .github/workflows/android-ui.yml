@@ -8,7 +8,7 @@ on:
         default: '4d4036ef51357056db4e7593023c5c500cd38cb5'
         type: string
       remaining_regressions:
-        description: Reuse and retain run 95 APKs, then run compatibility, UI and SAF-WP10
+        description: Retain the original app, rebuild only instrumentation, then run targeted and outstanding regressions
         type: boolean
         required: true
         default: true
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
-            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 5 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50169586669 and .workflow_runs[2].id == 50160366974 and .workflow_runs[3].id == 50001015857 and .workflow_runs[4].id == 49908449598'
+            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 6 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50173718419 and .workflow_runs[2].id == 50169586669 and .workflow_runs[3].id == 50160366974 and .workflow_runs[4].id == 50001015857 and .workflow_runs[5].id == 49908449598'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -71,8 +71,8 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           "$SDKMANAGER" --licenses < <(yes)
           "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;34.0.0' 'build-tools;35.0.0' 'platform-tools'
-      - name: Reuse and verify the exact signed APK pair from run 95
-        timeout-minutes: 4
+      - name: Retain the exact original signed APKs and historical evidence from run 98
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -80,18 +80,44 @@ jobs:
           set -euo pipefail
           umask 077
           state="$RUNNER_TEMP/wp11-recovery"
-          mkdir -p "$state/pair" "$state/predecessors" "$state/evidence"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17091162184/zip" > "$state/pair.zip"
-          printf '%s  %s\n' '3780b8ae1815876e68e81e99887f41403aeb4f1539d7a0c544ee70ff9a3a9b5d' "$state/pair.zip" | sha256sum --strict -c
-          unzip -q "$state/pair.zip" -d "$state/pair"
-          (cd "$state/pair" && sha256sum --strict -c SHA256SUMS && jq -e '.provider_run == "50001015857" and .workflow_commit == "8a8b1087d559449fb7b82efa974d49afeb170df9"' manifest.json)
-          rm "$state/pair.zip"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17093154649/zip" > "$state/pair/prior-run-95-evidence.zip"
-          printf '%s  %s\n' 'c620ee9032feebce7aae8b2331ee9f2027ac9c84f628b04e421e82d43d2b8293' "$state/pair/prior-run-95-evidence.zip" | sha256sum --strict -c
-      - name: Renew retention of the exact unqualified APK pair and prior evidence
+          mkdir -p "$state/original" "$state/predecessors" "$state/evidence"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17172230527/zip" > "$state/original.zip"
+          printf '%s  %s\n' 'a80d5dc81c47ccc4b38e32f8b55b4a8a8247e946ef43097b1c5c7b1f1d9b214b' "$state/original.zip" | sha256sum --strict -c
+          unzip -q "$state/original.zip" -d "$state/original"
+          rm "$state/original.zip"
+          (cd "$state/original" && sha256sum --strict -c SHA256SUMS && jq -e '.provider_run == "50001015857" and .workflow_commit == "8a8b1087d559449fb7b82efa974d49afeb170df9"' manifest.json)
+          printf '%s  %s\n' 'c620ee9032feebce7aae8b2331ee9f2027ac9c84f628b04e421e82d43d2b8293' "$state/original/prior-run-95-evidence.zip" | sha256sum --strict -c
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17173420959/zip" > "$state/original/prior-run-98-evidence.zip"
+          printf '%s  %s\n' '0fa090e3fb3590c5d78f54d6ce225d7c77013e4aaf9b3a58924aaef6148a708a' "$state/original/prior-run-98-evidence.zip" | sha256sum --strict -c
+      - name: Renew retention of the original unqualified APKs and prior evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: preferans-046-reused-pair-NOT-YET-QUALIFIED
+          name: preferans-046-original-pair-NOT-YET-QUALIFIED
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-recovery/original/
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: '8.9'
+          cache-read-only: true
+      - name: Prepare the unchanged product build worktree
+        timeout-minutes: 15
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" prepare
+      - name: Compile and sign corrected instrumentation only
+        timeout-minutes: 30
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" build-instrumentation
+      - name: Remove temporary signing input
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/wp11-recovery/permanent.p12"
+      - name: Preserve unchanged application and corrected instrumentation
+        if: env.WP11_PAIR_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preferans-046-original-app-corrected-instrumentation-NOT-YET-QUALIFIED
           retention-days: 1
           if-no-files-found: error
           path: ${{ runner.temp }}/wp11-recovery/pair/
@@ -123,9 +149,14 @@ jobs:
           assert candidate["tree"] == "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
           state = Path(os.environ["RUNNER_TEMP"]) / "wp11-recovery"
           expected = expected_product(repo, candidate)
+          from tools.release_engineering.common import read_json
+          original = read_json(state / "original/manifest.json")
+          current = read_json(state / "pair/manifest.json")
           app = verify_identity(apk_identity(state / "pair/app.apk"), expected)
-          verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
+          assert app == original["app"] == current["app"]
+          instrument = verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
                           {"application_id": APPLICATION_ID + ".test", "certificate": CERTIFICATE})
+          assert instrument == current["instrumentation"] and instrument["sha256"] != original["instrumentation"]["sha256"]
           for name, code in (("043", 10), ("044", 11)):
               pair(apk_identity(state / f"predecessors/{name}.apk"), app, expected, predecessor_code=code)
           previous = verify_identity(apk_identity(state / "predecessors/045.apk"), DELIVERED_045)

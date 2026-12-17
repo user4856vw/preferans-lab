@@ -335,7 +335,23 @@ public class TableSmokeTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.pinAnalysis);assertEquals(View.GONE,t.side.getVisibility());assertEquals(width[0],t.board.getWidth());assertEquals(before[0],tableStateOnMain(t));
         });
-        toolbar("Статистика").click();closeDialog();
+        // Statistics is a read-only Activity, not an AlertDialog.
+        toolbar("Статистика").click();
+        text("Статистика");
+        text("Игровой стол"); // Wait for the asynchronously loaded statistics.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            assertTrue("Statistics screen did not resume",
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .stream().anyMatch(a->a instanceof StatisticsActivity));
+        });
+        assertTrue("Cannot return from statistics",device.pressBack());
+        text("Сделать заявку");
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            assertEquals("Statistics changed the game",before[0],tableStateOnMain(t));
+            assertEquals(width[0],t.board.getWidth());
+        });
         toolbar("Тренировка").click();text("Выбрать контракт");device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.competitive);assertEquals(0xff164936,t.felt);

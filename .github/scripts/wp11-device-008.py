@@ -289,7 +289,7 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup"))
+    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", "probe-ui", "probe-saf"))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -339,6 +339,12 @@ def main():
             legacy = read_legacy_fixture()
             legacy.OUTPUT = root
             legacy.upgrade_044(matrix)
+        elif args.stage in ("probe-ui", "probe-saf"):
+            clean_candidate_installation(matrix)
+            selection = (f"{APPLICATION_ID}.TableSmokeTest#onDemandPanels" if args.stage == "probe-ui"
+                         else f"{APPLICATION_ID}.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal")
+            require(selection in expected, "targeted regression differs from the pinned inventory")
+            invoke(matrix, root, "targeted", selection)
         elif args.stage == "ui":
             clean_candidate_installation(matrix)
             classes = defaultdict(list)
@@ -375,7 +381,7 @@ def main():
     except Exception:
         if args.stage in ("fixture-setup", "compatibility"):
             print_fixture_diagnostic(root)
-        elif args.stage in ("ui", "saf-wp10"):
+        elif args.stage in ("ui", "saf-wp10", "probe-ui", "probe-saf"):
             captures = list(root.rglob("stdout.log"))
             if args.stage == "saf-wp10":
                 captures += list((output / "saf").glob("*.out"))

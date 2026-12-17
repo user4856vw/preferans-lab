@@ -26,7 +26,7 @@ public class StageOneSafPlatformTest {
             app.device.setOrientationNatural();
             app.startExport(payload, filename, false);
             app.root("Downloads");
-            app.object(By.text(directory)).click();
+            app.clickPicker(By.text(directory));
             app.device.setOrientationLeft();
             app.confirmFolder();
             tree = app.awaitSaved();

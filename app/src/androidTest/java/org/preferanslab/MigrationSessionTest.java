@@ -350,9 +350,14 @@ public final class MigrationSessionTest {
         assertEquals(1, index.size());
         assertEquals(1, archived.size());
         DealArchive.Entry original = new DealArchive(target).list().get(0);
+        // Only capture predecessor-compatible Strings in lambdas. Capturing Entry
+        // would create a synthetic method signature that JUnit must resolve on 0.4.4,
+        // which has no DealArchive even when running an unrelated preparation test.
+        String originalId = original.id;
+        String originalTitle = original.title;
         home();
         click("Архив раздач");
-        UiObject2 entry = device.wait(Until.findObject(By.clazz(Button.class).textStartsWith(original.title)), 12000);
+        UiObject2 entry = device.wait(Until.findObject(By.clazz(Button.class).textStartsWith(originalTitle)), 12000);
         assertNotNull("The predecessor's completed entry must be selectable", entry);
         entry.click();
         click("Тренировка по раздаче");
@@ -360,7 +365,7 @@ public final class MigrationSessionTest {
         main(() -> {
             TableActivity replay = table();
             assertFalse(replay.competitive);
-            assertEquals(original.id, replay.getIntent().getStringExtra(TableActivity.ARCHIVE_ID));
+            assertEquals(originalId, replay.getIntent().getStringExtra(TableActivity.ARCHIVE_ID));
             assertNotNull("Verified original replay model", replay.model);
             return null;
         });
