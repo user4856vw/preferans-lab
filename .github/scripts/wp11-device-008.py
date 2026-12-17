@@ -240,8 +240,12 @@ def print_fixture_diagnostic(trial):
     if not captures:
         print("No instrumentation stdout captured", flush=True)
         return
-    print("Last instrumentation invocation: " + captures[-1].name, flush=True)
-    lines = captures[-1].read_text(errors="replace").splitlines()
+    print_stack_excerpt(captures[-1])
+
+
+def print_stack_excerpt(path):
+    print("Last instrumentation capture: " + path.name, flush=True)
+    lines = path.read_text(errors="replace").splitlines()
     count = 0
     for line in lines:
         if (line.startswith("INSTRUMENTATION_STATUS: stack=")
@@ -285,7 +289,7 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic"))
+    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup"))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -311,7 +315,15 @@ def main():
         diagnostic_trials(repository, candidate, inputs, root, state / "pair/app.apk", matrix)
         return
     try:
-        if args.stage == "migration":
+        if args.stage == "fixture-setup":
+            matrix.capture_clean_fixture()
+            proof = matrix.single("MIG-06")
+            require(matrix.retention_count == 1 and proof["settlement"]["deals"] == 2
+                    and proof["settlement"]["statistics"] == 2 and proof["settlement"]["exactly_once"] is True,
+                    "two genuine settlements required for WP10")
+            write_json(root / "setup-result.json", {"state": "passed", "case": "MIG-06",
+                       "observations": matrix.observations, "purpose": "WP10 snapshot only"})
+        elif args.stage == "migration":
             matrix.capture_clean_fixture()
             write_json(root / "inputs.json", {"candidate": candidate, "predecessor": DELIVERED_045,
                        "artifact": matrix.new, "instrumentation_sha256": matrix.instrument_hash,
@@ -360,9 +372,19 @@ def main():
                 invoke(matrix, root, method, WP10_CLASS + "#" + method,
                        extra={"fixture": "wp11-disposable", **settings}, observation=True)
             retirement_controls(matrix, root)
+    except Exception:
+        if args.stage in ("fixture-setup", "compatibility"):
+            print_fixture_diagnostic(root)
+        elif args.stage in ("ui", "saf-wp10"):
+            captures = list(root.rglob("stdout.log"))
+            if args.stage == "saf-wp10":
+                captures += list((output / "saf").glob("*.out"))
+            if captures:
+                print_stack_excerpt(max(captures, key=lambda path: path.stat().st_mtime_ns))
+        raise
     finally:
         result = summary(output, expected)
-    if args.stage == "saf-wp10":
+    if args.stage == "saf-wp10" and os.environ.get("WP11_REMAINING_ONLY") != "1":
         require(result["executed_count"] == 52 and not result["not_verified"] and not result["unexpected"],
                 "candidate device observations do not yet cover the complete 52-method inventory")
 

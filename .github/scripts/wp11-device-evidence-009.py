@@ -89,8 +89,8 @@ def method_inventory(expected):
         rows[row] = ("MIG-06", method, PREDECESSORS[11][0], number == 1)
     ui = {group: sorted(test for test in expected if test.split("#")[0].endswith("." + group))
           for group in UI_GROUPS}
-    ui["large-font"] = sorted("org.preferanslab.TableSmokeTest#" + method for method in (
-        "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy"))
+    ui["large-font"] = ["org.preferanslab.TableSmokeTest#" + method for method in (
+        "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy")]
     methods = {}
     for name, tests in ui.items():
         require(tests, f"empty UI group: {name}")
@@ -211,12 +211,17 @@ def public_fixture_matrix(root, product, app, instrument):
                          "private_file_count": len(preserve["before"])})
     require(len(fixtures) == 13 and not (root / "migration/failed-fixtures.json").exists(),
             "a required 0.4.5 fixture failed or is missing")
+    verify_compatibility(root, product, app, instrument)
+    return {"state": "passed", "delivered_045": fixtures, "compatibility_044": "verified"}
+
+
+def verify_compatibility(root, product, app, instrument):
     old = read_json(root / "compatibility/upgrade-from-044.json")
     require(old["candidate"] == product and old["apk"]["sha256"] == app and old["instrumentation_sha256"] == instrument
             and old["same_installation"] is True and old["previous"]["sha256"] == PREDECESSORS[11][0]
             and old["archive"]["archiveOperations"] is True and old["archive"]["competitiveSnapshotUnchanged"] is True
             and old["settlement"]["exactly_once"] is True, "prior-predecessor compatibility proof is incomplete")
-    return {"state": "passed", "delivered_045": fixtures, "compatibility_044": "verified"}
+    return {"state": "passed", "compatibility_044": "verified"}
 
 
 def approved_pair(state, product, repository):
@@ -227,8 +232,12 @@ def approved_pair(state, product, repository):
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and pair["provider_run"] == os.environ.get("GITHUB_RUN_ID")
-            and pair["workflow_commit"] == os.environ.get("GITHUB_WORKFLOW_SHA"), "APK pair provenance is inconsistent")
+            and ((pair["provider_run"] == "50001015857"
+                  and pair["workflow_commit"] == "8a8b1087d559449fb7b82efa974d49afeb170df9")
+                 if os.environ.get("WP11_REMAINING_ONLY") == "1"
+                 else (pair["provider_run"] == os.environ.get("GITHUB_RUN_ID")
+                       and pair["workflow_commit"] == os.environ.get("GITHUB_WORKFLOW_SHA"))),
+            "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
     for name, package in (("app", APPLICATION_ID), ("instrumentation", APPLICATION_ID + ".test")):
         apk = pair[name]
@@ -476,7 +485,23 @@ def safe_report(state, source):
                  and not missing and not failed and not unexpected
                  and verified_methods == expected and all(row["state"] == "success" and row["exit_status"] == 0
                                                             for row in stages.values()))
+    remaining = os.environ.get("WP11_REMAINING_ONLY") == "1"
+    partial = {}
+    if remaining:
+        stages["fixture-setup"] = check_stage(root, "fixture-setup", product)
+        compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
+                               lambda: verify_compatibility(root, product, app, instrument))
+        targeted = [row for row in rows if not row["id"].startswith("migration/")]
+        partial = {"qualification_scope": "remaining_regressions_only", "test_provider_run": os.environ["GITHUB_RUN_ID"],
+                   "compatibility_proof": compatibility, "remaining_required_invocations": len(targeted),
+                   "remaining_verified_invocations": sum(row["state"] in SUCCESSES for row in targeted),
+                   "remaining_regressions_passed": bool(pair and compatibility["state"] == "passed"
+                       and all(row["state"] in SUCCESSES for row in targeted) and not unexpected
+                       and all(stages[name]["state"] == "success" and stages[name]["exit_status"] == 0
+                               for name in ("fixture-setup", "compatibility", "ui", "saf-wp10")))}
+        ready = False
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply,
+            **partial,
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),

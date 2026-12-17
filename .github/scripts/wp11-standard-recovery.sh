@@ -85,12 +85,18 @@ PY
   test "$bytes" -le 66060288
   echo "WP11_PAIR_READY=1" >> "$GITHUB_ENV"
   ;;
-device)
+device|remaining)
   unset GH_TOKEN GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN
   export ANDROID_SERIAL=emulator-5554
   test "$(adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')" = 35
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-  for entry in migration:5400 compatibility:1080 ui:2100 saf-wp10:2700; do
+  entries=(migration:5400 compatibility:1080 ui:2100 saf-wp10:2700)
+  failed=0
+  if [[ "$1" == remaining ]]; then
+    export WP11_REMAINING_ONLY=1
+    entries=(fixture-setup:900 compatibility:1080 ui:2100 saf-wp10:2700)
+  fi
+  for entry in "${entries[@]}"; do
     label="${entry%:*}"
     seconds="${entry#*:}"
     echo "::group::Android $label"
@@ -108,9 +114,14 @@ write_json(Path(os.environ["WP11_STATE"]) / "evidence" / (sys.argv[1] + "-proces
            {"candidate": candidate, "state": "success" if code == 0 else "process-timeout" if code == 124 else "process-failed", "exit_status": code})
 PY
     echo "::endgroup::"
-    if (( rc != 0 )); then echo "::error::Android $label failed (exit $rc)"; exit "$rc"; fi
+    if (( rc != 0 )); then
+      echo "::error::Android $label failed (exit $rc)"
+      if [[ "$1" != remaining ]]; then exit "$rc"; fi
+      failed=1
+    fi
   done
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
+  exit "$failed"
   ;;
 report)
   python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state"
@@ -119,7 +130,9 @@ report)
   bytes=$(stat -c %s device-observations.json SHA256SUMS | awk '{n+=$1} END{print n}')
   test "$bytes" -le 1048576
   echo "WP11_REPORT_READY=1" >> "$GITHUB_ENV"
-  if [[ "$WP11_DEVICE_COMPLETE" == 1 ]]; then
+  if [[ "${WP11_REMAINING_ONLY:-0}" == 1 ]]; then
+    jq -e '.remaining_regressions_passed == true and .review_ready == false' device-observations.json
+  elif [[ "$WP11_DEVICE_COMPLETE" == 1 ]]; then
     jq -e '.review_ready == true' device-observations.json
   fi
   ;;
