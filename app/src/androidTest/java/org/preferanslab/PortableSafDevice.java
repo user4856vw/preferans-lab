@@ -32,6 +32,7 @@ final class PortableSafDevice {
     final Context target = instrumentation.getTargetContext();
     final UiDevice device = UiDevice.getInstance(instrumentation);
     final PortableStorage storage = new PortableStorage(target);
+    private String diagnosticRoot;
 
     <T> T main(Callable<T> action) throws Exception {
         FutureTask<T> call = new FutureTask<>(action);
@@ -88,7 +89,35 @@ final class PortableSafDevice {
                     Math.max(1, deadline - SystemClock.elapsedRealtime()));
             assertNotNull("Missing application or system picker control: " + selector, item);
             try {
-                assertTrue("Disabled control: " + selector, item.isEnabled());
+                boolean enabled = item.isEnabled();
+                if (!enabled) {
+                    DiagnosticProbe.note("saf-disabled selector=" + selector + " package=" + device.getCurrentPackageName());
+                    DiagnosticProbe.snapshot(device, "saf-disabled-immediate");
+                    if (PortableSafFixtureProvider.TITLE.equals(diagnosticRoot)) {
+                        try {
+                            Uri tree = DocumentsContract.buildTreeDocumentUri(PortableSafFixtureProvider.AUTHORITY,
+                                    PortableSafFixtureProvider.ROOT_ID);
+                            android.os.Bundle state = target.getContentResolver().call(tree,
+                                    PortableSafFixtureProvider.CONTROL, "state", null);
+                            DiagnosticProbe.note("saf-provider state=" + (state == null ? "missing" :
+                                    " mode=" + state.getString("mode") + " creates=" + state.getInt("creates")
+                                    + " writes=" + state.getInt("writes") + " renames=" + state.getInt("renames")
+                                    + " reads=" + state.getInt("reads")));
+                        } catch (RuntimeException e) {
+                            DiagnosticProbe.note("saf-provider observation unavailable: " + e.getClass().getSimpleName());
+                        }
+                    }
+                    SystemClock.sleep(2000);
+                    try {
+                        UiObject2 later = device.findObject(selector);
+                        DiagnosticProbe.note("saf-disabled-2s present=" + (later != null)
+                                + (later == null ? "" : " enabled=" + later.isEnabled()));
+                    } catch (RuntimeException e) {
+                        DiagnosticProbe.note("saf-disabled-2s observation unavailable: " + e.getClass().getSimpleName());
+                    }
+                    DiagnosticProbe.snapshot(device, "saf-disabled-2s");
+                }
+                assertTrue("Disabled control: " + selector, enabled);
                 item.click();
                 return;
             } catch (StaleObjectException invalidated) {
@@ -111,10 +140,15 @@ final class PortableSafDevice {
         BySelector drawer = By.desc(Pattern.compile("(?i)show roots|open navigation drawer")).pkg(DOCUMENTS_UI);
         if (device.wait(Until.hasObject(drawer), 5000)) clickFresh(drawer);
         device.waitForIdle(5000);
+        DiagnosticProbe.note("saf-select-root title=" + title + " package=" + device.getCurrentPackageName());
         clickFresh(targetRoot);
+        diagnosticRoot = title;
+        DiagnosticProbe.note("saf-root-selected title=" + title);
     }
 
     void confirmFolder() {
+        DiagnosticProbe.note("saf-confirm-folder package=" + device.getCurrentPackageName()
+                + " persistedGrants=" + target.getContentResolver().getPersistedUriPermissions().size());
         clickPicker(By.text(Pattern.compile("(?i)use this folder")));
         // The confirmation may be a system dialog; retain the exact semantic label.
         clickFresh(By.text(Pattern.compile("(?i)allow")));
@@ -182,5 +216,42 @@ final class PortableSafDevice {
             resolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         }
         storage.forget(tree);
+    }
+}
+
+// Diagnostic-only helper. Cache files are not part of retained user data;
+// the host retrieves only these named observations on the disposable emulator.
+final class DiagnosticProbe {
+    static void note(String message) {
+        android.util.Log.i("PreferansDiag", message.replace('\n', ' ').replace('\r', ' '));
+    }
+
+    static void activities(String label) {
+        try {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                StringBuilder names = new StringBuilder();
+                for (android.app.Activity a : androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+                        .getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)) {
+                    names.append(a.getClass().getSimpleName()).append(" finishing=").append(a.isFinishing()).append(';');
+                }
+                note(label + " resumed=" + names);
+            });
+        } catch (RuntimeException e) {
+            note(label + " activity observation unavailable: " + e.getClass().getSimpleName());
+        }
+    }
+
+    static void snapshot(UiDevice device, String label) {
+        try {
+            java.io.File dir = new java.io.File(InstrumentationRegistry.getInstrumentation()
+                    .getTargetContext().getCacheDir(), "wp11-diagnostics");
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("diagnostic directory unavailable");
+            note(label + " package=" + device.getCurrentPackageName()
+                    + " screenshot=" + device.takeScreenshot(new java.io.File(dir, label + ".png")));
+            device.dumpWindowHierarchy(new java.io.File(dir, label + ".xml"));
+            note(label + " hierarchy captured");
+        } catch (Exception e) {
+            note(label + " snapshot unavailable: " + e.getClass().getSimpleName());
+        }
     }
 }

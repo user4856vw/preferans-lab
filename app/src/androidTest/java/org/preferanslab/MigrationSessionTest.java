@@ -452,19 +452,59 @@ public final class MigrationSessionTest {
         observe(true);
     }
 
+    // Observation only: do not call autoResourcePaused(), schedule(), render(), or a solver.
+    private void diagnoseAuto(String label) {
+        try {
+            String state = main(() -> {
+                TableActivity t = resumedTable();
+                if (t == null) return "no resumed table";
+                return "auto=" + t.auto + " usedAuto=" + t.usedAuto + " paused=" + t.paused
+                    + " foreground=" + t.foreground + " awaitingResume=" + t.awaitingResume
+                    + " busy=" + t.busy + " hold=" + t.hold + " sessionReady=" + t.sessionReady
+                    + " finishedRecorded=" + t.finishedRecorded + " epoch=" + t.epoch
+                    + " auctionCount=" + t.auction.size() + " defenceCount=" + t.defence.size()
+                    + " playCount=" + t.path.size()
+                    + (t.model == null ? " model=null" : " phase=" + t.phase() + " next=" + t.next()
+                        + " done=" + t.done())
+                    + " status=" + (t.status == null ? "(none)" : t.status.getText());
+            });
+            DiagnosticProbe.note(label + " " + state);
+        } catch (Exception e) {
+            DiagnosticProbe.note(label + " unavailable: " + e.getClass().getSimpleName());
+        }
+    }
+
     @Test public void continueAndSettle() throws Exception {
-        open();
-        int number = scenario();
-        boolean wasComplete = main(() -> table().done());
-        if (wasComplete) click("Следующая раздача");
-        // MIG-07 specifically proves a new explicit action can reenable automatic play.
-        autoplay();
-        long deadline = SystemClock.elapsedRealtime() + 240000;
-        while (!main(() -> table().done() && table().finishedRecorded) && SystemClock.elapsedRealtime() < deadline)
-            SystemClock.sleep(50);
-        assertTrue("Intentional play must reach a genuine settled deal", main(() -> table().done()));
-        assertTrue(number != 7 || main(() -> table().usedAuto));
-        observe(false);
+        try {
+            open();
+            int number = scenario();
+            boolean wasComplete = main(() -> table().done());
+            if (wasComplete) click("Следующая раздача");
+            // MIG-07 specifically proves a new explicit action can reenable automatic play.
+            // Retain the same two public actions and the same settlement deadline.
+            diagnoseAuto("migration-before-auto");
+            click("Авто");
+            diagnoseAuto("migration-before-confirm");
+            dialogButton("button1", "Авто");
+            diagnoseAuto("migration-after-confirm");
+            long deadline = SystemClock.elapsedRealtime() + 240000;
+            long nextSample = 0;
+            while (!main(() -> table().done() && table().finishedRecorded) && SystemClock.elapsedRealtime() < deadline) {
+                if (SystemClock.elapsedRealtime() >= nextSample) {
+                    diagnoseAuto("migration-progress");
+                    nextSample = SystemClock.elapsedRealtime() + 2000;
+                }
+                SystemClock.sleep(50);
+            }
+            diagnoseAuto("migration-final");
+            assertTrue("Intentional play must reach a genuine settled deal", main(() -> table().done()));
+            assertTrue(number != 7 || main(() -> table().usedAuto));
+            observe(false);
+        } catch (AssertionError | Exception failure) {
+            diagnoseAuto("migration-failure");
+            DiagnosticProbe.snapshot(device, "migration-failure");
+            throw failure;
+        }
     }
 
     @Test public void observeMissingSessionLaunch() throws Exception {

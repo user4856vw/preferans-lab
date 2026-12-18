@@ -103,7 +103,9 @@ repo = Repository(Path.cwd())
 source = repo.candidate(repo.git("rev-parse", "HEAD").decode().strip())
 repo.checkout(source)
 original = read_json(state / "original/manifest.json")
-assert original["candidate"] == source and original["provider_run"] == "50001015857"
+assert original["candidate"] == source and original["provider_run"] == "50250346028"
+assert original["app"]["sha256"] == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20"
+assert original["instrumentation"]["sha256"] == "546933870430bb7d6ea4474fc955f842539e131e392defbf7320cadad79974cc"
 app = verify_identity(apk_identity(state / "pair/app.apk"), expected_product(repo, source))
 assert app == original["app"]
 old_test = verify_identity(apk_identity(state / "original/instrumentation.apk", instrumentation=True),
@@ -120,8 +122,8 @@ write_json(state / "pair/manifest.json", {"version": 1, "candidate": source, "ap
            "workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"], "provider_run": os.environ["GITHUB_RUN_ID"],
            "scope": "device_candidate_only", "independent_acceptance": False})
 write_json(state / "pair/instrumentation-provenance.json", {
-    "app_original_build_run": "50001015857", "app_retained_artifact": 17172230527,
-    "app_retained_archive_sha256": "a80d5dc81c47ccc4b38e32f8b55b4a8a8247e946ef43097b1c5c7b1f1d9b214b",
+    "app_original_build_run": "50001015857", "app_retained_artifact": 17206561159,
+    "app_retained_archive_sha256": "46b0805d5b0468aec678aa38234461160b8ee796ca90438d338bf9aac0e58e96",
     "app_sha256": app["sha256"], "original_instrumentation_sha256": old_test["sha256"],
     "corrected_instrumentation_sha256": instrument["sha256"],
     "test_source_sha256": hashes, "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
@@ -138,7 +140,7 @@ PY
   test "$bytes" -le 66060288
   echo "WP11_PAIR_READY=1" >> "$GITHUB_ENV"
   ;;
-device|remaining)
+device|remaining|diagnose)
   unset GH_TOKEN GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN
   export ANDROID_SERIAL=emulator-5554
   test "$(adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')" = 35
@@ -149,6 +151,11 @@ device|remaining)
   if [[ "$1" == remaining ]]; then
     export WP11_REMAINING_ONLY=1
     entries=(fixture-setup:900 compatibility:1080 probe-ui:300 probe-saf:300 ui:2100 saf-wp10:2700)
+  fi
+  if [[ "$1" == diagnose ]]; then
+    export WP11_REMAINING_ONLY=1
+    mkdir -p "$state/diagnostics"
+    entries=(fixture-setup:900 compatibility:1080 probe-ui:300 probe-saf:300)
   fi
   for entry in "${entries[@]}"; do
     label="${entry%:*}"
@@ -176,13 +183,35 @@ PY
     echo "::endgroup::"
     if (( rc != 0 )); then
       echo "::error::Android $label failed (exit $rc)"
-      if [[ "$1" != remaining || "$label" == fixture-setup ]]; then exit "$rc"; fi
+      if [[ "$1" != diagnose && ( "$1" != remaining || "$label" == fixture-setup ) ]]; then exit "$rc"; fi
       failed=1
       if [[ "$label" == compatibility || "$label" == probe-ui || "$label" == probe-saf ]]; then targeted_failed=1; fi
     fi
   done
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
   exit "$failed"
+  ;;
+diagnostic-report)
+  # Report stage outcomes including failures, without exporting raw persistence/hidden cards.
+  mkdir -p "$state/diagnostics"
+  python3 - <<'PY'
+import os
+from pathlib import Path
+from tools.release_engineering.common import read_json, write_json
+state = Path(os.environ["WP11_STATE"])
+stages = {}
+for name in ("fixture-setup", "compatibility", "probe-ui", "probe-saf"):
+    path = state / "evidence" / (name + "-process.json")
+    stages[name] = read_json(path) if path.is_file() else {"state": "not-observed"}
+pair = read_json(state / "pair/manifest.json")
+write_json(state / "diagnostics/outcomes.json", {"scope": "diagnostic-only", "release_qualified": False,
+           "candidate": pair["candidate"], "app_sha256": pair["app"]["sha256"],
+           "instrumentation_sha256": pair["instrumentation"]["sha256"], "stages": stages})
+PY
+  cd "$state/diagnostics"
+  find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+  sha256sum --strict -c SHA256SUMS
+  test "$(du -sb . | cut -f1)" -le 33554432
   ;;
 report)
   python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state"

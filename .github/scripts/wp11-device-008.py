@@ -44,6 +44,56 @@ MIGRATION_CLASS = f"{APPLICATION_ID}.MigrationSessionTest"
 WP10_CLASS = f"{APPLICATION_ID}.StageFourDeviceTest"
 
 
+def collect_diagnostics(device, destination):
+    """Never allow a capture error to replace the original test exception."""
+    try:
+        _collect_diagnostics(device, destination)
+    except Exception as exc:
+        print("Diagnostic capture failed:", destination.name, type(exc).__name__, flush=True)
+
+
+def _collect_diagnostics(device, destination):
+    """Retrieve only test-owned observations from the disposable emulator."""
+    destination.mkdir(parents=True, exist_ok=True)
+    missing = []
+    try:
+        log = device.adb("logcat", "-d", "-v", "threadtime", "-s",
+                         "PreferansDiag:I", "PreferansLab:E", "AndroidRuntime:E", "*:S", timeout=15)
+        (destination / "transitions.log").write_text(log[:524288])
+        if "PreferansDiag" not in log:
+            missing.append("no diagnostic transition marker")
+    except Exception as exc:
+        missing.append("logcat: " + type(exc).__name__)
+    cache = "cache/wp11-diagnostics"
+    try:
+        names = device.shell(f"run-as {APPLICATION_ID} sh -c 'if [ -d {cache} ]; then ls -1 {cache}; fi'",
+                             timeout=10).splitlines()
+        for name in names:
+            if not re.fullmatch(r"(migration-failure|statistics-back-(immediate|2s)|saf-disabled-(immediate|2s))\.(png|xml)", name):
+                missing.append("unexpected cache filename omitted")
+                continue
+            try:
+                payload = device.private_bytes(cache + "/" + name)
+                if len(payload) > 2097152:
+                    missing.append(name + ": exceeds 2 MiB limit")
+                elif name.endswith(".png") and not payload.startswith(b"\x89PNG\r\n\x1a\n"):
+                    missing.append(name + ": invalid PNG")
+                elif name.endswith(".xml") and b"<hierarchy" not in payload:
+                    missing.append(name + ": invalid hierarchy")
+                else:
+                    (destination / name).write_bytes(payload)
+            except Exception as exc:
+                missing.append(name + ": " + type(exc).__name__)
+        # Only our cache, never persisted game data. Avoid carrying an earlier snapshot into another invocation.
+        device.shell("run-as", APPLICATION_ID, "rm", "-rf", cache, timeout=10)
+    except Exception as exc:
+        missing.append("cache retrieval: " + type(exc).__name__)
+    write_json(destination / "capture.json", {"missing_or_incomplete": missing,
+               "files": sorted(p.name for p in destination.iterdir() if p.is_file())})
+    if missing:
+        print("Diagnostic capture incomplete:", "; ".join(missing), flush=True)
+
+
 class CandidateMatrix(DeliveredPredecessorMatrix):
     def configure(self, repository, candidate, context, output, apk, actual, instrument):
         super().configure(repository, candidate, context, output, apk, actual, instrument)
@@ -56,7 +106,12 @@ class CandidateMatrix(DeliveredPredecessorMatrix):
         self.retention = None
 
     def instrument(self, case, method, apk):
-        observed = super().instrument(case, method, apk)
+        try:
+            observed = super().instrument(case, method, apk)
+        finally:
+            if method == "continueAndSettle":
+                collect_diagnostics(self.device, self.output.parent.parent / "diagnostics" /
+                                    self.output.name / f"{self.observations:03}-{case}-{method}")
         test_digest = installed_sha(self.device, TEST_PACKAGE)
         require(test_digest == self.instrument_hash, "wrong on-device instrumentation APK")
         proof = self.output / "instrumentation" / f"{self.observations:03}-{case}-{method}.verified.json"
@@ -136,6 +191,8 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         raise
     finally:
         write_json(log / "status.json", status)
+        if root.name in ("probe-ui", "probe-saf"):
+            collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
 def clean_candidate_installation(matrix):

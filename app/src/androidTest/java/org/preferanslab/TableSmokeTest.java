@@ -344,7 +344,18 @@ public class TableSmokeTest {
                 ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                     .stream().anyMatch(a->a instanceof StatisticsActivity));
         });
-        assertTrue("Cannot return from statistics",device.pressBack());
+        // Preserve the original assertion; observe actual navigation rather than infer it from the boolean.
+        DiagnosticProbe.activities("statistics-before-back");
+        boolean backReported = device.pressBack();
+        DiagnosticProbe.note("statistics-back-reported=" + backReported);
+        DiagnosticProbe.activities("statistics-after-back");
+        if (!backReported) {
+            DiagnosticProbe.snapshot(device, "statistics-back-immediate");
+            android.os.SystemClock.sleep(2000);
+            DiagnosticProbe.activities("statistics-after-back-2s");
+            DiagnosticProbe.snapshot(device, "statistics-back-2s");
+        }
+        assertTrue("Cannot return from statistics",backReported);
         text("Сделать заявку");
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
