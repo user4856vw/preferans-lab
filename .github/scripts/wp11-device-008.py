@@ -69,7 +69,7 @@ def _collect_diagnostics(device, destination):
         names = device.shell(f"run-as {APPLICATION_ID} sh -c 'if [ -d {cache} ]; then ls -1 {cache}; fi'",
                              timeout=10).splitlines()
         for name in names:
-            if not re.fullmatch(r"(migration-failure|statistics-back-(immediate|2s)|saf-disabled-(immediate|2s))\.(png|xml)", name):
+            if not re.fullmatch(r"(migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
                 missing.append("unexpected cache filename omitted")
                 continue
             try:

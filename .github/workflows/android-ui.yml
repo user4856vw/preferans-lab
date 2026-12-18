@@ -8,7 +8,7 @@ on:
         default: '4d4036ef51357056db4e7593023c5c500cd38cb5'
         type: string
       remaining_regressions:
-        description: Run four diagnostic stages using the original signed app; no release qualification
+        description: Recheck the corrected targeted tests; run outstanding regressions only if those pass
         type: boolean
         required: true
         default: true
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
-            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 7 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50250346028 and .workflow_runs[2].id == 50173718419 and .workflow_runs[3].id == 50169586669 and .workflow_runs[4].id == 50160366974 and .workflow_runs[5].id == 50001015857 and .workflow_runs[6].id == 49908449598'
+            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 8 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50384439602 and .workflow_runs[2].id == 50250346028 and .workflow_runs[3].id == 50173718419 and .workflow_runs[4].id == 50169586669 and .workflow_runs[5].id == 50160366974 and .workflow_runs[6].id == 50001015857 and .workflow_runs[7].id == 49908449598'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -51,7 +51,7 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retain run 99 signed APKs and historical evidence
+      - name: Retain run 100 signed APKs and historical evidence
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,15 +61,15 @@ jobs:
           umask 077
           state="$RUNNER_TEMP/wp11-recovery"
           mkdir -p "$state/original" "$state/predecessors" "$state/evidence" "$state/diagnostics"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17206561159/zip" > "$state/original.zip"
-          printf '%s  %s\n' '46b0805d5b0468aec678aa38234461160b8ee796ca90438d338bf9aac0e58e96' "$state/original.zip" | sha256sum --strict -c
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17266075942/zip" > "$state/original.zip"
+          printf '%s  %s\n' '354608c2d0d6685e52ba9d3f22341ac86e4d40027b2b8a5c13fa4c020ca5c91f' "$state/original.zip" | sha256sum --strict -c
           unzip -q "$state/original.zip" -d "$state/original"
           rm "$state/original.zip"
-          (cd "$state/original" && sha256sum --strict -c SHA256SUMS && jq -e '.provider_run == "50250346028" and .workflow_commit == "cd27c237235dd036d95e23491548ad00873255b5" and .app.sha256 == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20" and .instrumentation.sha256 == "546933870430bb7d6ea4474fc955f842539e131e392defbf7320cadad79974cc"' manifest.json)
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17205427488/zip" > "$state/original/prior-original-and-evidence.zip"
-          printf '%s  %s\n' '0e2ed15a14bc8beb65deeff13d72b19b8dbaa9e9f0720bc33d06d361074cdd03' "$state/original/prior-original-and-evidence.zip" | sha256sum --strict -c
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17206672864/zip" > "$state/original/prior-run-99-evidence.zip"
-          printf '%s  %s\n' 'b5070b096242e7a18b615d0a37d74cb1184a495d04f795d64bb78b99f4824997' "$state/original/prior-run-99-evidence.zip" | sha256sum --strict -c
+          (cd "$state/original" && sha256sum --strict -c SHA256SUMS && jq -e '.provider_run == "50384439602" and .workflow_commit == "5a580f05ea99c6a5de1265c85aa559fbea8547f2" and .app.sha256 == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20" and .instrumentation.sha256 == "09984c78816616abbfdb03872fe50d40f36af10e971dfd756f3c5a55ee0daf95"' manifest.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17263844422/zip" > "$state/original/prior-original-and-evidence.zip"
+          printf '%s  %s\n' '033da6771a068b10eab6f73f8d507c2251d1c5dff0a73ac43f010a5214452429' "$state/original/prior-original-and-evidence.zip" | sha256sum --strict -c
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17266468499/zip" > "$state/original/prior-run-100-evidence.zip"
+          printf '%s  %s\n' '7b4ac9e375a29c4c4b8fa70766dd7b4deeaa8581564033b22ea5c539eff64e5f' "$state/original/prior-run-100-evidence.zip" | sha256sum --strict -c
       - name: Renew retention of the original unqualified APKs and prior evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -169,7 +169,7 @@ jobs:
           print("Actual Repository checks, exact APK identities and Python syntax passed")
           PY
           bash -n "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh"
-      - name: Boot Android and record the failing transitions
+      - name: Boot Android and run corrected targeted and outstanding regressions
         id: device
         timeout-minutes: 120
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
@@ -182,7 +182,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           working-directory: candidate
-          script: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" diagnose
+          script: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" remaining
       - name: Export diagnostic observations even on failure
         if: always() && steps.preflight.outcome == 'success'
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" diagnostic-report
@@ -194,3 +194,17 @@ jobs:
           retention-days: 1
           if-no-files-found: error
           path: ${{ runner.temp }}/wp11-recovery/diagnostics/
+      - name: Verify and export outstanding regression evidence
+        if: always() && steps.preflight.outcome == 'success'
+        env:
+          WP11_DEVICE_COMPLETE: '0'
+          WP11_REMAINING_ONLY: '1'
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" report
+      - name: Publish outstanding regression evidence
+        if: always() && env.WP11_REPORT_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preferans-046-remaining-regression-observations
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-recovery/public-evidence/

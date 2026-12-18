@@ -132,18 +132,58 @@ final class PortableSafDevice {
         clickFresh(selector.pkg(DOCUMENTS_UI));
     }
 
+    private static BySelector pickerResource(String id) {
+        return By.res(Pattern.compile(DOCUMENTS_UI.pattern() + ":id/" + id));
+    }
+
     void root(String title) {
-        assertTrue("System DocumentsUI did not open", device.wait(Until.hasObject(By.pkg(DOCUMENTS_UI)), 15000));
-        BySelector targetRoot = By.text(title).pkg(DOCUMENTS_UI);
-        // A toolbar can show the same root title; open the navigation drawer
-        // whenever its explicit open action is available before locating a row.
-        BySelector drawer = By.desc(Pattern.compile("(?i)show roots|open navigation drawer")).pkg(DOCUMENTS_UI);
-        if (device.wait(Until.hasObject(drawer), 5000)) clickFresh(drawer);
-        device.waitForIdle(5000);
-        DiagnosticProbe.note("saf-select-root title=" + title + " package=" + device.getCurrentPackageName());
-        clickFresh(targetRoot);
-        diagnosticRoot = title;
-        DiagnosticProbe.note("saf-root-selected title=" + title);
+        diagnosticRoot = null;
+        try {
+            assertTrue("System DocumentsUI did not open", device.wait(Until.hasObject(By.pkg(DOCUMENTS_UI)), 15000));
+            // Run 100: the unscoped title click did not establish the requested
+            // destination; the picker was at the blocked primary storage root. Select only a row
+            // of the DocumentsUI roots list, never a toolbar or breadcrumb.
+            BySelector roots = pickerResource("roots_list");
+            BySelector drawer = By.desc(Pattern.compile("(?i)show roots|open navigation drawer")).pkg(DOCUMENTS_UI);
+            BySelector rowTitle = By.res("android", "title").pkg(DOCUMENTS_UI).text(title);
+            if (!device.hasObject(roots)) clickFresh(drawer);
+            long deadline = SystemClock.elapsedRealtime() + 15000;
+            boolean selected = false;
+            while (SystemClock.elapsedRealtime() < deadline) {
+                try {
+                    UiObject2 list = device.findObject(roots);
+                    if (list != null) {
+                        java.util.List<UiObject2> rows = list.findObjects(rowTitle);
+                        if (rows.size() == 1) {
+                            UiObject2 row = rows.get(0);
+                            assertTrue("Root row disabled: " + title, row.isEnabled());
+                            DiagnosticProbe.note("saf-select-root title=" + title + " row=" + row.getResourceName()
+                                    + " bounds=" + row.getVisibleBounds());
+                            row.click();
+                            selected = true;
+                            break;
+                        }
+                        assertTrue("Ambiguous root rows: " + title, rows.size() <= 1);
+                    }
+                } catch (StaleObjectException replaced) {
+                    // Reacquire only the not-yet-selected row.
+                }
+                SystemClock.sleep(100);
+            }
+            assertTrue("Requested root row missing from DocumentsUI drawer: " + title, selected);
+            // Confirm the actual destination through the independent breadcrumb.
+            // A successful tap on a matching title is not evidence of navigation.
+            device.waitForIdle(5000);
+            BySelector crumb = pickerResource("breadcrumb_text").text(title);
+            assertTrue("Picker did not navigate to root: " + title, device.wait(Until.hasObject(crumb), 15000));
+            SystemClock.sleep(400);
+            assertTrue("Picker root did not remain selected: " + title, device.hasObject(crumb));
+            diagnosticRoot = title;
+            DiagnosticProbe.note("saf-root-selected actual-breadcrumb=" + title);
+        } catch (AssertionError | RuntimeException failure) {
+            DiagnosticProbe.snapshot(device, "saf-root-navigation-failed");
+            throw failure;
+        }
     }
 
     void confirmFolder() {

@@ -344,7 +344,8 @@ public class TableSmokeTest {
                 ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                     .stream().anyMatch(a->a instanceof StatisticsActivity));
         });
-        // Preserve the original assertion; observe actual navigation rather than infer it from the boolean.
+        // Run 100: UiAutomator returned false although TableActivity had already resumed.
+        // The real postcondition, below, is authoritative; never send a second Back.
         DiagnosticProbe.activities("statistics-before-back");
         boolean backReported = device.pressBack();
         DiagnosticProbe.note("statistics-back-reported=" + backReported);
@@ -355,9 +356,20 @@ public class TableSmokeTest {
             DiagnosticProbe.activities("statistics-after-back-2s");
             DiagnosticProbe.snapshot(device, "statistics-back-2s");
         }
-        assertTrue("Cannot return from statistics",backReported);
-        text("Сделать заявку");
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        try {
+            text("Сделать заявку");
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                assertFalse("Statistics still resumed",
+                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                        .stream().anyMatch(a->a instanceof StatisticsActivity));
+                assertNotNull("Game table did not resume after Back",resumedTableOrNull());
+            });
+        } catch (AssertionError | RuntimeException failure) {
+            DiagnosticProbe.activities("statistics-navigation-failed");
+            DiagnosticProbe.snapshot(device, "statistics-navigation-failed");
+            throw failure;
+        }
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();
             assertEquals("Statistics changed the game",before[0],tableStateOnMain(t));

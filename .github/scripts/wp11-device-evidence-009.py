@@ -250,13 +250,15 @@ def approved_pair(state, product, repository):
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
     require(original["candidate"] == product and original["app"] == pair["app"]
-            and original["provider_run"] == "50001015857"
-            and original["workflow_commit"] == "8a8b1087d559449fb7b82efa974d49afeb170df9"
+            and original["provider_run"] == "50384439602"
+            and original["workflow_commit"] == "5a580f05ea99c6a5de1265c85aa559fbea8547f2"
+            and original["app"]["sha256"] == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20"
+            and original["instrumentation"]["sha256"] == "09984c78816616abbfdb03872fe50d40f36af10e971dfd756f3c5a55ee0daf95"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "application was replaced or corrected instrumentation is not distinct")
-    require(provenance["app_original_build_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17172230527
-            and provenance["app_retained_archive_sha256"] == "a80d5dc81c47ccc4b38e32f8b55b4a8a8247e946ef43097b1c5c7b1f1d9b214b"
+    require(provenance["app_original_build_run"] == "50001015857"
+            and provenance["app_retained_artifact"] == 17266075942
+            and provenance["app_retained_archive_sha256"] == "354608c2d0d6685e52ba9d3f22341ac86e4d40027b2b8a5c13fa4c020ca5c91f"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]

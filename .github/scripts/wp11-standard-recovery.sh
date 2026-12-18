@@ -103,9 +103,9 @@ repo = Repository(Path.cwd())
 source = repo.candidate(repo.git("rev-parse", "HEAD").decode().strip())
 repo.checkout(source)
 original = read_json(state / "original/manifest.json")
-assert original["candidate"] == source and original["provider_run"] == "50250346028"
+assert original["candidate"] == source and original["provider_run"] == "50384439602"
 assert original["app"]["sha256"] == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20"
-assert original["instrumentation"]["sha256"] == "546933870430bb7d6ea4474fc955f842539e131e392defbf7320cadad79974cc"
+assert original["instrumentation"]["sha256"] == "09984c78816616abbfdb03872fe50d40f36af10e971dfd756f3c5a55ee0daf95"
 app = verify_identity(apk_identity(state / "pair/app.apk"), expected_product(repo, source))
 assert app == original["app"]
 old_test = verify_identity(apk_identity(state / "original/instrumentation.apk", instrumentation=True),
@@ -122,8 +122,8 @@ write_json(state / "pair/manifest.json", {"version": 1, "candidate": source, "ap
            "workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"], "provider_run": os.environ["GITHUB_RUN_ID"],
            "scope": "device_candidate_only", "independent_acceptance": False})
 write_json(state / "pair/instrumentation-provenance.json", {
-    "app_original_build_run": "50001015857", "app_retained_artifact": 17206561159,
-    "app_retained_archive_sha256": "46b0805d5b0468aec678aa38234461160b8ee796ca90438d338bf9aac0e58e96",
+    "app_original_build_run": "50001015857", "app_retained_artifact": 17266075942,
+    "app_retained_archive_sha256": "354608c2d0d6685e52ba9d3f22341ac86e4d40027b2b8a5c13fa4c020ca5c91f",
     "app_sha256": app["sha256"], "original_instrumentation_sha256": old_test["sha256"],
     "corrected_instrumentation_sha256": instrument["sha256"],
     "test_source_sha256": hashes, "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
@@ -200,7 +200,7 @@ from pathlib import Path
 from tools.release_engineering.common import read_json, write_json
 state = Path(os.environ["WP11_STATE"])
 stages = {}
-for name in ("fixture-setup", "compatibility", "probe-ui", "probe-saf"):
+for name in ("fixture-setup", "compatibility", "probe-ui", "probe-saf", "ui", "saf-wp10"):
     path = state / "evidence" / (name + "-process.json")
     stages[name] = read_json(path) if path.is_file() else {"state": "not-observed"}
 pair = read_json(state / "pair/manifest.json")
