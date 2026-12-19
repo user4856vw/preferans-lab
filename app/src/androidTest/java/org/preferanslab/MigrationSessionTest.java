@@ -198,17 +198,36 @@ public final class MigrationSessionTest {
         }
     }
 
+    private UiObject2 scoreControl(boolean forTap) {
+        String label = "Пуля · гора · висты";
+        String pkg = target.getPackageName();
+        // Predecessors can expose a text button. The current icon exposes a description.
+        BySelector[] selectors = {By.pkg(pkg).desc(label), By.pkg(pkg).text(label)};
+        long deadline = SystemClock.elapsedRealtime() + 12000;
+        do {
+            for (BySelector selector : selectors) {
+                try {
+                    UiObject2 node = device.findObject(selector);
+                    if (node != null && !node.getVisibleBounds().isEmpty()
+                            && (!forTap || (node.isEnabled() && node.isClickable()))) return node;
+                } catch (StaleObjectException replaced) {
+                    // Query the live toolbar again before any tap.
+                }
+            }
+            SystemClock.sleep(75);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        throw new AssertionError("Score toolbar control unavailable, tap=" + forTap);
+    }
+
     private void seedViaNewPool(long seed, int leader) throws Exception {
-        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 10000);
+        scoreControl(false);
         main(() -> {
             Field rng = TableActivity.class.getDeclaredField("rng");
             rng.setAccessible(true);
             rng.set(table(), new FixtureRandom(seed, leader));
             return null;
         });
-        UiObject2 score = device.findObject(By.desc("Пуля · гора · висты"));
-        if (score != null) score.click();
-        else click("Пуля · гора · висты");
+        scoreControl(true).click();
         dialogButton("button3", "Новая пуля");
         dialogButton("button1", "Новая пуля");
         await("Production new-pool action did not use the fixture seed", 12000, () -> {
@@ -441,7 +460,7 @@ public final class MigrationSessionTest {
 
     @Test public void observeRestoredPosition() throws Exception {
         open();
-        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 6000);
+        scoreControl(false);
         String committed = target.getSharedPreferences(TableActivity.SESSION, 0).getString("state", null);
         assertNotNull(committed);
         observe(true);
@@ -509,7 +528,7 @@ public final class MigrationSessionTest {
 
     @Test public void observeMissingSessionLaunch() throws Exception {
         open();
-        device.wait(Until.hasObject(By.desc("Пуля · гора · висты")), 6000);
+        scoreControl(false);
         observe(false);
     }
 

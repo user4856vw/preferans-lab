@@ -58,9 +58,11 @@ public class StageTwoTrainingTest {
             });
             reachable("Назад на ход");
             reachable("Позиция и варианты");
+            DeviceChecks.orientation(device, table, true);
             screenshot("training-portrait");
             ArrayList<Integer> before=new ArrayList<>(table.path);
             device.setOrientationLeft();
+            DeviceChecks.orientation(device, table, false);
             reachable("Назад на ход").click();
             device.waitForIdle();
             instrumentation.runOnMainSync(()->assertTrue(table.path.isEmpty()));

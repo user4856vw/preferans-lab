@@ -1,10 +1,12 @@
 package org.preferanslab;
 
 import android.app.Instrumentation;
+import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.Process;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -12,8 +14,6 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
-import androidx.test.uiautomator.UiScrollable;
-import androidx.test.uiautomator.UiSelector;
 import androidx.test.uiautomator.Until;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -236,6 +236,38 @@ public final class StageFourDeviceTest {
             .put("indexSha256", baseline).put("identicalDuplicateIdempotent", true));
     }
 
+    private String clipboardText() {
+        ClipboardManager clipboard = (ClipboardManager) target.getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return null;
+        CharSequence value = clip.getItemAt(0).getText();
+        return value == null ? null : value.toString();
+    }
+
+    private float copyStatistics(String action, String expected, float scale) throws Exception {
+        float[] applied = new float[1];
+        DeviceChecks.reveal(action, () -> {
+            android.view.View button = DeviceChecks.statisticsAction(action, scale);
+            if (button != null) applied[0] = button.getResources().getConfiguration().fontScale;
+            return button;
+        });
+        assertEquals(scale, applied[0], .01f);
+        // A no-op on the second locale must not inherit the first locale's JSON.
+        // On this disposable emulator clearing also avoids placing a preview over Copy.
+        String marker = "before-copy-" + UUID.randomUUID();
+        boolean clear = android.os.Build.VERSION.SDK_INT >= 28;
+        ui.main(() -> {
+            ClipboardManager clipboard = (ClipboardManager) target.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (android.os.Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip();
+            else clipboard.setPrimaryClip(ClipData.newPlainText("fixture", marker));
+            return null;
+        });
+        assertEquals("Clipboard precondition failed", clear ? null : marker, ui.main(this::clipboardText));
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text(action)).click();
+        ui.await("Missing fresh export for " + action, 5000, () -> expected.equals(clipboardText()));
+        return applied[0];
+    }
+
     @Test public void localizedStatisticsRemainReachableAfterRotation() throws Exception {
         disposable();
         assertTrue("Start with a genuine settled pool", committedGame().getBoolean("recorded"));
@@ -244,6 +276,8 @@ public final class StageFourDeviceTest {
         float requestedScale = Float.parseFloat(argument("font_scale"));
         assertTrue("Use the configured large-font fixture", requestedScale >= 1.6f);
         String expected = StatisticsSnapshot.read(target).toString();
+        JSONArray locales = new JSONArray();
+        float observedScale = 0;
         try {
             for (boolean english : new boolean[]{false, true}) {
                 boolean previous = LabUi.english(target);
@@ -253,28 +287,23 @@ public final class StageFourDeviceTest {
                 ui.click(english ? "English" : "Русский");
                 assertEquals(english, LabUi.english(target));
                 device.setOrientationNatural();
-                StatisticsActivity screen = (StatisticsActivity) instrumentation.startActivitySync(
+                instrumentation.startActivitySync(
                     new Intent(target, StatisticsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                assertEquals(requestedScale, screen.getResources().getConfiguration().fontScale, 0.01f);
                 String heading = english ? "Competitive table" : "Игровой стол";
-                assertTrue(device.wait(Until.hasObject(By.text(heading)), 10000));
-                int natural = screen.getResources().getConfiguration().orientation;
-                device.setOrientationLeft();
-                ui.await("Statistics did not resume after rotation", 10000, () ->
-                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).stream()
-                        .anyMatch(activity -> activity instanceof StatisticsActivity &&
-                            activity.getResources().getConfiguration().orientation != natural));
-                assertTrue(device.wait(Until.hasObject(By.text(heading)), 10000));
-                String action = english ? "Copy statistics JSON" : "Копировать JSON статистики";
-                UiScrollable scroll = new UiScrollable(new UiSelector().scrollable(true));
-                assertTrue("Statistics export must remain reachable", scroll.scrollIntoView(new UiSelector().text(action)));
-                ui.click(action);
-                String copied = ui.main(() -> {
-                    ClipboardManager clipboard = (ClipboardManager) target.getSystemService(Context.CLIPBOARD_SERVICE);
-                    assertNotNull(clipboard.getPrimaryClip());
-                    return clipboard.getPrimaryClip().getItemAt(0).getText().toString();
-                });
-                assertEquals(expected, copied);
+                for (int orientation : new int[]{Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE}) {
+                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) device.setOrientationLeft();
+                    ui.await("Statistics orientation or font scale did not apply: " + orientation, 15000, () ->
+                        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).stream()
+                            .anyMatch(a -> a instanceof StatisticsActivity && !a.isFinishing()
+                                && a.hasWindowFocus() && a.getResources().getConfiguration().orientation == orientation
+                                && Math.abs(requestedScale - a.getResources().getConfiguration().fontScale) <= .01f));
+                    assertTrue(device.wait(Until.hasObject(By.pkg(target.getPackageName()).text(heading)), 10000));
+                }
+                float measured = copyStatistics(english ? "Copy statistics JSON" : "Копировать JSON статистики",
+                                                expected, requestedScale);
+                if (english) assertEquals(observedScale, measured, .001f);
+                observedScale = measured;
+                locales.put(english ? "en" : "ru");
             }
         } finally {
             LabUi.selectLanguage(target, originalLanguage);
@@ -284,8 +313,8 @@ public final class StageFourDeviceTest {
         assertEquals(game, session().getAll());
         assertEquals(stats, index());
         assertEquals(training, prefs(LabStats.TRAINING).getAll());
-        ui.emit(new JSONObject().put("publicBoundary", true).put("fontScale", requestedScale)
-            .put("locales", new JSONArray().put("ru").put("en"))
+        ui.emit(new JSONObject().put("publicBoundary", true).put("fontScale", observedScale)
+            .put("locales", locales)
             .put("statisticsJsonSha256", PairedExperimentArchive.hash(expected)));
     }
 

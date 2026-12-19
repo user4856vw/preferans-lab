@@ -101,13 +101,14 @@ class DeviceRecoveryTest(unittest.TestCase):
                 return b"<hierarchy />" if path.endswith(".xml") else b"\x89PNG\r\n\x1a\n"
 
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
-            for probe in ("probe-home", "probe-ui"):
+            for probe in ("probe-home", "probe-ui", "ui"):
                 calls = []
-                out = Path(tmp) / probe / "targeted"
+                out = Path(tmp) / probe / ("large-font" if probe == "ui" else "targeted")
                 driver["collect_diagnostics"](HomeDevice(), out)
                 expected = set()
-                if probe == "probe-home":
+                if probe in ("probe-home", "ui"):
                     expected |= {"cache/wp11-diagnostics/home-action-failed." + ext for ext in ("png", "xml")}
+                if probe == "probe-home":
                     expected |= {"files/ui-proof/00-home-menu." + ext for ext in ("png", "xml")}
                 self.assertEqual(set(calls), expected)
                 self.assertEqual(set(read_json(out / "capture.json")["files"]),
@@ -127,6 +128,106 @@ class DeviceRecoveryTest(unittest.TestCase):
         self.assertIn(home, device["ui/invocations/large-font"][0])
         self.assertIn(revoke, saf.values())
         self.assertTrue(set(probes.values()) <= inventory)
+
+    def test_large_font_requires_the_four_live_readings(self):
+        class FontDevice(FixtureDevice):
+            app = APP
+            stale = False
+            def package(self, identity):
+                pass
+            def exists(self, path):
+                return self.stale
+            def private_bytes(self, path):
+                if path != "cache/wp11-font-scale.txt":
+                    raise AssertionError(path)
+                return ("\n".join(readings) + "\n").encode("ascii")
+
+        inventory = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        key = "ui/invocations/large-font"
+        methods, outcome, settings = report["method_inventory"](inventory)[1][key]
+        self.assertEqual(settings, {"font_scale": "1.3"})
+        good = ["homeMenuTextFits=1.3", "tableHeaderLiveBothModes.game=1.3",
+                "completedReviewReadOnlyAndUnplayedPolicy=1.3", "tableHeaderLiveBothModes.practice=1.3"]
+        def transport(argv, **kwargs):
+            self.assertIn("font_scale", argv)
+            self.assertEqual(argv[argv.index("font_scale") + 1], "1.3")
+            for method in methods:
+                cls, name = method.split("#")
+                for code in (1, 0):
+                    kwargs["stdout"].write((f"INSTRUMENTATION_STATUS: class={cls}\n"
+                        f"INSTRUMENTATION_STATUS: test={name}\nINSTRUMENTATION_STATUS_CODE: {code}\n").encode())
+            kwargs["stdout"].write(b"INSTRUMENTATION_CODE: -1\n")
+            return subprocess.CompletedProcess(argv, 0)
+
+        bad = [[], good[:-1], good + good[:1], good[1:] + good[1:2],
+               good[:-1] + ["tableHeaderLiveBothModes.practice=1.0"]]
+        for readings in [good, None, *bad]:
+            with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()), patch.object(subprocess, "run", transport):
+                root = Path(tmp) / "evidence"
+                matrix = type("FakeMatrix", (), {"device": FontDevice(), "new": {"sha256": APP},
+                                                   "instrument_hash": TEST})()
+                def invoke():
+                    driver["invoke"](matrix, root / "ui", "large-font", ",".join(methods), extra=settings)
+                def verify():
+                    return report["redact_device"](root, key, methods, outcome, settings, APP, TEST)
+                if readings is None:
+                    matrix.device.stale = True
+                    with self.assertRaisesRegex(Rejected, "stale font measurements"):
+                        invoke()
+                    continue
+                if readings != good:
+                    with self.assertRaises(Rejected):
+                        invoke()
+                    self.assertEqual(read_json(root / key / "status.json")["state"], "failed")
+                    continue
+                invoke()
+                self.assertEqual(len(verify()["font_scales"]), 4)
+                path = root / key / "font-scale.json"
+                path.unlink()
+                with self.assertRaises(Rejected):
+                    verify()
+                for invalid in bad:
+                    write_json(path, invalid)
+                    with self.assertRaises(Rejected):
+                        verify()
+                write_json(path, good)
+                status = read_json(root / key / "status.json")
+                index = status["argv"].index("font_scale")
+                status["argv"][index+1] = "1.0"
+                write_json(root / key / "status.json", status)
+                with self.assertRaises(Rejected):
+                    verify()
+
+    def test_statistics_requires_both_locales_and_the_observed_scale(self):
+        inventory = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        key = "saf-wp10/invocations/localizedStatisticsRemainReachableAfterRotation"
+        methods, outcome, settings = report["method_inventory"](inventory)[1][key]
+        cls, case = methods[0].split("#")
+        header = f"INSTRUMENTATION_STATUS: class={cls}\nINSTRUMENTATION_STATUS: test={case}\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / key
+            path.mkdir(parents=True)
+            argv = ["-e", "class", methods[0]]
+            for k, v in settings.items():
+                argv.extend(["-e", k, v])
+            write_json(path / "status.json", {"argv": argv, "selected": methods[0], "completed": methods,
+                       "state": "passed", "exit_status": 0, "installed": {"app": APP, "instrumentation": TEST}})
+            (path / "stdout.log").write_text(header + "INSTRUMENTATION_STATUS_CODE: 1\n" + header +
+                                              "INSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_CODE: -1\n")
+            def verify():
+                return report["redact_device"](root, key, methods, outcome, settings, APP, TEST)
+            with self.assertRaises(Rejected):
+                verify()
+            good = {"locales": ["ru", "en"], "publicBoundary": True,
+                    "fontScale": 1.600000023841858, "statisticsJsonSha256": "c" * 64}
+            write_json(path / "observation.json", good)
+            self.assertEqual(verify()["locales"], ["ru", "en"])
+            for change in ({"locales": ["ru"]}, {"publicBoundary": False}, {"fontScale": 1.0},
+                           {"statisticsJsonSha256": "missing"}):
+                write_json(path / "observation.json", {**good, **change})
+                with self.assertRaises(Rejected):
+                    verify()
 
     def test_group_failures_remain_visible_after_the_excerpt_limit(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as output:

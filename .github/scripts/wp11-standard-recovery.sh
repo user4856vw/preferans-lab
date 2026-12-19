@@ -58,16 +58,22 @@ predecessors)
 build-instrumentation)
   cd "$state/build-source"
   # The application source and all build declarations remain pinned. Use only
-  # the six reviewed androidTest replacements in this isolated build tree.
+  # the reviewed androidTest sources in this isolated build tree.
   tests=(
+    app/src/androidTest/java/org/preferanslab/DeviceChecks.java
     app/src/androidTest/java/org/preferanslab/MigrationSessionTest.java
     app/src/androidTest/java/org/preferanslab/PortableSafDevice.java
     app/src/androidTest/java/org/preferanslab/PortableSafFixtureProvider.java
     app/src/androidTest/java/org/preferanslab/StageOneSafControlledTest.java
     app/src/androidTest/java/org/preferanslab/StageOneSafPlatformTest.java
+    app/src/androidTest/java/org/preferanslab/StageOneSettingsTest.java
+    app/src/androidTest/java/org/preferanslab/StageTwoTrainingTest.java
+    app/src/androidTest/java/org/preferanslab/StageFourDeviceTest.java
     app/src/androidTest/java/org/preferanslab/TableSmokeTest.java
   )
   for path in "${tests[@]}"; do cp "$caller/$path" "$path"; done
+  # Include the new helper in both pre-build and post-build Git comparisons.
+  git add -N -- app/src/androidTest/java/org/preferanslab/DeviceChecks.java
   diff -u <(printf '%s\n' "${tests[@]}" | LC_ALL=C sort) <(git diff --name-only | LC_ALL=C sort)
   python3 - <<'PY'
 import json, re

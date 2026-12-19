@@ -43,6 +43,7 @@ TREE = "4ba4a5f906eac90241fc7098b74242360c42f522"
 TWO_DEALS = "wp11-008-two-settlements"
 MIGRATION_CLASS = f"{APPLICATION_ID}.MigrationSessionTest"
 WP10_CLASS = f"{APPLICATION_ID}.StageFourDeviceTest"
+FONT_OBSERVATIONS = "cache/wp11-font-scale.txt"
 PROBES = {
     "probe-home": f"{APPLICATION_ID}.TableSmokeTest#homeMenuTextFits",
     "probe-revoke": f"{APPLICATION_ID}.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
@@ -84,7 +85,9 @@ def _collect_diagnostics(device, destination):
                 name = "00-home-menu." + suffix
                 sources[name] = "files/ui-proof/" + name
         for name in names:
-            if name.startswith("home-action-failed.") and destination.parent.name != "probe-home":
+            if destination.parent.name == "ui" and not name.startswith("home-action-failed."):
+                continue
+            if name.startswith("home-action-failed.") and destination.parent.name not in ("probe-home", "ui"):
                 continue
             if not re.fullmatch(r"(home-action-failed|migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
                 missing.append("unexpected cache filename omitted")
@@ -246,6 +249,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
     device = matrix.device
     log = root / "invocations" / name
     log.mkdir(parents=True)
+    home_group = root.name == "ui" and name in ("TableSmokeTest", "large-font")
     arguments = ["-e", "class", selection]
     for key, value in (extra or {}).items():
         arguments.extend(("-e", key, value))
@@ -256,6 +260,12 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
     try:
         check_installation(matrix)
         device.adb("logcat", "-c")
+        if home_group:
+            device.shell("run-as", APPLICATION_ID, "rm", "-f",
+                         "cache/wp11-diagnostics/home-action-failed.png", "cache/wp11-diagnostics/home-action-failed.xml")
+        if name == "large-font":
+            device.shell("run-as", APPLICATION_ID, "rm", "-f", FONT_OBSERVATIONS)
+            require(not device.exists(FONT_OBSERVATIONS), "stale font measurements")
         if observation:
             device.shell("run-as", APPLICATION_ID, "rm", "-f", OBSERVATION)
         with (log / "stdout.log").open("wb") as stdout, (log / "stderr.log").open("wb") as stderr:
@@ -283,6 +293,12 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         else:
             require(exit_status == 0, f"instrumentation transport exited {exit_status}")
             status["completed"] = parse_instrumentation(raw, set(selection.split(",")))
+            if name == "large-font":
+                readings = device.private_bytes(FONT_OBSERVATIONS).decode("ascii").splitlines()
+                write_json(log / "font-scale.json", readings)
+                require(sorted(readings) == sorted(screen + "=1.3" for screen in (
+                    "homeMenuTextFits", "tableHeaderLiveBothModes.game", "tableHeaderLiveBothModes.practice",
+                    "completedReviewReadOnlyAndUnplayedPolicy")), "missing or incorrect live font scale")
             if observation:
                 require(measured.get("publicBoundary") is True, "missing public-information boundary observation")
             status["state"] = "passed"
@@ -297,7 +313,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         raise
     finally:
         write_json(log / "status.json", status)
-        if root.name in PROBES:
+        if root.name in PROBES or (home_group and status["state"] != "passed"):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
@@ -538,7 +554,7 @@ def main():
                 "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy"))
             matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
             try:
-                invoke(matrix, root, "large-font", methods)
+                invoke(matrix, root, "large-font", methods, extra={"font_scale": "1.3"})
             finally:
                 matrix.device.shell("settings", "put", "system", "font_scale", "1.0")
         else:

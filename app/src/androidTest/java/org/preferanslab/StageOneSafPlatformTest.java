@@ -27,7 +27,9 @@ public class StageOneSafPlatformTest {
             app.startExport(payload, filename, false);
             app.root("Downloads");
             app.clickPicker(By.text(directory));
+            app.awaitFolder(directory, true);
             app.device.setOrientationLeft();
+            app.awaitFolder(directory, false);
             app.confirmFolder();
             tree = app.awaitSaved();
             assertTrue("Expected the system storage provider", "com.android.providers.downloads.documents".equals(tree.getAuthority()) ||

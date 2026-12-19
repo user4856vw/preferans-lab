@@ -43,6 +43,11 @@ public class StageOneSettingsTest {
     private void save() { object(By.res("android", "button1")).click(); }
     private void cancel() { object(By.res("android", "button2")).click(); }
 
+    private void openHomeSettings() {
+        DeviceChecks.reveal("Настройки", () -> DeviceChecks.homeButton("Настройки"));
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text("Настройки")).click();
+    }
+
     private void editor() {
         object(By.res(target.getPackageName(), "settings_scroll"));
         Rect bounds = object(By.res("android", "button1")).getVisibleBounds();
@@ -63,7 +68,7 @@ public class StageOneSettingsTest {
         try {
             device.setOrientationNatural();
             open(HomeActivity.class);
-            object(By.text("Настройки")).click();
+            openHomeSettings();
             editor();
             screenshot("home-settings-portrait");
             object(By.res(target.getPackageName(), "settings_four")).click();
@@ -83,7 +88,9 @@ public class StageOneSettingsTest {
                 String before = session.getString("state", null);
                 object(By.desc("Настройки")).click();
                 editor();
+                DeviceChecks.orientation(device, table, true);
                 device.setOrientationLeft();
+                DeviceChecks.orientation(device, table, false);
                 editor();
                 instrumentation.runOnMainSync(() -> {
                     assertNotNull(table.settingsDialog);
@@ -116,7 +123,7 @@ public class StageOneSettingsTest {
         assertEquals(before, preferences.getAll());
         assertEquals(current, session.getString("state", null));
         open(HomeActivity.class);
-        object(By.text("Настройки")).click();
+        openHomeSettings();
         editor();
         object(By.res(target.getPackageName(), "settings_four")).click();
         cancel();

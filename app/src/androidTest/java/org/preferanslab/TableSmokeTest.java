@@ -138,12 +138,7 @@ public class TableSmokeTest {
         throw new AssertionError("No resumed table");
     }
     private Button findCell(View v,String name){
-        if(v instanceof Button && name.contentEquals(((Button)v).getText()))return (Button)v;
-        if(v instanceof android.view.ViewGroup){
-            android.view.ViewGroup g=(android.view.ViewGroup)v;
-            for(int i=0;i<g.getChildCount();i++){Button b=findCell(g.getChildAt(i),name);if(b!=null)return b;}
-        }
-        return null;
+        return DeviceChecks.button(v,name);
     }
     private void assertTextFits(android.widget.TextView v){
         android.text.Layout layout=v.getLayout();
@@ -210,6 +205,21 @@ public class TableSmokeTest {
             throw failure;
         }
     }
+    // Called on the UI thread, once per live screen in the dedicated large-font invocation.
+    private void recordFontScale(Activity activity,String screen){
+        String requested=InstrumentationRegistry.getArguments().getString("font_scale");
+        if(requested==null)return;
+        float actual=activity.getResources().getConfiguration().fontScale;
+        assertEquals("Unexpected font fixture","1.3",requested);
+        assertEquals("Font scale did not apply to "+screen,1.3f,actual,.001f);
+        File file=new File(activity.getCacheDir(),"wp11-font-scale.txt");
+        try(java.io.FileOutputStream out=new java.io.FileOutputStream(file,true)){
+            out.write((screen+"="+actual+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }catch(java.io.IOException failure){
+            throw new AssertionError("Could not record live font scale",failure);
+        }
+    }
+
     @Test public void homeMenuTextFits() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -220,6 +230,7 @@ public class TableSmokeTest {
             HomeActivity home=null;
             for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))if(a instanceof HomeActivity)home=(HomeActivity)a;
             assertNotNull("No resumed home",home);
+            recordFontScale(home,"homeMenuTextFits");
             List<Button> buttons=new ArrayList<>();collectButtons(home.getWindow().getDecorView(),buttons);
             Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Архив раздач","Статистика","Лаборатория","Настройки","Язык и термины"));
             Set<String> actual=new HashSet<>();for(Button b:buttons)actual.add(b.getText().toString());
@@ -659,6 +670,7 @@ public class TableSmokeTest {
             final TableActivity[] holder=new TableActivity[1];
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                 TableActivity t=activeTable();assertEquals(competitive,t.competitive);holder[0]=t;
+                recordFontScale(t,competitive?"tableHeaderLiveBothModes.game":"tableHeaderLiveBothModes.practice");
             });
             for(boolean portrait:new boolean[]{true,false}){
                 if(holder[0].portraitLayout!=portrait)rotateTable(portrait,holder[0]);
@@ -968,6 +980,16 @@ public class TableSmokeTest {
         assertTrue(device.click(point[0],point[1]));device.waitForIdle();
     }
 
+    private void selectDiscardCard(String label,int count) throws Exception {
+        DeviceChecks.tappable(device,By.pkg(PKG).desc(label)).click();
+        new MigrationSessionTest().await("Discard selection did not advance to "+count,10000,()->{
+            TableActivity t=resumedTableOrNull();
+            if(t==null||!t.selecting()||t.hand.isLayoutRequested()||Long.bitCount(t.selected)!=count)return false;
+            for(int i=0;i<32;i++)if((t.selected&(1L<<i))!=0&&label.equals(t.cardName(i)))return true;
+            return false;
+        });
+    }
+
     @Test public void actualDealFromTalonThroughSettlement() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -1007,11 +1029,21 @@ public class TableSmokeTest {
         assertTrue("Misere dialog did not close",device.wait(Until.gone(By.res(PKG,"contract_scroll")),10000));
         text("Подтвердить снос");
         Pattern p=Pattern.compile("(Т|К|Д|В|10|9|8|7)[♠♥♦♣]");
-        List<UiObject2> cards=device.findObjects(By.desc(p));assertTrue("Expected selectable cards",cards.size()>=2);
-        String first=cards.get(0).getContentDescription(),second=cards.get(1).getContentDescription();
-        device.findObject(By.desc(first)).click();device.waitForIdle();
-        device.findObject(By.desc(second)).click();device.waitForIdle();
-        text("Подтвердить снос").click();
+        List<String> cards=new ArrayList<>();
+        DeviceChecks.await("Expected two selectable cards",()->{
+            cards.clear();
+            for(UiObject2 card:device.findObjects(By.pkg(PKG).desc(p))){
+                if(DeviceChecks.visible(card)&&card.isEnabled()&&card.isClickable()){
+                    String label=card.getContentDescription();
+                    if(label!=null&&!cards.contains(label))cards.add(label);
+                    if(cards.size()==2)return true;
+                }
+            }
+            return false;
+        });
+        selectDiscardCard(cards.get(0),1);
+        selectDiscardCard(cards.get(1),2);
+        DeviceChecks.tappable(device,By.pkg(PKG).text("Подтвердить снос")).click();
         proof(c,"03-table");
         toolbar("Назад");toolbar("Вперёд");text("Авто");
         // Exercise the real asynchronous engine path, not only dialog navigation.
@@ -1775,8 +1807,30 @@ public class TableSmokeTest {
         // Exercise the real settings checkbox and Save, not a change to the
         // frozen per-deal flag. Existing settled deal must remain concealed.
         toolbar("Настройки").click();
-        text("Показывать расклад без виста (со следующей раздачи)").click();
-        device.findObject(By.res("android","button1").pkg(PKG)).click();
+        String revealLabel="Показывать расклад без виста (со следующей раздачи)";
+        DeviceChecks.reveal(revealLabel,()->{
+            TableActivity t=resumedTableOrNull();
+            if(t==null||t.settingsDialog==null||!t.settingsDialog.isShowing())return null;
+            View form=t.settingsDialog.findViewById(R.id.settings_scroll);
+            return form==null?null:form.findViewById(R.id.settings_reveal_unplayed);
+        });
+        BySelector reveal=By.res(PKG,"settings_reveal_unplayed").text(revealLabel);
+        UiObject2 checkbox=DeviceChecks.tappable(device,reveal);
+        assertFalse("Expected concealed hands by default",checkbox.isChecked());
+        checkbox.click();
+        DeviceChecks.await("Reveal did not become selected",()->{
+            UiObject2 selected=device.findObject(reveal);
+            return DeviceChecks.visible(selected)&&selected.isChecked();
+        });
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            TableActivity t=activeTable();
+            assertNotNull(t.settingsDialog);
+            recordFontScale(t,"completedReviewReadOnlyAndUnplayedPolicy");
+        });
+        UiObject2 save=DeviceChecks.tappable(device,By.res("android","button1").pkg(PKG));
+        assertTrue("Unexpected positive action","Сохранить".equalsIgnoreCase(save.getText()));
+        save.click();
+        assertTrue("Settings stayed open",device.wait(Until.gone(By.res(PKG,"settings_scroll")),10000));
         InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();

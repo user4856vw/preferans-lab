@@ -83,14 +83,18 @@ final class PortableSafDevice {
     // or a publication, or turn a missing/disabled control into a success.
     void clickFresh(BySelector selector) {
         long deadline = SystemClock.elapsedRealtime() + 15000;
-        int stale = 0;
+        boolean diagnosed = false;
         while (SystemClock.elapsedRealtime() < deadline) {
-            UiObject2 item = device.wait(Until.findObject(selector),
-                    Math.max(1, deadline - SystemClock.elapsedRealtime()));
-            assertNotNull("Missing application or system picker control: " + selector, item);
+            UiObject2 item;
             try {
+                item = device.findObject(selector);
+                if (!DeviceChecks.visible(item)) {
+                    SystemClock.sleep(75);
+                    continue;
+                }
                 boolean enabled = item.isEnabled();
-                if (!enabled) {
+                if (!enabled && !diagnosed) {
+                    diagnosed = true;
                     DiagnosticProbe.note("saf-disabled selector=" + selector + " package=" + device.getCurrentPackageName());
                     DiagnosticProbe.snapshot(device, "saf-disabled-immediate");
                     if (PortableSafFixtureProvider.TITLE.equals(diagnosticRoot)) {
@@ -117,15 +121,19 @@ final class PortableSafDevice {
                     }
                     DiagnosticProbe.snapshot(device, "saf-disabled-2s");
                 }
-                assertTrue("Disabled control: " + selector, enabled);
-                item.click();
-                return;
+                if (!enabled) {
+                    SystemClock.sleep(75);
+                    continue;
+                }
             } catch (StaleObjectException invalidated) {
-                android.util.Log.i("PreferansLab", "Reacquiring stale accessibility node " + (++stale));
-                SystemClock.sleep(100);
+                SystemClock.sleep(75);
+                continue;
             }
+            // Never handle a stale exception after a tap as permission to repeat it.
+            item.click();
+            return;
         }
-        fail("Control kept becoming stale: " + selector + " (" + stale + " invalidations)");
+        fail("No visible enabled picker control before deadline: " + selector);
     }
 
     void clickPicker(BySelector selector) {
@@ -134,6 +142,30 @@ final class PortableSafDevice {
 
     private static BySelector pickerResource(String id) {
         return By.res(Pattern.compile(DOCUMENTS_UI.pattern() + ":id/" + id));
+    }
+
+    void awaitFolder(String directory, boolean portrait) {
+        int wanted = portrait ? android.view.Surface.ROTATION_0 : android.view.Surface.ROTATION_90;
+        BySelector crumb = pickerResource("breadcrumb_text").text(directory);
+        DeviceChecks.await("Picker did not show the selected folder at rotation " + wanted, () -> {
+            int w = device.getDisplayWidth(), h = device.getDisplayHeight();
+            return device.getDisplayRotation() == wanted && w > 0 && h > 0 && (portrait ? h > w : w > h)
+                    && DeviceChecks.visible(device.findObject(crumb));
+        });
+    }
+
+    private void showRoots(BySelector roots, BySelector drawer) {
+        UiObject2[] open = new UiObject2[1];
+        DeviceChecks.await("Neither the roots list nor its open control became ready", () -> {
+            if (DeviceChecks.visible(device.findObject(roots))) return true;
+            UiObject2 button = device.findObject(drawer);
+            if (!DeviceChecks.visible(button) || !button.isEnabled() || !button.isClickable()) return false;
+            // The list can finish binding while the toolbar is being queried.
+            if (DeviceChecks.visible(device.findObject(roots))) return true;
+            open[0] = button;
+            return true;
+        });
+        if (open[0] != null) open[0].click();
     }
 
     void root(String title) {
@@ -146,31 +178,22 @@ final class PortableSafDevice {
             BySelector roots = pickerResource("roots_list");
             BySelector drawer = By.desc(Pattern.compile("(?i)show roots|open navigation drawer")).pkg(DOCUMENTS_UI);
             BySelector rowTitle = By.res("android", "title").pkg(DOCUMENTS_UI).text(title);
-            if (!device.hasObject(roots)) clickFresh(drawer);
-            long deadline = SystemClock.elapsedRealtime() + 15000;
-            boolean selected = false;
-            while (SystemClock.elapsedRealtime() < deadline) {
-                try {
-                    UiObject2 list = device.findObject(roots);
-                    if (list != null) {
-                        java.util.List<UiObject2> rows = list.findObjects(rowTitle);
-                        if (rows.size() == 1) {
-                            UiObject2 row = rows.get(0);
-                            assertTrue("Root row disabled: " + title, row.isEnabled());
-                            DiagnosticProbe.note("saf-select-root title=" + title + " row=" + row.getResourceName()
-                                    + " bounds=" + row.getVisibleBounds());
-                            row.click();
-                            selected = true;
-                            break;
-                        }
-                        assertTrue("Ambiguous root rows: " + title, rows.size() <= 1);
-                    }
-                } catch (StaleObjectException replaced) {
-                    // Reacquire only the not-yet-selected row.
-                }
-                SystemClock.sleep(100);
-            }
-            assertTrue("Requested root row missing from DocumentsUI drawer: " + title, selected);
+            showRoots(roots, drawer);
+            UiObject2[] selected = new UiObject2[1];
+            DeviceChecks.await("Requested root row missing or disabled: " + title, () -> {
+                UiObject2 list = device.findObject(roots);
+                if (!DeviceChecks.visible(list)) return false;
+                java.util.List<UiObject2> rows = list.findObjects(rowTitle);
+                assertTrue("Ambiguous root rows: " + title, rows.size() <= 1);
+                if (rows.isEmpty()) return false;
+                UiObject2 row = rows.get(0);
+                if (!DeviceChecks.visible(row) || !row.isEnabled()) return false;
+                DiagnosticProbe.note("saf-select-root title=" + title + " row=" + row.getResourceName()
+                        + " bounds=" + row.getVisibleBounds());
+                selected[0] = row;
+                return true;
+            });
+            selected[0].click();
             // Confirm the actual destination through the independent breadcrumb.
             // A successful tap on a matching title is not evidence of navigation.
             device.waitForIdle(5000);

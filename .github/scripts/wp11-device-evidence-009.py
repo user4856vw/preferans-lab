@@ -95,7 +95,8 @@ def method_inventory(expected):
     methods = {}
     for name, tests in ui.items():
         require(tests, f"empty UI group: {name}")
-        methods[f"ui/invocations/{name}"] = (tests, "passed", {})
+        args = {"font_scale": "1.3"} if name == "large-font" else {}
+        methods[f"ui/invocations/{name}"] = (tests, "passed", args)
     for name, settings in (
             ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
             ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
@@ -168,7 +169,23 @@ def redact_device(root, directory, methods, outcome, args, app, instrument):
                 and marker["action"] == args["retirement_action"] and marker["stage"] == args["retirement_stage"]
                 and type(marker["pid"]) is int and marker["pid"] > 0
                 and record["termination_confirmed"] is True, "missing retirement boundary or termination")
-    return {"state": outcome, "apk_sha256": app, "instrumentation_sha256": instrument}
+    public = {"state": outcome, "apk_sha256": app, "instrumentation_sha256": instrument}
+    if directory == "ui/invocations/large-font":
+        values = read_json(path / "font-scale.json")
+        required = ["homeMenuTextFits", "tableHeaderLiveBothModes.game", "tableHeaderLiveBothModes.practice",
+                    "completedReviewReadOnlyAndUnplayedPolicy"]
+        require(type(values) is list and sorted(values) == sorted(screen + "=1.3" for screen in required),
+                "incomplete or incorrect font measurements")
+        public["font_scales"] = {line.split("=")[0]: float(line.split("=")[1]) for line in values}
+    if directory == "saf-wp10/invocations/localizedStatisticsRemainReachableAfterRotation":
+        observation = read_json(path / "observation.json")
+        require(observation["publicBoundary"] is True and observation["locales"] == ["ru", "en"]
+                and type(observation["fontScale"]) is float and abs(observation["fontScale"] - 1.6) < .001
+                and digest(observation["statisticsJsonSha256"]),
+                "missing statistics export evidence")
+        public["locales"] = observation["locales"]
+        public["font_scale"] = observation["fontScale"]
+    return public
 
 
 def redact_saf(root, identifier, method, product, app, instrument):
@@ -279,8 +296,9 @@ def approved_pair(state, product, repository):
             "test-only rebuild provenance differs")
     caller = Path(os.environ["GITHUB_WORKSPACE"]) / "caller"
     paths = ["app/src/androidTest/java/org/preferanslab/" + name for name in
-             ("MigrationSessionTest.java", "PortableSafDevice.java", "PortableSafFixtureProvider.java",
-              "StageOneSafControlledTest.java", "StageOneSafPlatformTest.java", "TableSmokeTest.java")]
+             ("DeviceChecks.java", "MigrationSessionTest.java", "PortableSafDevice.java", "PortableSafFixtureProvider.java",
+              "StageOneSafControlledTest.java", "StageOneSafPlatformTest.java", "StageOneSettingsTest.java",
+              "StageTwoTrainingTest.java", "StageFourDeviceTest.java", "TableSmokeTest.java")]
     require(provenance["test_source_sha256"] == {path: file_sha(caller / path) for path in paths},
             "corrected test source hashes differ")
     return pair
