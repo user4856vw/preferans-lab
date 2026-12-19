@@ -1,5 +1,7 @@
 package org.preferanslab;
 
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
@@ -97,6 +99,16 @@ public class StageOneSafControlledTest {
         assertArrayEquals(PortableSafFixtureProvider.FOREIGN, app.read(foreign));
     }
 
+    private void assertTreeAccess(int expected) {
+        Uri root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
+        for (Uri uri : new Uri[]{tree, root}) {
+            for (int mode : new int[]{Intent.FLAG_GRANT_READ_URI_PERMISSION, Intent.FLAG_GRANT_WRITE_URI_PERMISSION}) {
+                assertEquals("Fixture access on " + uri + " mode=" + mode, expected,
+                        app.target.checkUriPermission(uri, Process.myPid(), Process.myUid(), mode));
+            }
+        }
+    }
+
     @Test public void unsupportedDescriptorsAndRevokedGrantsFailSafely() throws Exception {
         byte[] payload = app.completedTraining();
         grant(payload);
@@ -111,14 +123,19 @@ public class StageOneSafControlledTest {
         assertEquals(0, state().getInt("renames"));
         assertArrayEquals(PortableSafFixtureProvider.FOREIGN, app.read(app.find(tree, PortableSafFixtureProvider.RETAINED)));
 
-        // Re-select through the real picker, then revoke the expired grant from the owning provider.
+        // Prove access through the picker before revoking both transient and persisted access.
         mode(PortableSafFixtureProvider.NORMAL);
         app.startExport(payload, "permission-probe.json", false);
         app.root(PortableSafFixtureProvider.TITLE);
         app.confirmFolder();
         assertEquals(tree, app.awaitSaved());
+        assertTrue(app.hasPersistentPermission(tree));
+        assertTreeAccess(PackageManager.PERMISSION_GRANTED);
+        int writes = state().getInt("writes");
         control("revoke", null);
-        assertFalse(app.hasPersistentPermission(tree));
+        assertTreeAccess(PackageManager.PERMISSION_DENIED);
+        assertFalse("Persisted access survived revocation", app.target.getContentResolver()
+                .getPersistedUriPermissions().stream().anyMatch(grant -> tree.equals(grant.getUri())));
         assertNull(app.storage.remembered());
         try {
             app.storage.publish(tree, "revoked.json", payload);
@@ -129,7 +146,10 @@ public class StageOneSafControlledTest {
         app.root(PortableSafFixtureProvider.TITLE);
         app.confirmFolder();
         assertEquals(tree, app.awaitSaved());
+        assertTreeAccess(PackageManager.PERMISSION_GRANTED);
+        assertEquals("Only the renewed export may write", writes + 1, state().getInt("writes"));
         assertNull(app.find(tree, "revoked.json"));
+        assertArrayEquals(payload, app.read(app.find(tree, "renewed.json")));
         assertArrayEquals(payload, app.read(app.find(tree, "permission-probe.json")));
         assertArrayEquals(PortableSafFixtureProvider.FOREIGN, app.read(app.find(tree, PortableSafFixtureProvider.RETAINED)));
     }

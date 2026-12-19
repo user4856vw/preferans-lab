@@ -8,7 +8,7 @@ on:
         default: '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
         type: string
       complete_regressions:
-        description: Use the signed pair from run 102 and run the complete device checks
+        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 103
         type: boolean
         required: true
         default: true
@@ -52,18 +52,11 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retrieve both signed APKs from run 102
+      - name: Retrieve the unchanged v14 application and reference tests from run 103
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" pair
-      - name: Preserve the exact unqualified APK pair for one day
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-v14-signed-pair-NOT-YET-QUALIFIED
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/pair/
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
@@ -83,7 +76,32 @@ jobs:
           test -x "$SDKMANAGER"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           "$SDKMANAGER" --licenses < <(yes)
-          "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+          "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;34.0.0' 'build-tools;35.0.0' 'platform-tools'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: '8.9'
+          cache-read-only: true
+      - name: Prepare the unchanged product worktree
+        timeout-minutes: 15
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" prepare
+      - name: Compile and sign only the corrected instrumentation
+        timeout-minutes: 30
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" build-instrumentation
+      - name: Remove temporary signing input
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/wp11-recovery/permanent.p12"
+      - name: Preserve unchanged application and corrected tests
+        if: env.WP11_PAIR_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preferans-046-v14-signed-pair-NOT-YET-QUALIFIED
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-recovery/pair/
       - name: Retrieve exact predecessor APKs
         timeout-minutes: 7
         env:
@@ -117,9 +135,8 @@ jobs:
           current = read_json(state / "pair/manifest.json")
           app = verify_identity(apk_identity(state / "pair/app.apk"), expected)
           assert app == current["app"] and current["candidate"] == candidate
-          assert current["provider_run"] == "50454505075" and current["workflow_commit"] == "19852fd0952a125606a5d415c998b3a3061ccad6"
-          assert app["version_code"] == 14 and app["sha256"] != original["app"]["sha256"]
-          assert original["candidate"] == repo.candidate("4d4036ef51357056db4e7593023c5c500cd38cb5")
+          assert current["provider_run"] == os.environ["GITHUB_RUN_ID"] and current["workflow_commit"] == os.environ["GITHUB_WORKFLOW_SHA"]
+          assert app["version_code"] == 14 and app == original["app"] and original["candidate"] == candidate
           instrument = verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
                           {"application_id": APPLICATION_ID + ".test", "certificate": CERTIFICATE})
           assert instrument == current["instrumentation"] and instrument["sha256"] != original["instrumentation"]["sha256"]
@@ -134,10 +151,10 @@ jobs:
           # Fail before boot if the retained manifest, source overlays or signer differ.
           import runpy
           runpy.run_path(str(report))["approved_pair"](state, candidate, repo)
-          print("Verified run 102 APKs, permanent signer, sources and predecessor identities")
+          print("Verified unchanged v14 app, rebuilt tests, permanent signer, sources and predecessors")
           PY
           bash -n "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh"
-      - name: Run targeted checks and full Android regressions on the retained pair
+      - name: Run targeted checks and full Android regressions on the retained app
         id: device
         timeout-minutes: 120
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d

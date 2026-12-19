@@ -1,4 +1,4 @@
-"""Offline regression for a failed migration setup. Run from the repository root with PYTHONPATH=."""
+"""Offline regression tests for migration and device evidence. Run from the repository root with PYTHONPATH=."""
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -86,6 +86,35 @@ def replay(state, failure):
             if failure:
                 raise AssertionError("a failed fixture was accepted")
     return order, output.getvalue()
+
+
+class DeviceRecoveryTest(unittest.TestCase):
+    def test_probes_are_additional_and_cannot_replace_broad_checks(self):
+        inventory = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        migration, device, saf = report["method_inventory"](inventory)
+        probes = {name.split("/")[0]: methods[0] for name, (methods, _, _) in device.items()
+                  if name.endswith("/invocations/targeted")}
+        self.assertEqual(probes, driver["PROBES"])
+        self.assertEqual(set(probes), {s for s in report["STAGES"] if s.startswith("probe-")})
+        self.assertEqual(len(migration) + len(device) + len(saf), 113)
+        home, revoke = probes["probe-home"], probes["probe-revoke"]
+        self.assertIn(home, device["ui/invocations/TableSmokeTest"][0])
+        self.assertIn(home, device["ui/invocations/large-font"][0])
+        self.assertIn(revoke, saf.values())
+        self.assertTrue(set(probes.values()) <= inventory)
+
+    def test_group_failures_remain_visible_after_the_excerpt_limit(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as output:
+            path = Path(tmp) / "stdout.log"
+            def status(name, code):
+                return ("INSTRUMENTATION_STATUS: class=org.preferanslab.TableSmokeTest\n"
+                        f"INSTRUMENTATION_STATUS: test={name}\nINSTRUMENTATION_STATUS_CODE: {code}\n")
+            path.write_text(status("homeMenuTextFits", -2) + status("passed", 0) * 50
+                            + status("tableHeaderLiveBothModes", -1))
+            driver["print_stack_excerpt"](path)
+            self.assertIn("TableSmokeTest#homeMenuTextFits", output.getvalue())
+            self.assertIn("TableSmokeTest#tableHeaderLiveBothModes", output.getvalue())
+            self.assertNotIn("TableSmokeTest#passed", output.getvalue())
 
 
 class MigrationRecoveryTest(unittest.TestCase):

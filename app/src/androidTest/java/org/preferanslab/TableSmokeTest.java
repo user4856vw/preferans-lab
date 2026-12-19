@@ -166,6 +166,15 @@ public class TableSmokeTest {
         if(v instanceof Button)out.add((Button)v);
         if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++)collectButtons(g.getChildAt(i),out);}
     }
+    private UiObject2 homeAction(String name) throws Exception {
+        if(!device.hasObject(By.pkg(PKG).text(name))){
+            UiScrollable menu=new UiScrollable(new UiSelector().packageName(PKG).scrollable(true));
+            assertTrue("Home action unreachable: "+name,menu.scrollIntoView(new UiSelector().text(name)));
+        }
+        UiObject2 action=text(name);
+        assertTrue("Inactive home action: "+name,action.isEnabled()&&action.isClickable());
+        return action;
+    }
     @Test public void homeMenuTextFits() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();
@@ -177,16 +186,26 @@ public class TableSmokeTest {
             for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))if(a instanceof HomeActivity)home=(HomeActivity)a;
             assertNotNull("No resumed home",home);
             List<Button> buttons=new ArrayList<>();collectButtons(home.getWindow().getDecorView(),buttons);
-            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Архив раздач","Статистика","Лаборатория","Настройки"));
+            Set<String> expected=new HashSet<>(Arrays.asList("Игровой стол","Учебный стол","Архив раздач","Статистика","Лаборатория","Настройки","Язык и термины"));
             Set<String> actual=new HashSet<>();for(Button b:buttons)actual.add(b.getText().toString());
             assertEquals("All menu actions",expected,actual);assertEquals(expected.size(),buttons.size());
             for(Button b:buttons)assertTextFits(b);
         });
         proof(c,"00-home-menu");
-        text("Лаборатория").click();text("Устройство и нагрузка");text("Диагностика движка");text("Исследовательская консоль");cancelDialog();
-        text("Настройки").click();text("Язык и термины");text("О программе");cancelDialog();
-        text("Учебный стол").click();text("Закрытые карты · обычная тренировка");text("Дополнительные упражнения (переходный режим)");text("Автоматические эксперименты");
-        text("Открытые карты · точный расчёт").click();text("Выбрать контракт");
+        UiObject2 about=device.wait(Until.findObject(By.pkg(PKG).desc("О программе")),10000);
+        assertNotNull("Missing About logo",about);assertTrue(about.isClickable()&&about.isEnabled());
+        about.click();text("«Хода нет, ходи с бубей»");device.pressBack();text("Игровой стол");
+        homeAction("Лаборатория").click();text("Устройство и нагрузка");text("Диагностика движка");
+        text("Исследовательская консоль");text("Автоматические эксперименты");text("Парные эксперименты");cancelDialog();
+        homeAction("Настройки").click();
+        assertTrue("Settings editor missing",device.wait(Until.hasObject(By.res(PKG,"settings_scroll")),10000));
+        text("Четыре цвета мастей");cancelDialog();
+        homeAction("Язык и термины").click();text("Язык интерфейса · русский");
+        launchHome(launch,false);
+        homeAction("Учебный стол").click();text("Закрытые карты · обычная тренировка");
+        text("Дополнительные упражнения (переходный режим)");text("Автоматические эксперименты · прежний режим");
+        text("Источники и редактор");
+        text("Открытые карты · точный расчёт").click();text("Выбрать контракт");dismissFullscreenEducation();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.competitive);assertTrue(t.openTraining());assertFalse(t.auctionMode());
             try{

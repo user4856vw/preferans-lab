@@ -43,6 +43,13 @@ TREE = "4ba4a5f906eac90241fc7098b74242360c42f522"
 TWO_DEALS = "wp11-008-two-settlements"
 MIGRATION_CLASS = f"{APPLICATION_ID}.MigrationSessionTest"
 WP10_CLASS = f"{APPLICATION_ID}.StageFourDeviceTest"
+PROBES = {
+    "probe-home": f"{APPLICATION_ID}.TableSmokeTest#homeMenuTextFits",
+    "probe-revoke": f"{APPLICATION_ID}.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
+    "probe-auto": f"{APPLICATION_ID}.TableSmokeTest#competitiveAutoDogfood",
+    "probe-ui": f"{APPLICATION_ID}.TableSmokeTest#onDemandPanels",
+    "probe-saf": f"{APPLICATION_ID}.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+}
 
 
 def collect_diagnostics(device, destination):
@@ -279,7 +286,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         raise
     finally:
         write_json(log / "status.json", status)
-        if root.name in ("probe-ui", "probe-saf", "probe-auto"):
+        if root.name in PROBES:
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
@@ -391,6 +398,18 @@ def print_fixture_diagnostic(trial):
 def print_stack_excerpt(path):
     print("Last instrumentation capture: " + path.name, flush=True)
     lines = path.read_text(errors="replace").splitlines()
+    # A long stack or many successful tests can fill the excerpt before later failures.
+    cls = method = None
+    for line in lines:
+        if line.startswith("INSTRUMENTATION_STATUS: class="):
+            cls = line.split("=", 1)[1]
+        elif line.startswith("INSTRUMENTATION_STATUS: test="):
+            method = line.split("=", 1)[1]
+        elif line.startswith("INSTRUMENTATION_STATUS_CODE:"):
+            if (line.split(":", 1)[1].strip() not in ("0", "1")
+                    and re.fullmatch(r"org\.preferanslab\.\w+", cls or "") and re.fullmatch(r"\w+", method or "")):
+                print("Non-passing Android method:", cls + "#" + method, flush=True)
+            cls = method = None
     count = 0
     for line in lines:
         if (line.startswith("INSTRUMENTATION_STATUS: stack=")
@@ -434,7 +453,7 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", "probe-ui", "probe-saf", "probe-auto"))
+    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", *PROBES))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -488,13 +507,9 @@ def main():
             legacy = read_legacy_fixture()
             legacy.OUTPUT = root
             legacy.upgrade_044(matrix)
-        elif args.stage in ("probe-ui", "probe-saf", "probe-auto"):
+        elif args.stage in PROBES:
             clean_candidate_installation(matrix)
-            selection = {
-                "probe-auto": f"{APPLICATION_ID}.TableSmokeTest#competitiveAutoDogfood",
-                "probe-ui": f"{APPLICATION_ID}.TableSmokeTest#onDemandPanels",
-                "probe-saf": f"{APPLICATION_ID}.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
-            }[args.stage]
+            selection = PROBES[args.stage]
             require(selection in expected, "targeted regression differs from the pinned inventory")
             invoke(matrix, root, "targeted", selection)
         elif args.stage == "ui":
@@ -532,7 +547,7 @@ def main():
             retirement_controls(matrix, root)
     except Exception:
         # Migration and compatibility failures were captured at their exact call.
-        if args.stage in ("ui", "saf-wp10", "probe-ui", "probe-saf", "probe-auto"):
+        if args.stage in ("ui", "saf-wp10", *PROBES):
             captures = list(root.rglob("stdout.log"))
             if args.stage == "saf-wp10":
                 captures += list((output / "saf").glob("*.out"))

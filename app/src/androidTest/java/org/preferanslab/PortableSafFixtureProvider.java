@@ -185,7 +185,9 @@ public final class PortableSafFixtureProvider extends DocumentsProvider {
                 case "revoke":
                     long caller = Binder.clearCallingIdentity();
                     try {
-                        getContext().revokeUriPermission(TARGET_PACKAGE, DocumentsContract.buildTreeDocumentUri(AUTHORITY, ROOT_ID),
+                        // The picker grants access by activity result. The package-specific
+                        // overload only revokes direct grants. Limit revocation to our test tree.
+                        getContext().revokeUriPermission(DocumentsContract.buildTreeDocumentUri(AUTHORITY, ROOT_ID),
                                 Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                     } finally { Binder.restoreCallingIdentity(caller); }
                     break;

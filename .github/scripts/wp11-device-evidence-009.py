@@ -18,7 +18,7 @@ from tools.wp11_045_upgrade import DELIVERED_045
 SOURCE = "1d0909f9a2c73527a2cf33719bdc32d8d257330f"
 TREE = "4ba4a5f906eac90241fc7098b74242360c42f522"
 INVENTORY = "docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"
-STAGES = ("fixture-setup", "compatibility", "probe-auto", "probe-ui", "probe-saf", "migration", "ui", "saf-wp10")
+STAGES = ("fixture-setup", "compatibility", "probe-home", "probe-revoke", "probe-auto", "probe-ui", "probe-saf", "migration", "ui", "saf-wp10")
 UI_GROUPS = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "MascotTest",
              "StageOneSettingsTest", "StageTwoTrainingTest")
 STAGE_FOUR = "org.preferanslab.StageFourDeviceTest#"
@@ -115,6 +115,13 @@ def method_inventory(expected):
     selected = ({TEST_CLASS + "#" + row[1] for row in rows.values()} |
                 {method for summary, _, _ in methods.values() for method in summary} | set(saf.values()))
     require(len(expected) == 52 and selected == expected, "required 52-method Android inventory differs")
+    methods.update({
+        "probe-home/invocations/targeted": (["org.preferanslab.TableSmokeTest#homeMenuTextFits"], "passed", {}),
+        "probe-revoke/invocations/targeted": (["org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely"], "passed", {}),
+        "probe-auto/invocations/targeted": (["org.preferanslab.TableSmokeTest#competitiveAutoDogfood"], "passed", {}),
+        "probe-ui/invocations/targeted": (["org.preferanslab.TableSmokeTest#onDemandPanels"], "passed", {}),
+        "probe-saf/invocations/targeted": (["org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal"], "passed", {}),
+    })
     return rows, methods, saf
 
 
@@ -235,10 +242,9 @@ def approved_pair(state, product, repository):
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and pair["provider_run"] == "50454505075"
-            and pair["workflow_commit"] == "19852fd0952a125606a5d415c998b3a3061ccad6"
-            and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909"
-            and pair["instrumentation"]["sha256"] == "8920fd13108568d3fc95ff0f32ed9b38a9d7a5964d4c3825f2e073d1b9f54cee",
+            and pair["provider_run"] == os.environ["GITHUB_RUN_ID"]
+            and pair["workflow_commit"] == os.environ["GITHUB_WORKFLOW_SHA"]
+            and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909",
             "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
     for name, package in (("app", APPLICATION_ID), ("instrumentation", APPLICATION_ID + ".test")):
@@ -254,32 +260,26 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(original["candidate"] == repository.candidate("4d4036ef51357056db4e7593023c5c500cd38cb5")
-            and original["provider_run"] == "50449798870"
-            and original["workflow_commit"] == "bd1c53b5eba71e37a8e87cfbb262b22ec4be831c"
-            and original["app"]["sha256"] == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20"
-            and original["instrumentation"]["sha256"] == "77ebfbe7f95a25a5792140bc78c725004a6e1a0b9a771811adc74814000de2fb"
-            and original["app"]["version_code"] == 13 and pair["app"]["version_code"] == 14
-            and original["app"]["certificate"] == pair["app"]["certificate"] == CERTIFICATE
-            and original["app"]["application_id"] == pair["app"]["application_id"] == APPLICATION_ID
-            and original["app"]["sha256"] != pair["app"]["sha256"]
+    require(file_sha(directory / "original-manifest.json") == "37762372cfbbd96221ac80bd32f71e41631d99fe6df1e403c4b616cb51e3f739"
+            and original["candidate"] == product and original["provider_run"] == "50454505075"
+            and original["workflow_commit"] == "19852fd0952a125606a5d415c998b3a3061ccad6"
+            and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
+            and original["instrumentation"]["sha256"] == "8920fd13108568d3fc95ff0f32ed9b38a9d7a5964d4c3825f2e073d1b9f54cee"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
-            "historical pair or revised application identity differs")
-    require(provenance["product_parent"] == "4d4036ef51357056db4e7593023c5c500cd38cb5"
-            and provenance["product_parent_tree"] == "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
-            and provenance["prior_app_manifest_run"] == "50449798870"
-            and provenance["prior_pair_artifact"] == 17293374401
-            and provenance["prior_pair_archive_sha256"] == "686f3925410ecee11eec851228583d3cf47c75bab51f09fc676f6a4f48cb1ea0"
-            and provenance["prior_app_sha256"] == original["app"]["sha256"]
+            "retained application or reference instrumentation differs")
+    require(provenance["app_original_build_run"] == original["provider_run"]
+            and provenance["app_retained_artifact"] == 17310297420
+            and provenance["app_retained_archive_sha256"] == "39c7129265e3b47894b93880ff00d0eeefffed457d832138b1e58849ad8e51af"
             and provenance["app_sha256"] == pair["app"]["sha256"]
-            and provenance["prior_instrumentation_sha256"] == original["instrumentation"]["sha256"]
-            and provenance["instrumentation_sha256"] == pair["instrumentation"]["sha256"]
-            and provenance["build_run"] == pair["provider_run"]
-            and provenance["workflow_commit"] == pair["workflow_commit"],
-            "revised product and test-pair provenance differs")
+            and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
+            and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
+            and provenance["instrumentation_build_run"] == pair["provider_run"]
+            and provenance["instrumentation_workflow_commit"] == pair["workflow_commit"],
+            "test-only rebuild provenance differs")
     caller = Path(os.environ["GITHUB_WORKSPACE"]) / "caller"
     paths = ["app/src/androidTest/java/org/preferanslab/" + name for name in
-             ("MigrationSessionTest.java", "PortableSafDevice.java", "StageOneSafPlatformTest.java", "TableSmokeTest.java")]
+             ("MigrationSessionTest.java", "PortableSafDevice.java", "PortableSafFixtureProvider.java",
+              "StageOneSafControlledTest.java", "StageOneSafPlatformTest.java", "TableSmokeTest.java")]
     require(provenance["test_source_sha256"] == {path: file_sha(caller / path) for path in paths},
             "corrected test source hashes differ")
     return pair
@@ -479,11 +479,6 @@ def safe_report(state, source):
     require(product["tree"] == TREE, "unexpected product tree")
     expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
     migration, device, saf = method_inventory(expected)
-    device.update({
-        "probe-auto/invocations/targeted": (["org.preferanslab.TableSmokeTest#competitiveAutoDogfood"], "passed", {}),
-        "probe-ui/invocations/targeted": (["org.preferanslab.TableSmokeTest#onDemandPanels"], "passed", {}),
-        "probe-saf/invocations/targeted": (["org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal"], "passed", {}),
-    })
     root = state / "evidence"
     pair = None
     if (state / "pair/manifest.json").is_file():
@@ -502,7 +497,8 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "build_run": "50454505075", "artifact_id": 17295899002,
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "artifact_id": 17310297420,
+              "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
               "archive_sha256": "39c7129265e3b47894b93880ff00d0eeefffed457d832138b1e58849ad8e51af"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
@@ -517,7 +513,7 @@ def safe_report(state, source):
                        for stage in ("migration", "compatibility") for path in (root / stage / "instrumentation").glob("*.json")
                        if not path.name.endswith(".verified.json")} |
                       {path.parent.relative_to(root).as_posix()
-                       for stage in ("ui", "saf-wp10", "probe-auto", "probe-ui", "probe-saf") for path in (root / stage / "invocations").glob("*/status.json")} |
+                       for stage in STAGES for path in (root / stage / "invocations").glob("*/status.json")} |
                       {"saf/" + path.stem for path in (root / "saf").glob("*.json") if path.name != "plan.json"})
     unexpected = actual_private - set(migration) - set(device) - set(saf)
     ready = bool(pair and fixtures["state"] == "passed"
@@ -528,7 +524,7 @@ def safe_report(state, source):
     compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
                            lambda: verify_compatibility(root, product, app, instrument))
     ready = bool(ready and compatibility["state"] == "passed")
-    partial = {"qualification_scope": "retained_pair_full_device_checks",
+    partial = {"qualification_scope": "retained_app_rebuilt_tests_full_device_checks",
                "test_provider_run": os.environ["GITHUB_RUN_ID"], "test_workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"],
                "historical_evidence_not_relabelled": True,
                "compatibility_proof": compatibility,
