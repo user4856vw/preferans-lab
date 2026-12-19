@@ -37,7 +37,7 @@ public class StageOneSafControlledTest {
         control("mode", options);
     }
 
-    private void grant(byte[] payload) {
+    private void grant(byte[] payload) throws Exception {
         if (!tree.equals(app.storage.remembered())) {
             app.startExport(payload, "grant-" + UUID.randomUUID() + ".json", false);
             app.root(PortableSafFixtureProvider.TITLE);

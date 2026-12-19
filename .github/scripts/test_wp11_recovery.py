@@ -115,6 +115,26 @@ class DeviceRecoveryTest(unittest.TestCase):
                                  {"transitions.log"} | {Path(p).name for p in expected})
                 self.assertFalse((out / "unrelated.xml").exists())
 
+    def test_export_failure_preserves_window_diagnostics_without_unrelated_snapshots(self):
+        class ExportFailure(FixtureDevice):
+            def shell(self, *args, **kwargs):
+                return "home-action-failed.xml\nsaf-disabled-immediate.png\nunrelated.xml"
+            def adb(self, *args, **kwargs):
+                return ("I PreferansDiag: saf-export failed phase=dialog\n"
+                        "I PreferansDiag: saf-export window focus=false field=true shown=true\n")
+            def private_bytes(self, path):
+                calls.append(path)
+                return b"\x89PNG\r\n\x1a\n"
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            for probe in ("probe-saf", "probe-revoke", "saf-wp10"):
+                calls = []
+                out = Path(tmp) / probe / ("picker" if probe == "saf-wp10" else "targeted")
+                driver["collect_diagnostics"](ExportFailure(), out)
+                self.assertIn("saf-export failed phase=dialog", (out / "transitions.log").read_text())
+                self.assertIn("window focus=false field=true", (out / "transitions.log").read_text())
+                self.assertEqual(calls, [] if probe == "saf-wp10"
+                                 else ["cache/wp11-diagnostics/saf-disabled-immediate.png"])
+
     def test_probes_are_additional_and_cannot_replace_broad_checks(self):
         inventory = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
         migration, device, saf = report["method_inventory"](inventory)

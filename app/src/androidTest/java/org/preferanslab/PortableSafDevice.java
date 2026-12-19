@@ -33,6 +33,7 @@ final class PortableSafDevice {
     final UiDevice device = UiDevice.getInstance(instrumentation);
     final PortableStorage storage = new PortableStorage(target);
     private String diagnosticRoot;
+    private boolean archivePrepared;
 
     <T> T main(Callable<T> action) throws Exception {
         FutureTask<T> call = new FutureTask<>(action);
@@ -61,12 +62,92 @@ final class PortableSafDevice {
         return instrumentation.startActivitySync(intent);
     }
 
-    void startExport(byte[] payload, String filename, boolean useRememberedDirectory) {
-        if (!useRememberedDirectory) storage.forget(storage.remembered());
-        open(new Intent(target, DealArchiveActivity.class).putExtra(DealArchiveActivity.EXPORT_PAYLOAD, payload)
-                .putExtra(DealArchiveActivity.EXPORT_TITLE, filename));
-        assertEquals(filename, object(By.res(target.getPackageName(), "portable_filename")).getText());
-        clickFresh(By.res("android", "button1").pkg(target.getPackageName()));
+    // The training fixture finishes its only Activity. Establish foreground ownership
+    // before the first archive launch, using the same gate as the upgrade tests.
+    private void prepareArchive() throws Exception {
+        if (archivePrepared) return;
+        new MigrationSessionTest().home();
+        DeviceChecks.reveal("Игровой стол", () -> DeviceChecks.homeButton("Игровой стол"));
+        archivePrepared = true;
+    }
+
+    private UiObject2 awaitExportDialog(String filename) {
+        String pkg = target.getPackageName();
+        BySelector field = By.res(pkg, "portable_filename");
+        BySelector positive = By.res("android", "button1").pkg(pkg);
+        UiObject2[] ready = new UiObject2[1];
+        DeviceChecks.await("Export filename and confirmation did not become ready", () -> {
+            if (!pkg.equals(device.getCurrentPackageName())) return false;
+            UiObject2 name = device.findObject(field);
+            if (!DeviceChecks.visible(name) || !name.isEnabled()) return false;
+            if (!filename.equals(name.getText())) return false;
+            UiObject2 button = device.findObject(positive);
+            if (!DeviceChecks.visible(button) || !button.isEnabled() || !button.isClickable()) return false;
+            ready[0] = button;
+            return true;
+        });
+        return ready[0];
+    }
+
+    void startExport(byte[] payload, String filename, boolean useRememberedDirectory) throws Exception {
+        Activity archive = null;
+        String phase = "prepare";
+        try {
+            DiagnosticProbe.note("saf-export begin foreground=" + device.getCurrentPackageName()
+                    + " prepared=" + archivePrepared + " remembered=" + useRememberedDirectory);
+            assertNotNull("Missing export fixture", payload);
+            assertTrue("Invalid export size", payload.length > 0 && payload.length <= PortableDeal.MAX_BYTES);
+            prepareArchive();
+            if (!useRememberedDirectory) storage.forget(storage.remembered());
+            phase = "launch";
+            DiagnosticProbe.note("saf-export launch foreground=" + device.getCurrentPackageName());
+            archive = open(new Intent(target, DealArchiveActivity.class).putExtra(DealArchiveActivity.EXPORT_PAYLOAD, payload)
+                    .putExtra(DealArchiveActivity.EXPORT_TITLE, filename));
+            assertTrue("Unexpected export activity", archive instanceof DealArchiveActivity);
+            phase = "dialog";
+            UiObject2 confirm = awaitExportDialog(filename);
+            phase = "confirm";
+            DiagnosticProbe.note("saf-export verified filename and positive action");
+            confirm.click();
+        } catch (AssertionError | Exception failure) {
+            diagnoseExport(phase, archive, filename);
+            throw failure;
+        }
+    }
+
+    // Report only state flags. Do not copy document names, clipboard data or game contents into logs.
+    private void diagnoseExport(String phase, Activity archive, String filename) {
+        DiagnosticProbe.note("saf-export failed phase=" + phase);
+        DiagnosticProbe.activities("saf-export");
+        try {
+            DiagnosticProbe.note("saf-export foreground=" + device.getCurrentPackageName()
+                    + " awake=" + device.isScreenOn() + " rotation=" + device.getDisplayRotation()
+                    + " launcherANR=" + device.hasObject(By.pkg("android").text("Pixel Launcher isn't responding"))
+                    + " accessibleField=" + device.hasObject(By.res(target.getPackageName(), "portable_filename"))
+                    + " accessiblePositive=" + device.hasObject(By.res("android", "button1").pkg(target.getPackageName())));
+            main(() -> {
+                if (archive != null) DiagnosticProbe.note("saf-export original destroyed=" + archive.isDestroyed()
+                        + " finishing=" + archive.isFinishing() + " intentPayload="
+                        + archive.getIntent().hasExtra(DealArchiveActivity.EXPORT_PAYLOAD));
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    java.util.List<android.view.View> roots = android.view.inspector.WindowInspector.getGlobalWindowViews();
+                    DiagnosticProbe.note("saf-export windowCount=" + roots.size());
+                    for (android.view.View root : roots) {
+                        android.view.View field = root.findViewById(R.id.portable_filename);
+                        DiagnosticProbe.note("saf-export window focus=" + root.hasWindowFocus()
+                                + " attached=" + root.isAttachedToWindow() + " layout=" + root.isLayoutRequested()
+                                + " field=" + (field != null) + " shown=" + (field != null && field.isShown())
+                                + " visible=" + (field != null && field.getGlobalVisibleRect(new android.graphics.Rect()))
+                                + " nameMatches=" + (field instanceof android.widget.EditText
+                                    && filename.contentEquals(((android.widget.EditText) field).getText()))
+                                + " positive=" + (root.findViewById(android.R.id.button1) != null));
+                    }
+                }
+                return null;
+            });
+        } catch (Exception | AssertionError unavailable) {
+            DiagnosticProbe.note("saf-export diagnostic unavailable=" + unavailable.getClass().getSimpleName());
+        }
     }
 
     UiObject2 object(BySelector selector) {

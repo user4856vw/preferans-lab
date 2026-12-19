@@ -128,6 +128,7 @@ public final class MigrationSessionTest {
     private boolean recoverLauncher() {
         BySelector title = By.pkg("android").text("Pixel Launcher isn't responding");
         if (!device.hasObject(title)) return false;
+        DiagnosticProbe.note("Observed external Pixel Launcher ANR before foreground check");
         UiObject2 close = device.findObject(By.pkg("android").text("Close app"));
         assertNotNull("External Pixel Launcher ANR has no close button", close);
         assertTrue(close.isEnabled());

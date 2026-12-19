@@ -85,6 +85,8 @@ def _collect_diagnostics(device, destination):
                 name = "00-home-menu." + suffix
                 sources[name] = "files/ui-proof/" + name
         for name in names:
+            if destination.parent.name == "saf-wp10":
+                continue
             if destination.parent.name == "ui" and not name.startswith("home-action-failed."):
                 continue
             if name.startswith("home-action-failed.") and destination.parent.name not in ("probe-home", "ui"):
@@ -559,8 +561,13 @@ def main():
                 matrix.device.shell("settings", "put", "system", "font_scale", "1.0")
         else:
             clean_candidate_installation(matrix)
-            run_saf(argparse.Namespace(adb="adb", serial=inputs["serial"], output=output / "saf",
-                                      apk_sha256=matrix.new["sha256"], test_apk_sha256=matrix.instrument_hash))
+            matrix.device.adb("logcat", "-c")
+            try:
+                run_saf(argparse.Namespace(adb="adb", serial=inputs["serial"], output=output / "saf",
+                                           apk_sha256=matrix.new["sha256"], test_apk_sha256=matrix.instrument_hash))
+            except Exception:
+                collect_diagnostics(matrix.device, state / "diagnostics" / "saf-wp10" / "picker")
+                raise
             expected_saf = {f"{group}#{method}" for group, method in CASES}
             require(expected_saf <= expected, "SAF test inventory differs")
             restore_two_deals(matrix)
