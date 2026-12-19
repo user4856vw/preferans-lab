@@ -89,6 +89,31 @@ def replay(state, failure):
 
 
 class DeviceRecoveryTest(unittest.TestCase):
+    def test_home_diagnostics_export_only_the_selected_views(self):
+        class HomeDevice(FixtureDevice):
+            app = APP
+
+            def shell(self, *args, **kwargs):
+                return "home-action-failed.xml\nhome-action-failed.png\nunrelated.xml"
+
+            def private_bytes(self, path):
+                calls.append(path)
+                return b"<hierarchy />" if path.endswith(".xml") else b"\x89PNG\r\n\x1a\n"
+
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            for probe in ("probe-home", "probe-ui"):
+                calls = []
+                out = Path(tmp) / probe / "targeted"
+                driver["collect_diagnostics"](HomeDevice(), out)
+                expected = set()
+                if probe == "probe-home":
+                    expected |= {"cache/wp11-diagnostics/home-action-failed." + ext for ext in ("png", "xml")}
+                    expected |= {"files/ui-proof/00-home-menu." + ext for ext in ("png", "xml")}
+                self.assertEqual(set(calls), expected)
+                self.assertEqual(set(read_json(out / "capture.json")["files"]),
+                                 {"transitions.log"} | {Path(p).name for p in expected})
+                self.assertFalse((out / "unrelated.xml").exists())
+
     def test_probes_are_additional_and_cannot_replace_broad_checks(self):
         inventory = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
         migration, device, saf = report["method_inventory"](inventory)

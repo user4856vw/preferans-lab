@@ -76,12 +76,23 @@ def _collect_diagnostics(device, destination):
     try:
         names = device.shell(f"run-as {APPLICATION_ID} sh -c 'if [ -d {cache} ]; then ls -1 {cache}; fi'",
                              timeout=10).splitlines()
+        # The test saves its initial menu proof in files/ui-proof, outside
+        # the diagnostic cache. Only retrieve that specific clean-install view.
+        sources = {}
+        if destination.parent.name == "probe-home":
+            for suffix in ("png", "xml"):
+                name = "00-home-menu." + suffix
+                sources[name] = "files/ui-proof/" + name
         for name in names:
-            if not re.fullmatch(r"(migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
+            if name.startswith("home-action-failed.") and destination.parent.name != "probe-home":
+                continue
+            if not re.fullmatch(r"(home-action-failed|migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
                 missing.append("unexpected cache filename omitted")
                 continue
+            sources[name] = cache + "/" + name
+        for name, source in sources.items():
             try:
-                payload = device.private_bytes(cache + "/" + name)
+                payload = device.private_bytes(source)
                 if len(payload) > 2097152:
                     missing.append(name + ": exceeds 2 MiB limit")
                 elif name.endswith(".png") and not payload.startswith(b"\x89PNG\r\n\x1a\n"):

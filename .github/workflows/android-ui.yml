@@ -8,7 +8,7 @@ on:
         default: '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
         type: string
       complete_regressions:
-        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 103
+        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 104
         type: boolean
         required: true
         default: true
@@ -52,7 +52,7 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retrieve the unchanged v14 application and reference tests from run 103
+      - name: Retrieve the unchanged v14 application and reference tests from run 104
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}

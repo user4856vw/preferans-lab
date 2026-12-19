@@ -167,13 +167,48 @@ public class TableSmokeTest {
         if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++)collectButtons(g.getChildAt(i),out);}
     }
     private UiObject2 homeAction(String name) throws Exception {
-        if(!device.hasObject(By.pkg(PKG).text(name))){
-            UiScrollable menu=new UiScrollable(new UiSelector().packageName(PKG).scrollable(true));
-            assertTrue("Home action unreachable: "+name,menu.scrollIntoView(new UiSelector().text(name)));
+        // Settings can disappear before Home has focus again. A ScrollView whose
+        // contents fit may expose no scrollable accessibility node at all.
+        long until=android.os.SystemClock.elapsedRealtime()+10000;
+        boolean[] ready={false},requested={false};
+        String[] state={"waiting for Home"};
+        try{
+            do{
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    state[0]="no resumed Home";
+                    for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)){
+                        if(!(a instanceof HomeActivity)||a.isFinishing())continue;
+                        View decor=a.getWindow().getDecorView();
+                        state[0]="focused="+decor.hasWindowFocus()+" layoutPending="+decor.isLayoutRequested();
+                        if(!decor.hasWindowFocus()||decor.isLayoutRequested())continue;
+                        Button button=findCell(decor,name);
+                        if(button==null||!button.isShown()){state[0]+=" button missing or hidden";continue;}
+                        int w=button.getWidth(),h=button.getHeight();
+                        if(w<=0||h<=0)continue;
+                        Rect visible=new Rect();
+                        ready[0]=button.getGlobalVisibleRect(visible)&&visible.width()==w&&visible.height()==h;
+                        state[0]+=" button="+w+"x"+h+" visible="+visible+" requested="+requested[0];
+                        if(!ready[0]&&!requested[0]){
+                            requested[0]=true;
+                            button.requestRectangleOnScreen(new Rect(0,0,w,h),true);
+                        }
+                        return;
+                    }
+                });
+                if(ready[0])break;
+                Thread.sleep(100);
+            }while(android.os.SystemClock.elapsedRealtime()<until);
+            DiagnosticProbe.note("home-action "+name+" "+state[0]);
+            assertTrue("Home action not fully visible: "+name+" "+state[0],ready[0]);
+            // Reacquire through accessibility and let the caller perform one real tap.
+            UiObject2 action=text(name);
+            assertTrue("Inactive home action: "+name,action.isEnabled()&&action.isClickable());
+            return action;
+        }catch(AssertionError|RuntimeException failure){
+            DiagnosticProbe.activities("home-action-failed");
+            DiagnosticProbe.snapshot(device,"home-action-failed");
+            throw failure;
         }
-        UiObject2 action=text(name);
-        assertTrue("Inactive home action: "+name,action.isEnabled()&&action.isClickable());
-        return action;
     }
     @Test public void homeMenuTextFits() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
