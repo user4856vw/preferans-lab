@@ -15,6 +15,7 @@ from tools.release_engineering.common import Rejected, read_json, require, sha, 
 from tools.release_engineering.evidence import Repository, environment
 from tools.release_engineering.integrations import installed_sha, parse_instrumentation
 from tools.release_engineering.migration_contract import verify_matrix
+from tools.release_engineering.delivered_migration import expected_observations
 from tools.run_stage_one_saf import CASES, run as run_saf
 from tools.saved_session import OBSERVATION, RUNNER, SESSION, STATS, TEST_PACKAGE
 from tools.wp11_045_upgrade import DELIVERED_045, DeliveredPredecessorMatrix, verify_upgrade_inputs
@@ -94,6 +95,62 @@ def _collect_diagnostics(device, destination):
         print("Diagnostic capture incomplete:", "; ".join(missing), flush=True)
 
 
+# Reserve the published slots per scenario, including every corruption variant.
+# The predecessor driver increments its counters just before writing each file.
+MIGRATION_PLAN = {Path(position).stem: (number, calls)
+                  for number, (_, _, position, _, calls) in enumerate(expected_observations(), 1)}
+
+
+def migration_failure(output, prefix, scenario, step, error):
+    """Export a bounded stack at the failing call, before any reset or later successful call."""
+    source = output / "instrumentation" / prefix
+    record = {"scenario": scenario, "step": step, "invocation": prefix,
+              "host_exception": type(error).__name__, "exceptions": [], "frames": [], "status": []}
+    # Exception messages may contain live session JSON. Only retain known test
+    # assertion text and source locations. Never export raw stdout or stderr.
+    assertions = (
+        "Missing enabled public control", "Table has not resumed", "Home entry point",
+        "Unexpected launch activity", "Repeated external launcher ANR during migration",
+        "Migration could not focus the Home window", "Requested table did not resume",
+        "Production new-pool action did not use the fixture seed", "Expected current public action",
+        "Public action listener", "Live session differs from its production persistence",
+        "Intentional play must reach a genuine settled deal", "Legal control committed progress",
+        "Actual application did not reach the requested fixture phase",
+        "Paused fixture required the public Stop action", "No visible legal player card",
+        "Unfinished deal was exportable", "Restore must not commit an unsolicited event",
+    )
+    for suffix in (".stdout", ".stderr", ".launch.log"):
+        path = source.with_suffix(suffix)
+        if not path.is_file():
+            continue
+        for line in path.read_text(errors="replace").splitlines():
+            line = line.strip()
+            exc = re.search(r"(?:^INSTRUMENTATION_STATUS: stack=|^Caused by: |AndroidRuntime:\s+)"
+                            r"([\w.$]{1,160}(?:Error|Exception|Failure))\b", line)
+            if exc and len(record["exceptions"]) < 8:
+                record["exceptions"].append(exc[1])
+            if "AssertionError:" in line:
+                message = line.partition("AssertionError:")[2].strip()
+                for label in assertions:
+                    if message.startswith(label):
+                        record["assertion"] = label
+                        for control in ("Игровой стол", "Сочи", "Новая пуля", "Пуля · гора · висты",
+                                        "Авто", "Пас", "Сделать заявку", "Вист", "Заказать контракт",
+                                        "Подтвердить снос", "Следующая раздача"):
+                            if message.startswith(label + " " + control):
+                                record["control"] = control
+                                break
+                        break
+            frame = re.search(r"\bat (org\.preferanslab\.[\w.$]{1,160}\([\w.$]+\.java:\d+\))", line)
+            if frame and len(record["frames"]) < 12:
+                record["frames"].append(frame[1])
+            status = re.fullmatch(r"INSTRUMENTATION_STATUS_CODE: (-?\d{1,5})", line)
+            if status and len(record["status"]) < 8:
+                record["status"].append(int(status[1]))
+    print("Migration failure " + json.dumps(record, ensure_ascii=True), flush=True)
+    write_json(output.parent.parent / "diagnostics" / output.name / prefix / "failure.json", record)
+
+
 class CandidateMatrix(DeliveredPredecessorMatrix):
     def configure(self, repository, candidate, context, output, apk, actual, instrument):
         super().configure(repository, candidate, context, output, apk, actual, instrument)
@@ -106,21 +163,52 @@ class CandidateMatrix(DeliveredPredecessorMatrix):
         self.retention = None
 
     def instrument(self, case, method, apk):
+        number = self.observations + 1
+        prefix = f"{number:03}-{case}-{method}"
+        scenario, step = case, number
+        if self.output.name == "migration":
+            scenario = self.scenario
+            step = number - self.offset
+            require(1 <= step <= len(self.calls) and
+                    self.calls[step - 1] == (method, "instrumentation/" + prefix),
+                    f"Unexpected migration action: {scenario} step {step} {method}")
+        target = self.output / "instrumentation" / prefix
+        require(not target.with_suffix(".json").exists(), "duplicate migration invocation")
         try:
             observed = super().instrument(case, method, apk)
+            test_digest = installed_sha(self.device, TEST_PACKAGE)
+            require(test_digest == self.instrument_hash, "wrong on-device instrumentation APK")
+            write_json(target.with_suffix(".verified.json"),
+                       {"method": f"{MIGRATION_CLASS}#{method}", "application": apk["sha256"],
+                        "scenario": scenario, "step": step, "instrumentation": test_digest,
+                        "public_boundary": observed["publicBoundary"]})
+            return observed
+        except Exception as error:
+            try:
+                migration_failure(self.output, prefix, scenario, step, error)
+            except Exception as capture:
+                print("Migration diagnostic unavailable", prefix, type(capture).__name__, flush=True)
+            raise
         finally:
             if method == "continueAndSettle":
                 collect_diagnostics(self.device, self.output.parent.parent / "diagnostics" /
-                                    self.output.name / f"{self.observations:03}-{case}-{method}")
-        test_digest = installed_sha(self.device, TEST_PACKAGE)
-        require(test_digest == self.instrument_hash, "wrong on-device instrumentation APK")
-        proof = self.output / "instrumentation" / f"{self.observations:03}-{case}-{method}.verified.json"
-        write_json(proof, {"method": f"{MIGRATION_CLASS}#{method}", "application": apk["sha256"],
-                          "instrumentation": test_digest, "public_boundary": observed["publicBoundary"]})
-        return observed
+                                    self.output.name / prefix)
 
     def single(self, case, variant=None):
+        if self.output.name == "migration":
+            self.scenario = f"{case}-{variant}" if variant else case
+            require(self.scenario in MIGRATION_PLAN, "unknown migration scenario")
+            fixture, self.calls = MIGRATION_PLAN[self.scenario]
+            self.offset = int(Path(self.calls[0][1]).name.split("-", 1)[0]) - 1
+            require(self.observations <= self.offset and self.retention_count < fixture,
+                    "migration plan revisited an earlier slot")
+            self.observations = self.offset
+            self.retention_count = fixture - 1
+            self.retention = None
         result = super().single(case, variant)
+        if self.output.name == "migration":
+            require(self.observations == self.offset + len(self.calls) and self.retention_count == fixture,
+                    "incomplete migration scenario")
         if case == "MIG-06":
             require(result["settlement"]["deals"] == result["settlement"]["statistics"] == 2,
                     "WP10 requires two real committed settlements")
@@ -383,7 +471,9 @@ def main():
         elif args.stage == "migration":
             # The targeted fixture reserved the clean snapshot before any install.
             matrix.reset_fixture()
-            matrix.capture_clean_fixture()
+            # reset_fixture already verified a clean device. Reuse the saved
+            # snapshot rather than overwriting it after the targeted checks.
+            matrix.initial_clean_fixture = True
             write_json(root / "inputs.json", {"candidate": candidate, "predecessor": DELIVERED_045,
                        "artifact": matrix.new, "instrumentation_sha256": matrix.instrument_hash,
                        "environment": environment(), "run_id": os.environ["GITHUB_RUN_ID"],
@@ -441,9 +531,8 @@ def main():
                        extra={"fixture": "wp11-disposable", **settings}, observation=True)
             retirement_controls(matrix, root)
     except Exception:
-        if args.stage in ("fixture-setup", "compatibility"):
-            print_fixture_diagnostic(root)
-        elif args.stage in ("ui", "saf-wp10", "probe-ui", "probe-saf", "probe-auto"):
+        # Migration and compatibility failures were captured at their exact call.
+        if args.stage in ("ui", "saf-wp10", "probe-ui", "probe-saf", "probe-auto"):
             captures = list(root.rglob("stdout.log"))
             if args.stage == "saf-wp10":
                 captures += list((output / "saf").glob("*.out"))
@@ -452,7 +541,10 @@ def main():
         raise
     finally:
         result = summary(output, expected)
-    if args.stage == "saf-wp10" and os.environ.get("WP11_REMAINING_ONLY") != "1":
+    # Do not mislabel a failed earlier stage as a SAF failure. The final
+    # verifier always requires every invocation, all 52 methods and all stages.
+    if args.stage == "saf-wp10" and all(read_json(output / (stage + "-process.json"))["state"] == "success"
+                                        for stage in ("migration", "ui")):
         require(result["executed_count"] == 52 and not result["not_verified"] and not result["unexpected"],
                 "candidate device observations do not yet cover the complete 52-method inventory")
 

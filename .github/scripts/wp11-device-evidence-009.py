@@ -81,12 +81,13 @@ COMPATIBILITY = ("prepare044UpgradeData", "observeRestoredPosition", "verifyArch
 
 def method_inventory(expected):
     rows = {}
-    for case, _, _, _, calls in expected_observations():
-        for method, base in calls:
-            rows["migration/" + base] = (case, method, DELIVERED_045["sha256"], method.startswith("prepare"))
+    for case, _, position, _, calls in expected_observations():
+        for step, (method, base) in enumerate(calls, 1):
+            rows["migration/" + base] = (case, method, DELIVERED_045["sha256"], method.startswith("prepare"),
+                                        Path(position).stem, step)
     for number, method in enumerate(COMPATIBILITY, 1):
         row = f"compatibility/instrumentation/{number:03}-MIG-06-{method}"
-        rows[row] = ("MIG-06", method, PREDECESSORS[11][0], number == 1)
+        rows[row] = ("MIG-06", method, PREDECESSORS[11][0], number == 1, "MIG-06", number)
     ui = {group: sorted(test for test in expected if test.split("#")[0].endswith("." + group))
           for group in UI_GROUPS}
     ui["large-font"] = ["org.preferanslab.TableSmokeTest#" + method for method in (
@@ -127,13 +128,15 @@ def result(identifier, methods, private_path, verify):
 
 
 def redact_migration(root, identifier, row, app, instrument):
-    case, method, predecessor, before = row
+    case, method, predecessor, before, scenario, step = row
     prefix = root / identifier
     proof = read_json(prefix.with_suffix(".verified.json"))
-    require(proof == {"method": TEST_CLASS + "#" + method, "application": predecessor if before else app,
+    require(proof == {"scenario": scenario, "step": step,
+                      "method": TEST_CLASS + "#" + method, "application": predecessor if before else app,
                       "instrumentation": instrument, "public_boundary": True}, "wrong installed pair or boundary")
     verify_instrumentation(lambda name: (root / name).read_bytes(), "emulator-5554", case, method, identifier)
-    return {"state": "passed", "duration_seconds": read_json(prefix.with_suffix(".json"))["seconds"],
+    return {"state": "passed", "scenario": scenario, "step": step,
+            "duration_seconds": read_json(prefix.with_suffix(".json"))["seconds"],
             "apk_sha256": proof["application"], "instrumentation_sha256": instrument}
 
 
@@ -232,8 +235,10 @@ def approved_pair(state, product, repository):
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and pair["provider_run"] == os.environ.get("GITHUB_RUN_ID")
-            and pair["workflow_commit"] == os.environ.get("GITHUB_WORKFLOW_SHA"),
+            and pair["provider_run"] == "50454505075"
+            and pair["workflow_commit"] == "19852fd0952a125606a5d415c998b3a3061ccad6"
+            and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909"
+            and pair["instrumentation"]["sha256"] == "8920fd13108568d3fc95ff0f32ed9b38a9d7a5964d4c3825f2e073d1b9f54cee",
             "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
     for name, package in (("app", APPLICATION_ID), ("instrumentation", APPLICATION_ID + ".test")):
@@ -486,8 +491,10 @@ def safe_report(state, source):
     app, instrument = (pair["app"]["sha256"], pair["instrumentation"]["sha256"]) if pair else (None, None)
     rows = []
     for name, row in migration.items():
-        rows.append(result(name, [TEST_CLASS + "#" + row[1]], root / (name + ".json"),
-                           lambda: redact_migration(root, name, row, app, instrument)))
+        entry = result(name, [TEST_CLASS + "#" + row[1]], root / (name + ".json"),
+                       lambda: redact_migration(root, name, row, app, instrument))
+        entry.update(scenario=row[4], step=row[5])
+        rows.append(entry)
     for name, (methods, outcome, args) in device.items():
         rows.append(result(name, methods, root / name / "status.json",
                            lambda: redact_device(root, name, methods, outcome, args, app, instrument)))
@@ -495,7 +502,8 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "gradle_dependency_verification": "strict"}
+    supply = {"state": "standard_sdkmanager", "build_run": "50454505075", "artifact_id": 17295899002,
+              "archive_sha256": "39c7129265e3b47894b93880ff00d0eeefffed457d832138b1e58849ad8e51af"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -520,7 +528,8 @@ def safe_report(state, source):
     compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
                            lambda: verify_compatibility(root, product, app, instrument))
     ready = bool(ready and compatibility["state"] == "passed")
-    partial = {"qualification_scope": "new_product_complete_device_evidence",
+    partial = {"qualification_scope": "retained_pair_full_device_checks",
+               "test_provider_run": os.environ["GITHUB_RUN_ID"], "test_workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"],
                "historical_evidence_not_relabelled": True,
                "compatibility_proof": compatibility,
                "instrumentation_provenance": read_json(state / "pair/instrumentation-provenance.json") if pair else None}

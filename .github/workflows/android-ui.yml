@@ -8,7 +8,7 @@ on:
         default: '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
         type: string
       complete_regressions:
-        description: Check Auto race and compatibility first; qualify the new app only with the full device evidence
+        description: Use the signed pair from run 102 and run the complete device checks
         type: boolean
         required: true
         default: true
@@ -39,7 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
-            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '.total_count == 9 and .workflow_runs[0].id == $run and .workflow_runs[0].head_sha == $sha and .workflow_runs[1].id == 50449798870 and .workflow_runs[2].id == 50384439602 and .workflow_runs[3].id == 50250346028 and .workflow_runs[4].id == 50173718419 and .workflow_runs[5].id == 50169586669 and .workflow_runs[6].id == 50160366974 and .workflow_runs[7].id == 50001015857 and .workflow_runs[8].id == 49908449598'
+            jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '
+              .workflow_runs | map(select(.head_sha == $sha)) | length == 1 and .[0].id == $run'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -51,34 +52,18 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retain run 101 signed APKs and historical evidence
+      - name: Retrieve both signed APKs from run 102
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          state="$RUNNER_TEMP/wp11-recovery"
-          mkdir -p "$state/original" "$state/predecessors" "$state/evidence" "$state/diagnostics"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17293374401/zip" > "$state/original.zip"
-          printf '%s  %s\n' '686f3925410ecee11eec851228583d3cf47c75bab51f09fc676f6a4f48cb1ea0' "$state/original.zip" | sha256sum --strict -c
-          unzip -q "$state/original.zip" -d "$state/original"
-          rm "$state/original.zip"
-          (cd "$state/original" && sha256sum --strict -c SHA256SUMS && jq -e '.provider_run == "50449798870" and .workflow_commit == "bd1c53b5eba71e37a8e87cfbb262b22ec4be831c" and .app.sha256 == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20" and .instrumentation.sha256 == "77ebfbe7f95a25a5792140bc78c725004a6e1a0b9a771811adc74814000de2fb"' manifest.json)
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17293919076/zip" > "$state/original/prior-original-and-evidence.zip"
-          printf '%s  %s\n' '468e60600a61336145d7675ec6ff40e6cf83b723880a2f2ee09949d768bb3833' "$state/original/prior-original-and-evidence.zip" | sha256sum --strict -c
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17294756429/zip" > "$state/original/prior-run-101-evidence.zip"
-          printf '%s  %s\n' '929e09072308acbd210264c36ec6fc4cd66bf4b6e2a492eaa2ab757317fe4011' "$state/original/prior-run-101-evidence.zip" | sha256sum --strict -c
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17294073947/zip" > "$state/original/prior-run-101-report.zip"
-          printf '%s  %s\n' '15181ed6d498a6b97d84fa148e63665cb39bc86d80d87a39d9d3efb4c3e869b3' "$state/original/prior-run-101-report.zip" | sha256sum --strict -c
-      - name: Renew retention of the original unqualified APKs and prior evidence
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" pair
+      - name: Preserve the exact unqualified APK pair for one day
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: preferans-046-original-pair-NOT-YET-QUALIFIED
+          name: preferans-046-v14-signed-pair-NOT-YET-QUALIFIED
           retention-days: 1
           if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/original/
+          path: ${{ runner.temp }}/wp11-recovery/pair/
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
@@ -98,32 +83,7 @@ jobs:
           test -x "$SDKMANAGER"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           "$SDKMANAGER" --licenses < <(yes)
-          "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;34.0.0' 'build-tools;35.0.0' 'platform-tools'
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: '8.9'
-          cache-read-only: true
-      - name: Prepare the approved revised product worktree
-        timeout-minutes: 15
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" prepare
-      - name: Compile and sign the revised product and matching instrumentation
-        timeout-minutes: 30
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" build-instrumentation
-      - name: Remove temporary signing input
-        if: always()
-        run: rm -f -- "$RUNNER_TEMP/wp11-recovery/permanent.p12"
-      - name: Preserve revised application and matching instrumentation
-        if: env.WP11_PAIR_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-v14-signed-pair-NOT-YET-QUALIFIED
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/pair/
+          "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
       - name: Retrieve exact predecessor APKs
         timeout-minutes: 7
         env:
@@ -153,10 +113,11 @@ jobs:
           state = Path(os.environ["RUNNER_TEMP"]) / "wp11-recovery"
           expected = expected_product(repo, candidate)
           from tools.release_engineering.common import read_json
-          original = read_json(state / "original/manifest.json")
+          original = read_json(state / "pair/original-manifest.json")
           current = read_json(state / "pair/manifest.json")
           app = verify_identity(apk_identity(state / "pair/app.apk"), expected)
           assert app == current["app"] and current["candidate"] == candidate
+          assert current["provider_run"] == "50454505075" and current["workflow_commit"] == "19852fd0952a125606a5d415c998b3a3061ccad6"
           assert app["version_code"] == 14 and app["sha256"] != original["app"]["sha256"]
           assert original["candidate"] == repo.candidate("4d4036ef51357056db4e7593023c5c500cd38cb5")
           instrument = verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
@@ -170,10 +131,13 @@ jobs:
           ast.parse(script.read_text(), filename=str(script))
           report = script.with_name("wp11-device-evidence-009.py")
           ast.parse(report.read_text(), filename=str(report))
-          print("Actual Repository checks, exact APK identities and Python syntax passed")
+          # Fail before boot if the retained manifest, source overlays or signer differ.
+          import runpy
+          runpy.run_path(str(report))["approved_pair"](state, candidate, repo)
+          print("Verified run 102 APKs, permanent signer, sources and predecessor identities")
           PY
           bash -n "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh"
-      - name: Boot Android; run targeted checks then new product regressions
+      - name: Run targeted checks and full Android regressions on the retained pair
         id: device
         timeout-minutes: 120
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
@@ -188,10 +152,11 @@ jobs:
           working-directory: candidate
           script: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" device
       - name: Export diagnostic observations even on failure
+        id: diagnostics
         if: always() && steps.preflight.outcome == 'success'
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" diagnostic-report
       - name: Publish diagnostic observations
-        if: always() && steps.preflight.outcome == 'success'
+        if: always() && steps.diagnostics.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: preferans-046-diagnostic-observations-NOT-QUALIFICATION
