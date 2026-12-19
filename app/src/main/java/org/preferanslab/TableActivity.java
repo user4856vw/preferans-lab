@@ -1690,7 +1690,11 @@ public final class TableActivity extends Activity {
     }
 
     private boolean atPosition(int generation,String key){
-        return generation==epoch&&foreground&&sessionReady&&!awaitingResume&&!isDestroyed()&&!isFinishing()&&key.equals(decisionKey());
+        // A displayed Auto consent dialog freezes pending position-bound work.
+        // On dismissal schedule() resumes; on confirmation beginAuto() invalidates
+        // outstanding work. Keep the original epoch and exact-position checks.
+        return generation==epoch&&foreground&&sessionReady&&!awaitingResume&&!isDestroyed()&&!isFinishing()
+                &&!(autoWarning!=null&&autoWarning.isShowing())&&key.equals(decisionKey());
     }
 
     private void postAtPosition(int delay,Runnable action){

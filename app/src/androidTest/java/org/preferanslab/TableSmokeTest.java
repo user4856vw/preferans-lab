@@ -2104,6 +2104,78 @@ public class TableSmokeTest {
         });
         JSONObject saved=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(saved.getBoolean("autoUsed"));assertTrue(saved.getBoolean("recorded"));
+        autoConfirmationRejectsPendingOpponent();
+    }
+
+    // Exercise both real delivery paths while the actual consent dialog is open.
+    // The worker gate fixes the event order; no sleeps or random race timing.
+    private void autoConfirmationRejectsPendingOpponent() throws Exception {
+        android.app.Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();
+        TableActivity[] table={null};
+        TableActivity.DecisionTrace[] trace={null};
+        String[] key={null};
+        int[] posted={0};
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();table[0]=t;assertTrue(t.done());
+            t.leader=0;t.fresh(true);
+            t.paused=true;t.handler.removeCallbacksAndMessages(null);
+            t.seed=2026121901L;t.analysis=123;t.load();
+            assertEquals(0,t.phase());assertEquals(1,t.next());assertTrue(t.auction.isEmpty());
+            assertFalse(t.usedAuto);assertFalse(t.busy);
+            assertFalse(t.getSharedPreferences("table",0).getBoolean(TableActivity.AUTO_ACK,false));
+        });
+        TableActivity identity=table[0];
+        java.util.concurrent.CountDownLatch entered=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.Future<?> gate=identity.worker.submit(()->{
+            entered.countDown();
+            try{
+                if(!release.await(45,java.util.concurrent.TimeUnit.SECONDS))
+                    throw new AssertionError("Auto consent worker gate timed out");
+            }catch(InterruptedException e){Thread.currentThread().interrupt();throw new AssertionError(e);}
+        });
+        try{
+            assertTrue("Worker gate did not start",entered.await(5,java.util.concurrent.TimeUnit.SECONDS));
+            instrumentation.runOnMainSync(()->{
+                TableActivity t=activeTable();assertSame(identity,t);
+                t.paused=false;t.compute(2);assertTrue(t.busy);
+                trace[0]=t.lastDecision;assertEquals(2,trace[0].action);
+                assertEquals(0,trace[0].nativeStartedNanos);
+                key[0]=t.decisionKey();
+                try{
+                    java.lang.reflect.Method post=TableActivity.class.getDeclaredMethod("postAtPosition",int.class,Runnable.class);
+                    post.setAccessible(true);
+                    post.invoke(t,0,(Runnable)()->posted[0]++);
+                }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+                Button auto=t.actionCache.get("auto");
+                assertNotNull(auto);assertTrue(auto.isEnabled());assertTrue(auto.performClick());
+            });
+            UiObject2 confirm=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
+            assertNotNull(confirm);assertTrue("Авто".equalsIgnoreCase(confirm.getText()));
+            instrumentation.waitForIdleSync();
+            instrumentation.runOnMainSync(()->assertEquals("Queued position action ran while consent was open",0,posted[0]));
+        }finally{release.countDown();}
+        gate.get(5,java.util.concurrent.TimeUnit.SECONDS);
+        identity.worker.submit(()->{}).get(30,java.util.concurrent.TimeUnit.SECONDS);
+        instrumentation.waitForIdleSync();
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertSame(identity,t);assertSame(trace[0],t.lastDecision);
+            assertTrue(trace[0].nativeStartedNanos>0);
+            assertTrue(trace[0].nativeFinishedNanos>=trace[0].nativeStartedNanos);
+            assertEquals("Pending native result was not delivered",1,trace[0].callbacks);
+            assertEquals("Pending opponent committed during Auto consent",0,trace[0].accepted);
+            assertEquals("Position advanced during Auto consent",key[0],t.decisionKey());
+            assertFalse(t.auto);assertFalse(t.usedAuto);assertFalse(t.busy);
+            DiagnosticProbe.note("auto-modal-regression callbacks="+trace[0].callbacks+" accepted="+trace[0].accepted+" posted="+posted[0]);
+        });
+        UiObject2 confirm=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
+        assertNotNull(confirm);assertTrue("Авто".equalsIgnoreCase(confirm.getText()));confirm.click();
+        instrumentation.runOnMainSync(()->{
+            TableActivity t=activeTable();assertSame(identity,t);
+            assertTrue("Consent did not start Auto",t.auto);assertTrue(t.usedAuto);
+            DiagnosticProbe.note("auto-modal-regression-confirmed");
+            t.setAuto(false);
+        });
     }
     private void prepareAutoPickup(TableActivity t){
         t.seed=2026120603L;t.analysis=123;t.leader=0;t.paused=true;t.hold=false;

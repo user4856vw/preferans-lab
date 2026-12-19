@@ -37,8 +37,8 @@ def retained_user_files(device):
 # verifier still checks exact replacement equality and all retained user data.
 delivered_upgrade.persistent_files = retained_user_files
 
-SOURCE = "4d4036ef51357056db4e7593023c5c500cd38cb5"
-TREE = "7eb6a05df9edda7a4cee1ef409975d443b1fb05f"
+SOURCE = "1d0909f9a2c73527a2cf33719bdc32d8d257330f"
+TREE = "4ba4a5f906eac90241fc7098b74242360c42f522"
 TWO_DEALS = "wp11-008-two-settlements"
 MIGRATION_CLASS = f"{APPLICATION_ID}.MigrationSessionTest"
 WP10_CLASS = f"{APPLICATION_ID}.StageFourDeviceTest"
@@ -191,7 +191,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         raise
     finally:
         write_json(log / "status.json", status)
-        if root.name in ("probe-ui", "probe-saf"):
+        if root.name in ("probe-ui", "probe-saf", "probe-auto"):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
@@ -346,7 +346,7 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", "probe-ui", "probe-saf"))
+    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", "probe-ui", "probe-saf", "probe-auto"))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -381,6 +381,8 @@ def main():
             write_json(root / "setup-result.json", {"state": "passed", "case": "MIG-06",
                        "observations": matrix.observations, "purpose": "WP10 snapshot only"})
         elif args.stage == "migration":
+            # The targeted fixture reserved the clean snapshot before any install.
+            matrix.reset_fixture()
             matrix.capture_clean_fixture()
             write_json(root / "inputs.json", {"candidate": candidate, "predecessor": DELIVERED_045,
                        "artifact": matrix.new, "instrumentation_sha256": matrix.instrument_hash,
@@ -396,10 +398,13 @@ def main():
             legacy = read_legacy_fixture()
             legacy.OUTPUT = root
             legacy.upgrade_044(matrix)
-        elif args.stage in ("probe-ui", "probe-saf"):
+        elif args.stage in ("probe-ui", "probe-saf", "probe-auto"):
             clean_candidate_installation(matrix)
-            selection = (f"{APPLICATION_ID}.TableSmokeTest#onDemandPanels" if args.stage == "probe-ui"
-                         else f"{APPLICATION_ID}.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal")
+            selection = {
+                "probe-auto": f"{APPLICATION_ID}.TableSmokeTest#competitiveAutoDogfood",
+                "probe-ui": f"{APPLICATION_ID}.TableSmokeTest#onDemandPanels",
+                "probe-saf": f"{APPLICATION_ID}.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+            }[args.stage]
             require(selection in expected, "targeted regression differs from the pinned inventory")
             invoke(matrix, root, "targeted", selection)
         elif args.stage == "ui":
@@ -438,7 +443,7 @@ def main():
     except Exception:
         if args.stage in ("fixture-setup", "compatibility"):
             print_fixture_diagnostic(root)
-        elif args.stage in ("ui", "saf-wp10", "probe-ui", "probe-saf"):
+        elif args.stage in ("ui", "saf-wp10", "probe-ui", "probe-saf", "probe-auto"):
             captures = list(root.rglob("stdout.log"))
             if args.stage == "saf-wp10":
                 captures += list((output / "saf").glob("*.out"))

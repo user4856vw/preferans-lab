@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
-# Standard SDK and emulator action. Reuse the existing device checks and exact APK pair.
+# Standard SDK and emulator action. Rebuild the approved revised product and instrument it.
 set -euo pipefail
 umask 077
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$GITHUB_WORKSPACE/candidate"
 state="$RUNNER_TEMP/wp11-recovery"
 caller="$GITHUB_WORKSPACE/caller"
-source=4d4036ef51357056db4e7593023c5c500cd38cb5
-tree=7eb6a05df9edda7a4cee1ef409975d443b1fb05f
+source=1d0909f9a2c73527a2cf33719bdc32d8d257330f
+parent=4d4036ef51357056db4e7593023c5c500cd38cb5
+parent_tree=7eb6a05df9edda7a4cee1ef409975d443b1fb05f
+tree=4ba4a5f906eac90241fc7098b74242360c42f522
 export WP11_STATE="$state"
 cd "$GITHUB_WORKSPACE/candidate"
 case "$1" in
 prepare)
   test "$(git rev-parse HEAD)" = "$source"
   test "$(git rev-parse HEAD^{tree})" = "$tree"
+  test "$(git rev-parse HEAD^)" = "$parent"
+  test "$(git rev-parse HEAD^^{tree})" = "$parent_tree"
+  diff -u <(printf '%s\n' app/build.gradle app/src/main/java/org/preferanslab/TableActivity.java) <(git diff --name-only "$parent" "$source" | LC_ALL=C sort)
   git remote set-url origin https://github.com/user4856vw/preferans-lab.git
   mkdir -p "$state/evidence" "$state/predecessors"
   git worktree add --detach "$state/build-source" "$source"
@@ -66,10 +71,9 @@ PY
   unset ANDROID_KEYSTORE_BASE64
   export PREFERANS_KEYSTORE="$key" PREFERANS_PERMANENT_SIGNING=1
   java .github/scripts/VerifySigningKey.java
-  # Gradle may compile target classes required by androidTest; no newly built
-  # application APK is copied, used on the emulator, or published.
+  # Compile both APKs from the approved product and reviewed test overlays.
   GITHUB_SHA="$source" PREFERANS_CENTRAL_ENDPOINT=mirror gradle --no-daemon --dependency-verification strict --max-workers 3 \
-    :app:assembleDebugAndroidTest
+    :app:assembleDebug :app:assembleDebugAndroidTest
   rm -f -- "$key"
   unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS PREFERANS_KEYSTORE PREFERANS_PERMANENT_SIGNING
   diff -u <(printf '%s\n' "${tests[@]}" | LC_ALL=C sort) <(git diff --name-only | LC_ALL=C sort)
@@ -86,7 +90,7 @@ PY
   done
   echo "Compiled migration class has no DealArchive method or field descriptor"
   mkdir "$state/pair"
-  cp "$state/original/app.apk" "$state/pair/app.apk"
+  cp app/build/outputs/apk/debug/app-debug.apk "$state/pair/app.apk"
   cp "$state/original/manifest.json" "$state/pair/original-manifest.json"
   cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$state/pair/instrumentation.apk"
   cd "$GITHUB_WORKSPACE/candidate"
@@ -103,11 +107,11 @@ repo = Repository(Path.cwd())
 source = repo.candidate(repo.git("rev-parse", "HEAD").decode().strip())
 repo.checkout(source)
 original = read_json(state / "original/manifest.json")
-assert original["candidate"] == source and original["provider_run"] == "50384439602"
+assert original["candidate"] == repo.candidate("4d4036ef51357056db4e7593023c5c500cd38cb5") and original["provider_run"] == "50449798870"
 assert original["app"]["sha256"] == "245b92e8f1bfec8379d21b03da90a148e13daa2d29b129068dbca94e65343a20"
-assert original["instrumentation"]["sha256"] == "09984c78816616abbfdb03872fe50d40f36af10e971dfd756f3c5a55ee0daf95"
+assert original["instrumentation"]["sha256"] == "77ebfbe7f95a25a5792140bc78c725004a6e1a0b9a771811adc74814000de2fb"
 app = verify_identity(apk_identity(state / "pair/app.apk"), expected_product(repo, source))
-assert app == original["app"]
+assert app["version_code"] == 14 and app["sha256"] != original["app"]["sha256"]
 old_test = verify_identity(apk_identity(state / "original/instrumentation.apk", instrumentation=True),
                           {"application_id": APPLICATION_ID + ".test", "certificate": CERTIFICATE})
 assert old_test == original["instrumentation"]
@@ -122,17 +126,18 @@ write_json(state / "pair/manifest.json", {"version": 1, "candidate": source, "ap
            "workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"], "provider_run": os.environ["GITHUB_RUN_ID"],
            "scope": "device_candidate_only", "independent_acceptance": False})
 write_json(state / "pair/instrumentation-provenance.json", {
-    "app_original_build_run": "50001015857", "app_retained_artifact": 17266075942,
-    "app_retained_archive_sha256": "354608c2d0d6685e52ba9d3f22341ac86e4d40027b2b8a5c13fa4c020ca5c91f",
-    "app_sha256": app["sha256"], "original_instrumentation_sha256": old_test["sha256"],
-    "corrected_instrumentation_sha256": instrument["sha256"],
-    "test_source_sha256": hashes, "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-    "instrumentation_workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"]})
-print("Original application SHA-256:", app["sha256"])
-print("Corrected instrumentation SHA-256:", instrument["sha256"])
+    "product_parent": "4d4036ef51357056db4e7593023c5c500cd38cb5", "product_parent_tree": "7eb6a05df9edda7a4cee1ef409975d443b1fb05f",
+    "prior_app_manifest_run": "50449798870", "prior_pair_artifact": 17293374401,
+    "prior_pair_archive_sha256": "686f3925410ecee11eec851228583d3cf47c75bab51f09fc676f6a4f48cb1ea0",
+    "prior_app_sha256": original["app"]["sha256"], "app_sha256": app["sha256"],
+    "prior_instrumentation_sha256": old_test["sha256"], "instrumentation_sha256": instrument["sha256"],
+    "test_source_sha256": hashes, "build_run": os.environ["GITHUB_RUN_ID"],
+    "workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"]})
+print("Revised application SHA-256:", app["sha256"])
+print("New instrumentation SHA-256:", instrument["sha256"])
 PY
   cd "$state/pair"
-  printf '%s\n' 'Original signed app; rebuilt test-only instrumentation. NOT qualified for installation until the device evidence and owner acceptance are complete.' > HANDOFF.txt
+  printf '%s\n' 'Revised signed 0.4.6 application (versionCode 14) and matching instrumentation. NOT qualified for installation until the device evidence and owner acceptance are complete.' > HANDOFF.txt
   sha256sum app.apk instrumentation.apk manifest.json original-manifest.json instrumentation-provenance.json HANDOFF.txt > SHA256SUMS
   sha256sum --strict -c SHA256SUMS
   # Keep the original and corrected pair plus report within the existing combined ceiling.
@@ -140,29 +145,20 @@ PY
   test "$bytes" -le 66060288
   echo "WP11_PAIR_READY=1" >> "$GITHUB_ENV"
   ;;
-device|remaining|diagnose)
+device)
   unset GH_TOKEN GITHUB_TOKEN ACTIONS_RUNTIME_TOKEN
   export ANDROID_SERIAL=emulator-5554
   test "$(adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')" = 35
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-  entries=(migration:5400 compatibility:1080 ui:2100 saf-wp10:2700)
+  entries=(fixture-setup:900 compatibility:1080 probe-auto:300 probe-ui:300 probe-saf:300 migration:5400 ui:2100 saf-wp10:2700)
   failed=0
   targeted_failed=0
-  if [[ "$1" == remaining ]]; then
-    export WP11_REMAINING_ONLY=1
-    entries=(fixture-setup:900 compatibility:1080 probe-ui:300 probe-saf:300 ui:2100 saf-wp10:2700)
-  fi
-  if [[ "$1" == diagnose ]]; then
-    export WP11_REMAINING_ONLY=1
-    mkdir -p "$state/diagnostics"
-    entries=(fixture-setup:900 compatibility:1080 probe-ui:300 probe-saf:300)
-  fi
   for entry in "${entries[@]}"; do
     label="${entry%:*}"
     seconds="${entry#*:}"
     # Do not repeat the broad suite after any of the three diagnostic checks fail.
     # Still attempt the other independent targeted checks after compatibility failure.
-    if [[ "$1" == remaining && "$targeted_failed" == 1 && ( "$label" == ui || "$label" == saf-wp10 ) ]]; then
+    if [[ "$targeted_failed" == 1 && ( "$label" == migration || "$label" == ui || "$label" == saf-wp10 ) ]]; then
       echo "::notice::Skipping $label: targeted checks did not all pass"
       continue
     fi
@@ -183,9 +179,9 @@ PY
     echo "::endgroup::"
     if (( rc != 0 )); then
       echo "::error::Android $label failed (exit $rc)"
-      if [[ "$1" != diagnose && ( "$1" != remaining || "$label" == fixture-setup ) ]]; then exit "$rc"; fi
+      if [[ "$label" == fixture-setup || "$label" == migration || "$label" == ui || "$label" == saf-wp10 ]]; then exit "$rc"; fi
       failed=1
-      if [[ "$label" == compatibility || "$label" == probe-ui || "$label" == probe-saf ]]; then targeted_failed=1; fi
+      targeted_failed=1
     fi
   done
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
@@ -200,7 +196,7 @@ from pathlib import Path
 from tools.release_engineering.common import read_json, write_json
 state = Path(os.environ["WP11_STATE"])
 stages = {}
-for name in ("fixture-setup", "compatibility", "probe-ui", "probe-saf", "ui", "saf-wp10"):
+for name in ("fixture-setup", "compatibility", "probe-auto", "probe-ui", "probe-saf", "migration", "ui", "saf-wp10"):
     path = state / "evidence" / (name + "-process.json")
     stages[name] = read_json(path) if path.is_file() else {"state": "not-observed"}
 pair = read_json(state / "pair/manifest.json")
@@ -220,11 +216,7 @@ report)
   bytes=$(stat -c %s device-observations.json SHA256SUMS | awk '{n+=$1} END{print n}')
   test "$bytes" -le 1048576
   echo "WP11_REPORT_READY=1" >> "$GITHUB_ENV"
-  if [[ "${WP11_REMAINING_ONLY:-0}" == 1 ]]; then
-    jq -e '.remaining_regressions_passed == true and .review_ready == false' device-observations.json
-  elif [[ "$WP11_DEVICE_COMPLETE" == 1 ]]; then
-    jq -e '.review_ready == true' device-observations.json
-  fi
+  jq -e '.review_ready == true' device-observations.json
   ;;
 *) exit 2 ;;
 esac
