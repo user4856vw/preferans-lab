@@ -1,6 +1,5 @@
 """Proposed candidate-only observations. Run solely on an authorized disposable emulator."""
 import argparse
-from collections import defaultdict
 from datetime import datetime, timezone
 import importlib.util
 import json
@@ -251,7 +250,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
     device = matrix.device
     log = root / "invocations" / name
     log.mkdir(parents=True)
-    home_group = root.name == "ui" and name in ("TableSmokeTest", "large-font")
+    home_group = root.name == "ui" and name in ("TableSmokeTest", "StageOneSettingsTest", "large-font")
     arguments = ["-e", "class", selection]
     for key, value in (extra or {}).items():
         arguments.extend(("-e", key, value))
@@ -315,7 +314,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         raise
     finally:
         write_json(log / "status.json", status)
-        if root.name in PROBES or (home_group and status["state"] != "passed"):
+        if root.name in PROBES or (root.name == "ui" and status["state"] != "passed"):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
@@ -335,32 +334,110 @@ def restore_two_deals(matrix):
     check_installation(matrix)
 
 
-def retirement_controls(matrix, output):
+def retirement_case(matrix, output, action, stage):
+    prefix = f"{action}-{stage}"
+    settings = {"fixture": "wp11-disposable", "retirement_action": action, "retirement_stage": stage}
+    invoke(matrix, output, prefix + "-prepare", WP10_CLASS + "#adaptRealSettlementsForLegacyRetirementFault",
+           extra=settings, observation=True)
+    boundary = invoke(matrix, output, prefix + "-interrupt", WP10_CLASS + "#terminateAtRetirementCommitBoundary",
+                      extra=settings, fault=True, observation=True)
+    records = []
+    pids = {boundary["pid"]}
+    for i in (1, 2):
+        matrix.device.stop()
+        before = {key: sha(matrix.device.private_bytes(path)) for key, path in (
+            ("sessionFileSha256", SESSION), ("indexFileSha256", STATS))}
+        if i == 1:
+            require(all(boundary[key] == digest for key, digest in before.items()),
+                    "retirement fault marker does not match committed bytes")
+        write_json(output / f"{prefix}-restore-{i}-before.json", before)
+        result = invoke(matrix, output, f"{prefix}-restore-{i}", WP10_CLASS + "#recoverRetirementInFreshProcess",
+                        extra=settings, observation=True)
+        require(type(result["pid"]) is int and result["pid"] not in pids, "recovery reused a writer process")
+        pids.add(result["pid"])
+        records.append({key: value for key, value in result.items() if key != "pid"})
+    require(records[0] == records[1], "repeated retirement recovery changed the observed state")
+
+
+def ui_checks(matrix, root, expected, frontends):
+    clean_candidate_installation(matrix)
+    failed = []
+    for name in (*frontends, "large-font"):
+        if name == "large-font":
+            methods = [f"{APPLICATION_ID}.TableSmokeTest#{method}" for method in (
+                "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy")]
+            matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
+        else:
+            methods = [test for test in sorted(expected) if test.split("#")[0].rsplit(".", 1)[1] == name]
+        require(methods and set(methods) <= expected, f"invalid instrumentation group {name}")
+        try:
+            invoke(matrix, root, name, ",".join(methods), extra={"font_scale": "1.3"} if name == "large-font" else None)
+        except Exception as exc:
+            failed.append(exc)
+            print("Failed Android group:", name, type(exc).__name__, flush=True)
+            capture = root / "invocations" / name / "stdout.log"
+            if capture.is_file():
+                print_stack_excerpt(capture)
+            # Never rerun or overwrite the failed group. The next group starts clean.
+            if name != "large-font":
+                clean_candidate_installation(matrix)
+        finally:
+            if name == "large-font":
+                matrix.device.shell("settings", "put", "system", "font_scale", "1.0")
+            else:
+                matrix.device.shell("settings", "put", "system", "accelerometer_rotation", "1")
+    if failed:
+        raise ExceptionGroup("Android UI checks failed", failed)
+
+
+def storage_checks(matrix, root, expected, serial):
+    output = root.parent
+    require({f"{group}#{method}" for group, method in CASES} <= expected, "SAF test inventory differs")
+    clean_candidate_installation(matrix)
+    matrix.device.adb("logcat", "-c")
+    failed = []
+    try:
+        run_saf(argparse.Namespace(adb="adb", serial=serial, output=output / "saf",
+                                   apk_sha256=matrix.new["sha256"], test_apk_sha256=matrix.instrument_hash))
+    except Exception as exc:
+        failed.append(exc)
+        collect_diagnostics(matrix.device, output.parent / "diagnostics" / "saf-wp10" / "picker")
+        captures = list((output / "saf").glob("*.out"))
+        if captures:
+            print_stack_excerpt(max(captures, key=lambda path: path.stat().st_mtime_ns))
+
+    # These cases use a separate two-settlement snapshot. Only failed independent
+    # cases require an extra reset. Each retirement sequence always starts fresh.
+    reset = True
+    for method, settings in (
+            ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
+            ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
+            ("rejectConflictingBatchOnDevice", {})):
+        if reset:
+            restore_two_deals(matrix)
+            matrix.device.shell("settings", "put", "system", "font_scale", "1.6")
+            reset = False
+        try:
+            invoke(matrix, root, method, WP10_CLASS + "#" + method,
+                   extra={"fixture": "wp11-disposable", **settings}, observation=True)
+        except Exception as exc:
+            failed.append(exc)
+            reset = True
+            capture = root / "invocations" / method / "stdout.log"
+            if capture.is_file():
+                print_stack_excerpt(capture)
     for action in ("close", "reset"):
         for stage in ("before", "after"):
             restore_two_deals(matrix)
-            prefix = f"{action}-{stage}"
-            settings = {"fixture": "wp11-disposable", "retirement_action": action, "retirement_stage": stage}
-            invoke(matrix, output, prefix + "-prepare", WP10_CLASS + "#adaptRealSettlementsForLegacyRetirementFault",
-                   extra=settings, observation=True)
-            boundary = invoke(matrix, output, prefix + "-interrupt", WP10_CLASS + "#terminateAtRetirementCommitBoundary",
-                              extra=settings, fault=True, observation=True)
-            records = []
-            pids = {boundary["pid"]}
-            for i in (1, 2):
-                matrix.device.stop()
-                before = {key: sha(matrix.device.private_bytes(path)) for key, path in (
-                    ("sessionFileSha256", SESSION), ("indexFileSha256", STATS))}
-                if i == 1:
-                    require(all(boundary[key] == digest for key, digest in before.items()),
-                            "retirement fault marker does not match committed bytes")
-                write_json(output / f"{prefix}-restore-{i}-before.json", before)
-                result = invoke(matrix, output, f"{prefix}-restore-{i}", WP10_CLASS + "#recoverRetirementInFreshProcess",
-                                extra=settings, observation=True)
-                require(type(result["pid"]) is int and result["pid"] not in pids, "recovery reused a writer process")
-                pids.add(result["pid"])
-                records.append({key: value for key, value in result.items() if key != "pid"})
-            require(records[0] == records[1], "repeated retirement recovery changed the observed state")
+            try:
+                retirement_case(matrix, root, action, stage)
+            except Exception as exc:
+                failed.append(exc)
+                captures = list((root / "invocations").glob(f"{action}-{stage}-*/stdout.log"))
+                if captures:
+                    print_stack_excerpt(max(captures, key=lambda path: path.stat().st_mtime_ns))
+    if failed:
+        raise ExceptionGroup("Android storage or settlement checks failed", failed)
 
 
 def summary(output, expected):
@@ -542,49 +619,13 @@ def main():
             require(selection in expected, "targeted regression differs from the pinned inventory")
             invoke(matrix, root, "targeted", selection)
         elif args.stage == "ui":
-            clean_candidate_installation(matrix)
-            classes = defaultdict(list)
-            for test in sorted(expected):
-                name = test.split("#")[0].rsplit(".", 1)[1]
-                if name in frontends:
-                    classes[name].append(test)
-            for name in frontends:
-                require(classes[name], f"empty instrumentation group {name}")
-                invoke(matrix, root, name, ",".join(classes[name]))
-                matrix.device.shell("settings", "put", "system", "accelerometer_rotation", "1")
-            methods = ",".join(f"{APPLICATION_ID}.TableSmokeTest#{method}" for method in (
-                "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy"))
-            matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
-            try:
-                invoke(matrix, root, "large-font", methods, extra={"font_scale": "1.3"})
-            finally:
-                matrix.device.shell("settings", "put", "system", "font_scale", "1.0")
+            ui_checks(matrix, root, expected, frontends)
         else:
-            clean_candidate_installation(matrix)
-            matrix.device.adb("logcat", "-c")
-            try:
-                run_saf(argparse.Namespace(adb="adb", serial=inputs["serial"], output=output / "saf",
-                                           apk_sha256=matrix.new["sha256"], test_apk_sha256=matrix.instrument_hash))
-            except Exception:
-                collect_diagnostics(matrix.device, state / "diagnostics" / "saf-wp10" / "picker")
-                raise
-            expected_saf = {f"{group}#{method}" for group, method in CASES}
-            require(expected_saf <= expected, "SAF test inventory differs")
-            restore_two_deals(matrix)
-            matrix.device.shell("settings", "put", "system", "font_scale", "1.6")
-            for method, settings in (
-                    ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
-                    ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
-                    ("rejectConflictingBatchOnDevice", {})):
-                invoke(matrix, root, method, WP10_CLASS + "#" + method,
-                       extra={"fixture": "wp11-disposable", **settings}, observation=True)
-            retirement_controls(matrix, root)
+            storage_checks(matrix, root, expected, inputs["serial"])
     except Exception:
-        # Migration and compatibility failures were captured at their exact call.
-        if args.stage in ("ui", "saf-wp10", *PROBES):
+        # The broad suites already captured individual failures before fixture reset.
+        if args.stage in PROBES:
             captures = list(root.rglob("stdout.log"))
-            if args.stage == "saf-wp10":
-                captures += list((output / "saf").glob("*.out"))
             if captures:
                 print_stack_excerpt(max(captures, key=lambda path: path.stat().st_mtime_ns))
         raise

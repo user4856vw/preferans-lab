@@ -200,7 +200,9 @@ def redact_saf(root, identifier, method, product, app, instrument):
     if method.endswith("#interruptAppAtPublicationBoundary"):
         require(record["result"] == "expected_process_termination"
                 and type(record["terminated_pid"]) is int and record["terminated_pid"] > 0
-                and "INSTRUMENTATION_STATUS: wp1_saf_interruption=staged-and-held" in raw
+                and re.findall(r"^INSTRUMENTATION_STATUS: wp1_saf_pid=(\d+)\s*$", raw, re.M) == [str(record["terminated_pid"])]
+                and re.findall(r"^INSTRUMENTATION_STATUS: wp1_saf_hold=(\S+)\s*$", raw, re.M) == ["live-after-read"]
+                and re.findall(r"^INSTRUMENTATION_STATUS: wp1_saf_interruption=(\S+)\s*$", raw, re.M) == ["staged-and-held"]
                 and not re.search(r"^OK \(1 test\)", raw, re.M), "saf termination did not occur")
     else:
         require(record["result"] == "passed" and record["exit_status"] == 0, "unsuccessful SAF instrumentation")
@@ -277,17 +279,17 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(file_sha(directory / "original-manifest.json") == "31af65811b0ab0017d1a24bd9f99dbe51cdbf8af2a06badc7583ce52df1b8a38"
-            and original["candidate"] == product and original["provider_run"] == "50536033582"
-            and original["workflow_commit"] == "b8208e39f7a80559c159f0dba177732d8bd6e043"
+    require(file_sha(directory / "original-manifest.json") == "9f93bbbcc949f609dbbc351ebbfeed9d984559e07214a8fcdb4971aad90a512b"
+            and original["candidate"] == product and original["provider_run"] == "50543148143"
+            and original["workflow_commit"] == "0bcfa8ece1fc653e911ed573664ca1a533a03c2d"
             and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
-            and original["instrumentation"]["sha256"] == "e306c12f052a1f571312f08e71c6fd11cb54e53e6d641a7b56febf3ff5d13c39"
+            and original["instrumentation"]["sha256"] == "dd9f8ee87e7f5e53f07d43cb1689445f2bfa5de5b3b66258dc6b3267ed56c5db"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "retained application or reference instrumentation differs")
     require(provenance["app_original_build_run"] == "50454505075"
             and provenance["retained_pair_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17328824311
-            and provenance["app_retained_archive_sha256"] == "98ce0bda6927e6814f9be325707be13b5e06d0c118be066881b50c3eda0ef5f2"
+            and provenance["app_retained_artifact"] == 17331987307
+            and provenance["app_retained_archive_sha256"] == "d89903194479dd6fc6e88271d2a820c49a79610ca6e328946699ae31e21f70ac"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
@@ -516,10 +518,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50536033582",
-              "artifact_id": 17328824311,
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50543148143",
+              "artifact_id": 17331987307,
               "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "98ce0bda6927e6814f9be325707be13b5e06d0c118be066881b50c3eda0ef5f2"}
+              "archive_sha256": "d89903194479dd6fc6e88271d2a820c49a79610ca6e328946699ae31e21f70ac"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))

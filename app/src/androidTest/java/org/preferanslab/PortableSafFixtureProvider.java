@@ -44,6 +44,7 @@ public final class PortableSafFixtureProvider extends DocumentsProvider {
 
     private SharedPreferences records;
     private File directory;
+    private boolean renameHeld;
     private CountDownLatch releaseHold = new CountDownLatch(1);
 
     @Override public boolean onCreate() {
@@ -120,6 +121,7 @@ public final class PortableSafFixtureProvider extends DocumentsProvider {
                     records.edit().putString("heldId", id).putString("heldTarget", name)
                             .putInt("heldCallerPid", Binder.getCallingPid()).commit();
                     hold = releaseHold;
+                    renameHeld = true;
                     break;
                 default:
                     if (!records.edit().putString(DOC + id, name).commit()) throw new FileNotFoundException("fixture rename failed");
@@ -127,8 +129,12 @@ public final class PortableSafFixtureProvider extends DocumentsProvider {
             }
         }
         // Hold only the calling Binder thread. The observer can still read fixture state.
-        try { hold.await(45, TimeUnit.SECONDS); }
+        try {
+            if (Thread.holdsLock(this)) throw new IllegalStateException("rename blocked its own observer");
+            hold.await(45, TimeUnit.SECONDS);
+        }
         catch (InterruptedException stopped) { Thread.currentThread().interrupt(); }
+        finally { synchronized (this) { renameHeld = false; } }
         throw new FileNotFoundException("fixture stopped before publishing");
     }
 
@@ -162,8 +168,14 @@ public final class PortableSafFixtureProvider extends DocumentsProvider {
         } catch (IOException error) { throw notFound(error); }
     }
 
-    @Override public synchronized Bundle call(String method, String argument, Bundle extras) {
+    @Override public Bundle call(String method, String argument, Bundle extras) {
+        // DocumentsProvider dispatches renameDocument synchronously. An outer lock
+        // here would keep state(), query and read blocked for the entire hold.
         if (!CONTROL.equals(method)) return super.call(method, argument, extras);
+        return control(argument, extras);
+    }
+
+    private synchronized Bundle control(String argument, Bundle extras) {
         // No configuration endpoints are present in the application's APK.
         try {
             if (Binder.getCallingUid() != getContext().getPackageManager().getPackageUid(TARGET_PACKAGE, 0))
@@ -195,6 +207,8 @@ public final class PortableSafFixtureProvider extends DocumentsProvider {
                 default: throw new IllegalArgumentException("unknown fixture operator command");
             }
             Bundle state = new Bundle();
+            // The persisted heldId alone also survives an expired hold.
+            state.putBoolean("renameHeld", renameHeld);
             for (Map.Entry<String, ?> entry : records.getAll().entrySet()) {
                 if (entry.getValue() instanceof String) state.putString(entry.getKey(), (String) entry.getValue());
                 else if (entry.getValue() instanceof Integer) state.putInt(entry.getKey(), (Integer) entry.getValue());

@@ -40,12 +40,26 @@ public class StageOneSettingsTest {
         return found;
     }
 
-    private void save() { object(By.res("android", "button1")).click(); }
-    private void cancel() { object(By.res("android", "button2")).click(); }
+    private void finishEditor(String id, String label) {
+        UiObject2 action = DeviceChecks.tappable(device, By.res("android", id).pkg(target.getPackageName()));
+        assertTrue("Unexpected Settings action", label.equalsIgnoreCase(action.getText()));
+        action.click();
+        assertTrue("Settings stayed open", device.wait(Until.gone(By.res(target.getPackageName(), "settings_scroll")), 10000));
+        instrumentation.waitForIdleSync();
+    }
 
-    private void openHomeSettings() {
-        DeviceChecks.reveal("Настройки", () -> DeviceChecks.homeButton("Настройки"));
-        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text("Настройки")).click();
+    private void save() { finishEditor("button1", "Сохранить"); }
+    private void cancel() { finishEditor("button2", "Отмена"); }
+
+    private void toggleFour() {
+        androidx.test.uiautomator.BySelector selector = By.res(target.getPackageName(), "settings_four");
+        UiObject2 box = DeviceChecks.tappable(device, selector);
+        boolean before = box.isChecked();
+        box.click();
+        DeviceChecks.await("Four-colour checkbox did not change", () -> {
+            UiObject2 current = device.findObject(selector);
+            return DeviceChecks.visible(current) && current.isChecked() != before;
+        });
     }
 
     private void editor() {
@@ -64,16 +78,13 @@ public class StageOneSettingsTest {
         SharedPreferences session = target.getSharedPreferences(TableActivity.SESSION, 0);
         SharedPreferences settings = TableSettings.preferences(target);
         assertTrue("use a disposable application fixture", session.edit().clear().commit());
-        settings.edit().remove("four").commit();
+        assertTrue(settings.edit().remove("four").commit());
         try {
-            device.setOrientationNatural();
-            open(HomeActivity.class);
-            openHomeSettings();
+            new TableSmokeTest().openPortraitHomeSettings();
             editor();
             screenshot("home-settings-portrait");
-            object(By.res(target.getPackageName(), "settings_four")).click();
+            toggleFour();
             save();
-            instrumentation.waitForIdleSync();
             assertFalse(session.contains("state"));
             assertFalse(settings.getBoolean("four", true));
             for (boolean competitive : new boolean[]{true, false}) {
@@ -86,7 +97,8 @@ public class StageOneSettingsTest {
                     assertEquals(competitive, table.competitive);
                 });
                 String before = session.getString("state", null);
-                object(By.desc("Настройки")).click();
+                assertNotNull("Missing competitive checkpoint before rotation", before);
+                DeviceChecks.tappable(device, By.pkg(target.getPackageName()).desc("Настройки")).click();
                 editor();
                 DeviceChecks.orientation(device, table, true);
                 device.setOrientationLeft();
@@ -106,7 +118,7 @@ public class StageOneSettingsTest {
         } finally { device.unfreezeRotation(); }
     }
 
-    @Test public void cancelDoesNotTouchPreferencesOrCheckpoint() {
+    @Test public void cancelDoesNotTouchPreferencesOrCheckpoint() throws Exception {
         TableActivity game = open(TableActivity.class);
         instrumentation.runOnMainSync(() -> {
             game.paused = true;
@@ -116,18 +128,20 @@ public class StageOneSettingsTest {
         SharedPreferences session = target.getSharedPreferences(TableActivity.SESSION, 0);
         Map<String, ?> before = preferences.getAll();
         String current = session.getString("state", null);
-        object(By.desc("Настройки")).click();
+        assertNotNull("Missing competitive checkpoint before cancel", current);
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).desc("Настройки")).click();
         editor();
-        object(By.res(target.getPackageName(), "settings_four")).click();
+        toggleFour();
         cancel();
         assertEquals(before, preferences.getAll());
         assertEquals(current, session.getString("state", null));
-        open(HomeActivity.class);
-        openHomeSettings();
-        editor();
-        object(By.res(target.getPackageName(), "settings_four")).click();
-        cancel();
-        assertEquals(before, preferences.getAll());
-        assertEquals(current, session.getString("state", null));
+        try {
+            new TableSmokeTest().openPortraitHomeSettings();
+            editor();
+            toggleFour();
+            cancel();
+            assertEquals(before, preferences.getAll());
+            assertEquals(current, session.getString("state", null));
+        } finally { device.unfreezeRotation(); }
     }
 }

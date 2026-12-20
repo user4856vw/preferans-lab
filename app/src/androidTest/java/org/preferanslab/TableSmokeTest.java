@@ -220,6 +220,23 @@ public class TableSmokeTest {
         }
     }
 
+    // The Settings suite also needs a measured portrait Home before its first tap.
+    void openPortraitHomeSettings() throws Exception {
+        Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        assertNotNull("Missing Home launcher",launch);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        try{
+            launchHome(launch,false);
+            homeAction("Настройки").click();
+        }catch(Exception|AssertionError failure){
+            DiagnosticProbe.activities("settings-home");
+            DiagnosticProbe.note("settings-home foreground="+device.getCurrentPackageName()
+                +" rotation="+device.getDisplayRotation());
+            throw failure;
+        }
+    }
+
     @Test public void homeMenuTextFits() throws Exception {
         Context c=InstrumentationRegistry.getInstrumentation().getTargetContext();
         c.getSharedPreferences("words",0).edit().clear().commit();

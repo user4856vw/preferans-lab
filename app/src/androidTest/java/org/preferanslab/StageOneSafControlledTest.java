@@ -169,12 +169,19 @@ public class StageOneSafControlledTest {
         }
         String stage = held.getString("heldId");
         assertNotNull("Provider did not reach the rename boundary", stage);
+        assertTrue("Rename already returned before observation", held.getBoolean("renameHeld"));
         assertEquals(Process.myPid(), held.getInt("heldCallerPid"));
         assertEquals(INTERRUPTED_FILE, held.getString("heldTarget"));
         assertNull(app.find(tree, INTERRUPTED_FILE));
         assertArrayEquals(payload, app.read(DocumentsContract.buildDocumentUriUsingTree(tree, stage)));
+        Bundle live = state();
+        assertTrue("Rename stopped during staging verification", live.getBoolean("renameHeld"));
+        assertEquals(stage, live.getString("heldId"));
+        assertEquals(0, live.getInt("deletes"));
+        DiagnosticProbe.note("saf-interrupt verified active rename, staged bytes and zero deletions");
         Bundle evidence = new Bundle();
         evidence.putString("wp1_saf_interruption", "staged-and-held");
+        evidence.putString("wp1_saf_hold", "live-after-read");
         evidence.putInt("wp1_saf_pid", Process.myPid());
         app.instrumentation.sendStatus(2, evidence);
         Process.killProcess(Process.myPid());
@@ -189,6 +196,8 @@ public class StageOneSafControlledTest {
         assertTrue(held.getInt("heldCallerPid") > 0);
         assertNotEquals(held.getInt("heldCallerPid"), Process.myPid());
         String temporary = held.getString("doc:" + id);
+        DiagnosticProbe.note("saf-restart staged=" + (temporary != null) + " deletes=" + held.getInt("deletes")
+                + " originalDeleted=" + id.equals(held.getString("lastDeleted")));
         assertNotNull("Verified staging document must survive interruption", temporary);
         Uri staged = DocumentsContract.buildDocumentUriUsingTree(tree, id);
         assertEquals(staged, app.find(tree, temporary));

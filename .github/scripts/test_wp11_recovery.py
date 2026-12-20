@@ -135,6 +135,93 @@ class DeviceRecoveryTest(unittest.TestCase):
                 self.assertEqual(calls, [] if probe == "saf-wp10"
                                  else ["cache/wp11-diagnostics/saf-disabled-immediate.png"])
 
+    def test_interruption_needs_live_hold_and_confirmed_writer(self):
+        product = {"commit": "1" * 40, "tree": "2" * 40}
+        name = "interruptAppAtPublicationBoundary"
+        method = "org.preferanslab.StageOneSafControlledTest#" + name
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "saf").mkdir()
+            write_json(root / "saf/plan.json", {"source_commit": product["commit"], "source_tree": product["tree"],
+                       "candidate_apk_sha256": APP, "instrumentation_apk_sha256": TEST})
+            write_json(root / f"saf/{name}.json", {"command": ["class", method], "terminated_pid": 123,
+                       "result": "expected_process_termination"})
+            raw = ("INSTRUMENTATION_STATUS: wp1_saf_interruption=staged-and-held\n"
+                   "INSTRUMENTATION_STATUS: wp1_saf_pid=123\n"
+                   "INSTRUMENTATION_STATUS: wp1_saf_hold=live-after-read\n")
+            def verify(text):
+                (root / f"saf/{name}.out").write_text(text)
+                return report["redact_saf"](root, "saf/" + name, method, product, APP, TEST)
+            self.assertEqual(verify(raw)["state"], "expected_process_termination")
+            for bad in (raw.split("INSTRUMENTATION_STATUS: wp1_saf_hold")[0], raw.replace("123", "124"),
+                        raw.replace("live-after-read", "expired"), raw + raw, raw + "OK (1 test)\n"):
+                with self.assertRaises(Rejected):
+                    verify(bad)
+
+    def test_failed_settings_stays_failed_and_does_not_hide_training_or_font_checks(self):
+        expected = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        names = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "MascotTest",
+                 "StageOneSettingsTest", "StageTwoTrainingTest")
+        groups = report["method_inventory"](expected)[1]
+        run = driver["ui_checks"]
+        calls = []
+        def observe(matrix, root, name, selection, extra=None):
+            calls.append(name)
+            tests, _, args = groups["ui/invocations/" + name]
+            self.assertEqual(selection, ",".join(tests))
+            self.assertEqual(extra or {}, args)
+            if name == "StageOneSettingsTest":
+                raise Rejected("settings")
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()), patch.dict(
+                run.__globals__, invoke=observe, clean_candidate_installation=lambda m: calls.append("clean")):
+            with self.assertRaises(ExceptionGroup) as failure:
+                run(type("Matrix", (), {"device": FixtureDevice()})(), Path(tmp), expected, names)
+        self.assertEqual([str(e) for e in failure.exception.exceptions], ["settings"])
+        self.assertEqual(calls, ["clean", *names[:5], "clean", names[5], "large-font"])
+
+    def test_saf_failure_cannot_mask_independent_checks_or_resume_a_failed_sequence(self):
+        expected = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        run = driver["storage_checks"]
+        groups = report["method_inventory"](expected)[1]
+        matrix = type("Matrix", (), {"device": FixtureDevice(), "new": {"sha256": APP}, "instrument_hash": TEST})()
+        matrix.device.app = APP
+        matrix.device.stop = lambda: None
+        def saf(args):
+            events.append("saf")
+            if "staging" in faults:
+                raise ValueError("staging")
+        def observe(matrix, root, name, selection, extra=None, observation=False, fault=False):
+            events.append(name)
+            methods, result, args = groups["saf-wp10/invocations/" + name]
+            self.assertEqual((selection, extra, fault, observation),
+                             (methods[0], args, result == "expected_process_termination", True))
+            if name in faults:
+                raise Rejected(name)
+            digest = driver["sha"](matrix.device.private_bytes("synthetic"))
+            return {"pid": len(events), "sessionFileSha256": digest, "indexFileSha256": digest}
+        for faults in ([], ["staging"], ["staging", "localizedStatisticsRemainReachableAfterRotation", "close-before-interrupt"]):
+            events = []
+            with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()), patch.dict(
+                    run.__globals__, invoke=observe, run_saf=saf, collect_diagnostics=lambda *a: events.append("capture"),
+                    clean_candidate_installation=lambda m: events.append("clean"),
+                    restore_two_deals=lambda m: events.append("restore")):
+                args = (matrix, Path(tmp), expected, "emulator-5554")
+                if faults:
+                    with self.assertRaises(ExceptionGroup) as failure:
+                        run(*args)
+                    self.assertEqual([str(e) for e in failure.exception.exceptions], faults)
+                else:
+                    run(*args)
+            self.assertEqual(events[:2], ["clean", "saf"])
+            self.assertEqual(events.count("capture"), int("staging" in faults))
+            self.assertEqual(events.count("restore"), 6 if "localizedStatisticsRemainReachableAfterRotation" in faults else 5)
+            self.assertEqual(events[events.index("localizedStatisticsRemainReachableAfterRotation") - 1], "restore")
+            broken = "close-before-interrupt" in faults
+            self.assertEqual(events[events.index("close-before-interrupt") + 1], "restore" if broken else "close-before-restore-1")
+            observed = [n for n in events if n not in ("clean", "saf", "capture", "restore")]
+            required = [n.split("/")[-1] for n in groups if n.startswith("saf-wp10/")]
+            self.assertEqual(observed, [n for n in required if not (broken and n.startswith("close-before-restore-"))])
+
     def test_probes_are_additional_and_cannot_replace_broad_checks(self):
         inventory = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
         migration, device, saf = report["method_inventory"](inventory)
