@@ -279,17 +279,17 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(file_sha(directory / "original-manifest.json") == "9f93bbbcc949f609dbbc351ebbfeed9d984559e07214a8fcdb4971aad90a512b"
-            and original["candidate"] == product and original["provider_run"] == "50543148143"
-            and original["workflow_commit"] == "0bcfa8ece1fc653e911ed573664ca1a533a03c2d"
+    require(file_sha(directory / "original-manifest.json") == "34a039e2b0256e258961958b8a28dc75ef1d6436a90b71c8b3eb8ffe5f76aa7a"
+            and original["candidate"] == product and original["provider_run"] == "50597048945"
+            and original["workflow_commit"] == "d6043e6f159a287f1f7889340a08fb1e3cb713f5"
             and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
-            and original["instrumentation"]["sha256"] == "dd9f8ee87e7f5e53f07d43cb1689445f2bfa5de5b3b66258dc6b3267ed56c5db"
+            and original["instrumentation"]["sha256"] == "8cc0b777185ffd7f5fb524ba1e44628c334de9fe2feec25609435eaed70d1fae"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "retained application or reference instrumentation differs")
     require(provenance["app_original_build_run"] == "50454505075"
             and provenance["retained_pair_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17331987307
-            and provenance["app_retained_archive_sha256"] == "d89903194479dd6fc6e88271d2a820c49a79610ca6e328946699ae31e21f70ac"
+            and provenance["app_retained_artifact"] == 17353967669
+            and provenance["app_retained_archive_sha256"] == "0b1e30ddf8b560aa911935c7e737d68e0174cc4bd28fdafb36a90778acd666a1"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
@@ -518,10 +518,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50543148143",
-              "artifact_id": 17331987307,
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50597048945",
+              "artifact_id": 17353967669,
               "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "d89903194479dd6fc6e88271d2a820c49a79610ca6e328946699ae31e21f70ac"}
+              "archive_sha256": "0b1e30ddf8b560aa911935c7e737d68e0174cc4bd28fdafb36a90778acd666a1"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))

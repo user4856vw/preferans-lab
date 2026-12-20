@@ -8,6 +8,7 @@ import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ScrollView;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
@@ -102,9 +103,21 @@ final class DeviceChecks {
             View window = a.getWindow().getDecorView();
             if (config.orientation != Configuration.ORIENTATION_LANDSCAPE
                     || Math.abs(config.fontScale - scale) > .01f || window.getWidth() <= window.getHeight()) continue;
-            View scroll = window.findViewWithTag("statistics-scroll");
-            if (scroll == null) continue;
-            return button(scroll, label);
+            View tagged = window.findViewWithTag("statistics-scroll");
+            if (!(tagged instanceof ScrollView) || !window.hasWindowFocus() || window.isLayoutRequested()) continue;
+            ScrollView scroll = (ScrollView) tagged;
+            Button action = button(scroll, label);
+            if (action == null || !action.isShown() || action.getHeight() == 0
+                    || scroll.getChildCount() != 1 || scroll.isLayoutRequested()) continue;
+            // Copy is the final action. Rotation posts an asynchronous scroll restoration.
+            // Move only this screen's viewport to its real end, then remeasure on the next poll.
+            int end = Math.max(0, scroll.getChildAt(0).getHeight() + scroll.getPaddingTop()
+                    + scroll.getPaddingBottom() - scroll.getHeight());
+            if (scroll.getScrollY() < end) {
+                scroll.scrollTo(0, end);
+                return null;
+            }
+            return action;
         }
         return null;
     }
@@ -113,16 +126,23 @@ final class DeviceChecks {
         int wanted = portrait ? Configuration.ORIENTATION_PORTRAIT : Configuration.ORIENTATION_LANDSCAPE;
         int rotation = portrait ? Surface.ROTATION_0 : Surface.ROTATION_90;
         boolean[] ready = new boolean[1];
+        String[] last = {""};
         await("Table did not settle at display rotation " + rotation, () -> {
-            if (device.getDisplayRotation() != rotation) return false;
+            int actual = device.getDisplayRotation();
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
                 View window = table.getWindow().getDecorView();
                 int w = window.getWidth(), h = window.getHeight();
-                ready[0] = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).contains(table)
-                        && table.getResources().getConfiguration().orientation == wanted
+                boolean resumed = ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(Stage.RESUMED).contains(table);
+                int config = table.getResources().getConfiguration().orientation;
+                ready[0] = actual == rotation && resumed && config == wanted
                         && !window.isLayoutRequested() && w > 0 && h > 0 && (portrait ? h > w : w > h);
+                String state = "rotation=" + actual + " requested=" + rotation + " config=" + config
+                        + " resumed=" + resumed + " window=" + w + "x" + h + " layout=" + window.isLayoutRequested();
+                if (!state.equals(last[0])) DiagnosticProbe.note("table " + state);
+                last[0] = state;
             });
-            return ready[0];
+            return ready[0] && device.getDisplayRotation() == rotation;
         });
     }
 }

@@ -135,6 +135,40 @@ class DeviceRecoveryTest(unittest.TestCase):
                 self.assertEqual(calls, [] if probe == "saf-wp10"
                                  else ["cache/wp11-diagnostics/saf-disabled-immediate.png"])
 
+    def test_one_authorized_push_cannot_be_replayed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "event.json"
+            env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
+                       GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
+                       GITHUB_RUN_NUMBER="108", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="d6043e6f159a287f1f7889340a08fb1e3cb713f5", after=env["GITHUB_SHA"],
+                         created=False, forced=False, deleted=False)
+            write_json(path, event)
+            permitted = driver["permitted_event"]
+            self.assertTrue(permitted(env))
+            self.assertTrue(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="109")))
+            for k, v in dict(GITHUB_RUN_NUMBER="109", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+                             GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
+                             GITHUB_SHA="b" * 40).items():
+                self.assertFalse(permitted({**env, k: v}))
+            for k, v in dict(before="c" * 40, after="d" * 40, forced=True, created=True, deleted=True).items():
+                write_json(path, {**event, k: v})
+                self.assertFalse(permitted(env))
+
+    def test_picker_diagnostics_are_scoped_to_the_failed_picker(self):
+        class Picker(FixtureDevice):
+            app = APP
+            def shell(self, *args, **kwargs):
+                return "saf-root-navigation-failed.xml\nsaf-disabled-2s.png\nunrelated.xml"
+            def private_bytes(self, path):
+                calls.append(path)
+                return b"<hierarchy />"
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("picker", "localizedStatisticsRemainReachableAfterRotation"):
+                calls = []
+                driver["collect_diagnostics"](Picker(), Path(tmp) / "saf-wp10" / name)
+                self.assertEqual(calls, ["cache/wp11-diagnostics/saf-root-navigation-failed.xml"] if name == "picker" else [])
+
     def test_interruption_needs_live_hold_and_confirmed_writer(self):
         product = {"commit": "1" * 40, "tree": "2" * 40}
         name = "interruptAppAtPublicationBoundary"

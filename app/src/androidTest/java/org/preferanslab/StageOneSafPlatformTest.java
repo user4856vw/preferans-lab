@@ -2,7 +2,7 @@ package org.preferanslab;
 
 import android.net.Uri;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.uiautomator.By;
+import android.provider.DocumentsContract;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -23,10 +23,9 @@ public class StageOneSafPlatformTest {
         // The Downloads root itself is restricted. Create a fresh disposable child via adb.
         assertEquals("", app.device.executeShellCommand("mkdir " + path).trim());
         try {
-            app.device.setOrientationNatural();
+            app.preparePortraitArchive();
             app.startExport(payload, filename, false);
-            app.root("Downloads");
-            app.clickPicker(By.text(directory));
+            app.downloadChild(directory);
             app.awaitFolder(directory, true);
             app.device.setOrientationLeft();
             app.awaitFolder(directory, false);
@@ -34,9 +33,12 @@ public class StageOneSafPlatformTest {
             tree = app.awaitSaved();
             assertTrue("Expected the system storage provider", "com.android.providers.downloads.documents".equals(tree.getAuthority()) ||
                     "com.android.externalstorage.documents".equals(tree.getAuthority()));
+            if ("com.android.externalstorage.documents".equals(tree.getAuthority()))
+                assertEquals("primary:Download/" + directory, DocumentsContract.getTreeDocumentId(tree));
             assertArrayEquals(payload, app.read(app.find(tree, filename)));
             assertThrows(PortableStorage.NameConflict.class, () -> app.storage.publish(app.storage.remembered(), filename, payload));
             assertArrayEquals(payload, app.read(app.find(tree, filename)));
+            app.preparePortraitArchive();
             app.importFromPicker("Downloads", directory, filename);
             assertEquals(previousPool, app.checkpoint());
         } finally {

@@ -49,8 +49,9 @@ public class StageTwoTrainingTest {
 
     @Test public void visibleControlsAndCursorSurviveRotation() throws Exception {
         try{
-            device.setOrientationNatural();
+            new TableSmokeTest().launchPortraitHome();
             TableActivity table=open(TrainingScenario.random(3,5,0,6,0,0,0,8,true,"391"));
+            DeviceChecks.orientation(device, table, true);
             instrumentation.runOnMainSync(()->{
                 assertFalse(table.competitive);
                 table.tap(Long.numberOfTrailingZeros(table.model.optLong("legal")));
@@ -60,14 +61,15 @@ public class StageTwoTrainingTest {
             reachable("Позиция и варианты");
             DeviceChecks.orientation(device, table, true);
             screenshot("training-portrait");
-            ArrayList<Integer> before=new ArrayList<>(table.path);
+            MigrationSessionTest ui=new MigrationSessionTest();
+            ArrayList<Integer> before=ui.main(()->new ArrayList<>(table.path));
             device.setOrientationLeft();
             DeviceChecks.orientation(device, table, false);
-            reachable("Назад на ход").click();
-            device.waitForIdle();
-            instrumentation.runOnMainSync(()->assertTrue(table.path.isEmpty()));
-            reachable("Вперёд на ход").click();
-            device.waitForIdle();
+            assertEquals("Rotation changed the cursor",before,ui.main(()->new ArrayList<>(table.path)));
+            DeviceChecks.tappable(device,By.pkg(target.getPackageName()).text("Назад на ход")).click();
+            ui.await("Undo did not move to the initial position",10000,()->table.path.isEmpty());
+            DeviceChecks.tappable(device,By.pkg(target.getPackageName()).text("Вперёд на ход")).click();
+            ui.await("Redo did not restore the same move",10000,()->before.equals(table.path));
             instrumentation.runOnMainSync(()->assertEquals(before,table.path));
             screenshot("training-landscape");
         }finally{

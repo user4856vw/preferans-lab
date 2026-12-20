@@ -1,5 +1,9 @@
 name: Preferans Lab - Android UI smoke
 on:
+  # Single owner-authorized push trial. The job also checks the previous commit and run number.
+  push:
+    branches: ['engineering/0.4.6-standard-recovery']
+    paths: ['.github/workflows/android-ui.yml']
   workflow_dispatch:
     inputs:
       candidate:
@@ -8,7 +12,7 @@ on:
         default: '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
         type: string
       complete_regressions:
-        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 106
+        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 107
         type: boolean
         required: true
         default: true
@@ -24,21 +28,23 @@ jobs:
       github.repository == 'user4856vw/preferans-lab' &&
       github.repository_id == '1477926718' &&
       github.ref == 'refs/heads/engineering/0.4.6-standard-recovery' &&
-      github.event_name == 'workflow_dispatch' &&
       github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw' &&
       github.run_attempt == 1 &&
-      inputs.complete_regressions &&
-      inputs.candidate == '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
+      ((github.event_name == 'workflow_dispatch' && inputs.complete_regressions &&
+        inputs.candidate == '1d0909f9a2c73527a2cf33719bdc32d8d257330f') ||
+       (github.event_name == 'push' && github.run_number == 108 &&
+        github.event.before == 'd6043e6f159a287f1f7889340a08fb1e3cb713f5' && github.event.after == github.sha &&
+        github.event.forced == false && github.event.created == false && github.event.deleted == false))
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
-      - name: Confirm one manually authorized execution
+      - name: Confirm one authorized execution for this commit
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?event=workflow_dispatch&branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
             jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '
               .workflow_runs | map(select(.head_sha == $sha)) | length == 1 and .[0].id == $run'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -52,7 +58,7 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retrieve the unchanged v14 application and reference tests from run 106
+      - name: Retrieve the unchanged v14 application and reference tests from run 107
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}

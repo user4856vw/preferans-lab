@@ -246,11 +246,18 @@ public final class StageFourDeviceTest {
 
     private float copyStatistics(String action, String expected, float scale) throws Exception {
         float[] applied = new float[1];
-        DeviceChecks.reveal(action, () -> {
-            android.view.View button = DeviceChecks.statisticsAction(action, scale);
-            if (button != null) applied[0] = button.getResources().getConfiguration().fontScale;
-            return button;
-        });
+        try {
+            DeviceChecks.reveal(action, () -> {
+                android.view.View button = DeviceChecks.statisticsAction(action, scale);
+                if (button != null) applied[0] = button.getResources().getConfiguration().fontScale;
+                return button;
+            });
+        } catch (AssertionError failure) {
+            DiagnosticProbe.activities("statistics-copy");
+            DiagnosticProbe.note("statistics-copy rotation=" + device.getDisplayRotation()
+                    + " requestedScale=" + scale + " boundScale=" + applied[0]);
+            throw failure;
+        }
         assertEquals(scale, applied[0], .01f);
         // A no-op on the second locale must not inherit the first locale's JSON.
         // On this disposable emulator clearing also avoids placing a preview over Copy.

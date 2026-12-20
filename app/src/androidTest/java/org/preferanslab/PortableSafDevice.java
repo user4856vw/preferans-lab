@@ -71,6 +71,11 @@ final class PortableSafDevice {
         archivePrepared = true;
     }
 
+    void preparePortraitArchive() throws Exception {
+        new TableSmokeTest().launchPortraitHome();
+        archivePrepared = true;
+    }
+
     private UiObject2 awaitExportDialog(String filename) {
         String pkg = target.getPackageName();
         BySelector field = By.res(pkg, "portable_filename");
@@ -290,6 +295,36 @@ final class PortableSafDevice {
         }
     }
 
+    private void enterDirectory(String name) {
+        BySelector title = By.res("android", "title").pkg(DOCUMENTS_UI).text(name);
+        UiObject2[] selected = new UiObject2[1];
+        DeviceChecks.await("Missing unique folder in the DocumentsUI file list", () -> {
+            UiObject2 list = device.findObject(pickerResource("dir_list"));
+            if (!DeviceChecks.visible(list)) return false;
+            java.util.List<UiObject2> entries = list.findObjects(title);
+            assertTrue("Ambiguous directory in the picker", entries.size() <= 1);
+            if (entries.isEmpty() || !DeviceChecks.visible(entries.get(0)) || !entries.get(0).isEnabled()) return false;
+            selected[0] = entries.get(0);
+            return true;
+        });
+        selected[0].click();
+        awaitFolder(name, true);
+    }
+
+    void downloadChild(String directory) {
+        // The Downloads shortcut may be excluded from a tree picker. Traverse the
+        // physical primary volume and verify each breadcrumb before going further.
+        try {
+            root(android.os.Build.MODEL);
+            enterDirectory("Download");
+            enterDirectory(directory);
+            DiagnosticProbe.note("saf-download confirmed primary volume, Download and unique child");
+        } catch (AssertionError | RuntimeException failure) {
+            DiagnosticProbe.snapshot(device, "saf-root-navigation-failed");
+            throw failure;
+        }
+    }
+
     void confirmFolder() {
         DiagnosticProbe.note("saf-confirm-folder package=" + device.getCurrentPackageName()
                 + " persistedGrants=" + target.getContentResolver().getPersistedUriPermissions().size());
@@ -335,8 +370,11 @@ final class PortableSafDevice {
         try {
             open(new Intent(target, DealArchiveActivity.class));
             clickFresh(By.text("Загрузить файл раздачи").pkg(target.getPackageName()));
-            root(rootTitle);
-            if (subdirectory != null) clickPicker(By.text(subdirectory));
+            if (subdirectory == null) root(rootTitle);
+            else {
+                assertEquals("Downloads", rootTitle);
+                downloadChild(subdirectory);
+            }
             clickPicker(By.text(name));
             TableActivity replay = (TableActivity) instrumentation.waitForMonitorWithTimeout(monitor, 15000);
             assertNotNull("Imported deal did not open training", replay);

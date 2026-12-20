@@ -84,7 +84,8 @@ def _collect_diagnostics(device, destination):
                 name = "00-home-menu." + suffix
                 sources[name] = "files/ui-proof/" + name
         for name in names:
-            if destination.parent.name == "saf-wp10":
+            if destination.parent.name == "saf-wp10" and not (
+                    destination.name == "picker" and name.startswith("saf-root-navigation-failed.")):
                 continue
             if destination.parent.name == "ui" and not name.startswith("home-action-failed."):
                 continue
@@ -314,7 +315,8 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         raise
     finally:
         write_json(log / "status.json", status)
-        if root.name in PROBES or (root.name == "ui" and status["state"] != "passed"):
+        if root.name in PROBES or (status["state"] != "passed" and
+                                  (root.name == "ui" or name == "localizedStatisticsRemainReachableAfterRotation")):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
@@ -557,6 +559,19 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
     require(failures == 0, "targeted MIG-08 diagnostic had failures")
 
 
+def permitted_event(env):
+    if env.get("GITHUB_REF") != "refs/heads/engineering/0.4.6-standard-recovery" or env.get("GITHUB_RUN_ATTEMPT") != "1":
+        return False
+    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        return True
+    if env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_RUN_NUMBER") != "108":
+        return False
+    event = read_json(Path(env["GITHUB_EVENT_PATH"]))
+    return (env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
+            and event.get("before") == "d6043e6f159a287f1f7889340a08fb1e3cb713f5" and event.get("after") == env["GITHUB_SHA"]
+            and all(event.get(k) is False for k in ("forced", "created", "deleted")))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", *PROBES))
@@ -567,9 +582,7 @@ def main():
     repository = Repository(Path.cwd())
     candidate = repository.candidate(SOURCE)
     repository.checkout(candidate)
-    require(candidate["tree"] == TREE and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
-            and os.environ["GITHUB_REF"] == "refs/heads/engineering/0.4.6-standard-recovery"
-            and os.environ["GITHUB_RUN_ATTEMPT"] == "1", "unexpected device-candidate invocation")
+    require(candidate["tree"] == TREE and permitted_event(os.environ), "unexpected device-candidate invocation")
     expected = set(read_json(Path("docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"))[
         "compiled_and_discovered"])
     require(len(expected) == 52, "device source inventory must contain all 52 pinned methods")
