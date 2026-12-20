@@ -275,8 +275,8 @@ public final class MigrationSessionTest {
     }
 
     private void autoplay() {
-        click("Авто");
-        dialogButton("button1", "Авто");
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text("Авто")).click();
+        DeviceChecks.confirmAutoConsent(device);
     }
 
     private boolean targetPhase(TableActivity t, int number) {
@@ -539,9 +539,9 @@ public final class MigrationSessionTest {
             // MIG-07 specifically proves a new explicit action can reenable automatic play.
             // Retain the same two public actions and the same settlement deadline.
             diagnoseAuto("migration-before-auto");
-            click("Авто");
+            DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text("Авто")).click();
             diagnoseAuto("migration-before-confirm");
-            dialogButton("button1", "Авто");
+            DeviceChecks.confirmAutoConsent(device);
             diagnoseAuto("migration-after-confirm");
             long deadline = SystemClock.elapsedRealtime() + 240000;
             long nextSample = 0;

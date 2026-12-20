@@ -140,14 +140,14 @@ class DeviceRecoveryTest(unittest.TestCase):
             path = Path(tmp) / "event.json"
             env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
-                       GITHUB_RUN_NUMBER="109", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
-            event = dict(before="dbf6eb8fcea9923471d6b8ad8129d539797c3b9b", after=env["GITHUB_SHA"],
+                       GITHUB_RUN_NUMBER="110", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="b5a0494b6210301cd4f36573ad7163705de9b2ff", after=env["GITHUB_SHA"],
                          created=False, forced=False, deleted=False)
             write_json(path, event)
             permitted = driver["permitted_event"]
             self.assertTrue(permitted(env))
-            self.assertTrue(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="110")))
-            for k, v in dict(GITHUB_RUN_NUMBER="110", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+            self.assertTrue(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="111")))
+            for k, v in dict(GITHUB_RUN_NUMBER="111", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
                              GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
                              GITHUB_SHA="b" * 40).items():
                 self.assertFalse(permitted({**env, k: v}))
@@ -155,11 +155,11 @@ class DeviceRecoveryTest(unittest.TestCase):
                 write_json(path, {**event, k: v})
                 self.assertFalse(permitted(env))
 
-            event["head_commit"] = {"message": "Confirm Android 109 on its unchanged source tree"}
+            event["head_commit"] = {"message": "Confirm Android 110 on its unchanged source tree"}
             write_json(path, event)
-            self.assertTrue(permitted(dict(env, GITHUB_RUN_NUMBER="110")))
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="111")))
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="110", GITHUB_RUN_ATTEMPT="2")))
+            self.assertTrue(permitted(dict(env, GITHUB_RUN_NUMBER="111")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="112")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="111", GITHUB_RUN_ATTEMPT="2")))
 
     def test_picker_diagnostics_are_scoped_to_the_failed_picker(self):
         class Picker(FixtureDevice):
@@ -271,7 +271,7 @@ class DeviceRecoveryTest(unittest.TestCase):
                   if name.endswith("/invocations/targeted")}
         self.assertEqual(probes, driver["PROBES"])
         self.assertEqual(set(probes), {s for s in report["STAGES"] if s.startswith("probe-")})
-        self.assertEqual(len(migration) + len(device) + len(saf), 140)
+        self.assertEqual(len(migration) + len(device) + len(saf), 141)
         home, revoke = probes["probe-home"], probes["probe-revoke"]
         self.assertIn(home, device["ui/invocations/TableSmokeTest--homeMenuTextFits"][0])
         self.assertIn(home, device["ui/invocations/large-font"][0])
@@ -307,8 +307,8 @@ class DeviceRecoveryTest(unittest.TestCase):
         self.assertEqual(report["baseline_count"](rows), 113)
         next(r for r in rows if "TableSmokeTest--" in r["id"])["state"] = "missing"
         self.assertEqual(report["baseline_count"](rows), 112)
-        self.assertEqual(len([r for r in rows if r["id"].startswith("stability/")]), 4)
-        for error in (None, "stats", "setup"):
+        self.assertEqual(len([r for r in rows if r["id"].startswith("stability/")]), 5)
+        for error in (None, "stats", "setup", "auto"):
             calls = []
             class Sample:
                 device = FixtureDevice()
@@ -319,21 +319,27 @@ class DeviceRecoveryTest(unittest.TestCase):
                     if error == "setup" and self.observations == 1:
                         raise Rejected("setup")
                     self.retention_count += 1
-            def observe(matrix, root, name, selection, extra, observation):
+            def observe(matrix, root, name, selection, extra=None, observation=False):
                 methods, _, args = device["stability/invocations/" + name]
-                self.assertEqual(([selection], extra, observation), (methods, args, True))
+                self.assertEqual(([selection], extra or {}, observation), (methods, args, name != "competitiveAutoDogfood-2"))
+                if name == "competitiveAutoDogfood-2":
+                    calls.append("auto")
+                    if error == "auto":
+                        raise Rejected("auto")
+                    return
                 calls.append("stats")
                 if error == "stats" and name.endswith("-1"):
                     raise Rejected("stats")
             with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()), patch.dict(
-                    run.__globals__, invoke=observe, restore_two_deals=lambda m: calls.append("snapshot")):
+                    run.__globals__, invoke=observe, restore_two_deals=lambda m: calls.append("snapshot"),
+                    clean_candidate_installation=lambda m: calls.append("clean")):
                 if error:
                     with self.assertRaises(ExceptionGroup) as group:
                         run(Sample(), Path(tmp))
                     self.assertEqual([str(e) for e in group.exception.exceptions], [error])
                 else:
                     run(Sample(), Path(tmp))
-                self.assertEqual(calls, ["MIG-08", "snapshot", "stats"] * 2)
+                self.assertEqual(calls, ["MIG-08", "snapshot", "stats"] * 2 + ["clean", "auto"])
 
     def test_large_font_requires_the_four_live_readings(self):
         class FontDevice(FixtureDevice):

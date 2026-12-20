@@ -122,6 +122,81 @@ final class DeviceChecks {
         return null;
     }
 
+    private static TableActivity activeTable() {
+        for (Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
+            if (a instanceof TableActivity && !a.isFinishing()) return (TableActivity) a;
+        return null;
+    }
+
+    // Measure the actual focused dialog button. Accessibility lookup alone can
+    // succeed while a dialog is still acquiring focus or while its input is blocked.
+    private static Button autoConsentButton() {
+        Button selected = null;
+        for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            if (!root.isAttachedToWindow() || !root.hasWindowFocus() || root.isLayoutRequested()) continue;
+            View raw = root.findViewById(android.R.id.button1);
+            if (!(raw instanceof Button)) continue;
+            Button button = (Button) raw;
+            if (!"Авто".equalsIgnoreCase(button.getText().toString()) || !button.isShown()
+                    || !button.isEnabled() || !button.isClickable()) continue;
+            assertNull("Multiple focused Auto consent buttons", selected);
+            selected = button;
+        }
+        return selected;
+    }
+
+    static void confirmAutoConsent(UiDevice device) {
+        TableActivity[] identity = new TableActivity[1];
+        int[] epoch = new int[1];
+        int[] point = new int[2];
+        try {
+            await("Auto consent dialog did not become ready", () -> {
+                boolean[] ready = new boolean[1];
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                    TableActivity table = activeTable();
+                    Button button = autoConsentButton();
+                    if (table == null || !table.foreground || !table.sessionReady || table.auto
+                            || button == null || table.isFinishing()) return;
+                    Rect bounds = new Rect();
+                    if (button.getWidth() <= 0 || button.getHeight() <= 0
+                            || !button.getGlobalVisibleRect(bounds) || bounds.width() != button.getWidth()
+                            || bounds.height() != button.getHeight()) return;
+                    identity[0] = table;
+                    epoch[0] = table.epoch;
+                    button.getLocationOnScreen(point);
+                    point[0] += button.getWidth() / 2;
+                    point[1] += button.getHeight() / 2;
+                    ready[0] = true;
+                });
+                return ready[0];
+            });
+            DiagnosticProbe.note("auto-consent focused ready epoch=" + epoch[0]);
+            assertTrue("Auto consent touch injection failed", device.click(point[0], point[1]));
+            // No second tap. Require a real state transition, including when a
+            // restored game already has usedAuto=true and is paused.
+            await("Auto consent did not start automatic play", () -> {
+                boolean[] ready = new boolean[1];
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                    TableActivity t = activeTable();
+                    ready[0] = t == identity[0] && t.foreground && t.usedAuto
+                            && t.epoch != epoch[0] && autoConsentButton() == null
+                            && (t.auto || (t.done() && t.finishedRecorded));
+                });
+                return ready[0];
+            });
+            DiagnosticProbe.note("auto-consent committed");
+        } catch (AssertionError | RuntimeException failure) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                TableActivity t = activeTable();
+                if (t != null) DiagnosticProbe.note("auto-consent failed foreground=" + t.foreground
+                        + " epoch=" + t.epoch + " requestedEpoch=" + epoch[0] + " used=" + t.usedAuto
+                        + " auto=" + t.auto + " paused=" + t.paused + " busy=" + t.busy
+                        + " focusedDialog=" + (autoConsentButton() != null));
+            });
+            throw failure;
+        }
+    }
+
     static void orientation(UiDevice device, Activity table, boolean portrait) {
         int wanted = portrait ? Configuration.ORIENTATION_PORTRAIT : Configuration.ORIENTATION_LANDSCAPE;
         int rotation = portrait ? Surface.ROTATION_0 : Surface.ROTATION_90;

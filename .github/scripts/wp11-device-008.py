@@ -388,6 +388,16 @@ def stability_checks(matrix, root):
             path = root / "invocations" / f"{method}-{index}" / "stdout.log"
             if path.is_file():
                 print_stack_excerpt(path)
+    # The standard probe-auto is the first execution; this starts independently.
+    name = "competitiveAutoDogfood-2"
+    try:
+        clean_candidate_installation(matrix)
+        invoke(matrix, root, name, PROBES["probe-auto"])
+    except Exception as exc:
+        failures.append(exc)
+        path = root / "invocations" / name / "stdout.log"
+        if path.is_file():
+            print_stack_excerpt(path)
     if failures:
         raise ExceptionGroup("Repeated device checks failed", failures)
     require(matrix.observations == matrix.retention_count == 2, "incomplete predecessor probes")
@@ -610,10 +620,10 @@ def permitted_event(env):
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "109" and event.get("before") == "dbf6eb8fcea9923471d6b8ad8129d539797c3b9b"
+    initial = number == "110" and event.get("before") == "b5a0494b6210301cd4f36573ad7163705de9b2ff"
     # The job verifies the previous successful run and both Git trees before checkout.
-    repeat = (number == "110" and (event.get("head_commit") or {}).get("message")
-              == "Confirm Android 109 on its unchanged source tree")
+    repeat = (number == "111" and (event.get("head_commit") or {}).get("message")
+              == "Confirm Android 110 on its unchanged source tree")
     return ((initial or repeat) and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))

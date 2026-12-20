@@ -2212,9 +2212,12 @@ public class TableSmokeTest {
             t.leader=0;t.auction.clear();t.auction.addAll(Arrays.asList(0,-1,-1));t.load();
             assertEquals(1,t.phase());assertTrue(t.selecting());assertFalse(t.usedAuto);
         });
-        text("Авто").click();
-        UiObject2 confirm=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
-        assertNotNull(confirm);assertTrue("Авто".equalsIgnoreCase(confirm.getText()));confirm.click();
+        new MigrationSessionTest().await("Pickup fixture did not settle", 15000, () -> {
+            TableActivity t = activeTable();
+            return t.foreground && t.paused && !t.busy && t.selecting() && t.sessionReady && !t.usedAuto;
+        });
+        DeviceChecks.tappable(device, By.pkg(PKG).text("Авто")).click();
+        DeviceChecks.confirmAutoConsent(device);
         final long deadline=android.os.SystemClock.elapsedRealtime()+120000;
         final boolean[] done={false};
         while(!done[0]&&android.os.SystemClock.elapsedRealtime()<deadline){
@@ -2297,8 +2300,7 @@ public class TableSmokeTest {
             assertFalse(t.auto);assertFalse(t.usedAuto);assertFalse(t.busy);
             DiagnosticProbe.note("auto-modal-regression callbacks="+trace[0].callbacks+" accepted="+trace[0].accepted+" posted="+posted[0]);
         });
-        UiObject2 confirm=device.wait(Until.findObject(By.res("android","button1").pkg(PKG)),15000);
-        assertNotNull(confirm);assertTrue("Авто".equalsIgnoreCase(confirm.getText()));confirm.click();
+        DeviceChecks.confirmAutoConsent(device);
         instrumentation.runOnMainSync(()->{
             TableActivity t=activeTable();assertSame(identity,t);
             assertTrue("Consent did not start Auto",t.auto);assertTrue(t.usedAuto);
