@@ -101,7 +101,11 @@ public final class MigrationSessionTest {
         DiagnosticProbe.note("migration control tapped once: " + description);
     }
 
-    private void dialogButton(int id, String label) throws Exception {
+    void dialogButton(String id, String label) {
+        click(By.res("android", id).pkg(target.getPackageName()), label);
+    }
+
+    private void tapPoolDialog(int id, String label) throws Exception {
         tapFocused("dialog " + id + " " + label, () -> DeviceChecks.focusedDialogButton(id, label));
     }
 
@@ -278,8 +282,8 @@ public final class MigrationSessionTest {
         });
         try {
             tapFocused("score ledger", MigrationSessionTest::focusedScoreAction);
-            dialogButton(android.R.id.button3, "Новая пуля");
-            dialogButton(android.R.id.button1, "Новая пуля");
+            tapPoolDialog(android.R.id.button3, "Новая пуля");
+            tapPoolDialog(android.R.id.button1, "Новая пуля");
             await("Production new-pool action did not use the fixture seed", 12000, () -> {
                 TableActivity t = resumedTable();
                 return t != null && t.sessionReady && t.seed == seed

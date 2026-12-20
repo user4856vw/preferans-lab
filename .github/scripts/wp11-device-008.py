@@ -14,8 +14,8 @@ from tools.release_engineering.artifact import APPLICATION_ID, apk_identity, ver
 from tools.release_engineering.common import Rejected, read_json, require, sha, write_json
 from tools.release_engineering.evidence import Repository, environment
 from tools.release_engineering.integrations import installed_sha, parse_instrumentation
-from tools.release_engineering.migration_contract import verify_matrix
-from tools.release_engineering.delivered_migration import expected_observations
+from tools.release_engineering.migration_contract import verify_case, verify_matrix
+from tools.release_engineering.delivered_migration import expected_observations, verify_retention
 from tools.run_stage_one_saf import CASES, run as run_saf
 from tools.saved_session import OBSERVATION, RUNNER, SESSION, STATS, TEST_PACKAGE
 from tools.wp11_045_upgrade import DELIVERED_045, DeliveredPredecessorMatrix, verify_upgrade_inputs
@@ -480,18 +480,35 @@ def storage_checks(matrix, root, expected, serial):
             capture = root / "invocations" / method / "stdout.log"
             if capture.is_file():
                 print_stack_excerpt(capture)
+    failed.extend(retirement_sequences(matrix, root))
+    if failed:
+        raise ExceptionGroup("Android storage or settlement checks failed", failed)
+
+
+def retirement_sequences(matrix, root):
+    failed = []
     for action in ("close", "reset"):
         for stage in ("before", "after"):
-            restore_two_deals(matrix)
             try:
+                restore_two_deals(matrix)
                 retirement_case(matrix, root, action, stage)
             except Exception as exc:
                 failed.append(exc)
                 captures = list((root / "invocations").glob(f"{action}-{stage}-*/stdout.log"))
                 if captures:
                     print_stack_excerpt(max(captures, key=lambda path: path.stat().st_mtime_ns))
-    if failed:
-        raise ExceptionGroup("Android storage or settlement checks failed", failed)
+    return failed
+
+
+def focused_migration(matrix, root):
+    # The complete unchanged MIG-07 case, not just its formerly failing preparatory invocation.
+    proof = matrix.single("MIG-07")
+    verify_case("MIG-07", proof, matrix.new["sha256"], 0, expected_predecessor=DELIVERED_045)
+    fixture, _ = MIGRATION_PLAN["MIG-07"]
+    verify_retention("MIG-07", read_json(root / "retained-data" / f"{fixture:02}-MIG-07.json"))
+    require(proof["settlement"]["deals"] == proof["settlement"]["statistics"] == 1,
+            "MIG-07 must settle exactly one real migrated deal")
+    write_json(root / "targeted-case.json", proof)
 
 
 def summary(output, expected):
@@ -614,13 +631,11 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
 def permitted_event(env):
     if env.get("GITHUB_REF") != "refs/heads/engineering/0.4.6-standard-recovery" or env.get("GITHUB_RUN_ATTEMPT") != "1":
         return False
-    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-        return True
     if env.get("GITHUB_EVENT_NAME") != "push":
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "111" and event.get("before") == "2756aa9ffe14906a6959a0e02f801657cc9b4c32"
+    initial = number == "112" and event.get("before") == "e190ad99759af180c332c136b0d351b2e5586935"
     return (initial and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
@@ -628,7 +643,7 @@ def permitted_event(env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("stability", "migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", *PROBES))
+    parser.add_argument("--stage", required=True, choices=("fixture-setup", "migration-07", "retirement-only"))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -645,7 +660,7 @@ def main():
     inputs = {"serial": "emulator-5554", "isolated_fixture": True, "clean_emulator_snapshot": "wp11-008-clean",
               "instrumentation_apk": state / "pair/instrumentation.apk", "baseline_apk": state / "predecessors/043.apk",
               "pause_predecessor_apk": state / "predecessors/044.apk", "delivered_045_apk": state / "predecessors/045.apk"}
-    root = output / args.stage
+    root = output / {"migration-07": "migration", "retirement-only": "saf-wp10"}.get(args.stage, args.stage)
     root.mkdir(parents=True)
     matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
     if args.stage == "diagnostic":
@@ -658,8 +673,16 @@ def main():
             require(matrix.retention_count == 1 and proof["settlement"]["deals"] == 2
                     and proof["settlement"]["statistics"] == 2 and proof["settlement"]["exactly_once"] is True,
                     "two genuine settlements required for WP10")
+            verify_case("MIG-06", proof, matrix.new["sha256"], 0, expected_predecessor=DELIVERED_045)
+            verify_retention("MIG-06", read_json(root / "retained-data/01-MIG-06.json"))
             write_json(root / "setup-result.json", {"state": "passed", "case": "MIG-06",
                        "observations": matrix.observations, "purpose": "WP10 snapshot only"})
+        elif args.stage == "migration-07":
+            focused_migration(matrix, root)
+        elif args.stage == "retirement-only":
+            failures = retirement_sequences(matrix, root)
+            if failures:
+                raise ExceptionGroup("Android retirement interruption checks failed", failures)
         elif args.stage == "stability":
             stability_checks(matrix, root)
         elif args.stage == "migration":

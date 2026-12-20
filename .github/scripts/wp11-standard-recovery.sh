@@ -166,16 +166,14 @@ device)
   export ANDROID_SERIAL=emulator-5554
   test "$(adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')" = 35
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-  entries=(fixture-setup:900 compatibility:1080 probe-home:300 probe-revoke:300 probe-auto:300 probe-ui:300 probe-saf:300 stability:1500 migration:5400 ui:2100 saf-wp10:2700)
+  entries=(fixture-setup:480 migration-07:480 retirement-only:540)
   failed=0
-  targeted_failed=0
+  setup_failed=0
   for entry in "${entries[@]}"; do
     label="${entry%:*}"
     seconds="${entry#*:}"
-    # Keep the independent targeted checks and the existing broad-suite admission rule.
-    # Still attempt the other independent targeted checks after compatibility failure.
-    if [[ "$targeted_failed" == 1 && ( "$label" == migration || "$label" == ui || "$label" == saf-wp10 ) ]]; then
-      echo "::notice::Skipping $label: targeted checks did not all pass"
+    if [[ "$label" == retirement-only && "$setup_failed" == 1 ]]; then
+      echo "::notice::Skipping retirement-only: two-settlement fixture unavailable"
       continue
     fi
     echo "::group::Android $label"
@@ -195,13 +193,8 @@ PY
     echo "::endgroup::"
     if (( rc != 0 )); then
       echo "::error::Android $label failed (exit $rc)"
-      # Each broad stage reloads its own snapshot and rechecks the installed pair.
-      # Keep the failure fatal while collecting results from independent stages.
       failed=1
-      case "$label" in
-        fixture-setup) exit "$rc" ;;
-        compatibility|probe-*|stability) targeted_failed=1 ;;
-      esac
+      if [[ "$label" == fixture-setup ]]; then setup_failed=1; fi
     fi
   done
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
@@ -216,7 +209,7 @@ from pathlib import Path
 from tools.release_engineering.common import read_json, write_json
 state = Path(os.environ["WP11_STATE"])
 stages = {}
-for name in ("fixture-setup", "compatibility", "probe-home", "probe-revoke", "probe-auto", "probe-ui", "probe-saf", "stability", "migration", "ui", "saf-wp10"):
+for name in ("fixture-setup", "migration-07", "retirement-only"):
     path = state / "evidence" / (name + "-process.json")
     stages[name] = read_json(path) if path.is_file() else {"state": "not-observed"}
 pair = read_json(state / "pair/manifest.json")
@@ -224,6 +217,7 @@ write_json(state / "diagnostics/outcomes.json", {"scope": "diagnostic-only", "re
            "candidate": pair["candidate"], "app_sha256": pair["app"]["sha256"],
            "instrumentation_sha256": pair["instrumentation"]["sha256"], "stages": stages})
 PY
+  python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state" --focus-112
   cd "$state/diagnostics"
   find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
   sha256sum --strict -c SHA256SUMS

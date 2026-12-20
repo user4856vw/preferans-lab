@@ -10,7 +10,7 @@ from tools.release_engineering.common import Rejected, digest, fields, file_sha,
 from tools.release_engineering.delivered_migration import expected_observations, verify_instrumentation, verify_retention
 from tools.release_engineering.evidence import Repository
 from tools.release_engineering.integrations import parse_instrumentation
-from tools.release_engineering.migration_contract import verify_matrix
+from tools.release_engineering.migration_contract import verify_case, verify_matrix
 from tools.run_stage_one_saf import CASES
 from tools.saved_session import TEST_CLASS
 from tools.wp11_045_upgrade import DELIVERED_045
@@ -588,14 +588,67 @@ def safe_report(state, source):
             "recorded_at": datetime.now(timezone.utc).isoformat(), "independent_acceptance": False}
 
 
+def focused_report(state, source):
+    full = safe_report(state, source)
+    require(full["review_ready"] is False and full["unexpected_invocation_count"] == 0,
+            "unexpected full or out-of-scope evidence")
+    product = full["product"]
+    pair = full["artifact_pair"]
+    app, test = pair["app"]["sha256"], pair["instrumentation"]["sha256"]
+    root = state / "evidence"
+    expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
+    migration, device, _ = method_inventory(expected)
+    mig_ids = {name for name, row in migration.items() if row[4] == "MIG-07" and name.startswith("migration/")}
+    retirement_ids = {name for name in device if re.fullmatch(
+        r"saf-wp10/invocations/(close|reset)-(before|after)-(prepare|interrupt|restore-1|restore-2)", name)}
+    ids = mig_ids | retirement_ids
+    require(len(mig_ids) == 5 and len(retirement_ids) == 16, "focused inventory drift")
+    rows = [row for row in full["invocations"] if row["id"] in ids]
+    require(len(rows) == 21 and {row["id"] for row in rows} == ids, "missing focused result inventory")
+    require(all(row["state"] == "missing" for row in full["invocations"] if row["id"] not in ids),
+            "unexpected unrelated regressions in focused diagnostic")
+    stages = {name: check_stage(root, name, product) for name in ("fixture-setup", "migration-07", "retirement-only")}
+
+    def verify_mig07():
+        proof = read_json(root / "migration/targeted-case.json")
+        verify_case("MIG-07", proof, app, 0, expected_predecessor=DELIVERED_045)
+        require(proof["instrumentation_sha256"] == test and proof["settlement"]["deals"] == 1,
+                "MIG-07 candidate or settlement differs")
+        verify_retention("MIG-07", read_json(root / "migration/retained-data/07-MIG-07.json"))
+        return {"state": "passed", "paused_after_upgrade": True, "same_installation": True,
+                "retention_verified": True, "settlements": 1}
+
+    mig_case = result("MIG-07", [], root / "migration/targeted-case.json", verify_mig07)
+    # Every boundary must have preparation, observed process termination, and
+    # both recovery invocations. The stage also enforces on-disk equality and distinct PIDs.
+    passed = sum(row["state"] in SUCCESSES for row in rows)
+    ready = (passed == 21 and mig_case["state"] == "passed"
+             and all(r == {"state": "success", "exit_status": 0} for r in stages.values()))
+    return {"scope": "focused-diagnostic-only", "release_qualified": False, "review_ready": False,
+            "candidate": product, "app_sha256": app, "instrumentation_sha256": test,
+            "provider_run": pair["provider_run"], "workflow_commit": pair["workflow_commit"],
+            "stages": stages, "migration_case": mig_case, "verified_invocation_count": passed,
+            "required_invocation_count": 21, "invocations": rows, "targeted_pass": ready}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
+    parser.add_argument("--focus-112", action="store_true")
     args = parser.parse_args()
     state = args.state.absolute()
     source = Path.cwd().resolve()
     require(state.resolve() == state and state.is_dir() and not state.is_relative_to(source), "unsafe evidence state")
+    if args.focus_112:
+        require(not args.require_complete, "focused checks cannot qualify a release")
+        try:
+            report = focused_report(state, source)
+        except (Rejected, KeyError, TypeError, ValueError, OSError):
+            report = {"scope": "focused-diagnostic-only", "release_qualified": False, "review_ready": False,
+                      "targeted_pass": False, "state": "report_input_rejected"}
+        write_json(state / "diagnostics/targeted-results.json", report)
+        return
     public = state / "public-evidence"
     public.mkdir(mode=0o700)
     try:

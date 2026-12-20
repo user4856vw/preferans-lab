@@ -1,20 +1,8 @@
 name: Preferans Lab - Android UI smoke
 on:
-  # Final authorized diagnostic recovery run; no automatic continuation.
+  # One authorized focused diagnostic run; no automatic continuation.
   push:
     branches: ['engineering/0.4.6-standard-recovery']
-  workflow_dispatch:
-    inputs:
-      candidate:
-        description: Approved revised 0.4.6 product commit (versionCode 14)
-        required: true
-        default: '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
-        type: string
-      complete_regressions:
-        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 110
-        type: boolean
-        required: true
-        default: true
 permissions:
   contents: read
   actions: read
@@ -29,13 +17,11 @@ jobs:
       github.ref == 'refs/heads/engineering/0.4.6-standard-recovery' &&
       github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw' &&
       github.run_attempt == 1 &&
-      ((github.event_name == 'workflow_dispatch' && inputs.complete_regressions &&
-        inputs.candidate == '1d0909f9a2c73527a2cf33719bdc32d8d257330f') ||
-       (github.event_name == 'push' && github.event.after == github.sha &&
-        github.run_number == 111 && github.event.before == '2756aa9ffe14906a6959a0e02f801657cc9b4c32' &&
-        github.event.forced == false && github.event.created == false && github.event.deleted == false))
+      github.event_name == 'push' && github.event.after == github.sha &&
+      github.run_number == 112 && github.event.before == 'e190ad99759af180c332c136b0d351b2e5586935' &&
+      github.event.forced == false && github.event.created == false && github.event.deleted == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 55
     steps:
       - name: Confirm one authorized execution for this commit
         env:
@@ -159,9 +145,9 @@ jobs:
           print("Verified unchanged v14 app, rebuilt tests, permanent signer, sources and predecessors")
           PY
           bash -n "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh"
-      - name: Run targeted checks and full Android regressions on the retained app
+      - name: Run only MIG-07 and four real retirement interruption sequences
         id: device
-        timeout-minutes: 120
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
@@ -185,16 +171,6 @@ jobs:
           retention-days: 1
           if-no-files-found: error
           path: ${{ runner.temp }}/wp11-recovery/diagnostics/
-      - name: Verify and export complete revised product evidence
-        if: always() && steps.preflight.outcome == 'success'
-        env:
-          WP11_DEVICE_COMPLETE: ${{ steps.device.outcome == 'success' && '1' || '0' }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" report
-      - name: Publish revised product evidence
-        if: always() && env.WP11_REPORT_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-v14-device-observations
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/public-evidence/
+      - name: Require 21 targeted receipts and successful complete diagnostic cases
+        if: always() && steps.diagnostics.outcome == 'success'
+        run: jq -e '.scope == "focused-diagnostic-only" and .targeted_pass == true and .release_qualified == false' "$RUNNER_TEMP/wp11-recovery/diagnostics/targeted-results.json"

@@ -140,14 +140,14 @@ class DeviceRecoveryTest(unittest.TestCase):
             path = Path(tmp) / "event.json"
             env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
-                       GITHUB_RUN_NUMBER="111", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
-            event = dict(before="2756aa9ffe14906a6959a0e02f801657cc9b4c32", after=env["GITHUB_SHA"],
+                       GITHUB_RUN_NUMBER="112", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="e190ad99759af180c332c136b0d351b2e5586935", after=env["GITHUB_SHA"],
                          created=False, forced=False, deleted=False)
             write_json(path, event)
             permitted = driver["permitted_event"]
             self.assertTrue(permitted(env))
-            self.assertTrue(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="112")))
-            for k, v in dict(GITHUB_RUN_NUMBER="112", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="112")))
+            for k, v in dict(GITHUB_RUN_NUMBER="113", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
                              GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
                              GITHUB_SHA="b" * 40).items():
                 self.assertFalse(permitted({**env, k: v}))
@@ -157,8 +157,8 @@ class DeviceRecoveryTest(unittest.TestCase):
 
             event["head_commit"] = {"message": "Confirm Android 110 on its unchanged source tree"}
             write_json(path, event)
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="112")))
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="111", GITHUB_RUN_ATTEMPT="2")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="113")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="112", GITHUB_RUN_ATTEMPT="2")))
 
     def test_picker_diagnostics_are_scoped_to_the_failed_picker(self):
         class Picker(FixtureDevice):
@@ -173,6 +173,56 @@ class DeviceRecoveryTest(unittest.TestCase):
                 calls = []
                 driver["collect_diagnostics"](Picker(), Path(tmp) / "saf-wp10" / name)
                 self.assertEqual(calls, ["cache/wp11-diagnostics/saf-root-navigation-failed.xml"] if name == "picker" else [])
+
+    def test_focused_report_requires_every_receipt_case_and_stage(self):
+        expected = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        mig, device, saf = report["method_inventory"](expected)
+        prod = {"commit": "1" * 40, "tree": "2" * 40}
+        rows = [{"id": name, "state": "passed" if data[4] == "MIG-07" else "missing"}
+                for name, data in mig.items()]
+        for name, (_, outcome, _) in device.items():
+            target = name.startswith("saf-wp10/invocations/close-") or name.startswith("saf-wp10/invocations/reset-")
+            rows.append({"id": name, "state": outcome if target else "missing"})
+        rows.extend({"id": name, "state": "missing"} for name in saf)
+        full = {"product": prod, "artifact_pair": {"app": {"sha256": APP}, "instrumentation": {"sha256": TEST},
+                                                   "provider_run": "112", "workflow_commit": "a" * 40},
+                "review_ready": False, "unexpected_invocation_count": 0, "invocations": rows}
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            evidence = state / "evidence"
+            (evidence / "migration/retained-data").mkdir(parents=True)
+            proof = evidence / "migration/targeted-case.json"
+            write_json(proof, {"instrumentation_sha256": TEST, "settlement": {"deals": 1}})
+            write_json(evidence / "migration/retained-data/07-MIG-07.json", {})
+            for name in ("fixture-setup", "migration-07", "retirement-only"):
+                write_json(evidence / (name + "-process.json"), {"candidate": prod, "state": "success", "exit_status": 0})
+            focus = report["focused_report"]
+            with patch.dict(focus.__globals__, safe_report=lambda *a: full, verify_case=lambda *a, **k: None,
+                            verify_retention=lambda *a, **k: None):
+                result = focus(state, Path.cwd())
+                self.assertEqual(result["verified_invocation_count"], 21)
+                self.assertTrue(result["targeted_pass"])
+                self.assertFalse(result["release_qualified"])
+                for row in rows:
+                    if row["state"] == "missing":
+                        continue
+                    previous = row["state"]
+                    for bad in ("missing", "failed_verification"):
+                        row["state"] = bad
+                        self.assertFalse(focus(state, Path.cwd())["targeted_pass"])
+                    row["state"] = previous
+                for name in ("fixture-setup", "migration-07", "retirement-only"):
+                    path = evidence / (name + "-process.json")
+                    original = read_json(path)
+                    write_json(path, {**original, "state": "process-failed", "exit_status": 1})
+                    self.assertFalse(focus(state, Path.cwd())["targeted_pass"])
+                    write_json(path, original)
+                proof.unlink()
+                self.assertFalse(focus(state, Path.cwd())["targeted_pass"])
+                unrelated = next(row for row in rows if row["state"] == "missing")
+                unrelated["state"] = "passed"
+                with self.assertRaises(Rejected):
+                    focus(state, Path.cwd())
 
     def test_retirement_actual_invocation_and_two_fresh_recoveries(self):
         # Execute invoke (including its finally block), retention sequence and
