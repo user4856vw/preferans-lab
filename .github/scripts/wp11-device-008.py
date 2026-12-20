@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 import sys
 
 from tools.release_engineering.artifact import APPLICATION_ID, apk_identity, verify_identity
@@ -132,6 +133,8 @@ def migration_failure(output, prefix, scenario, step, error):
     # Exception messages may contain live session JSON. Only retain known test
     # assertion text and source locations. Never export raw stdout or stderr.
     assertions = (
+        "Missing contract grid resource", "Action did not become fully visible", "Contract cell not fully visible",
+        "Contract grid changed before tap", "Contract tap rejected", "Contract did not commit the requested choice",
         "Missing enabled public control", "Table has not resumed", "Home entry point",
         "Unexpected launch activity", "Repeated external launcher ANR during migration",
         "Migration could not focus the Home window", "Requested table did not resume",
@@ -213,7 +216,7 @@ class CandidateMatrix(DeliveredPredecessorMatrix):
                 print("Migration diagnostic unavailable", prefix, type(capture).__name__, flush=True)
             raise
         finally:
-            if method == "continueAndSettle":
+            if method == "continueAndSettle" or (method == "preparePosition" and not target.with_suffix(".verified.json").exists()):
                 collect_diagnostics(self.device, self.output.parent.parent / "diagnostics" /
                                     self.output.name / prefix)
 
@@ -251,7 +254,8 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
     device = matrix.device
     log = root / "invocations" / name
     log.mkdir(parents=True)
-    home_group = root.name == "ui" and name in ("TableSmokeTest", "StageOneSettingsTest", "large-font")
+    home_group = root.name == "ui" and (name.startswith("TableSmokeTest--")
+                                          or name in ("StageOneSettingsTest", "large-font"))
     arguments = ["-e", "class", selection]
     for key, value in (extra or {}).items():
         arguments.extend(("-e", key, value))
@@ -259,6 +263,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
     status = {"argv": argv, "selected": selection, "state": "started", "exit_status": None, "completed": []}
     write_json(log / "status.json", status)
     print(name, selection, flush=True)
+    started = time.monotonic()
     try:
         check_installation(matrix)
         device.adb("logcat", "-c")
@@ -314,9 +319,11 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         status["state"] = "failed"
         raise
     finally:
+        status["duration_seconds"] = round(time.monotonic() - started, 3)
+        print(f"Result {name}: {status['state']} in {status['duration_seconds']}s", flush=True)
         write_json(log / "status.json", status)
         if root.name in PROBES or (status["state"] != "passed" and
-                                  (root.name == "ui" or name == "localizedStatisticsRemainReachableAfterRotation")):
+                                  (root.name == "ui" or name.startswith("localizedStatisticsRemainReachableAfterRotation"))):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
 
@@ -361,17 +368,52 @@ def retirement_case(matrix, output, action, stage):
     require(records[0] == records[1], "repeated retirement recovery changed the observed state")
 
 
+def stability_checks(matrix, root):
+    # Both samples are mandatory. Never count either in place of the full migration or UI suite.
+    failures = []
+    method = "localizedStatisticsRemainReachableAfterRotation"
+    for index in (1, 2):
+        try:
+            print(f"Stability {index}/2: real predecessor and MIG-08 preparation", flush=True)
+            matrix.before("MIG-08")
+        except Exception as exc:
+            failures.append(exc)
+        try:
+            restore_two_deals(matrix)
+            matrix.device.shell("settings", "put", "system", "font_scale", "1.6")
+            invoke(matrix, root, f"{method}-{index}", WP10_CLASS + "#" + method,
+                   extra={"fixture": "wp11-disposable", "font_scale": "1.6"}, observation=True)
+        except Exception as exc:
+            failures.append(exc)
+            path = root / "invocations" / f"{method}-{index}" / "stdout.log"
+            if path.is_file():
+                print_stack_excerpt(path)
+    if failures:
+        raise ExceptionGroup("Repeated device checks failed", failures)
+    require(matrix.observations == matrix.retention_count == 2, "incomplete predecessor probes")
+
+
+def ui_plan(expected, frontends):
+    for group in frontends:
+        methods = [test for test in sorted(expected) if test.split("#")[0].rsplit(".", 1)[1] == group]
+        require(methods, f"invalid instrumentation group {group}")
+        if group == "TableSmokeTest":
+            require(len(methods) == 24, "table inventory changed")
+            for method in methods:
+                yield group + "--" + method.split("#")[1], [method]
+        else:
+            yield group, methods
+    yield "large-font", [f"{APPLICATION_ID}.TableSmokeTest#{method}" for method in (
+        "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy")]
+
+
 def ui_checks(matrix, root, expected, frontends):
     clean_candidate_installation(matrix)
     failed = []
-    for name in (*frontends, "large-font"):
-        if name == "large-font":
-            methods = [f"{APPLICATION_ID}.TableSmokeTest#{method}" for method in (
-                "homeMenuTextFits", "tableHeaderLiveBothModes", "completedReviewReadOnlyAndUnplayedPolicy")]
-            matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
-        else:
-            methods = [test for test in sorted(expected) if test.split("#")[0].rsplit(".", 1)[1] == name]
+    for name, methods in ui_plan(expected, frontends):
         require(methods and set(methods) <= expected, f"invalid instrumentation group {name}")
+        if name == "large-font":
+            matrix.device.shell("settings", "put", "system", "font_scale", "1.3")
         try:
             invoke(matrix, root, name, ",".join(methods), extra={"font_scale": "1.3"} if name == "large-font" else None)
         except Exception as exc:
@@ -564,17 +606,22 @@ def permitted_event(env):
         return False
     if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         return True
-    if env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_RUN_NUMBER") != "108":
+    if env.get("GITHUB_EVENT_NAME") != "push":
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
-    return (env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
-            and event.get("before") == "d6043e6f159a287f1f7889340a08fb1e3cb713f5" and event.get("after") == env["GITHUB_SHA"]
+    number = env.get("GITHUB_RUN_NUMBER")
+    initial = number == "109" and event.get("before") == "dbf6eb8fcea9923471d6b8ad8129d539797c3b9b"
+    # The job verifies the previous successful run and both Git trees before checkout.
+    repeat = (number == "110" and (event.get("head_commit") or {}).get("message")
+              == "Confirm Android 109 on its unchanged source tree")
+    return ((initial or repeat) and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
+            and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", *PROBES))
+    parser.add_argument("--stage", required=True, choices=("stability", "migration", "compatibility", "ui", "saf-wp10", "diagnostic", "fixture-setup", *PROBES))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -606,6 +653,8 @@ def main():
                     "two genuine settlements required for WP10")
             write_json(root / "setup-result.json", {"state": "passed", "case": "MIG-06",
                        "observations": matrix.observations, "purpose": "WP10 snapshot only"})
+        elif args.stage == "stability":
+            stability_checks(matrix, root)
         elif args.stage == "migration":
             # The targeted fixture reserved the clean snapshot before any install.
             matrix.reset_fixture()

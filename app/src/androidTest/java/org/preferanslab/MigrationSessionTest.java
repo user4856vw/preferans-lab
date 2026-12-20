@@ -320,7 +320,7 @@ public final class MigrationSessionTest {
                 });
             } else {
                 String choice = main(() -> drive(table(), bid));
-                if (choice != null) click(choice);
+                if (choice != null) selectLiveContract(choice, bid);
             }
             SystemClock.sleep(35);
         }
@@ -437,6 +437,42 @@ public final class MigrationSessionTest {
         assertEquals(stats, target.getSharedPreferences("competitive_rounds_v1", 0).getAll());
         emit(new JSONObject().put("publicBoundary", true).put("archiveOperations", true)
                 .put("competitiveSnapshotUnchanged", true));
+    }
+
+    // The installed predecessor can have different integer resource IDs. Resolve its
+    // own dialog and measure the actual button, including the scrollable misere row.
+    private Button contractButton(int gridId, String label) {
+        TableActivity t = resumedTable();
+        if (t == null || t.contractDialog == null || !t.contractDialog.isShowing()) return null;
+        View grid = t.contractDialog.findViewById(gridId);
+        return grid == null || !grid.hasWindowFocus() ? null : action(grid, label);
+    }
+
+    private void selectLiveContract(String label, int bid) throws Exception {
+        int gridId = target.getResources().getIdentifier("contract_scroll", "id", target.getPackageName());
+        assertTrue("Missing contract grid resource", gridId != 0);
+        int phase = main(() -> table().phase());
+        int index = main(() -> table().auction.size());
+        assertTrue("Unexpected contract phase", phase == 0 || phase == 3);
+        DiagnosticProbe.note("migration-contract phase=" + phase + " awaiting grid");
+        DeviceChecks.reveal(label, () -> contractButton(gridId, label));
+        int[] point = main(() -> {
+            Button cell = contractButton(gridId, label);
+            assertNotNull("Contract grid changed before tap", cell);
+            android.graphics.Rect visible = new android.graphics.Rect();
+            assertTrue("Contract cell not fully visible", cell.isClickable() && cell.getGlobalVisibleRect(visible)
+                    && visible.width() == cell.getWidth() && visible.height() == cell.getHeight());
+            int[] xy = new int[2];
+            cell.getLocationOnScreen(xy);
+            return new int[]{xy[0] + cell.getWidth() / 2, xy[1] + cell.getHeight() / 2};
+        });
+        assertTrue("Contract tap rejected", device.click(point[0], point[1]));
+        await("Contract did not commit the requested choice", 12000, () -> {
+            TableActivity t = resumedTable();
+            if (t == null || (t.contractDialog != null && t.contractDialog.isShowing())) return false;
+            return phase == 0 ? t.auction.size() > index && t.auction.get(index) == bid : t.declared == bid;
+        });
+        DiagnosticProbe.note("migration-contract phase=" + phase + " committed");
     }
 
     private static String drive(TableActivity t, int bid) {

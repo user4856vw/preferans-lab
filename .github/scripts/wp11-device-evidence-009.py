@@ -18,7 +18,7 @@ from tools.wp11_045_upgrade import DELIVERED_045
 SOURCE = "1d0909f9a2c73527a2cf33719bdc32d8d257330f"
 TREE = "4ba4a5f906eac90241fc7098b74242360c42f522"
 INVENTORY = "docs/releases/0.4.6/stage-iv/wp11/preparation/ANDROID-INVENTORY.json"
-STAGES = ("fixture-setup", "compatibility", "probe-home", "probe-revoke", "probe-auto", "probe-ui", "probe-saf", "migration", "ui", "saf-wp10")
+STAGES = ("fixture-setup", "compatibility", "probe-home", "probe-revoke", "probe-auto", "probe-ui", "probe-saf", "stability", "migration", "ui", "saf-wp10")
 UI_GROUPS = ("DeviceResourceTest", "TableSmokeTest", "EngineDiagnosticsTest", "MascotTest",
              "StageOneSettingsTest", "StageTwoTrainingTest")
 STAGE_FOUR = "org.preferanslab.StageFourDeviceTest#"
@@ -96,7 +96,12 @@ def method_inventory(expected):
     for name, tests in ui.items():
         require(tests, f"empty UI group: {name}")
         args = {"font_scale": "1.3"} if name == "large-font" else {}
-        methods[f"ui/invocations/{name}"] = (tests, "passed", args)
+        if name == "TableSmokeTest":
+            require(len(tests) == 24, "expected 24 individual table executions")
+            for test in tests:
+                methods["ui/invocations/TableSmokeTest--" + test.split("#")[1]] = ([test], "passed", {})
+        else:
+            methods[f"ui/invocations/{name}"] = (tests, "passed", args)
     for name, settings in (
             ("localizedStatisticsRemainReachableAfterRotation", {"font_scale": "1.6"}),
             ("recoverPublishedResearchDealAndBlockIncompatibleContinuation", {}),
@@ -123,6 +128,13 @@ def method_inventory(expected):
         "probe-ui/invocations/targeted": (["org.preferanslab.TableSmokeTest#onDemandPanels"], "passed", {}),
         "probe-saf/invocations/targeted": (["org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal"], "passed", {}),
     })
+    for index in (1, 2):
+        rows[f"stability/instrumentation/{index:03}-MIG-08-preparePosition"] = (
+            "MIG-08", "preparePosition", DELIVERED_045["sha256"], True, "MIG-08", index)
+        name = "localizedStatisticsRemainReachableAfterRotation"
+        methods[f"stability/invocations/{name}-{index}"] = (
+            [STAGE_FOUR + name], "passed", {"fixture": "wp11-disposable", "font_scale": "1.6"})
+    require(len(rows) + len(methods) + len(saf) == 140, "device invocation inventory differs")
     return rows, methods, saf
 
 
@@ -177,7 +189,11 @@ def redact_device(root, directory, methods, outcome, args, app, instrument):
         require(type(values) is list and sorted(values) == sorted(screen + "=1.3" for screen in required),
                 "incomplete or incorrect font measurements")
         public["font_scales"] = {line.split("=")[0]: float(line.split("=")[1]) for line in values}
-    if directory == "saf-wp10/invocations/localizedStatisticsRemainReachableAfterRotation":
+    if directory.startswith("ui/invocations/TableSmokeTest--"):
+        elapsed = record["duration_seconds"]
+        require(type(elapsed) in (float, int) and 0 < elapsed < 2100, "missing individual table timing")
+        public["duration_seconds"] = elapsed
+    if methods == [STAGE_FOUR + "localizedStatisticsRemainReachableAfterRotation"]:
         observation = read_json(path / "observation.json")
         require(observation["publicBoundary"] is True and observation["locales"] == ["ru", "en"]
                 and type(observation["fontScale"]) is float and abs(observation["fontScale"] - 1.6) < .001
@@ -279,17 +295,17 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(file_sha(directory / "original-manifest.json") == "34a039e2b0256e258961958b8a28dc75ef1d6436a90b71c8b3eb8ffe5f76aa7a"
-            and original["candidate"] == product and original["provider_run"] == "50597048945"
-            and original["workflow_commit"] == "d6043e6f159a287f1f7889340a08fb1e3cb713f5"
+    require(file_sha(directory / "original-manifest.json") == "8a65e5d1351d28e5bed83a39d9e31b3d9f1b650781aea7f6ec33b1c4b1d7eef2"
+            and original["candidate"] == product and original["provider_run"] == "50605023993"
+            and original["workflow_commit"] == "dbf6eb8fcea9923471d6b8ad8129d539797c3b9b"
             and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
-            and original["instrumentation"]["sha256"] == "8cc0b777185ffd7f5fb524ba1e44628c334de9fe2feec25609435eaed70d1fae"
+            and original["instrumentation"]["sha256"] == "407c7256653fb98a8175822e60ca69efeb98e3218ca407fc5b011977f17a0ce4"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "retained application or reference instrumentation differs")
     require(provenance["app_original_build_run"] == "50454505075"
             and provenance["retained_pair_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17353967669
-            and provenance["app_retained_archive_sha256"] == "0b1e30ddf8b560aa911935c7e737d68e0174cc4bd28fdafb36a90778acd666a1"
+            and provenance["app_retained_artifact"] == 17357771010
+            and provenance["app_retained_archive_sha256"] == "99783e5e28e5ea5058ed82ec53d958d0f80aa88433ac45571273b1cb3de21f2f"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
@@ -493,6 +509,15 @@ def unsigned_commands(root):
     return results, excerpts
 
 
+def baseline_count(rows):
+    # Preserve the old denominator: one group credit only after every table method passes.
+    prior = [row for row in rows if not row["id"].startswith("stability/")]
+    table = [row for row in prior if row["id"].startswith("ui/invocations/TableSmokeTest--")]
+    require(len(table) == 24 and len(prior) == 136, "baseline inventory drift")
+    return (sum(row["state"] in SUCCESSES for row in prior if row not in table)
+            + int(all(row["state"] == "passed" for row in table)))
+
+
 def safe_report(state, source):
     repository = Repository(source)
     product = repository.candidate(SOURCE)
@@ -518,10 +543,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50597048945",
-              "artifact_id": 17353967669,
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50605023993",
+              "artifact_id": 17357771010,
               "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "0b1e30ddf8b560aa911935c7e737d68e0174cc4bd28fdafb36a90778acd666a1"}
+              "archive_sha256": "99783e5e28e5ea5058ed82ec53d958d0f80aa88433ac45571273b1cb3de21f2f"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -532,7 +557,7 @@ def safe_report(state, source):
         elif row["state"] not in SUCCESSES:
             failed.append(row["id"])
     actual_private = ({path.relative_to(root).as_posix().removesuffix(".json")
-                       for stage in ("migration", "compatibility") for path in (root / stage / "instrumentation").glob("*.json")
+                       for stage in ("migration", "compatibility", "stability") for path in (root / stage / "instrumentation").glob("*.json")
                        if not path.name.endswith(".verified.json")} |
                       {path.parent.relative_to(root).as_posix()
                        for stage in STAGES for path in (root / stage / "invocations").glob("*/status.json")} |
@@ -553,6 +578,7 @@ def safe_report(state, source):
                "instrumentation_provenance": read_json(state / "pair/instrumentation-provenance.json") if pair else None}
     return {"scope": "device_candidate_only", "product": product, "artifact_pair": pair, "stages": stages, "supply": supply,
             **partial,
+            "baseline_required": 113, "baseline_verified": baseline_count(rows),
             "expected_method_count": len(expected), "verified_method_count": len(verified_methods),
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),

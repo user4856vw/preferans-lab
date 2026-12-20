@@ -275,6 +275,38 @@ public final class StageFourDeviceTest {
         return applied[0];
     }
 
+    private void selectInterfaceLanguage(boolean english) throws Exception {
+        String action = LabUi.english(target) ? "Interface language · English" : "Язык интерфейса · русский";
+        String choice = english ? "English" : "Русский";
+        instrumentation.startActivitySync(new Intent(target, WordsActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        device.setOrientationNatural();
+        DeviceChecks.reveal(action, () -> {
+            for (android.app.Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)) {
+                if (a instanceof WordsActivity && !a.isFinishing()
+                        && a.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT)
+                    return DeviceChecks.button(a.getWindow().getDecorView(), action);
+            }
+            return null;
+        });
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text(action)).click();
+        DiagnosticProbe.note("statistics-language awaiting picker " + choice);
+        assertTrue("Language dialog did not open", device.wait(Until.hasObject(
+                By.pkg(target.getPackageName()).text("Язык / Language")), 10000));
+        // A single-choice row is handled by its parent ListView. Tap exactly once.
+        androidx.test.uiautomator.UiObject2[] row = new androidx.test.uiautomator.UiObject2[1];
+        DeviceChecks.await("Language option not visible: " + choice, () -> {
+            row[0] = device.findObject(By.pkg(target.getPackageName()).text(choice));
+            return DeviceChecks.visible(row[0]) && row[0].isEnabled();
+        });
+        row[0].click();
+        ui.await("Language change did not finish: " + choice, 12000, () ->
+                LabUi.english(target) == english && ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED).stream().noneMatch(a -> a instanceof WordsActivity));
+        assertEquals(english, LabUi.english(target));
+        DiagnosticProbe.note("statistics-language selected " + choice);
+    }
+
     @Test public void localizedStatisticsRemainReachableAfterRotation() throws Exception {
         disposable();
         assertTrue("Start with a genuine settled pool", committedGame().getBoolean("recorded"));
@@ -287,13 +319,7 @@ public final class StageFourDeviceTest {
         float observedScale = 0;
         try {
             for (boolean english : new boolean[]{false, true}) {
-                boolean previous = LabUi.english(target);
-                instrumentation.startActivitySync(new Intent(target, WordsActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                ui.click(previous ? "Interface language · English" : "Язык интерфейса · русский");
-                ui.click(english ? "English" : "Русский");
-                assertEquals(english, LabUi.english(target));
-                device.setOrientationNatural();
+                selectInterfaceLanguage(english);
                 instrumentation.startActivitySync(
                     new Intent(target, StatisticsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
                 String heading = english ? "Competitive table" : "Игровой стол";
@@ -311,6 +337,11 @@ public final class StageFourDeviceTest {
                 if (english) assertEquals(observedScale, measured, .001f);
                 observedScale = measured;
                 locales.put(english ? "en" : "ru");
+                // Dismiss the system clipboard preview before exposing the next dialog.
+                if (android.os.Build.VERSION.SDK_INT >= 28) ui.main(() -> {
+                    ((ClipboardManager) target.getSystemService(Context.CLIPBOARD_SERVICE)).clearPrimaryClip();
+                    return null;
+                });
             }
         } finally {
             LabUi.selectLanguage(target, originalLanguage);
