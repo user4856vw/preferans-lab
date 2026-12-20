@@ -1,6 +1,6 @@
 name: Preferans Lab - Android UI smoke
 on:
-  # One recovery run and an optional identical-tree confirmation after success.
+  # Final authorized diagnostic recovery run; no automatic continuation.
   push:
     branches: ['engineering/0.4.6-standard-recovery']
   workflow_dispatch:
@@ -11,7 +11,7 @@ on:
         default: '1d0909f9a2c73527a2cf33719bdc32d8d257330f'
         type: string
       complete_regressions:
-        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 109
+        description: Rebuild and sign only the tests, then run all checks on the unchanged v14 app from run 110
         type: boolean
         required: true
         default: true
@@ -32,8 +32,7 @@ jobs:
       ((github.event_name == 'workflow_dispatch' && inputs.complete_regressions &&
         inputs.candidate == '1d0909f9a2c73527a2cf33719bdc32d8d257330f') ||
        (github.event_name == 'push' && github.event.after == github.sha &&
-        ((github.run_number == 110 && github.event.before == 'b5a0494b6210301cd4f36573ad7163705de9b2ff') ||
-         (github.run_number == 111 && github.event.head_commit.message == 'Confirm Android 110 on its unchanged source tree')) &&
+        github.run_number == 111 && github.event.before == '2756aa9ffe14906a6959a0e02f801657cc9b4c32' &&
         github.event.forced == false && github.event.created == false && github.event.deleted == false))
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -47,22 +46,6 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?branch=engineering%2F0.4.6-standard-recovery&per_page=100" |
             jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '
               .workflow_runs | map(select(.head_sha == $sha)) | length == 1 and .[0].id == $run'
-      - name: Require an unchanged tree and successful first run for confirmation
-        if: github.event_name == 'push' && github.run_number == 111
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PRIOR_SHA: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/436102236/runs?head_sha=$PRIOR_SHA" |
-            jq -e --arg sha "$PRIOR_SHA" '
-              [.workflow_runs[] | select(.head_sha == $sha and .run_number == 110 and
-              .run_attempt == 1 and .event == "push" and .conclusion == "success" and
-              .head_branch == "engineering/0.4.6-standard-recovery")] | length == 1'
-          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$PRIOR_SHA" --jq .tree.sha)
-          gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" |
-            jq -e --arg parent "$PRIOR_SHA" --arg tree "$tree" '
-              .tree.sha == $tree and [.parents[].sha] == [$parent]'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
@@ -74,7 +57,7 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retrieve the unchanged v14 application and reference tests from run 109
+      - name: Retrieve the unchanged v14 application and reference tests from run 110
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}

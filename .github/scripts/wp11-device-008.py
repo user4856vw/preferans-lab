@@ -287,8 +287,8 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         status["installed"] = {"app": matrix.new["sha256"], "instrumentation": matrix.instrument_hash}
         measured = json.loads(device.private_bytes(OBSERVATION)) if observation else None
         if fault:
-            started = re.search(r"^INSTRUMENTATION_STATUS_CODE: 1\s*$", raw, re.M)
-            require(started and measured["committedBoundary"] is True
+            test_started = re.search(r"^INSTRUMENTATION_STATUS_CODE: 1\s*$", raw, re.M)
+            require(test_started and measured["committedBoundary"] is True
                     and all(measured[key] == extra["retirement_" + key] for key in ("action", "stage"))
                     and type(measured["pid"]) is int and measured["pid"] > 0
                     and not re.search(r"^(OK \(|INSTRUMENTATION_STATUS_CODE: 0\s*$)", raw, re.M),
@@ -620,11 +620,8 @@ def permitted_event(env):
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "110" and event.get("before") == "b5a0494b6210301cd4f36573ad7163705de9b2ff"
-    # The job verifies the previous successful run and both Git trees before checkout.
-    repeat = (number == "111" and (event.get("head_commit") or {}).get("message")
-              == "Confirm Android 110 on its unchanged source tree")
-    return ((initial or repeat) and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
+    initial = number == "111" and event.get("before") == "2756aa9ffe14906a6959a0e02f801657cc9b4c32"
+    return (initial and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
 

@@ -6,9 +6,11 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.os.SystemClock;
+import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
@@ -25,6 +27,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
+import java.util.function.Supplier;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -77,8 +80,29 @@ public final class MigrationSessionTest {
         click(By.pkg(target.getPackageName()).text(label), label);
     }
 
-    void dialogButton(String id, String label) {
-        click(By.res("android", id).pkg(target.getPackageName()), label);
+    private void tapFocused(String description, Supplier<View> control) throws Exception {
+        int[] point = new int[2];
+        await("No focused fully visible migration control: " + description, 15000, () -> {
+            View view = control.get();
+            if (view == null || !view.isAttachedToWindow() || !view.hasWindowFocus()
+                    || !view.isShown() || !view.isEnabled() || !view.isClickable()
+                    || view.getRootView().isLayoutRequested()) return false;
+            Rect visible = new Rect();
+            int width = view.getWidth(), height = view.getHeight();
+            if (width <= 0 || height <= 0 || !view.getGlobalVisibleRect(visible)
+                    || visible.width() != width || visible.height() != height) return false;
+            view.getLocationOnScreen(point);
+            point[0] += width / 2;
+            point[1] += height / 2;
+            return true;
+        });
+        DiagnosticProbe.note("migration focused control ready: " + description);
+        assertTrue("Migration control touch injection failed: " + description, device.click(point[0], point[1]));
+        DiagnosticProbe.note("migration control tapped once: " + description);
+    }
+
+    private void dialogButton(int id, String label) throws Exception {
+        tapFocused("dialog " + id + " " + label, () -> DeviceChecks.focusedDialogButton(id, label));
     }
 
     private void click(BySelector selector, String label) {
@@ -220,6 +244,30 @@ public final class MigrationSessionTest {
         throw new AssertionError("Score toolbar control unavailable, tap=" + forTap);
     }
 
+    private static View scoreAction(View root) {
+        if (!root.isShown()) return null;
+        String label = "Пуля · гора · висты";
+        if (root.isClickable() && root.isEnabled()
+                && (label.contentEquals(root.getContentDescription() == null ? "" : root.getContentDescription())
+                || (root instanceof TextView && label.contentEquals(((TextView)root).getText())))) return root;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = scoreAction(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static View focusedScoreAction() {
+        TableActivity activity = resumedTable();
+        if (activity == null || activity.isFinishing() || !activity.competitive
+                || !activity.foreground || !activity.sessionReady) return null;
+        View window = activity.getWindow().getDecorView();
+        return window.hasWindowFocus() && !window.isLayoutRequested() ? scoreAction(window) : null;
+    }
+
     private void seedViaNewPool(long seed, int leader) throws Exception {
         scoreControl(false);
         main(() -> {
@@ -228,14 +276,20 @@ public final class MigrationSessionTest {
             rng.set(table(), new FixtureRandom(seed, leader));
             return null;
         });
-        scoreControl(true).click();
-        dialogButton("button3", "Новая пуля");
-        dialogButton("button1", "Новая пуля");
-        await("Production new-pool action did not use the fixture seed", 12000, () -> {
-            TableActivity t = resumedTable();
-            return t != null && t.sessionReady && t.seed == seed
-                    && t.analysis == ANALYSIS_SEED && t.leader == leader;
-        });
+        try {
+            tapFocused("score ledger", MigrationSessionTest::focusedScoreAction);
+            dialogButton(android.R.id.button3, "Новая пуля");
+            dialogButton(android.R.id.button1, "Новая пуля");
+            await("Production new-pool action did not use the fixture seed", 12000, () -> {
+                TableActivity t = resumedTable();
+                return t != null && t.sessionReady && t.seed == seed
+                        && t.analysis == ANALYSIS_SEED && t.leader == leader;
+            });
+        } catch (AssertionError | Exception failure) {
+            DiagnosticProbe.activities("migration new-pool failure");
+            DiagnosticProbe.snapshot(device, "migration-failure");
+            throw failure;
+        }
     }
 
     private static Button action(View view, String label) {

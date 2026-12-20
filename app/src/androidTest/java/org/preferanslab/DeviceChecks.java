@@ -130,19 +130,23 @@ final class DeviceChecks {
 
     // Measure the actual focused dialog button. Accessibility lookup alone can
     // succeed while a dialog is still acquiring focus or while its input is blocked.
-    private static Button autoConsentButton() {
+    static Button focusedDialogButton(int id, String label) {
         Button selected = null;
         for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
             if (!root.isAttachedToWindow() || !root.hasWindowFocus() || root.isLayoutRequested()) continue;
-            View raw = root.findViewById(android.R.id.button1);
+            View raw = root.findViewById(id);
             if (!(raw instanceof Button)) continue;
             Button button = (Button) raw;
-            if (!"Авто".equalsIgnoreCase(button.getText().toString()) || !button.isShown()
+            if (!label.equalsIgnoreCase(button.getText().toString()) || !button.isShown()
                     || !button.isEnabled() || !button.isClickable()) continue;
-            assertNull("Multiple focused Auto consent buttons", selected);
+            assertNull("Multiple focused dialog buttons: " + label, selected);
             selected = button;
         }
         return selected;
+    }
+
+    private static Button autoConsentButton() {
+        return focusedDialogButton(android.R.id.button1, "Авто");
     }
 
     static void confirmAutoConsent(UiDevice device) {

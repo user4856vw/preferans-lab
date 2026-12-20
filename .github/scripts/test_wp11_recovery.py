@@ -140,14 +140,14 @@ class DeviceRecoveryTest(unittest.TestCase):
             path = Path(tmp) / "event.json"
             env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
-                       GITHUB_RUN_NUMBER="110", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
-            event = dict(before="b5a0494b6210301cd4f36573ad7163705de9b2ff", after=env["GITHUB_SHA"],
+                       GITHUB_RUN_NUMBER="111", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="2756aa9ffe14906a6959a0e02f801657cc9b4c32", after=env["GITHUB_SHA"],
                          created=False, forced=False, deleted=False)
             write_json(path, event)
             permitted = driver["permitted_event"]
             self.assertTrue(permitted(env))
-            self.assertTrue(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="111")))
-            for k, v in dict(GITHUB_RUN_NUMBER="111", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+            self.assertTrue(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="112")))
+            for k, v in dict(GITHUB_RUN_NUMBER="112", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
                              GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
                              GITHUB_SHA="b" * 40).items():
                 self.assertFalse(permitted({**env, k: v}))
@@ -157,7 +157,6 @@ class DeviceRecoveryTest(unittest.TestCase):
 
             event["head_commit"] = {"message": "Confirm Android 110 on its unchanged source tree"}
             write_json(path, event)
-            self.assertTrue(permitted(dict(env, GITHUB_RUN_NUMBER="111")))
             self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="112")))
             self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="111", GITHUB_RUN_ATTEMPT="2")))
 
@@ -174,6 +173,88 @@ class DeviceRecoveryTest(unittest.TestCase):
                 calls = []
                 driver["collect_diagnostics"](Picker(), Path(tmp) / "saf-wp10" / name)
                 self.assertEqual(calls, ["cache/wp11-diagnostics/saf-root-navigation-failed.xml"] if name == "picker" else [])
+
+    def test_retirement_actual_invocation_and_two_fresh_recoveries(self):
+        # Execute invoke (including its finally block), retention sequence and
+        # evidence verifier. Only the device / transport are simulated.
+        run = driver["retirement_case"]
+        expected = set(read_json(Path(report["INVENTORY"]))["compiled_and_discovered"])
+        groups = report["method_inventory"](expected)[1]
+        for action in ("close", "reset"):
+            for boundary in ("before", "after"):
+                for invalid in (None, "writer-alive", "no-start", "uncommitted", "wrong-action", "reported-pass"):
+                    with self.subTest(action=action, boundary=boundary, invalid=invalid), \
+                            tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+                        root = Path(tmp) / "saf-wp10"
+                        observations = []
+                        session = b"session bytes"
+                        index = b"index bytes"
+                        config = {"fixture": "wp11-disposable", "retirement_action": action, "retirement_stage": boundary}
+                        marker = {"publicBoundary": True, "committedBoundary": invalid != "uncommitted",
+                                  "action": "other" if invalid == "wrong-action" else action, "stage": boundary,
+                                  "sessionFileSha256": driver["sha"](session), "indexFileSha256": driver["sha"](index)}
+
+                        class RetirementDevice(FixtureDevice):
+                            app = APP
+                            def package(self, identity):
+                                self_identity = identity["sha256"]
+                                if self_identity != APP:
+                                    raise AssertionError("wrong app identity")
+                            def shell(self, *args, **kwargs):
+                                if args[0].startswith("pidof "):
+                                    return "123" if invalid == "writer-alive" else ""
+                                return super().shell(*args, **kwargs)
+                            def stop(self):
+                                pass
+                            def private_bytes(self, path):
+                                if path == driver["SESSION"]:
+                                    return session
+                                if path == driver["STATS"]:
+                                    return index
+                                import json
+                                return json.dumps(observations[-1]).encode()
+
+                        matrix = type("Matrix", (), {"device": RetirementDevice(), "new": {"sha256": APP},
+                                                     "instrument_hash": TEST})()
+                        def transport(argv, stdout, stderr, **kwargs):
+                            selection = argv[argv.index("class") + 1]
+                            cls, method = selection.split("#")
+                            interrupt = method == "terminateAtRetirementCommitBoundary"
+                            obs = dict(marker, pid=123 if interrupt else 200 + len(observations))
+                            observations.append(obs)
+                            start = f"INSTRUMENTATION_STATUS: class={cls}\nINSTRUMENTATION_STATUS: test={method}\n"
+                            raw = "" if interrupt and invalid == "no-start" else start + "INSTRUMENTATION_STATUS_CODE: 1\n"
+                            if not interrupt or invalid == "reported-pass":
+                                raw += start + "INSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_CODE: -1\n"
+                            stdout.write(raw.encode())
+                            return subprocess.CompletedProcess(argv, 0)
+
+                        with patch.object(subprocess, "run", transport):
+                            if invalid is None:
+                                run(matrix, root, action, boundary)
+                            else:
+                                with self.assertRaises(Rejected):
+                                    run(matrix, root, action, boundary)
+                        self.assertEqual(len(observations), 4 if invalid is None else 2)
+                        stem = action + "-" + boundary
+                        for suffix in ("prepare", "interrupt", "restore-1", "restore-2"):
+                            directory = "saf-wp10/invocations/" + stem + "-" + suffix
+                            path = Path(tmp) / directory / "status.json"
+                            if invalid and suffix.startswith("restore"):
+                                self.assertFalse(path.exists())
+                                continue
+                            record = read_json(path)
+                            self.assertIsInstance(record["duration_seconds"], float)
+                            self.assertGreaterEqual(record["duration_seconds"], 0)
+                            methods, outcome, settings = groups[directory]
+                            self.assertEqual(settings, config)
+                            if invalid and suffix == "interrupt":
+                                self.assertEqual(record["state"], "failed")
+                                with self.assertRaises(Rejected):
+                                    report["redact_device"](Path(tmp), directory, methods, outcome, settings, APP, TEST)
+                            else:
+                                self.assertEqual(record["state"], outcome)
+                                self.assertEqual(report["redact_device"](Path(tmp), directory, methods, outcome, settings, APP, TEST)["state"], outcome)
 
     def test_interruption_needs_live_hold_and_confirmed_writer(self):
         product = {"commit": "1" * 40, "tree": "2" * 40}

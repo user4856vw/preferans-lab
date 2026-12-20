@@ -15,13 +15,13 @@ cd "$GITHUB_WORKSPACE/candidate"
 case "$1" in
 pair)
   mkdir -p "$state/original" "$state/predecessors" "$state/evidence" "$state/diagnostics"
-  timeout --kill-after=8s 120 gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17371189861/zip" > "$state/original.zip"
-  printf '%s  %s\n' 9f5d4356a3891866caa640146b8570bad6a947ffa361456f6f386f09b532ca60 "$state/original.zip" | sha256sum --strict -c
+  timeout --kill-after=8s 120 gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17382588990/zip" > "$state/original.zip"
+  printf '%s  %s\n' 0bd02f9354e42cc87857b36f26891805a163f663098046adc37ad71fa0b92ce8 "$state/original.zip" | sha256sum --strict -c
   unzip -q "$state/original.zip" -d "$state/original"
   cd "$state/original"
   sha256sum --strict -c SHA256SUMS
   test "$(du -sb . | cut -f1)" -le 31457280
-  jq -e '.candidate.commit == "1d0909f9a2c73527a2cf33719bdc32d8d257330f" and .provider_run == "50639741586" and .app.sha256 == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909" and .instrumentation.sha256 == "9a216e90d0b25b06e1053b5994ad82bd41c6550a5e8794fff240cf800bd73ff2"' manifest.json
+  jq -e '.candidate.commit == "1d0909f9a2c73527a2cf33719bdc32d8d257330f" and .provider_run == "50668399812" and .app.sha256 == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909" and .instrumentation.sha256 == "a8e2b8a3a6add9046004d33d20738feed1d8040363a2f6d3f884f3294cfb386b"' manifest.json
   ;;
 prepare)
   test "$(git rev-parse HEAD)" = "$source"
@@ -127,9 +127,9 @@ repo = Repository(Path.cwd())
 source = repo.candidate(repo.git("rev-parse", "HEAD").decode().strip())
 repo.checkout(source)
 original = read_json(state / "original/manifest.json")
-assert original["candidate"] == source and original["provider_run"] == "50639741586"
+assert original["candidate"] == source and original["provider_run"] == "50668399812"
 assert original["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909"
-assert original["instrumentation"]["sha256"] == "9a216e90d0b25b06e1053b5994ad82bd41c6550a5e8794fff240cf800bd73ff2"
+assert original["instrumentation"]["sha256"] == "a8e2b8a3a6add9046004d33d20738feed1d8040363a2f6d3f884f3294cfb386b"
 app = verify_identity(apk_identity(state / "pair/app.apk"), expected_product(repo, source))
 assert app == original["app"]
 old_test = verify_identity(apk_identity(state / "original/instrumentation.apk", instrumentation=True),
@@ -145,8 +145,8 @@ write_json(state / "pair/manifest.json", {"version": 1, "candidate": source, "ap
            "scope": "device_candidate_only", "independent_acceptance": False})
 write_json(state / "pair/instrumentation-provenance.json", {
     "app_original_build_run": "50454505075", "retained_pair_run": original["provider_run"],
-    "app_retained_artifact": 17371189861,
-    "app_retained_archive_sha256": "9f5d4356a3891866caa640146b8570bad6a947ffa361456f6f386f09b532ca60",
+    "app_retained_artifact": 17382588990,
+    "app_retained_archive_sha256": "0bd02f9354e42cc87857b36f26891805a163f663098046adc37ad71fa0b92ce8",
     "app_sha256": app["sha256"], "original_instrumentation_sha256": old_test["sha256"],
     "corrected_instrumentation_sha256": instrument["sha256"],
     "test_source_sha256": hashes, "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
