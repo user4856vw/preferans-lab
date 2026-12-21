@@ -135,19 +135,110 @@ class DeviceRecoveryTest(unittest.TestCase):
                 self.assertEqual(calls, [] if probe == "saf-wp10"
                                  else ["cache/wp11-diagnostics/saf-disabled-immediate.png"])
 
+    def test_ui_focus_plan_repeats_each_failure_on_clean_fixture_without_retry(self):
+        plan = driver["FOCUS_115"]
+        self.assertEqual(len(plan), 13)
+        self.assertEqual(len({name for name, _ in plan}), 13)
+        self.assertEqual(sum(name.startswith("revoke-") for name, _ in plan), 5)
+        self.assertEqual(sum(name.startswith("panel-") for name, _ in plan), 5)
+        observed = []
+        class MatrixStub:
+            def capture_clean_fixture(self):
+                observed.append("snapshot")
+        matrix = MatrixStub()
+        def install(actual):
+            self.assertIs(actual, matrix)
+            observed.append("fresh-install")
+        def invoke(actual, root, name, method):
+            self.assertIs(actual, matrix)
+            observed.append((name, method))
+            if name in ("revoke-2", "panel-3"):
+                raise Rejected("injected non-pass")
+        trial = driver["focused_ui_trials"]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(trial.__globals__, {
+                "clean_candidate_installation": install, "invoke": invoke}), redirect_stdout(StringIO()):
+            with self.assertRaises(Rejected):
+                trial(matrix, Path(tmp), {method for _, method in plan})
+        self.assertEqual(observed, ["snapshot"] + [item for row in plan for item in ("fresh-install", row)])
+
+    def test_ui_focus_report_fails_closed_for_missing_or_changed_receipts(self):
+        focus = report["focused_ui_report"]
+        candidate = {"commit": report["SOURCE"], "tree": report["TREE"]}
+        pair = {"app": {"sha256": APP}, "instrumentation": {"sha256": TEST},
+                "provider_run": "123", "workflow_commit": "a" * 40}
+        class RepositoryStub:
+            def __init__(self, source): pass
+            def candidate(self, source): return candidate
+            def checkout(self, source): pass
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(focus.__globals__, {
+                "Repository": RepositoryStub, "approved_pair": lambda *args: pair}):
+            state = Path(tmp)
+            evidence = state / "evidence"
+            base = evidence / "focus-115/invocations"
+            stage = evidence / "focus-115-process.json"
+            stage.parent.mkdir()
+            stage_result = {"state": "success", "exit_status": 0, "candidate": candidate}
+            write_json(stage, stage_result)
+            for name, method in driver["FOCUS_115"]:
+                dest = base / name
+                dest.mkdir(parents=True)
+                write_json(dest / "status.json", {"selected": method, "state": "passed",
+                    "argv": ["adb", "-e", "class", method], "installed": {"app": APP, "instrumentation": TEST},
+                    "exit_status": 0, "completed": [method]})
+                cls, test = method.split("#")
+                event = f"INSTRUMENTATION_STATUS: class={cls}\nINSTRUMENTATION_STATUS: test={test}\n"
+                (dest / "stdout.log").write_text(event + "INSTRUMENTATION_STATUS_CODE: 1\n" + event
+                    + "INSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_CODE: -1\n")
+                (dest / "apk-proof.log").write_text("--------- beginning of main\ninstalled-sha256=" + APP + "\n")
+                log = state / "diagnostics/focus-115" / name / "transitions.log"
+                log.parent.mkdir(parents=True)
+                log.write_text("saf-home focused and game action fully visible\n"
+                               if name.startswith("revoke-") else "analysis-unpin observed unchanged game and restored width\n")
+            def verify(want, passes):
+                result = focus(state, Path.cwd())
+                self.assertEqual(result["targeted_pass"], want, result)
+                self.assertEqual(result["verified_invocation_count"], passes)
+                self.assertEqual(result["required_invocation_count"], 13)
+                self.assertFalse(result["release_qualified"])
+                self.assertFalse(result["review_ready"])
+                return result
+            verify(True, 13)
+            for filename, alteration in (
+                (base / "panel-1/status.json", lambda _: "{}"),
+                (base / "revoke-1/apk-proof.log", lambda text: text.replace(APP, "d" * 64)),
+                (base / "revoke-3/stdout.log", lambda text: text.replace("STATUS_CODE: 0", "STATUS_CODE: -2")),
+                (state / "diagnostics/focus-115/panel-5/transitions.log", lambda _: ""),
+                (state / "diagnostics/focus-115/revoke-5/transitions.log", lambda text: text + text)):
+                old = filename.read_text()
+                filename.write_text(alteration(old))
+                verify(False, 12)
+                filename.write_text(old)
+            status = base / "panel-2/status.json"
+            old = status.read_bytes()
+            status.unlink()
+            verify(False, 12)
+            status.write_bytes(old)
+            (base / "unapproved-retry").mkdir()
+            verify(False, 13)
+            (base / "unapproved-retry").rmdir()
+            write_json(stage, {**stage_result, "state": "process-failed", "exit_status": 1})
+            verify(False, 13)
+            write_json(stage, stage_result)
+            verify(True, 13)
+
     def test_one_authorized_push_cannot_be_replayed(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "event.json"
             env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
-                       GITHUB_RUN_NUMBER="114", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
-            event = dict(before="87422b2e559baf3f72ced62d71ac609e0d97c793", after=env["GITHUB_SHA"],
+                       GITHUB_RUN_NUMBER="115", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="ce9cacd866d9ade1d58d84fba25457f922bf6353", after=env["GITHUB_SHA"],
                          created=False, forced=False, deleted=False)
             write_json(path, event)
             permitted = driver["permitted_event"]
             self.assertTrue(permitted(env))
-            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="114")))
-            for k, v in dict(GITHUB_RUN_NUMBER="115", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="115")))
+            for k, v in dict(GITHUB_RUN_NUMBER="116", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
                              GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
                              GITHUB_SHA="b" * 40).items():
                 self.assertFalse(permitted({**env, k: v}))
@@ -157,8 +248,8 @@ class DeviceRecoveryTest(unittest.TestCase):
 
             event["head_commit"] = {"message": "Confirm Android 110 on its unchanged source tree"}
             write_json(path, event)
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="115")))
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="114", GITHUB_RUN_ATTEMPT="2")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="116")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="115", GITHUB_RUN_ATTEMPT="2")))
 
     def test_picker_diagnostics_are_scoped_to_the_failed_picker(self):
         class Picker(FixtureDevice):

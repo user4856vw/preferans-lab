@@ -273,18 +273,14 @@ def verify_compatibility(root, product, app, instrument):
 
 def approved_pair(state, product, repository):
     directory = state / "pair"
-    require(file_sha(directory / "manifest.json") == "02dacf453ac677f54f78959e60f2f766018c6e76a9e5c48124402a0b934e97fa"
-            and file_sha(directory / "instrumentation-provenance.json") == "e58436bb07e063b84711d7f1c3fa0c0f22dc2d399af96129a4fb1ae9f8baf0eb",
-            "retained #112 manifest or build provenance changed")
     pair = read_json(directory / "manifest.json")
     fields(pair, "version candidate app instrumentation workflow_commit provider_run scope independent_acceptance", "APK pair")
     require(type(pair["version"]) is int and pair["version"] == 1 and pair["candidate"] == product
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and pair["provider_run"] == "50688074864"
-            and pair["workflow_commit"] == "7955eba0b19bcf89c66717beb597761aee78b689"
-            and pair["instrumentation"]["sha256"] == "703f598d098490e97747e9dbd470eade937fd19298e0763d58a4c4872714f283"
+            and pair["provider_run"] == os.environ["GITHUB_RUN_ID"]
+            and pair["workflow_commit"] == os.environ["GITHUB_WORKFLOW_SHA"]
             and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909",
             "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
@@ -301,17 +297,17 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(file_sha(directory / "original-manifest.json") == "67903641038ef28d6bd81537203f639f5bf59a645dc6d4bef6d1a9dc3970258b"
-            and original["candidate"] == product and original["provider_run"] == "50668399812"
-            and original["workflow_commit"] == "2756aa9ffe14906a6959a0e02f801657cc9b4c32"
+    require(file_sha(directory / "original-manifest.json") == "02dacf453ac677f54f78959e60f2f766018c6e76a9e5c48124402a0b934e97fa"
+            and original["candidate"] == product and original["provider_run"] == "50688074864"
+            and original["workflow_commit"] == "7955eba0b19bcf89c66717beb597761aee78b689"
             and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
-            and original["instrumentation"]["sha256"] == "a8e2b8a3a6add9046004d33d20738feed1d8040363a2f6d3f884f3294cfb386b"
+            and original["instrumentation"]["sha256"] == "703f598d098490e97747e9dbd470eade937fd19298e0763d58a4c4872714f283"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "retained application or reference instrumentation differs")
     require(provenance["app_original_build_run"] == "50454505075"
             and provenance["retained_pair_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17382588990
-            and provenance["app_retained_archive_sha256"] == "0bd02f9354e42cc87857b36f26891805a163f663098046adc37ad71fa0b92ce8"
+            and provenance["app_retained_artifact"] == 17418204096
+            and provenance["app_retained_archive_sha256"] == "aede2b037e4655dca0f4ad61f77cf649c76aa3b511e1aefe2898b108cc02fb53"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
@@ -325,17 +321,6 @@ def approved_pair(state, product, repository):
               "StageTwoTrainingTest.java", "StageFourDeviceTest.java", "TableSmokeTest.java")]
     require(provenance["test_source_sha256"] == {path: file_sha(caller / path) for path in paths},
             "corrected test source hashes differ")
-    prior_path = state / "diagnostic112/targeted-results.json"
-    require(file_sha(prior_path) == "7cffb16a5e4b8728cd5fffbf092ab10a9229ba75b7698d8fc20fc3b5137ba49b", "the successful #112 diagnostic receipt changed")
-    prior = read_json(prior_path)
-    require(prior["scope"] == "focused-diagnostic-only" and prior["targeted_pass"] is True
-            and prior["release_qualified"] is False and prior["review_ready"] is False
-            and prior["candidate"] == product and prior["provider_run"] == pair["provider_run"]
-            and prior["workflow_commit"] == pair["workflow_commit"]
-            and prior["app_sha256"] == pair["app"]["sha256"]
-            and prior["instrumentation_sha256"] == pair["instrumentation"]["sha256"]
-            and prior["verified_invocation_count"] == prior["required_invocation_count"] == 21,
-            "the exact retained pair has not passed the focused diagnostic")
     return pair
 
 
@@ -560,11 +545,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager_retained_pair", "app_build_run": "50454505075",
-              "retained_pair_run": "50688074864", "artifact_id": 17391431753,
-              "instrumentation_build_run": "50688074864", "archive_sha256": "56302ab9b81ccad7028e31203d14ec4fedfae30a83cb7cbea2841bcde368c2a0",
-              "prior_targeted_run": "50688074864", "prior_targeted_artifact_id": 17391597124,
-              "prior_targeted_receipt_sha256": "7cffb16a5e4b8728cd5fffbf092ab10a9229ba75b7698d8fc20fc3b5137ba49b", "rebuilt_for_this_run": False}
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50688074864",
+              "artifact_id": 17418204096,
+              "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
+              "archive_sha256": "aede2b037e4655dca0f4ad61f77cf649c76aa3b511e1aefe2898b108cc02fb53"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -589,7 +573,7 @@ def safe_report(state, source):
     compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
                            lambda: verify_compatibility(root, product, app, instrument))
     ready = bool(ready and compatibility["state"] == "passed")
-    partial = {"qualification_scope": "retained_app_and_tests_full_device_checks",
+    partial = {"qualification_scope": "retained_app_rebuilt_tests_full_device_checks",
                "test_provider_run": os.environ["GITHUB_RUN_ID"], "test_workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"],
                "historical_evidence_not_relabelled": True,
                "compatibility_proof": compatibility,
@@ -647,36 +631,76 @@ def focused_report(state, source):
             "required_invocation_count": 21, "invocations": rows, "targeted_pass": ready}
 
 
+def focused_ui_report(state, source):
+    repository = Repository(source)
+    product = repository.candidate(SOURCE)
+    repository.checkout(product)
+    require(product["tree"] == TREE, "wrong product tree")
+    pair = approved_pair(state, product, repository)
+    app, test = pair["app"]["sha256"], pair["instrumentation"]["sha256"]
+    root = state / "evidence"
+    base = root / "focus-115/invocations"
+    plan = {
+        "home-control": "org.preferanslab.TableSmokeTest#homeMenuTextFits",
+        "auto-control": "org.preferanslab.TableSmokeTest#competitiveAutoDogfood",
+        "saf-control": "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+        **{f"revoke-{i}": "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely" for i in range(1, 6)},
+        **{f"panel-{i}": "org.preferanslab.TableSmokeTest#onDemandPanels" for i in range(1, 6)},
+    }
+    expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
+    method_inventory(expected) # full, unchanged regression contract remains mandatory later
+    require(len(plan) == 13 and set(plan.values()) <= expected, "focused UI inventory differs")
+    unexpected = sorted(p.name for p in base.iterdir() if p.name not in plan) if base.is_dir() else []
+    rows = []
+    for name, method in plan.items():
+        path = base / name
+        row = {"id": name, "method": method, "state": "missing"}
+        if (path / "status.json").is_file():
+            try:
+                observed = redact_device(root, f"focus-115/invocations/{name}", [method], "passed", {}, app, test)
+                require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", (path / "apk-proof.log").read_text(), re.M) == [app],
+                        "missing runtime application proof")
+                transition = state / "diagnostics/focus-115" / name / "transitions.log"
+                if name.startswith(("revoke-", "panel-")):
+                    marker = ("saf-home focused and game action fully visible" if name.startswith("revoke-")
+                              else "analysis-unpin observed unchanged game and restored width")
+                    require(transition.is_file() and transition.read_text().count(marker) == 1,
+                            "missing or duplicated focused UI transition observation")
+                row.update(observed)
+            except (Rejected, KeyError, TypeError, ValueError, OSError):
+                row["state"] = "failed_verification"
+        rows.append(row)
+    stage = check_stage(root, "focus-115", product)
+    passed = sum(row["state"] == "passed" for row in rows)
+    return {"scope": "focused-ui-diagnostic-only", "release_qualified": False, "review_ready": False,
+            "independent_acceptance": False, "candidate": product, "provider_run": pair["provider_run"],
+            "workflow_commit": pair["workflow_commit"], "app_sha256": app, "instrumentation_sha256": test,
+            "required_invocation_count": 13, "verified_invocation_count": passed,
+            "unexpected_invocation_count": len(unexpected), "invocations": rows, "stage": stage,
+            "targeted_pass": passed == 13 and not unexpected and stage == {"state": "success", "exit_status": 0}}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
-    parser.add_argument("--focus-112", action="store_true")
+    parser.add_argument("--focus-115", action="store_true")
     args = parser.parse_args()
     state = args.state.absolute()
     source = Path.cwd().resolve()
     require(state.resolve() == state and state.is_dir() and not state.is_relative_to(source), "unsafe evidence state")
-    if args.focus_112:
+    if args.focus_115:
         require(not args.require_complete, "focused checks cannot qualify a release")
         try:
-            report = focused_report(state, source)
+            report = focused_ui_report(state, source)
         except (Rejected, KeyError, TypeError, ValueError, OSError):
-            report = {"scope": "focused-diagnostic-only", "release_qualified": False, "review_ready": False,
+            report = {"scope": "focused-ui-diagnostic-only", "release_qualified": False, "review_ready": False,
                       "targeted_pass": False, "state": "report_input_rejected"}
         write_json(state / "diagnostics/targeted-results.json", report)
         return
-    public = state / "public-evidence"
-    public.mkdir(mode=0o700)
-    try:
-        report = safe_report(state, source)
-    except (Rejected, KeyError, TypeError, ValueError, OSError):
-        # No unvalidated file name, log line, arbitrary error text, or credential crosses this boundary.
-        report = {"scope": "device_candidate_only", "source": SOURCE, "tree": TREE, "expected_method_count": 52,
-                  "state": "report_input_rejected", "review_ready": False, "independent_acceptance": False}
-    output = public / "device-observations.json"
-    write_json(output, report)
-    (public / "SHA256SUMS").write_text(file_sha(output) + "  device-observations.json\n")
-    require(not args.require_complete or report["review_ready"], "incomplete required Android device evidence")
+    raise Rejected("Run 115 is diagnostic only; full acceptance requires separate authorization")
+
 
 
 if __name__ == "__main__":

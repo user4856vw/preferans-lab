@@ -1,6 +1,6 @@
 name: Preferans Lab - Android UI smoke
 on:
-  # One authorized full regression on the exact #112 pair; no automatic continuation.
+  # One authorized repeated UI diagnostic; no automatic continuation.
   push:
     branches: ['engineering/0.4.6-standard-recovery']
 permissions:
@@ -18,10 +18,10 @@ jobs:
       github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw' &&
       github.run_attempt == 1 &&
       github.event_name == 'push' && github.event.after == github.sha &&
-      github.run_number == 114 && github.event.before == '87422b2e559baf3f72ced62d71ac609e0d97c793' &&
+      github.run_number == 115 && github.event.before == 'ce9cacd866d9ade1d58d84fba25457f922bf6353' &&
       github.event.forced == false && github.event.created == false && github.event.deleted == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 65
     steps:
       - name: Confirm one authorized execution for this commit
         env:
@@ -43,7 +43,7 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retrieve exact #112 signed pair and successful diagnostic receipt
+      - name: Retrieve the unchanged v14 app and exact reference instrumentation from run 114
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,9 +68,31 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           "$SDKMANAGER" --licenses < <(yes)
           "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1' 'build-tools;34.0.0' 'build-tools;35.0.0' 'platform-tools'
-      - name: Verify unchanged source tree and host-side tests
-        timeout-minutes: 5
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: '8.9'
+          cache-read-only: true
+      - name: Prepare the unchanged product worktree
+        timeout-minutes: 15
         run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" prepare
+      - name: Compile and sign only the corrected instrumentation
+        timeout-minutes: 30
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" build-instrumentation
+      - name: Remove temporary signing input
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/wp11-recovery/permanent.p12"
+      - name: Preserve unchanged application and corrected tests
+        if: env.WP11_PAIR_READY == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preferans-046-v14-signed-pair-NOT-YET-QUALIFIED
+          retention-days: 3
+          if-no-files-found: error
+          path: ${{ runner.temp }}/wp11-recovery/pair/
       - name: Retrieve exact predecessor APKs
         timeout-minutes: 7
         env:
@@ -104,7 +126,7 @@ jobs:
           current = read_json(state / "pair/manifest.json")
           app = verify_identity(apk_identity(state / "pair/app.apk"), expected)
           assert app == current["app"] and current["candidate"] == candidate
-          assert current["provider_run"] == "50688074864" and current["workflow_commit"] == "7955eba0b19bcf89c66717beb597761aee78b689"
+          assert current["provider_run"] == os.environ["GITHUB_RUN_ID"] and current["workflow_commit"] == os.environ["GITHUB_WORKFLOW_SHA"]
           assert app["version_code"] == 14 and app == original["app"] and original["candidate"] == candidate
           instrument = verify_identity(apk_identity(state / "pair/instrumentation.apk", instrumentation=True),
                           {"application_id": APPLICATION_ID + ".test", "certificate": CERTIFICATE})
@@ -120,20 +142,12 @@ jobs:
           # Fail before boot if the retained manifest, source overlays or signer differ.
           import runpy
           runpy.run_path(str(report))["approved_pair"](state, candidate, repo)
-          print("Verified exact #112 app and tests, successful diagnostic receipt, permanent signer, sources and predecessors")
+          print("Verified unchanged v14 app, rebuilt tests, permanent signer, sources and predecessors")
           PY
           bash -n "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh"
-      - name: Preserve exact #112 pair for review (not qualified)
-        if: env.WP11_PAIR_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-v14-signed-pair-NOT-YET-QUALIFIED
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/pair/
-      - name: Run all 141 Android verification invocations on the retained pair
+      - name: Run 13 isolated UI diagnostic invocations (5 each of both failures plus 3 controls)
         id: device
-        timeout-minutes: 120
+        timeout-minutes: 35
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
@@ -154,19 +168,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: preferans-046-diagnostic-observations-NOT-QUALIFICATION
-          retention-days: 1
+          retention-days: 3
           if-no-files-found: error
           path: ${{ runner.temp }}/wp11-recovery/diagnostics/
-      - name: Verify and export complete revised product evidence
-        if: always() && steps.preflight.outcome == 'success'
-        env:
-          WP11_DEVICE_COMPLETE: ${{ steps.device.outcome == 'success' && '1' || '0' }}
-        run: bash "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh" report
-      - name: Publish revised product evidence
-        if: always() && env.WP11_REPORT_READY == '1'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: preferans-046-v14-device-observations
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/wp11-recovery/public-evidence/
+      - name: Require all 13 independently verified diagnostic receipts
+        if: always() && steps.diagnostics.outcome == 'success'
+        run: jq -e '.scope == "focused-ui-diagnostic-only" and .targeted_pass == true and .release_qualified == false and .verified_invocation_count == 13 and .required_invocation_count == 13' "$RUNNER_TEMP/wp11-recovery/diagnostics/targeted-results.json"

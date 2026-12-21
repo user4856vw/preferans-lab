@@ -81,24 +81,7 @@ public final class MigrationSessionTest {
     }
 
     private void tapFocused(String description, Supplier<View> control) throws Exception {
-        int[] point = new int[2];
-        await("No focused fully visible migration control: " + description, 15000, () -> {
-            View view = control.get();
-            if (view == null || !view.isAttachedToWindow() || !view.hasWindowFocus()
-                    || !view.isShown() || !view.isEnabled() || !view.isClickable()
-                    || view.getRootView().isLayoutRequested()) return false;
-            Rect visible = new Rect();
-            int width = view.getWidth(), height = view.getHeight();
-            if (width <= 0 || height <= 0 || !view.getGlobalVisibleRect(visible)
-                    || visible.width() != width || visible.height() != height) return false;
-            view.getLocationOnScreen(point);
-            point[0] += width / 2;
-            point[1] += height / 2;
-            return true;
-        });
-        DiagnosticProbe.note("migration focused control ready: " + description);
-        assertTrue("Migration control touch injection failed: " + description, device.click(point[0], point[1]));
-        DiagnosticProbe.note("migration control tapped once: " + description);
+        DeviceChecks.tapFocused(device, description, control);
     }
 
     void dialogButton(String id, String label) {
@@ -146,6 +129,7 @@ public final class MigrationSessionTest {
                 recovered = recoverLauncher();
             }
             if (target.getPackageName().equals(device.getCurrentPackageName())
+                    && DeviceChecks.homeWindowReady()
                     && device.hasObject(By.pkg(target.getPackageName()).text("Игровой стол"))
                     && device.hasObject(By.pkg(target.getPackageName()).text("Учебный стол"))) return;
             SystemClock.sleep(100);

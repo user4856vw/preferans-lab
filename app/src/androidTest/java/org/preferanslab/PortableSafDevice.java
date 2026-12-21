@@ -54,7 +54,13 @@ final class PortableSafDevice {
                 assertEquals(30, table.path.size());
                 return PortableDeal.completed(DealExport.fixture(table)).encode();
             });
-        } finally { instrumentation.runOnMainSync(table::finish); }
+        } catch (Exception | AssertionError failure) {
+            instrumentation.runOnMainSync(table::finish);
+            throw failure;
+        }
+        // On success the next explicit launch clears this task atomically.
+        // Finishing its sole activity first causes an unnecessary launcher
+        // foreground transition and can leave the subsequent Home unfocused.
     }
 
     private Activity open(Intent intent) {
@@ -62,12 +68,13 @@ final class PortableSafDevice {
         return instrumentation.startActivitySync(intent);
     }
 
-    // The training fixture finishes its only Activity. Establish foreground ownership
-    // before the first archive launch, using the same gate as the upgrade tests.
+    // Replace the still-running training fixture with the focused Home window.
+    // The archive launch then starts from an app-owned task, not the launcher.
     private void prepareArchive() throws Exception {
         if (archivePrepared) return;
         new MigrationSessionTest().home();
         DeviceChecks.reveal("Игровой стол", () -> DeviceChecks.homeButton("Игровой стол"));
+        DiagnosticProbe.note("saf-home focused and game action fully visible");
         archivePrepared = true;
     }
 
@@ -94,6 +101,18 @@ final class PortableSafDevice {
         return ready[0];
     }
 
+    private android.view.View focusedExportConfirm(String filename) {
+        for (android.view.View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            if (!DeviceChecks.readyWindow(root)) continue;
+            android.view.View field = root.findViewById(R.id.portable_filename);
+            android.view.View positive = root.findViewById(android.R.id.button1);
+            if (field instanceof android.widget.EditText && field.isShown() && field.isEnabled()
+                    && filename.contentEquals(((android.widget.EditText)field).getText())
+                    && positive instanceof android.widget.Button) return positive;
+        }
+        return null;
+    }
+
     void startExport(byte[] payload, String filename, boolean useRememberedDirectory) throws Exception {
         Activity archive = null;
         String phase = "prepare";
@@ -110,10 +129,10 @@ final class PortableSafDevice {
                     .putExtra(DealArchiveActivity.EXPORT_TITLE, filename));
             assertTrue("Unexpected export activity", archive instanceof DealArchiveActivity);
             phase = "dialog";
-            UiObject2 confirm = awaitExportDialog(filename);
+            awaitExportDialog(filename);
             phase = "confirm";
             DiagnosticProbe.note("saf-export verified filename and positive action");
-            confirm.click();
+            DeviceChecks.tapFocused(device, "portable export confirmation", () -> focusedExportConfirm(filename));
         } catch (AssertionError | Exception failure) {
             diagnoseExport(phase, archive, filename);
             throw failure;

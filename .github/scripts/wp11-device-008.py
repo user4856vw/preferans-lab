@@ -92,7 +92,7 @@ def _collect_diagnostics(device, destination):
                 continue
             if name.startswith("home-action-failed.") and destination.parent.name not in ("probe-home", "ui"):
                 continue
-            if not re.fullmatch(r"(home-action-failed|migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
+            if not re.fullmatch(r"(home-action-failed|migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|analysis-unpin-failed|focused-control-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
                 missing.append("unexpected cache filename omitted")
                 continue
             sources[name] = cache + "/" + name
@@ -322,7 +322,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         status["duration_seconds"] = round(time.monotonic() - started, 3)
         print(f"Result {name}: {status['state']} in {status['duration_seconds']}s", flush=True)
         write_json(log / "status.json", status)
-        if root.name in PROBES or (status["state"] != "passed" and
+        if root.name in PROBES or root.name == "focus-115" or (status["state"] != "passed" and
                                   (root.name == "ui" or name.startswith("localizedStatisticsRemainReachableAfterRotation"))):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
@@ -628,6 +628,34 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
     require(failures == 0, "targeted MIG-08 diagnostic had failures")
 
 
+# Five independent clean-fixture trials of each failing #114 method, plus
+# the adjacent home, auto, and SAF round-trip regressions. No retries.
+FOCUS_115 = (
+    ("home-control", PROBES["probe-home"]),
+    *((f"revoke-{i}", PROBES["probe-revoke"]) for i in range(1, 6)),
+    ("auto-control", PROBES["probe-auto"]),
+    *((f"panel-{i}", PROBES["probe-ui"]) for i in range(1, 6)),
+    ("saf-control", PROBES["probe-saf"]),
+)
+
+def focused_ui_trials(matrix, root, expected):
+    require(len(FOCUS_115) == 13 and {method for _, method in FOCUS_115} <= expected,
+            "focused UI diagnostic inventory differs")
+    matrix.capture_clean_fixture()
+    failures = []
+    for name, method in FOCUS_115:
+        try:
+            clean_candidate_installation(matrix)
+            invoke(matrix, root, name, method)
+        except Exception as exc:
+            failures.append(name)
+            capture = root / "invocations" / name / "stdout.log"
+            if capture.is_file():
+                print_stack_excerpt(capture)
+            print(f"Focused trial {name}: failed ({type(exc).__name__})", flush=True)
+    require(not failures, "failed focused UI trials: " + ", ".join(failures))
+
+
 def permitted_event(env):
     if env.get("GITHUB_REF") != "refs/heads/engineering/0.4.6-standard-recovery" or env.get("GITHUB_RUN_ATTEMPT") != "1":
         return False
@@ -635,7 +663,7 @@ def permitted_event(env):
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "114" and event.get("before") == "87422b2e559baf3f72ced62d71ac609e0d97c793"
+    initial = number == "115" and event.get("before") == "ce9cacd866d9ade1d58d84fba25457f922bf6353"
     return (initial and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
@@ -643,7 +671,7 @@ def permitted_event(env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("stability", "migration", "compatibility", "ui", "saf-wp10", "fixture-setup", *PROBES))
+    parser.add_argument("--stage", required=True, choices=("focus-115",))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -663,6 +691,9 @@ def main():
     root = output / args.stage
     root.mkdir(parents=True)
     matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
+    if args.stage == "focus-115":
+        focused_ui_trials(matrix, root, expected)
+        return
     if args.stage == "diagnostic":
         diagnostic_trials(repository, candidate, inputs, root, state / "pair/app.apk", matrix)
         return

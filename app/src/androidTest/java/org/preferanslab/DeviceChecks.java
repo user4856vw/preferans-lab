@@ -39,6 +39,93 @@ final class DeviceChecks {
         fail(message);
     }
 
+    static boolean onMain(BooleanSupplier condition) {
+        boolean[] result = new boolean[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> result[0] = condition.getAsBoolean());
+        return result[0];
+    }
+
+    static boolean readyWindow(View view) {
+        return view != null && view.isAttachedToWindow() && view.hasWindowFocus()
+                && view.isShown() && !view.getRootView().isLayoutRequested()
+                && view.getWidth() > 0 && view.getHeight() > 0;
+    }
+
+    static boolean homeWindowReady() {
+        return onMain(() -> {
+            for (Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
+                if (a instanceof HomeActivity && !a.isFinishing()
+                        && readyWindow(a.getWindow().getDecorView())) return true;
+            return false;
+        });
+    }
+
+    // Only poll readiness; inject precisely one physical touch. Do not retry
+    // an action that might have reached the application.
+    static void tapFocused(UiDevice device, String description, Supplier<View> control) {
+        int[] point = new int[2];
+        try {
+            await("No focused fully visible control: " + description, () -> onMain(() -> {
+                View view = control.get();
+                if (!readyWindow(view) || !view.isEnabled() || !view.isClickable()) return false;
+                Rect visible = new Rect();
+                if (!view.getGlobalVisibleRect(visible)
+                        || visible.width() != view.getWidth() || visible.height() != view.getHeight()) return false;
+                view.getLocationOnScreen(point);
+                point[0] += view.getWidth() / 2;
+                point[1] += view.getHeight() / 2;
+                return true;
+            }));
+            DiagnosticProbe.note("focused control ready: " + description);
+            assertTrue("Control touch injection failed: " + description, device.click(point[0], point[1]));
+            DiagnosticProbe.note("focused control tapped once: " + description);
+        } catch (AssertionError | RuntimeException failure) {
+            DiagnosticProbe.activities("focused-control-failed");
+            DiagnosticProbe.snapshot(device, "focused-control-failed");
+            throw failure;
+        }
+    }
+
+    static View describedAction(View root, String description) {
+        if (description.contentEquals(root.getContentDescription() == null ? "" : root.getContentDescription())
+                && root.isClickable() && root.isShown()) return root;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = describedAction(group.getChildAt(i), description);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    static View textAction(View root, String text) {
+        if (root instanceof android.widget.TextView && root.isClickable() && root.isShown()
+                && text.contentEquals(((android.widget.TextView)root).getText())) return root;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = textAction(group.getChildAt(i), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    static View focusedTextAction(String text) {
+        for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            if (!readyWindow(root)) continue;
+            View found = textAction(root, text);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    static View tableAction(String description) {
+        TableActivity table = activeTable();
+        return table == null ? null : describedAction(table.getWindow().getDecorView(), description);
+    }
+
     static boolean visible(UiObject2 node) {
         return node != null && !node.getVisibleBounds().isEmpty();
     }
@@ -62,8 +149,7 @@ final class DeviceChecks {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
                 ready[0] = false;
                 View view = control.get();
-                if (view == null || !view.isShown() || !view.hasWindowFocus()
-                        || view.getRootView().isLayoutRequested()) return;
+                if (!readyWindow(view)) return;
                 int width = view.getWidth(), height = view.getHeight();
                 if (width <= 0 || height <= 0) return;
                 Rect visible = new Rect();
