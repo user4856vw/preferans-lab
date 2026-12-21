@@ -297,17 +297,17 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(file_sha(directory / "original-manifest.json") == "02dacf453ac677f54f78959e60f2f766018c6e76a9e5c48124402a0b934e97fa"
-            and original["candidate"] == product and original["provider_run"] == "50688074864"
-            and original["workflow_commit"] == "7955eba0b19bcf89c66717beb597761aee78b689"
+    require(file_sha(directory / "original-manifest.json") == "a6f23c3d4511b4d8ad09f88ebb2e2e6620b8a5f194310179507f17717367dd25"
+            and original["candidate"] == product and original["provider_run"] == "50766201840"
+            and original["workflow_commit"] == "9e60ee1a6635a343963945e43b52538abdc6a58a"
             and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
-            and original["instrumentation"]["sha256"] == "703f598d098490e97747e9dbd470eade937fd19298e0763d58a4c4872714f283"
+            and original["instrumentation"]["sha256"] == "36c5e8ba9470f07ca52f4c382957121fb6dd6e98469588ac9d7822ad1c36fead"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "retained application or reference instrumentation differs")
     require(provenance["app_original_build_run"] == "50454505075"
             and provenance["retained_pair_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17418204096
-            and provenance["app_retained_archive_sha256"] == "aede2b037e4655dca0f4ad61f77cf649c76aa3b511e1aefe2898b108cc02fb53"
+            and provenance["app_retained_artifact"] == 17422423220
+            and provenance["app_retained_archive_sha256"] == "df14f11b98c02297e484edc19cb93d8012ec1abb98e5b03424465ad71c5e256a"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
@@ -545,10 +545,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50688074864",
-              "artifact_id": 17418204096,
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50766201840",
+              "artifact_id": 17422423220,
               "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "aede2b037e4655dca0f4ad61f77cf649c76aa3b511e1aefe2898b108cc02fb53"}
+              "archive_sha256": "df14f11b98c02297e484edc19cb93d8012ec1abb98e5b03424465ad71c5e256a"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -631,6 +631,31 @@ def focused_report(state, source):
             "required_invocation_count": 21, "invocations": rows, "targeted_pass": ready}
 
 
+def selection_fixture_controls(root, product, app, instrument, migration):
+    setup = result("fixture-setup", [], root / "fixture-setup/setup-proof.json",
+                   lambda: verify_selection_setup(root, app, instrument))
+    compatible = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
+                        lambda: verify_compatibility(root, product, app, instrument))
+    rows = []
+    for name, row in migration.items():
+        if not name.startswith("compatibility/"):
+            continue
+        rows.append(result(name, [TEST_CLASS + "#" + row[1]], root / (name + ".json"),
+                           lambda: redact_migration(root, name, row, app, instrument)))
+    require(len(rows) == 6, "legacy acceptance inventory changed")
+    return {"setup": setup, "compatibility": compatible, "compatibility_invocations": rows}
+
+
+def verify_selection_setup(root, app, instrument):
+    proof = read_json(root / "fixture-setup/setup-proof.json")
+    verify_case("MIG-06", proof, app, 0, expected_predecessor=DELIVERED_045)
+    require(proof["instrumentation_sha256"] == instrument and proof["settlement"]["deals"] == 2
+            and proof["settlement"]["statistics"] == 2 and proof["settlement"]["exactly_once"] is True,
+            "wrong instrument or incomplete fixture")
+    verify_retention("MIG-06", read_json(root / "fixture-setup/retained-data/01-MIG-06.json"))
+    return {"state": "passed", "retained_installation": True, "settlements": 2}
+
+
 def focused_ui_report(state, source):
     repository = Repository(source)
     product = repository.candidate(SOURCE)
@@ -639,17 +664,22 @@ def focused_ui_report(state, source):
     pair = approved_pair(state, product, repository)
     app, test = pair["app"]["sha256"], pair["instrumentation"]["sha256"]
     root = state / "evidence"
-    base = root / "focus-115/invocations"
+    base = root / "focus-116/invocations"
     plan = {
         "home-control": "org.preferanslab.TableSmokeTest#homeMenuTextFits",
+        "revoke-control": "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
         "auto-control": "org.preferanslab.TableSmokeTest#competitiveAutoDogfood",
-        "saf-control": "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
-        **{f"revoke-{i}": "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely" for i in range(1, 6)},
         **{f"panel-{i}": "org.preferanslab.TableSmokeTest#onDemandPanels" for i in range(1, 6)},
+        "settings-shared": "org.preferanslab.StageOneSettingsTest#sharedSettingsOnBothTablesAndOrientations",
+        "settings-cancel": "org.preferanslab.StageOneSettingsTest#cancelDoesNotTouchPreferencesOrCheckpoint",
+        "review-settings": "org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy",
+        "training-choice": "org.preferanslab.TableSmokeTest#trainingAuctionAndAllPass",
+        "saf-control": "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
+        "language-control": "org.preferanslab.StageFourDeviceTest#localizedStatisticsRemainReachableAfterRotation",
     }
     expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
-    method_inventory(expected) # full, unchanged regression contract remains mandatory later
-    require(len(plan) == 13 and set(plan.values()) <= expected, "focused UI inventory differs")
+    migration, _, _ = method_inventory(expected) # full, unchanged regression contract remains mandatory later
+    require(len(plan) == 14 and set(plan.values()) <= expected, "focused UI inventory differs")
     unexpected = sorted(p.name for p in base.iterdir() if p.name not in plan) if base.is_dir() else []
     rows = []
     for name, method in plan.items():
@@ -657,49 +687,61 @@ def focused_ui_report(state, source):
         row = {"id": name, "method": method, "state": "missing"}
         if (path / "status.json").is_file():
             try:
-                observed = redact_device(root, f"focus-115/invocations/{name}", [method], "passed", {}, app, test)
+                args = {"fixture": "wp11-disposable", "font_scale": "1.6"} if name == "language-control" else {}
+                observed = redact_device(root, f"focus-116/invocations/{name}", [method], "passed", args, app, test)
                 require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", (path / "apk-proof.log").read_text(), re.M) == [app],
                         "missing runtime application proof")
-                transition = state / "diagnostics/focus-115" / name / "transitions.log"
-                if name.startswith(("revoke-", "panel-")):
-                    marker = ("saf-home focused and game action fully visible" if name.startswith("revoke-")
-                              else "analysis-unpin observed unchanged game and restored width")
-                    require(transition.is_file() and transition.read_text().count(marker) == 1,
+                transition = state / "diagnostics/focus-116" / name / "transitions.log"
+                markers = []
+                if name == "revoke-control":
+                    markers = ["saf-home focused and game action fully visible"]
+                elif name.startswith("panel-"):
+                    markers = ["analysis-unpin observed unchanged game and restored width",
+                               *[f"settings-choice observed settings_{key} index=2" for key in ("budget", "speed", "surface")],
+                               "settings-save observed all three applied values and persistence"]
+                elif name == "language-control":
+                    markers = ["statistics-language selected Русский", "statistics-language selected English"]
+                if markers:
+                    require(transition.is_file() and all(transition.read_text().count(marker) == 1 for marker in markers),
                             "missing or duplicated focused UI transition observation")
                 row.update(observed)
             except (Rejected, KeyError, TypeError, ValueError, OSError):
                 row["state"] = "failed_verification"
         rows.append(row)
-    stage = check_stage(root, "focus-115", product)
+    controls = selection_fixture_controls(root, product, app, test, migration)
+    stages = {name: check_stage(root, name, product) for name in ("fixture-setup", "compatibility", "focus-116")}
     passed = sum(row["state"] == "passed" for row in rows)
-    return {"scope": "focused-ui-diagnostic-only", "release_qualified": False, "review_ready": False,
+    compatible = controls["compatibility_invocations"]
+    ready = (passed == 14 and not unexpected and controls["setup"]["state"] == controls["compatibility"]["state"] == "passed"
+             and all(row["state"] == "passed" for row in compatible)
+             and all(stage == {"state": "success", "exit_status": 0} for stage in stages.values()))
+    return {"scope": "focused-selection-diagnostic-only", "release_qualified": False, "review_ready": False,
             "independent_acceptance": False, "candidate": product, "provider_run": pair["provider_run"],
             "workflow_commit": pair["workflow_commit"], "app_sha256": app, "instrumentation_sha256": test,
-            "required_invocation_count": 13, "verified_invocation_count": passed,
-            "unexpected_invocation_count": len(unexpected), "invocations": rows, "stage": stage,
-            "targeted_pass": passed == 13 and not unexpected and stage == {"state": "success", "exit_status": 0}}
-
+            "required_invocation_count": 14, "verified_invocation_count": passed,
+            "unexpected_invocation_count": len(unexpected), "invocations": rows, "stages": stages,
+            "fixture_controls": controls, "targeted_pass": ready}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
-    parser.add_argument("--focus-115", action="store_true")
+    parser.add_argument("--focus-116", action="store_true")
     args = parser.parse_args()
     state = args.state.absolute()
     source = Path.cwd().resolve()
     require(state.resolve() == state and state.is_dir() and not state.is_relative_to(source), "unsafe evidence state")
-    if args.focus_115:
+    if args.focus_116:
         require(not args.require_complete, "focused checks cannot qualify a release")
         try:
             report = focused_ui_report(state, source)
         except (Rejected, KeyError, TypeError, ValueError, OSError):
-            report = {"scope": "focused-ui-diagnostic-only", "release_qualified": False, "review_ready": False,
+            report = {"scope": "focused-selection-diagnostic-only", "release_qualified": False, "review_ready": False,
                       "targeted_pass": False, "state": "report_input_rejected"}
         write_json(state / "diagnostics/targeted-results.json", report)
         return
-    raise Rejected("Run 115 is diagnostic only; full acceptance requires separate authorization")
+    raise Rejected("Run 116 is diagnostic only; full acceptance requires separate authorization")
 
 
 

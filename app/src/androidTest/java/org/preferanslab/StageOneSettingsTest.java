@@ -43,8 +43,16 @@ public class StageOneSettingsTest {
     private void finishEditor(String id, String label) {
         UiObject2 action = DeviceChecks.tappable(device, By.res("android", id).pkg(target.getPackageName()));
         assertTrue("Unexpected Settings action", label.equalsIgnoreCase(action.getText()));
-        action.click();
+        int buttonId="button1".equals(id)?android.R.id.button1:android.R.id.button2;
+        DeviceChecks.tapFocused(device,label,()->DeviceChecks.focusedDialogButton(buttonId,label));
         assertTrue("Settings stayed open", device.wait(Until.gone(By.res(target.getPackageName(), "settings_scroll")), 10000));
+        DeviceChecks.await("Settings did not return focus to its activity",()->DeviceChecks.onMain(()->{
+            for(Activity a:androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED))
+                if((a instanceof HomeActivity||a instanceof TableActivity)&&!a.isFinishing()
+                        &&DeviceChecks.readyWindow(a.getWindow().getDecorView()))return true;
+            return false;
+        }));
         instrumentation.waitForIdleSync();
     }
 
@@ -55,15 +63,23 @@ public class StageOneSettingsTest {
         androidx.test.uiautomator.BySelector selector = By.res(target.getPackageName(), "settings_four");
         UiObject2 box = DeviceChecks.tappable(device, selector);
         boolean before = box.isChecked();
-        box.click();
+        DeviceChecks.tapFocused(device,"settings_four",()->DeviceChecks.focusedControl(R.id.settings_four));
         DeviceChecks.await("Four-colour checkbox did not change", () -> {
             UiObject2 current = device.findObject(selector);
-            return DeviceChecks.visible(current) && current.isChecked() != before;
+            return DeviceChecks.visible(current) && current.isChecked() != before
+                    && DeviceChecks.onMain(()->{
+                        View selected=DeviceChecks.focusedControl(R.id.settings_four);
+                        return selected instanceof CheckBox&&((CheckBox)selected).isChecked()!=before;
+                    });
         });
     }
 
     private void editor() {
         object(By.res(target.getPackageName(), "settings_scroll"));
+        DeviceChecks.await("Settings editor not focused",()->DeviceChecks.onMain(()->{
+            View form=DeviceChecks.focusedControl(R.id.settings_scroll);
+            return DeviceChecks.readyWindow(form);
+        }));
         Rect bounds = object(By.res("android", "button1")).getVisibleBounds();
         assertTrue("Save must remain reachable", bounds.width() > 0 && bounds.height() > 0);
     }
@@ -98,7 +114,8 @@ public class StageOneSettingsTest {
                 });
                 String before = session.getString("state", null);
                 assertNotNull("Missing competitive checkpoint before rotation", before);
-                DeviceChecks.tappable(device, By.pkg(target.getPackageName()).desc("Настройки")).click();
+                DeviceChecks.tappable(device, By.pkg(target.getPackageName()).desc("Настройки"));
+                DeviceChecks.tapFocused(device,"Настройки",()->DeviceChecks.tableAction("Настройки"));
                 editor();
                 DeviceChecks.orientation(device, table, true);
                 device.setOrientationLeft();
@@ -129,7 +146,8 @@ public class StageOneSettingsTest {
         Map<String, ?> before = preferences.getAll();
         String current = session.getString("state", null);
         assertNotNull("Missing competitive checkpoint before cancel", current);
-        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).desc("Настройки")).click();
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).desc("Настройки"));
+        DeviceChecks.tapFocused(device,"Настройки",()->DeviceChecks.tableAction("Настройки"));
         editor();
         toggleFour();
         cancel();

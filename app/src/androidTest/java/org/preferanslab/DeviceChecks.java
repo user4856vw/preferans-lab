@@ -63,15 +63,31 @@ final class DeviceChecks {
     // Only poll readiness; inject precisely one physical touch. Do not retry
     // an action that might have reached the application.
     static void tapFocused(UiDevice device, String description, Supplier<View> control) {
+        tapStableTarget(device, description, control, true);
+    }
+
+    private static void tapStableTarget(UiDevice device, String description, Supplier<View> control, boolean clickable) {
         int[] point = new int[2];
+        View[] previous = new View[1];
+        Rect previousBounds = new Rect();
         try {
             await("No focused fully visible control: " + description, () -> onMain(() -> {
                 View view = control.get();
-                if (!readyWindow(view) || !view.isEnabled() || !view.isClickable()) return false;
                 Rect visible = new Rect();
-                if (!view.getGlobalVisibleRect(visible)
-                        || visible.width() != view.getWidth() || visible.height() != view.getHeight()) return false;
+                if (!readyWindow(view) || !view.isEnabled() || (clickable && !view.isClickable())
+                        || view.isLayoutRequested() || !view.getGlobalVisibleRect(visible)
+                        || visible.width() != view.getWidth() || visible.height() != view.getHeight()) {
+                    previous[0] = null;
+                    return false;
+                }
+                // Observe the same actual view and bounds twice across main-loop
+                // turns. A just-created or moving dialog is not a ready target.
                 view.getLocationOnScreen(point);
+                Rect screen = new Rect(point[0], point[1], point[0] + visible.width(), point[1] + visible.height());
+                boolean stable = previous[0] == view && previousBounds.equals(screen);
+                previous[0] = view;
+                previousBounds.set(screen);
+                if (!stable) return false;
                 point[0] += view.getWidth() / 2;
                 point[1] += view.getHeight() / 2;
                 return true;
@@ -84,6 +100,73 @@ final class DeviceChecks {
             DiagnosticProbe.snapshot(device, "focused-control-failed");
             throw failure;
         }
+    }
+
+    private static boolean containsText(View view, String text) {
+        if (view instanceof android.widget.TextView
+                && text.contentEquals(((android.widget.TextView)view).getText())) return true;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); i++)
+                if (containsText(group.getChildAt(i), text)) return true;
+        }
+        return false;
+    }
+
+    private static View choiceRow(View root, String text, int position) {
+        if (root instanceof android.widget.ListView) {
+            android.widget.ListView list = (android.widget.ListView)root;
+            android.widget.ListAdapter adapter = list.getAdapter();
+            if (!readyWindow(list) || !list.isEnabled() || list.isLayoutRequested()
+                    || list.getOnItemClickListener() == null || adapter == null
+                    || position < 0 || position >= adapter.getCount()
+                    || !adapter.isEnabled(position)
+                    || !text.equals(String.valueOf(adapter.getItem(position)))) return null;
+            int child = position - list.getFirstVisiblePosition();
+            if (child < 0 || child >= list.getChildCount()) return null;
+            View row = list.getChildAt(child);
+            return row != null && row.isEnabled() && containsText(row, text) ? row : null;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup)root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = choiceRow(group.getChildAt(i), text, position);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    static View focusedChoiceRow(String title, String text, int position) {
+        View selected = null;
+        for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            if (!readyWindow(root) || !containsText(root, title)) continue;
+            View row = choiceRow(root, text, position);
+            if (row == null) continue;
+            assertNull("Multiple focused list rows: " + title + " / " + text, selected);
+            selected = row;
+        }
+        return selected;
+    }
+
+    static void tapChoice(UiDevice device, String title, String text, int position) {
+        // AlertDialog and Spinner.MODE_DIALOG rows are handled by the
+        // ListView's item listener, not by View.isClickable on the child.
+        // Match the exact focused dialog, adapter index, and rendered label.
+        tapStableTarget(device, "choice " + title + " / " + text,
+                () -> focusedChoiceRow(title, text, position), false);
+    }
+
+    static View focusedControl(int id) {
+        View selected = null;
+        for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            if (!readyWindow(root)) continue;
+            View view = root.findViewById(id);
+            if (view == null || !view.isShown()) continue;
+            assertNull("Multiple focused controls: " + id, selected);
+            selected = view;
+        }
+        return selected;
     }
 
     static View describedAction(View root, String description) {

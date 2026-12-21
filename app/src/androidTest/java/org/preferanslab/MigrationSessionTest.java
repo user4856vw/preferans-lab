@@ -152,7 +152,7 @@ public final class MigrationSessionTest {
     void open() throws Exception {
         home();
         click("Игровой стол");
-        click("Сочи");
+        DeviceChecks.tapChoice(device,"Конвенция","Сочи",0);
         awaitTable(true);
     }
 
@@ -391,7 +391,7 @@ public final class MigrationSessionTest {
         long games = stats.getLong("practice_auction/auto/raspas/games", 0);
         home();
         click("Учебный стол");
-        click("Закрытые карты · обычная тренировка");
+        DeviceChecks.tapChoice(device,"Учебный стол","Закрытые карты · обычная тренировка",0);
         awaitTable(false);
         click("Пас / Распасовка");
         click("Авто");
@@ -498,17 +498,15 @@ public final class MigrationSessionTest {
         assertTrue("Unexpected contract phase", phase == 0 || phase == 3);
         DiagnosticProbe.note("migration-contract phase=" + phase + " awaiting grid");
         DeviceChecks.reveal(label, () -> contractButton(gridId, label));
-        int[] point = main(() -> {
+        main(() -> {
             Button cell = contractButton(gridId, label);
             assertNotNull("Contract grid changed before tap", cell);
             android.graphics.Rect visible = new android.graphics.Rect();
             assertTrue("Contract cell not fully visible", cell.isClickable() && cell.getGlobalVisibleRect(visible)
                     && visible.width() == cell.getWidth() && visible.height() == cell.getHeight());
-            int[] xy = new int[2];
-            cell.getLocationOnScreen(xy);
-            return new int[]{xy[0] + cell.getWidth() / 2, xy[1] + cell.getHeight() / 2};
+            return null;
         });
-        assertTrue("Contract tap rejected", device.click(point[0], point[1]));
+        DeviceChecks.tapFocused(device, "migration contract " + label, () -> contractButton(gridId, label));
         await("Contract did not commit the requested choice", 12000, () -> {
             TableActivity t = resumedTable();
             if (t == null || (t.contractDialog != null && t.contractDialog.isShowing())) return false;

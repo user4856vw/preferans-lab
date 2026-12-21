@@ -289,17 +289,16 @@ public final class StageFourDeviceTest {
             }
             return null;
         });
-        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text(action)).click();
+        DeviceChecks.tappable(device, By.pkg(target.getPackageName()).text(action));
+        DeviceChecks.tapFocused(device,action,()->{
+            for (android.app.Activity a : ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
+                if(a instanceof WordsActivity&&!a.isFinishing())return DeviceChecks.button(a.getWindow().getDecorView(),action);
+            return null;
+        });
         DiagnosticProbe.note("statistics-language awaiting picker " + choice);
         assertTrue("Language dialog did not open", device.wait(Until.hasObject(
                 By.pkg(target.getPackageName()).text("Язык / Language")), 10000));
-        // A single-choice row is handled by its parent ListView. Tap exactly once.
-        androidx.test.uiautomator.UiObject2[] row = new androidx.test.uiautomator.UiObject2[1];
-        DeviceChecks.await("Language option not visible: " + choice, () -> {
-            row[0] = device.findObject(By.pkg(target.getPackageName()).text(choice));
-            return DeviceChecks.visible(row[0]) && row[0].isEnabled();
-        });
-        row[0].click();
+        DeviceChecks.tapChoice(device,"Язык / Language",choice,english?1:0);
         ui.await("Language change did not finish: " + choice, 12000, () ->
                 LabUi.english(target) == english && ActivityLifecycleMonitorRegistry.getInstance()
                     .getActivitiesInStage(Stage.RESUMED).stream().noneMatch(a -> a instanceof WordsActivity));

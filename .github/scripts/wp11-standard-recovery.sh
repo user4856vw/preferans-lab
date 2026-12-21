@@ -15,13 +15,13 @@ cd "$GITHUB_WORKSPACE/candidate"
 case "$1" in
 pair)
   mkdir -p "$state/original" "$state/predecessors" "$state/evidence" "$state/diagnostics"
-  timeout --kill-after=8s 120 gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17418204096/zip" > "$state/original.zip"
-  printf '%s  %s\n' aede2b037e4655dca0f4ad61f77cf649c76aa3b511e1aefe2898b108cc02fb53 "$state/original.zip" | sha256sum --strict -c
+  timeout --kill-after=8s 120 gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17422423220/zip" > "$state/original.zip"
+  printf '%s  %s\n' df14f11b98c02297e484edc19cb93d8012ec1abb98e5b03424465ad71c5e256a "$state/original.zip" | sha256sum --strict -c
   unzip -q "$state/original.zip" -d "$state/original"
   cd "$state/original"
   sha256sum --strict -c SHA256SUMS
   test "$(du -sb . | cut -f1)" -le 31457280
-  jq -e '.candidate.commit == "1d0909f9a2c73527a2cf33719bdc32d8d257330f" and .provider_run == "50688074864" and .workflow_commit == "7955eba0b19bcf89c66717beb597761aee78b689" and .app.sha256 == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909" and .instrumentation.sha256 == "703f598d098490e97747e9dbd470eade937fd19298e0763d58a4c4872714f283"' manifest.json
+  jq -e '.candidate.commit == "1d0909f9a2c73527a2cf33719bdc32d8d257330f" and .provider_run == "50766201840" and .workflow_commit == "9e60ee1a6635a343963945e43b52538abdc6a58a" and .app.sha256 == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909" and .instrumentation.sha256 == "36c5e8ba9470f07ca52f4c382957121fb6dd6e98469588ac9d7822ad1c36fead"' manifest.json
   ;;
 prepare)
   test "$(git rev-parse HEAD)" = "$source"
@@ -127,9 +127,9 @@ repo = Repository(Path.cwd())
 source = repo.candidate(repo.git("rev-parse", "HEAD").decode().strip())
 repo.checkout(source)
 original = read_json(state / "original/manifest.json")
-assert original["candidate"] == source and original["provider_run"] == "50688074864" and original["workflow_commit"] == "7955eba0b19bcf89c66717beb597761aee78b689"
+assert original["candidate"] == source and original["provider_run"] == "50766201840" and original["workflow_commit"] == "9e60ee1a6635a343963945e43b52538abdc6a58a"
 assert original["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909"
-assert original["instrumentation"]["sha256"] == "703f598d098490e97747e9dbd470eade937fd19298e0763d58a4c4872714f283"
+assert original["instrumentation"]["sha256"] == "36c5e8ba9470f07ca52f4c382957121fb6dd6e98469588ac9d7822ad1c36fead"
 app = verify_identity(apk_identity(state / "pair/app.apk"), expected_product(repo, source))
 assert app == original["app"]
 old_test = verify_identity(apk_identity(state / "original/instrumentation.apk", instrumentation=True),
@@ -145,8 +145,8 @@ write_json(state / "pair/manifest.json", {"version": 1, "candidate": source, "ap
            "scope": "device_candidate_only", "independent_acceptance": False})
 write_json(state / "pair/instrumentation-provenance.json", {
     "app_original_build_run": "50454505075", "retained_pair_run": original["provider_run"],
-    "app_retained_artifact": 17418204096,
-    "app_retained_archive_sha256": "aede2b037e4655dca0f4ad61f77cf649c76aa3b511e1aefe2898b108cc02fb53",
+    "app_retained_artifact": 17422423220,
+    "app_retained_archive_sha256": "df14f11b98c02297e484edc19cb93d8012ec1abb98e5b03424465ad71c5e256a",
     "app_sha256": app["sha256"], "original_instrumentation_sha256": old_test["sha256"],
     "corrected_instrumentation_sha256": instrument["sha256"],
     "test_source_sha256": hashes, "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
@@ -166,10 +166,14 @@ device)
   export ANDROID_SERIAL=emulator-5554
   test "$(adb -s "$ANDROID_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')" = 35
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-  label=focus-115
-  rc=0
-  echo "::group::Android $label"
-  timeout --kill-after=20s 1800 python3 -u "$caller/.github/scripts/wp11-device-008.py" --stage "$label" --state "$state" || rc=$?
+  entries=(fixture-setup:600 compatibility:600 focus-116:2100)
+  failed=0
+  for entry in "${entries[@]}"; do
+    label="${entry%:*}"
+    seconds="${entry#*:}"
+    echo "::group::Android $label"
+    rc=0
+    timeout --kill-after=20s "$seconds" python3 -u "$caller/.github/scripts/wp11-device-008.py" --stage "$label" --state "$state" || rc=$?
     python3 - "$label" "$rc" <<'PY'
 import os, sys
 from pathlib import Path
@@ -181,9 +185,19 @@ code = int(sys.argv[2])
 write_json(Path(os.environ["WP11_STATE"]) / "evidence" / (sys.argv[1] + "-process.json"),
            {"candidate": candidate, "state": "success" if code == 0 else "process-timeout" if code == 124 else "process-failed", "exit_status": code})
 PY
-  echo "::endgroup::"
+    echo "::endgroup::"
+    if (( rc != 0 )); then
+      echo "::error::Android $label failed (exit $rc)"
+      # Each broad stage reloads its own snapshot and rechecks the installed pair.
+      # Keep the failure fatal while collecting results from independent stages.
+      failed=1
+      case "$label" in
+        fixture-setup) exit "$rc" ;;
+      esac
+    fi
+  done
   (cd "$state/pair" && sha256sum --strict -c SHA256SUMS)
-  exit "$rc"
+  exit "$failed"
   ;;
 diagnostic-report)
   # Report stage outcomes including failures, without exporting raw persistence/hidden cards.
@@ -194,7 +208,7 @@ from pathlib import Path
 from tools.release_engineering.common import read_json, write_json
 state = Path(os.environ["WP11_STATE"])
 stages = {}
-for name in ("focus-115",):
+for name in ("fixture-setup", "compatibility", "focus-116"):
     path = state / "evidence" / (name + "-process.json")
     stages[name] = read_json(path) if path.is_file() else {"state": "not-observed"}
 pair = read_json(state / "pair/manifest.json")
@@ -202,7 +216,7 @@ write_json(state / "diagnostics/outcomes.json", {"scope": "diagnostic-only", "re
            "candidate": pair["candidate"], "app_sha256": pair["app"]["sha256"],
            "instrumentation_sha256": pair["instrumentation"]["sha256"], "stages": stages})
 PY
-  python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state" --focus-115
+  python3 "$caller/.github/scripts/wp11-device-evidence-009.py" --state "$state" --focus-116
   cd "$state/diagnostics"
   find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
   sha256sum --strict -c SHA256SUMS
