@@ -635,7 +635,7 @@ def permitted_event(env):
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "112" and event.get("before") == "e190ad99759af180c332c136b0d351b2e5586935"
+    initial = number == "113" and event.get("before") == "7955eba0b19bcf89c66717beb597761aee78b689"
     return (initial and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
@@ -643,7 +643,7 @@ def permitted_event(env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("fixture-setup", "migration-07", "retirement-only"))
+    parser.add_argument("--stage", required=True, choices=("stability", "migration", "compatibility", "ui", "saf-wp10", "fixture-setup", *PROBES))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -660,7 +660,7 @@ def main():
     inputs = {"serial": "emulator-5554", "isolated_fixture": True, "clean_emulator_snapshot": "wp11-008-clean",
               "instrumentation_apk": state / "pair/instrumentation.apk", "baseline_apk": state / "predecessors/043.apk",
               "pause_predecessor_apk": state / "predecessors/044.apk", "delivered_045_apk": state / "predecessors/045.apk"}
-    root = output / {"migration-07": "migration", "retirement-only": "saf-wp10"}.get(args.stage, args.stage)
+    root = output / args.stage
     root.mkdir(parents=True)
     matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
     if args.stage == "diagnostic":

@@ -273,14 +273,18 @@ def verify_compatibility(root, product, app, instrument):
 
 def approved_pair(state, product, repository):
     directory = state / "pair"
+    require(file_sha(directory / "manifest.json") == "02dacf453ac677f54f78959e60f2f766018c6e76a9e5c48124402a0b934e97fa"
+            and file_sha(directory / "instrumentation-provenance.json") == "e58436bb07e063b84711d7f1c3fa0c0f22dc2d399af96129a4fb1ae9f8baf0eb",
+            "retained #112 manifest or build provenance changed")
     pair = read_json(directory / "manifest.json")
     fields(pair, "version candidate app instrumentation workflow_commit provider_run scope independent_acceptance", "APK pair")
     require(type(pair["version"]) is int and pair["version"] == 1 and pair["candidate"] == product
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and pair["provider_run"] == os.environ["GITHUB_RUN_ID"]
-            and pair["workflow_commit"] == os.environ["GITHUB_WORKFLOW_SHA"]
+            and pair["provider_run"] == "50688074864"
+            and pair["workflow_commit"] == "7955eba0b19bcf89c66717beb597761aee78b689"
+            and pair["instrumentation"]["sha256"] == "703f598d098490e97747e9dbd470eade937fd19298e0763d58a4c4872714f283"
             and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909",
             "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
@@ -321,6 +325,17 @@ def approved_pair(state, product, repository):
               "StageTwoTrainingTest.java", "StageFourDeviceTest.java", "TableSmokeTest.java")]
     require(provenance["test_source_sha256"] == {path: file_sha(caller / path) for path in paths},
             "corrected test source hashes differ")
+    prior_path = state / "diagnostic112/targeted-results.json"
+    require(file_sha(prior_path) == "7cffb16a5e4b8728cd5fffbf092ab10a9229ba75b7698d8fc20fc3b5137ba49b", "the successful #112 diagnostic receipt changed")
+    prior = read_json(prior_path)
+    require(prior["scope"] == "focused-diagnostic-only" and prior["targeted_pass"] is True
+            and prior["release_qualified"] is False and prior["review_ready"] is False
+            and prior["candidate"] == product and prior["provider_run"] == pair["provider_run"]
+            and prior["workflow_commit"] == pair["workflow_commit"]
+            and prior["app_sha256"] == pair["app"]["sha256"]
+            and prior["instrumentation_sha256"] == pair["instrumentation"]["sha256"]
+            and prior["verified_invocation_count"] == prior["required_invocation_count"] == 21,
+            "the exact retained pair has not passed the focused diagnostic")
     return pair
 
 
@@ -545,10 +560,11 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50668399812",
-              "artifact_id": 17382588990,
-              "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "0bd02f9354e42cc87857b36f26891805a163f663098046adc37ad71fa0b92ce8"}
+    supply = {"state": "standard_sdkmanager_retained_pair", "app_build_run": "50454505075",
+              "retained_pair_run": "50688074864", "artifact_id": 17391431753,
+              "instrumentation_build_run": "50688074864", "archive_sha256": "56302ab9b81ccad7028e31203d14ec4fedfae30a83cb7cbea2841bcde368c2a0",
+              "prior_targeted_run": "50688074864", "prior_targeted_artifact_id": 17391597124,
+              "prior_targeted_receipt_sha256": "7cffb16a5e4b8728cd5fffbf092ab10a9229ba75b7698d8fc20fc3b5137ba49b", "rebuilt_for_this_run": False}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -573,7 +589,7 @@ def safe_report(state, source):
     compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
                            lambda: verify_compatibility(root, product, app, instrument))
     ready = bool(ready and compatibility["state"] == "passed")
-    partial = {"qualification_scope": "retained_app_rebuilt_tests_full_device_checks",
+    partial = {"qualification_scope": "retained_app_and_tests_full_device_checks",
                "test_provider_run": os.environ["GITHUB_RUN_ID"], "test_workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"],
                "historical_evidence_not_relabelled": True,
                "compatibility_proof": compatibility,
