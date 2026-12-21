@@ -635,7 +635,7 @@ def permitted_event(env):
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "113" and event.get("before") == "7955eba0b19bcf89c66717beb597761aee78b689"
+    initial = number == "114" and event.get("before") == "87422b2e559baf3f72ced62d71ac609e0d97c793"
     return (initial and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
