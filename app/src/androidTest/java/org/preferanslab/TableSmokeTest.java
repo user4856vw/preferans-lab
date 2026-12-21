@@ -380,6 +380,156 @@ public class TableSmokeTest {
         toolbar(label); // Preserve public accessibility discovery.
         DeviceChecks.tapFocused(device,label,()->DeviceChecks.tableAction(label));
     }
+    // Each toolbar transition has a named, observable destination. Keep
+    // the original user-facing assertions inside the same failure boundary.
+    private enum ToolbarDestination {
+        HINT, SCORE, UNPIN, STATISTICS, TRAINING, SETTINGS, GAME_RETURN, GAME_CHOICE, SHARE
+    }
+
+    @FunctionalInterface
+    private interface ToolbarCheck { void verify() throws Exception; }
+
+    private View dialogDecor(android.app.AlertDialog dialog){
+        return dialog==null||dialog.getWindow()==null?null:dialog.getWindow().getDecorView();
+    }
+
+    private boolean focusedDialog(android.app.AlertDialog dialog){
+        return dialog!=null&&dialog.isShowing()&&DeviceChecks.readyWindow(dialogDecor(dialog));
+    }
+
+    // Called on the main thread. A generic app text match is not sufficient:
+    // tie the expected destination to the original table or its successor.
+    private boolean toolbarDestinationReached(TableActivity source,ToolbarDestination expected){
+        TableActivity current=resumedTableOrNull();
+        if(expected==ToolbarDestination.STATISTICS){
+            for(Activity a:ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED))
+                if(a instanceof StatisticsActivity&&!a.isFinishing()
+                        &&DeviceChecks.readyWindow(a.getWindow().getDecorView()))return true;
+            return false;
+        }
+        if(current==null||current.isFinishing())return false;
+        if(expected==ToolbarDestination.TRAINING||expected==ToolbarDestination.GAME_RETURN)
+            return current!=source&&current.competitive==(expected==ToolbarDestination.GAME_RETURN)
+                    &&current.foreground&&current.sessionReady
+                    &&DeviceChecks.readyWindow(current.getWindow().getDecorView());
+        if(current!=source)return false;
+        switch(expected){
+            case HINT:
+                return focusedDialog(current.hintDialog)
+                        &&DeviceChecks.exactTextView(dialogDecor(current.hintDialog),
+                            "Закрепить панель анализа") instanceof android.widget.CheckBox;
+            case SETTINGS:
+                return focusedDialog(current.settingsDialog)
+                        &&current.settingsDialog.findViewById(R.id.settings_scroll)!=null;
+            case SCORE:
+                Button close=DeviceChecks.focusedDialogButton(android.R.id.button1,"Закрыть");
+                String title=(current.competitive?current.profileName()+" · ":"")+"Пуля · гора · висты";
+                return close!=null&&DeviceChecks.exactTextView(close.getRootView(),title)!=null;
+            case UNPIN:
+                return !current.pinAnalysis&&current.side.getVisibility()==View.GONE
+                        &&DeviceChecks.readyWindow(current.getWindow().getDecorView())
+                        &&!current.board.isLayoutRequested();
+            case GAME_CHOICE:
+                return DeviceChecks.focusedChoiceRow("Конвенция","Сочи",0)!=null;
+            case SHARE:
+                return DeviceChecks.focusedChoiceRow("Поделиться раздачей","Запись раздачи",0)!=null;
+            default:
+                throw new AssertionError("Unhandled toolbar destination: "+expected);
+        }
+    }
+
+    private String toolbarViewState(View view){
+        if(view==null)return "absent";
+        Rect visible=new Rect();
+        boolean intersects=view.getGlobalVisibleRect(visible);
+        int[] point=new int[2];view.getLocationOnScreen(point);
+        Rect bounds=new Rect(point[0],point[1],point[0]+view.getWidth(),point[1]+view.getHeight());
+        return view.getClass().getSimpleName()+" attached="+view.isAttachedToWindow()
+                +" shown="+view.isShown()+" focus="+view.hasWindowFocus()
+                +" enabled="+view.isEnabled()+" clickable="+view.isClickable()
+                +" screenBounds="+bounds+" visibleRect="+visible+" intersectsViewport="+intersects
+                +" fullyVisible="+(intersects&&visible.width()==view.getWidth()&&visible.height()==view.getHeight())
+                +" pendingLayout="+view.isLayoutRequested();
+    }
+
+    // No model, card, session, or seed data in these state observations.
+    // Log the actual hint checkbox even if it is outside the visible viewport.
+    private void recordToolbarState(String site,String phase,String label,ToolbarDestination expected){
+        try{
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                TableActivity t=resumedTableOrNull();
+                String prefix="toolbar "+site+" "+phase+" expected="+expected;
+                StringBuilder windows=new StringBuilder();
+                for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews())
+                    windows.append(root.getClass().getSimpleName()).append(":attached=")
+                        .append(root.isAttachedToWindow()).append(",focus=").append(root.hasWindowFocus())
+                        .append(",size=").append(root.getWidth()).append("x").append(root.getHeight()).append(";");
+                DiagnosticProbe.note(prefix+" windows="+windows);
+                if(t==null){DiagnosticProbe.note(prefix+" table=absent");return;}
+                DiagnosticProbe.note(prefix+" table="+(t.competitive?"game":"training")
+                        +" foreground="+t.foreground+" sessionReady="+t.sessionReady
+                        +" busy="+t.busy+" auto="+t.auto+" paused="+t.paused+" pinned="+t.pinAnalysis
+                        +" hintShowing="+(t.hintDialog!=null&&t.hintDialog.isShowing())
+                        +" settingsShowing="+(t.settingsDialog!=null&&t.settingsDialog.isShowing()));
+                DiagnosticProbe.note(prefix+" action="+toolbarViewState(DeviceChecks.tableAction(label)));
+                if(expected==ToolbarDestination.HINT){
+                    View root=dialogDecor(t.hintDialog);
+                    DiagnosticProbe.note(prefix+" hintDecor="+toolbarViewState(root)
+                            +" pinCheckbox="+toolbarViewState(DeviceChecks.exactTextView(root,"Закрепить панель анализа")));
+                }else if(expected==ToolbarDestination.SETTINGS){
+                    DiagnosticProbe.note(prefix+" editor="+toolbarViewState(t.settingsDialog==null?null:
+                            t.settingsDialog.findViewById(R.id.settings_scroll)));
+                }
+            });
+        }catch(AssertionError|RuntimeException observationError){
+            DiagnosticProbe.note("toolbar "+site+" "+phase+" observation unavailable: "
+                    +observationError.getClass().getSimpleName());
+        }
+    }
+
+    private void observedToolbar(String site,String label,ToolbarDestination expected) throws Exception {
+        observedToolbar(site,label,expected,()->{});
+    }
+
+    private void observedToolbar(String site,String label,ToolbarDestination expected,ToolbarCheck check) throws Exception {
+        TableActivity[] source=new TableActivity[1];
+        String phase="before-touch";
+        long start=android.os.SystemClock.elapsedRealtime();
+        try{
+            recordToolbarState(site,phase,label,expected);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                source[0]=activeTable();
+                assertFalse("Toolbar destination already present: "+site,toolbarDestinationReached(source[0],expected));
+            });
+            phase="inject-touch";
+            tapToolbar(label); // Exactly one physical touch; never retry or performClick.
+            phase="await-destination";
+            recordToolbarState(site,"touch-returned",label,expected);
+            DeviceChecks.await("Toolbar transition missing: "+site+" -> "+expected,
+                    ()->DeviceChecks.onMain(()->toolbarDestinationReached(source[0],expected)));
+            recordToolbarState(site,"destination-observed",label,expected);
+            phase="verify-destination-content";
+            check.verify();
+            DiagnosticProbe.note("toolbar "+site+" verified expected="+expected
+                    +" elapsedMs="+(android.os.SystemClock.elapsedRealtime()-start));
+        }catch(AssertionError|Exception failure){
+            // Preserve the original assertion even if a diagnostic channel fails.
+            try{
+                DiagnosticProbe.note("toolbar "+site+" failed phase="+phase+" expected="+expected
+                        +" exception="+failure.getClass().getSimpleName());
+            }catch(AssertionError|RuntimeException diagnosticError){}
+            // Capture directly from the device before asking the main thread
+            // for state; a blocked UI must not prevent the window capture.
+            try{DiagnosticProbe.snapshot(device,"toolbar-"+site+"-failed");}
+            catch(AssertionError|RuntimeException diagnosticError){}
+            try{recordToolbarState(site,"failed",label,expected);}
+            catch(AssertionError|RuntimeException diagnosticError){}
+            try{DiagnosticProbe.activities("toolbar-"+site+"-failed");}
+            catch(AssertionError|RuntimeException diagnosticError){}
+            throw failure;
+        }
+    }
+
     private void pinPanel(){
         String label="Закрепить панель анализа";
         text(label);
@@ -472,17 +622,17 @@ public class TableSmokeTest {
             assertRestrictedSharing(t);
         });
         proof(c,"10-table-without-sidebar");
-        tapToolbar("Подсказка");text("Закрепить панель анализа");proof(c,"11-on-demand-hint");closeDialog();
-        tapToolbar("Пуля · гора · висты");proof(c,"12-on-demand-score");closeDialog();
+        observedToolbar("panels-hint-preview","Подсказка",ToolbarDestination.HINT,()->text("Закрепить панель анализа"));proof(c,"11-on-demand-hint");closeDialog();
+        observedToolbar("panels-score","Пуля · гора · висты",ToolbarDestination.SCORE);proof(c,"12-on-demand-score");closeDialog();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());
         });
-        tapToolbar("Подсказка");pinPanel();closeDialog();device.waitForIdle();
+        observedToolbar("panels-pin","Подсказка",ToolbarDestination.HINT,()->pinPanel());closeDialog();device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertEquals(View.VISIBLE,t.side.getVisibility());assertTrue(t.board.getWidth()<width[0]);assertEquals(before[0],tableStateOnMain(t));
         });
         try {
-            tapToolbar("Открепить панель анализа");
+            observedToolbar("panels-unpin","Открепить панель анализа",ToolbarDestination.UNPIN,()->{
             DeviceChecks.await("Analysis panel did not unpin and restore the board", () -> DeviceChecks.onMain(()->{
                 TableActivity t=resumedTableOrNull();
                 return t!=null&&!t.pinAnalysis&&t.side.getVisibility()==View.GONE
@@ -492,6 +642,7 @@ public class TableSmokeTest {
                 TableActivity t=activeTable();assertFalse(t.pinAnalysis);assertEquals(View.GONE,t.side.getVisibility());assertEquals(width[0],t.board.getWidth());assertEquals(before[0],tableStateOnMain(t));
             });
             DiagnosticProbe.note("analysis-unpin observed unchanged game and restored width");
+            });
         } catch(AssertionError|RuntimeException failure){
             DiagnosticProbe.activities("analysis-unpin-failed");
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
@@ -503,13 +654,14 @@ public class TableSmokeTest {
             throw failure;
         }
         // Statistics is a read-only Activity, not an AlertDialog.
-        tapToolbar("Статистика");
+        observedToolbar("panels-statistics","Статистика",ToolbarDestination.STATISTICS,()->{
         text("Статистика");
         text("Игровой стол"); // Wait for the asynchronously loaded statistics.
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             assertTrue("Statistics screen did not resume",
                 ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                     .stream().anyMatch(a->a instanceof StatisticsActivity));
+        });
         });
         // Run 100: UiAutomator returned false although TableActivity had already resumed.
         // The real postcondition, below, is authoritative; never send a second Back.
@@ -542,13 +694,13 @@ public class TableSmokeTest {
             assertEquals("Statistics changed the game",before[0],tableStateOnMain(t));
             assertEquals(width[0],t.board.getWidth());
         });
-        tapToolbar("Тренировка");text("Выбрать контракт");device.waitForIdle();
+        observedToolbar("panels-training","Тренировка",ToolbarDestination.TRAINING,()->text("Выбрать контракт"));device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.competitive);assertEquals(0xff164936,t.felt);
             assertTrue(t.autoStepDelay()>0&&t.autoTrickDelay()>0);assertToolbarFits(t);
         });
         proof(c,"14-training-mode");
-        tapToolbar("Настройки");
+        observedToolbar("panels-settings","Настройки",ToolbarDestination.SETTINGS);
         selectSetting("settings_budget",R.id.settings_budget,"Углублённый анализ",2);
         UiScrollable budgetScroll=new UiScrollable(new UiSelector().resourceId(PKG+":id/settings_scroll"));
         assertTrue("Analysis budget explanation not reachable",budgetScroll.scrollIntoView(new UiSelector().textContains("128 случайных")));
@@ -591,7 +743,7 @@ public class TableSmokeTest {
         // Simulate the shared appearance preferences written in the other mode.
         // On return the existing competitive deal must survive unchanged.
         c.getSharedPreferences("table",0).edit().putBoolean("grouped",false).putBoolean("four",false).putInt("rankMode",2).putString("suits","2301").commit();
-        tapToolbar("Игра");text("Сделать заявку");device.waitForIdle();
+        observedToolbar("panels-game-return","Игра",ToolbarDestination.GAME_RETURN,()->text("Сделать заявку"));device.waitForIdle();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.competitive);assertEquals(before[0],tableStateOnMain(t));assertEquals(width[0],t.board.getWidth());assertEquals(0xff633641,t.felt);assertEquals(128,t.samples);assertEquals(2,t.autoSpeed);assertFalse(t.grouped);assertFalse(t.four);assertEquals(2,t.rankMode);assertArrayEquals(new int[]{2,3,0,1},t.order);assertToolbarFits(t);
         });
@@ -612,11 +764,11 @@ public class TableSmokeTest {
             for(String option:new String[]{"Выбрать контракт — игра без торговли","Торговля — обычный аукцион","Пас / Распасовка — тренировка распасовки"})assertTrue(prompt.contains(option));
             for(String action:new String[]{"Выбрать контракт","Торговля","Пас / Распасовка"})assertNotNull(findCell(t.actions,action));
         });
-        tapToolbar("Подсказка");
-        assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textContains("Торговля — обычный аукцион")),10000));closeDialog();
+        observedToolbar("training-mode-help","Подсказка",ToolbarDestination.HINT,()->
+            assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textContains("Торговля — обычный аукцион")),10000)));closeDialog();
         text("Торговля").click();text("Сделать заявку");
-        tapToolbar("Подсказка");
-        assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемая заявка")),15000));
+        observedToolbar("training-bid-hint","Подсказка",ToolbarDestination.HINT,()->
+            assertTrue(device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемая заявка")),15000)));
         closeDialog();text("Сделать заявку").click();selectContract("6 ♠");
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertFalse(t.competitive);assertTrue(t.practiceAuction);assertEquals(Integer.valueOf(0),t.auction.get(0));
@@ -630,7 +782,7 @@ public class TableSmokeTest {
         });
         // Pin using the real dialog, then observe every recommendation displayed
         // by the panel before autoplay consumes it. No polling race with fast auto.
-        tapToolbar("Подсказка");pinPanel();closeDialog();
+        observedToolbar("training-raspas-pin","Подсказка",ToolbarDestination.HINT,()->pinPanel());closeDialog();
         final Map<Integer,Integer> shown=new LinkedHashMap<>();
         final Set<Integer> forced=new LinkedHashSet<>();
         final List<String> defects=new ArrayList<>();
@@ -790,7 +942,7 @@ public class TableSmokeTest {
                     proof(c,"28-header-"+(competitive?"game":"practice")+"-"+(portrait?"portrait":"landscape")+"-"+(pinned?"pinned":"free"));
                 }
             }
-            if(competitive){tapToolbar("Тренировка");text("Выбрать контракт");}
+            if(competitive){observedToolbar("header-training","Тренировка",ToolbarDestination.TRAINING,()->text("Выбрать контракт"));}
         }
     }
     private String tableStateOnMain(TableActivity t){
@@ -1064,7 +1216,7 @@ public class TableSmokeTest {
         boolean settled=device.hasObject(By.text("Следующая раздача"));
         if(!settled)proof(c,"failure-competitive");
         assertTrue("Competitive round must settle: "+tableState(),settled);
-        proof(c,"07-competitive-settlement");tapToolbar("Пуля · гора · висты");proof(c,"08-score-sheet");closeDialog();
+        proof(c,"07-competitive-settlement");observedToolbar("settled-score","Пуля · гора · висты",ToolbarDestination.SCORE);proof(c,"08-score-sheet");closeDialog();
         JSONObject before=new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state",""));
         assertTrue(before.getBoolean("recorded"));assertEquals(1,before.getJSONArray("rounds").length());
         // Navigate by the activity's actual menu action rather than an
@@ -1162,13 +1314,14 @@ public class TableSmokeTest {
         proof(c,"03-table");
         toolbar("Назад");toolbar("Вперёд");text("Авто");
         // Exercise the real asynchronous engine path, not only dialog navigation.
-        tapToolbar("Подсказка");
+        observedToolbar("deal-computed-hint","Подсказка",ToolbarDestination.HINT,()->{
         assertTrue("Hint result never reached dialog",device.wait(Until.hasObject(By.pkg(PKG).textStartsWith("Рекомендуемый ход")),90000));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertTrue(t.usedHint);assertFalse(t.busy);
             assertTrue("Hint changed played cards",t.path.isEmpty());
             assertEquals(View.GONE,t.side.getVisibility());
             assertNotNull(t.hintDetail);assertTrue(t.hintDetail.getText().toString().contains("Рекомендуемый ход"));
+        });
         });
         proof(c,"13-computed-hint");closeDialog();text("Авто").click();
         assertTrue("Round must finish",device.wait(Until.hasObject(By.text("Следующая раздача")),180000));
@@ -1810,7 +1963,7 @@ public class TableSmokeTest {
             assertTrue(t.selecting());assertEquals(0,t.selected);assertEquals(0,t.discard);
             twelve[0]=t.model.optLong("own");assertEquals(12,Long.bitCount(twelve[0]));model[0]=t.model.toString();
         });
-        tapToolbar("Подсказка");waitPickup(holder[0]);
+        observedToolbar("pickup-hint","Подсказка",ToolbarDestination.HINT,()->waitPickup(holder[0]));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             TableActivity t=activeTable();assertNotNull(t.hintDialog);
             assertEquals(model[0],t.model.toString());assertEquals(0,t.selected);assertEquals(0,t.discard);
@@ -1921,7 +2074,7 @@ public class TableSmokeTest {
         });
         // Exercise the real settings checkbox and Save, not a change to the
         // frozen per-deal flag. Existing settled deal must remain concealed.
-        tapToolbar("Настройки");
+        observedToolbar("review-settings","Настройки",ToolbarDestination.SETTINGS);
         String revealLabel="Показывать расклад без виста (со следующей раздачи)";
         DeviceChecks.reveal(revealLabel,()->{
             TableActivity t=resumedTableOrNull();
@@ -1986,8 +2139,10 @@ public class TableSmokeTest {
             t.rewind();t.forward();t.replayCard(0);
             try{assertEquals(new JSONObject(settled[0]).toString(),t.snapshot().toString());}catch(JSONException e){throw new AssertionError(e);}
         });
-        tapToolbar("Поделиться");text("Запись раздачи");tapChoice("Поделиться раздачей","Диагностический отчёт",1);
-        text("Текст с диагностикой");text("JSON-файл");cancelDialog();
+        observedToolbar("review-share","Поделиться",ToolbarDestination.SHARE,()->{
+            text("Запись раздачи");tapChoice("Поделиться раздачей","Диагностический отчёт",1);
+            text("Текст с диагностикой");text("JSON-файл");
+        });cancelDialog();
         for(boolean portrait:new boolean[]{true,false}){
             if(holder[0].portraitLayout!=portrait)rotateTable(portrait,holder[0]);
             for(boolean original:new boolean[]{false,true}){
@@ -2112,7 +2267,7 @@ public class TableSmokeTest {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);launchHome(launch);
         text("Учебный стол").click();tapChoice("Учебный стол","Закрытые карты · обычная тренировка",0);text("Выбрать контракт");
         for(boolean competitive:new boolean[]{false,true}){
-            if(competitive){tapToolbar("Игра");tapChoice("Конвенция","Сочи",0);text("Сделать заявку");}
+            if(competitive){observedToolbar("forced-game-choice","Игра",ToolbarDestination.GAME_CHOICE,()->{tapChoice("Конвенция","Сочи",0);text("Сделать заявку");});}
             ForcedFixture f=forcedFixture(competitive);
             InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
                 TableActivity t=activeTable();assertEquals(competitive,t.competitive);assertTrue(t.autoForced);

@@ -53,6 +53,49 @@ PROBES = {
 }
 
 
+# Fixed, reviewed toolbar inventory. Only these test-owned snapshots may be
+# exported; the caller checks their presence even if one capture channel failed.
+TOOLBAR_TRANSITIONS = {
+    "onDemandPanels": {
+        "panels-hint-preview": "HINT", "panels-score": "SCORE", "panels-pin": "HINT",
+        "panels-unpin": "UNPIN", "panels-statistics": "STATISTICS", "panels-training": "TRAINING",
+        "panels-settings": "SETTINGS", "panels-game-return": "GAME_RETURN",
+    },
+    "trainingAuctionAndAllPass": {
+        "training-mode-help": "HINT", "training-bid-hint": "HINT", "training-raspas-pin": "HINT",
+    },
+    "tableHeaderLiveBothModes": {"header-training": "TRAINING"},
+    "competitiveAuctionAndSettlement": {"settled-score": "SCORE"},
+    "actualDealFromTalonThroughSettlement": {"deal-computed-hint": "HINT"},
+    "pickupAdviceDiscardAndDeclaration": {"pickup-hint": "HINT"},
+    "completedReviewReadOnlyAndUnplayedPolicy": {"review-settings": "SETTINGS", "review-share": "SHARE"},
+    "manualForcedMoveExecution": {"forced-game-choice": "GAME_CHOICE"},
+}
+TOOLBAR_SITES = {site for cases in TOOLBAR_TRANSITIONS.values() for site in cases}
+TOOLBAR_FAILURE_FILES = {f"toolbar-{site}-failed.{extension}"
+                         for site in TOOLBAR_SITES for extension in ("png", "xml")}
+
+
+def expected_toolbar_transitions(selection):
+    expected = {}
+    prefix = APPLICATION_ID + ".TableSmokeTest#"
+    for method in selection.split(","):
+        if method.startswith(prefix):
+            expected.update(TOOLBAR_TRANSITIONS.get(method[len(prefix):], {}))
+    return expected
+
+
+def require_toolbar_transitions(selection, log):
+    expected = expected_toolbar_transitions(selection)
+    found = re.findall(r"^toolbar ([a-z0-9-]+) verified expected=([A-Z_]+) elapsedMs=(\d+)\r?$", log, re.M)
+    failed = re.findall(r"^toolbar ([a-z0-9-]+) failed phase=", log, re.M)
+    require(not failed and len(found) == len(expected)
+            and {site: destination for site, destination, _ in found} == expected,
+            "toolbar transition receipts missing, duplicated, incorrect or failed")
+    return {site: {"destination": destination, "elapsed_ms": int(elapsed)}
+            for site, destination, elapsed in found}
+
+
 def collect_diagnostics(device, destination):
     """Never allow a capture error to replace the original test exception."""
     try:
@@ -65,12 +108,16 @@ def _collect_diagnostics(device, destination):
     """Retrieve only test-owned observations from the disposable emulator."""
     destination.mkdir(parents=True, exist_ok=True)
     missing = []
+    expected_toolbar_captures = set()
     try:
         log = device.adb("logcat", "-d", "-v", "threadtime", "-s",
                          "PreferansDiag:I", "PreferansLab:E", "AndroidRuntime:E", "*:S", timeout=15)
         (destination / "transitions.log").write_text(log[:524288])
         if "PreferansDiag" not in log:
             missing.append("no diagnostic transition marker")
+        failed_sites = set(re.findall(r"\btoolbar ([a-z0-9-]+) failed phase=", log)) & TOOLBAR_SITES
+        expected_toolbar_captures = {f"toolbar-{site}-failed.{extension}"
+                                     for site in failed_sites for extension in ("png", "xml")}
     except Exception as exc:
         missing.append("logcat: " + type(exc).__name__)
     cache = "cache/wp11-diagnostics"
@@ -89,11 +136,12 @@ def _collect_diagnostics(device, destination):
             if destination.parent.name == "saf-wp10" and not (
                     destination.name == "picker" and name.startswith("saf-root-navigation-failed.")):
                 continue
-            if destination.parent.name == "ui" and not name.startswith("home-action-failed."):
+            toolbar_capture = name in TOOLBAR_FAILURE_FILES
+            if destination.parent.name == "ui" and not (name.startswith("home-action-failed.") or toolbar_capture):
                 continue
             if name.startswith("home-action-failed.") and not (home_probe or destination.parent.name == "ui"):
                 continue
-            if not re.fullmatch(r"(home-action-failed|migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|analysis-unpin-failed|focused-control-failed|settings-choice-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
+            if not toolbar_capture and not re.fullmatch(r"(home-action-failed|migration-failure|statistics-back-(immediate|2s)|statistics-navigation-failed|analysis-unpin-failed|focused-control-failed|settings-choice-failed|saf-disabled-(immediate|2s)|saf-root-navigation-failed)\.(png|xml)", name):
                 missing.append("unexpected cache filename omitted")
                 continue
             sources[name] = cache + "/" + name
@@ -114,8 +162,10 @@ def _collect_diagnostics(device, destination):
         device.shell("run-as", APPLICATION_ID, "rm", "-rf", cache, timeout=10)
     except Exception as exc:
         missing.append("cache retrieval: " + type(exc).__name__)
-    write_json(destination / "capture.json", {"missing_or_incomplete": missing,
-               "files": sorted(p.name for p in destination.iterdir() if p.is_file())})
+    files = sorted(p.name for p in destination.iterdir() if p.is_file())
+    for name in sorted(expected_toolbar_captures - set(files)):
+        missing.append(name + ": expected toolbar failure capture missing or invalid")
+    write_json(destination / "capture.json", {"missing_or_incomplete": missing, "files": files})
     if missing:
         print("Diagnostic capture incomplete:", "; ".join(missing), flush=True)
 
@@ -301,6 +351,12 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         else:
             require(exit_status == 0, f"instrumentation transport exited {exit_status}")
             status["completed"] = parse_instrumentation(raw, set(selection.split(",")))
+            if expected_toolbar_transitions(selection):
+                # Bind successful instrumentation to actual, exactly-once UI
+                # transition observations; report a missing observation as non-pass.
+                toolbar_log = device.adb("logcat", "-d", "-v", "raw", "-s", "PreferansDiag:I", "*:S", timeout=15)
+                (log / "toolbar-proof.log").write_text(toolbar_log)
+                status["toolbar_transitions"] = require_toolbar_transitions(selection, toolbar_log)
             if name == "large-font":
                 readings = device.private_bytes(FONT_OBSERVATIONS).decode("ascii").splitlines()
                 write_json(log / "font-scale.json", readings)
@@ -323,7 +379,7 @@ def invoke(matrix, root, name, selection, *, extra=None, fault=False, observatio
         status["duration_seconds"] = round(time.monotonic() - started, 3)
         print(f"Result {name}: {status['state']} in {status['duration_seconds']}s", flush=True)
         write_json(log / "status.json", status)
-        if root.name in PROBES or root.name == "focus-116" or (status["state"] != "passed" and
+        if root.name in PROBES or root.name == "focus-117" or (status["state"] != "passed" and
                                   (root.name == "ui" or name.startswith("localizedStatisticsRemainReachableAfterRotation"))):
             collect_diagnostics(device, root.parent.parent / "diagnostics" / root.name / name)
 
@@ -629,35 +685,33 @@ def diagnostic_trials(repository, candidate, inputs, root, apk, first):
     require(failures == 0, "targeted MIG-08 diagnostic had failures")
 
 
-# Five isolated complete settings/panel trials plus the related selection
-# paths; the language trial uses a genuine restored two-settlement fixture.
-FOCUS_116 = (
-    ("home-control", PROBES["probe-home"]),
-    ("revoke-control", PROBES["probe-revoke"]),
-    ("auto-control", PROBES["probe-auto"]),
-    *((f"panel-{i}", PROBES["probe-ui"]) for i in range(1, 6)),
-    ("settings-shared", f"{APPLICATION_ID}.StageOneSettingsTest#sharedSettingsOnBothTablesAndOrientations"),
-    ("settings-cancel", f"{APPLICATION_ID}.StageOneSettingsTest#cancelDoesNotTouchPreferencesOrCheckpoint"),
-    ("review-settings", f"{APPLICATION_ID}.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy"),
+# Every one of the 18 named transitions, spread across eight existing
+# Android methods. Cover the seven distinct methods before the remaining
+# four repeat trials, so a time limit does not obscure breadth of coverage.
+FOCUS_117 = (
+    ("panel-1", PROBES["probe-ui"]),
     ("training-choice", f"{APPLICATION_ID}.TableSmokeTest#trainingAuctionAndAllPass"),
-    ("saf-control", PROBES["probe-saf"]),
-    ("language-control", WP10_CLASS + "#localizedStatisticsRemainReachableAfterRotation"),
+    ("header-training", f"{APPLICATION_ID}.TableSmokeTest#tableHeaderLiveBothModes"),
+    ("settled-score", f"{APPLICATION_ID}.TableSmokeTest#competitiveAuctionAndSettlement"),
+    ("computed-hint", f"{APPLICATION_ID}.TableSmokeTest#actualDealFromTalonThroughSettlement"),
+    ("pickup-hint", f"{APPLICATION_ID}.TableSmokeTest#pickupAdviceDiscardAndDeclaration"),
+    ("review-settings", f"{APPLICATION_ID}.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy"),
+    ("forced-game-choice", f"{APPLICATION_ID}.TableSmokeTest#manualForcedMoveExecution"),
+    *((f"panel-{i}", PROBES["probe-ui"]) for i in range(2, 6)),
 )
 
 def focused_ui_trials(matrix, root, expected):
-    require(len(FOCUS_116) == 14 and {method for _, method in FOCUS_116} <= expected,
-            "focused selection diagnostic inventory differs")
+    require(len(FOCUS_117) == 12 and len({name for name, _ in FOCUS_117}) == 12
+            and {method for _, method in FOCUS_117} <= expected
+            and {method.split("#")[1] for _, method in FOCUS_117} == set(TOOLBAR_TRANSITIONS)
+            and sum(len(expected_toolbar_transitions(method)) for _, method in FOCUS_117) == 50,
+            "focused toolbar diagnostic inventory differs")
+    matrix.capture_clean_fixture()
     failures = []
-    for name, method in FOCUS_116:
+    for name, method in FOCUS_117:
         try:
-            if name == "language-control":
-                restore_two_deals(matrix)
-                matrix.device.shell("settings", "put", "system", "font_scale", "1.6")
-                invoke(matrix, root, name, method,
-                       extra={"fixture": "wp11-disposable", "font_scale": "1.6"}, observation=True)
-            else:
-                clean_candidate_installation(matrix)
-                invoke(matrix, root, name, method)
+            clean_candidate_installation(matrix)
+            invoke(matrix, root, name, method)
         except Exception as exc:
             failures.append(name)
             capture = root / "invocations" / name / "stdout.log"
@@ -674,7 +728,7 @@ def permitted_event(env):
         return False
     event = read_json(Path(env["GITHUB_EVENT_PATH"]))
     number = env.get("GITHUB_RUN_NUMBER")
-    initial = number == "116" and event.get("before") == "9e60ee1a6635a343963945e43b52538abdc6a58a"
+    initial = number == "117" and event.get("before") == "0be30f03061373ec15c89b804e4818314d5ab607"
     return (initial and env.get("GITHUB_ACTOR") == env.get("GITHUB_TRIGGERING_ACTOR") == "user4856vw"
             and event.get("after") == env["GITHUB_SHA"]
             and all(event.get(k) is False for k in ("forced", "created", "deleted")))
@@ -682,7 +736,7 @@ def permitted_event(env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("fixture-setup", "compatibility", "focus-116"))
+    parser.add_argument("--stage", required=True, choices=("focus-117",))
     parser.add_argument("--state", required=True, type=Path)
     args = parser.parse_args()
     state = args.state.resolve()
@@ -702,7 +756,7 @@ def main():
     root = output / args.stage
     root.mkdir(parents=True)
     matrix = CandidateMatrix.observe_hosted_build(repository, candidate, inputs, root, state / "pair/app.apk")
-    if args.stage == "focus-116":
+    if args.stage == "focus-117":
         focused_ui_trials(matrix, root, expected)
         return
     if args.stage == "diagnostic":

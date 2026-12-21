@@ -1,6 +1,6 @@
 name: Preferans Lab - Android UI smoke
 on:
-  # One authorized repeated selection diagnostic; no automatic continuation.
+  # One authorized repeated toolbar diagnostic; no automatic continuation.
   push:
     branches: ['engineering/0.4.6-standard-recovery']
 permissions:
@@ -18,10 +18,10 @@ jobs:
       github.actor == 'user4856vw' && github.triggering_actor == 'user4856vw' &&
       github.run_attempt == 1 &&
       github.event_name == 'push' && github.event.after == github.sha &&
-      github.run_number == 116 && github.event.before == '9e60ee1a6635a343963945e43b52538abdc6a58a' &&
+      github.run_number == 117 && github.event.before == '0be30f03061373ec15c89b804e4818314d5ab607' &&
       github.event.forced == false && github.event.created == false && github.event.deleted == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 75
     steps:
       - name: Confirm one authorized execution for this commit
         env:
@@ -43,7 +43,7 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Retrieve the unchanged v14 app and exact reference instrumentation from run 115
+      - name: Retrieve the unchanged v14 app and exact reference instrumentation from run 116
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
@@ -145,9 +145,9 @@ jobs:
           print("Verified unchanged v14 app, rebuilt tests, permanent signer, sources and predecessors")
           PY
           bash -n "$GITHUB_WORKSPACE/caller/.github/scripts/wp11-standard-recovery.sh"
-      - name: Run 14 isolated selection diagnostics and verified predecessor fixtures
+      - name: Run 12 isolated toolbar diagnostics covering all 18 sites
         id: device
-        timeout-minutes: 55
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
@@ -171,6 +171,6 @@ jobs:
           retention-days: 3
           if-no-files-found: error
           path: ${{ runner.temp }}/wp11-recovery/diagnostics/
-      - name: Require all 14 selection diagnostics and predecessor controls
+      - name: Require 12 passing diagnostics and all 50 transition receipts
         if: always() && steps.diagnostics.outcome == 'success'
-        run: jq -e '.scope == "focused-selection-diagnostic-only" and .targeted_pass == true and .release_qualified == false and .verified_invocation_count == 14 and .required_invocation_count == 14' "$RUNNER_TEMP/wp11-recovery/diagnostics/targeted-results.json"
+        run: jq -e '.scope == "focused-toolbar-diagnostic-only" and .targeted_pass == true and .release_qualified == false and .verified_invocation_count == 12 and .required_invocation_count == 12 and .verified_toolbar_transition_count == 50 and .required_toolbar_transition_count == 50' "$RUNNER_TEMP/wp11-recovery/diagnostics/targeted-results.json"

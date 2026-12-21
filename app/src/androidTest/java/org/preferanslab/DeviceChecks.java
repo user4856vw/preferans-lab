@@ -92,7 +92,8 @@ final class DeviceChecks {
                 point[1] += view.getHeight() / 2;
                 return true;
             }));
-            DiagnosticProbe.note("focused control ready: " + description);
+            DiagnosticProbe.note("focused control ready: " + description
+                    + " screenBounds=" + previousBounds + " touch=" + point[0] + "," + point[1]);
             assertTrue("Control touch injection failed: " + description, device.click(point[0], point[1]));
             DiagnosticProbe.note("focused control tapped once: " + description);
         } catch (AssertionError | RuntimeException failure) {
@@ -103,14 +104,22 @@ final class DeviceChecks {
     }
 
     private static boolean containsText(View view, String text) {
+        return exactTextView(view, text) != null;
+    }
+
+    // Includes non-visible descendants so a missing control can be
+    // distinguished from a control clipped by the dialog's scroll viewport.
+    static View exactTextView(View view, String text) {
         if (view instanceof android.widget.TextView
-                && text.contentEquals(((android.widget.TextView)view).getText())) return true;
+                && text.contentEquals(((android.widget.TextView)view).getText())) return view;
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup)view;
-            for (int i = 0; i < group.getChildCount(); i++)
-                if (containsText(group.getChildAt(i), text)) return true;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = exactTextView(group.getChildAt(i), text);
+                if (found != null) return found;
+            }
         }
-        return false;
+        return null;
     }
 
     private static View choiceRow(View root, String text, int position) {

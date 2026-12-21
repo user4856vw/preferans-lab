@@ -135,129 +135,219 @@ class DeviceRecoveryTest(unittest.TestCase):
                 self.assertEqual(calls, [] if probe == "saf-wp10"
                                  else ["cache/wp11-diagnostics/saf-disabled-immediate.png"])
 
+    def test_every_toolbar_site_has_the_expected_destination(self):
+        import re
+        path = HERE.parent.parent / "app/src/androidTest/java/org/preferanslab/TableSmokeTest.java"
+        source = path.read_text()
+        expected = driver["TOOLBAR_TRANSITIONS"]
+        found = {}
+        methods = re.split(r"@Test\s+public\s+void\s+(\w+)\s*\(", source)
+        for method, body in zip(methods[1::2], methods[2::2]):
+            sites = re.findall(r'observedToolbar\("([a-z0-9-]+)","[^"]+",ToolbarDestination\.([A-Z_]+)', body)
+            if sites:
+                self.assertEqual(len(sites), len(dict(sites)), method)
+                found[method] = dict(sites)
+        self.assertEqual(found, expected)
+        self.assertEqual(len(driver["TOOLBAR_SITES"]), 18)
+        self.assertEqual(sum(map(len, found.values())), 18)
+        self.assertEqual(len(found), 8)
+        # No raw toolbar action may bypass the shared observation boundary.
+        # The only uses are the old helper declaration and the one call in
+        # observedToolbar, which also encloses original destination assertions.
+        self.assertEqual(len(re.findall(r"\btapToolbar\(", source)), 2)
+        self.assertEqual(set(driver["TOOLBAR_FAILURE_FILES"]),
+                         {f"toolbar-{site}-failed.{ext}" for site in driver["TOOLBAR_SITES"] for ext in ("png", "xml")})
+        self.assertIn('observedToolbar("panels-hint-preview","Подсказка",ToolbarDestination.HINT,()->text("Закрепить панель анализа"))', source)
+
+    def test_toolbar_pass_requires_real_complete_transition_receipts(self):
+        verify = driver["require_toolbar_transitions"]
+        prefix = "org.preferanslab.TableSmokeTest#"
+        for method, expected in driver["TOOLBAR_TRANSITIONS"].items():
+            selection = prefix + method
+            observations = [f"toolbar {site} verified expected={destination} elapsedMs=101"
+                            for site, destination in expected.items()]
+            good = "\n".join(observations) + "\n"
+            self.assertEqual(verify(selection, good),
+                             {site: {"destination": destination, "elapsed_ms": 101}
+                              for site, destination in expected.items()})
+            failure = "toolbar " + next(iter(expected)) + " failed phase=verify-destination-content expected=HINT"
+            for bad in ("", "\n".join(observations[1:]), good + observations[0] + "\n",
+                        good.replace("expected=" + next(iter(expected.values())), "expected=WRONG", 1),
+                        good + "toolbar unreviewed verified expected=HINT elapsedMs=1\n",
+                        good + failure + "\n"):
+                with self.assertRaises(Rejected):
+                    verify(selection, bad)
+        # A grouped invocation must retain all of its methods' observations.
+        selection = ",".join(prefix + method for method in driver["TOOLBAR_TRANSITIONS"])
+        expected = driver["expected_toolbar_transitions"](selection)
+        self.assertEqual(len(expected), 18)
+        log = "\n".join(f"toolbar {site} verified expected={dest} elapsedMs=1" for site,dest in expected.items())
+        self.assertEqual(len(verify(selection, log)), 18)
+        self.assertEqual(driver["expected_toolbar_transitions"]("org.preferanslab.StageOneSettingsTest#sharedSettingsOnBothTablesAndOrientations"), {})
+
+    def test_toolbar_failure_capture_all_sites_and_missing_channels(self):
+        class ToolbarDevice(FixtureDevice):
+            app = APP
+            def adb(self, *args, **kwargs):
+                return ("I PreferansDiag: toolbar " + site + " failed phase=verify-destination-content expected=HINT\n"
+                        "I PreferansDiag: toolbar " + site + " failed hintDecor=present pinCheckbox=absent\n")
+            def shell(self, *args, **kwargs):
+                return "\n".join(filenames + ["unrelated.xml", "toolbar-unreviewed-failed.png"])
+            def private_bytes(self, path):
+                calls.append(path)
+                name = Path(path).name
+                if name == invalid:
+                    return b"not a capture"
+                return b"<hierarchy />" if name.endswith(".xml") else b"\x89PNG\r\n\x1a\n"
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            for site in sorted(driver["TOOLBAR_SITES"]):
+                for stage in ("ui", "focus-116", "focus-117"):
+                    for case in ("complete", "missing-png", "invalid-xml", "both-missing"):
+                        calls = []
+                        png, xml = (f"toolbar-{site}-failed.{ext}" for ext in ("png", "xml"))
+                        filenames = [png, xml] if case in ("complete", "invalid-xml") else [xml] if case == "missing-png" else []
+                        invalid = xml if case == "invalid-xml" else None
+                        out = Path(tmp) / stage / (site + "-" + case)
+                        driver["collect_diagnostics"](ToolbarDevice(), out)
+                        kept = set(filenames) - {invalid}
+                        report = read_json(out / "capture.json")
+                        self.assertEqual(set(calls), {"cache/wp11-diagnostics/" + x for x in filenames})
+                        self.assertEqual(set(report["files"]), kept | {"transitions.log"})
+                        self.assertIn("toolbar " + site + " failed phase=", (out / "transitions.log").read_text())
+                        for expected in {png, xml} - kept:
+                            self.assertIn(expected + ": expected toolbar failure capture missing or invalid",
+                                          report["missing_or_incomplete"])
+                        self.assertFalse((out / "unrelated.xml").exists())
+                        self.assertFalse((out / "toolbar-unreviewed-failed.png").exists())
+
     def test_ui_focus_plan_repeats_each_failure_on_clean_fixture_without_retry(self):
-        plan = driver["FOCUS_116"]
-        self.assertEqual(len(plan), 14)
-        self.assertEqual(len({name for name, _ in plan}), 14)
+        plan = driver["FOCUS_117"]
+        self.assertEqual(len(plan), 12)
+        self.assertEqual(len({name for name, _ in plan}), 12)
         self.assertEqual(sum(name.startswith("panel-") for name, _ in plan), 5)
+        self.assertEqual(len({method for _, method in plan[:8]}), 8)
+        self.assertEqual({name: method.split("#")[1] for name, method in plan},
+                         report["TOOLBAR_REPORT_PLAN"])
+        self.assertEqual(driver["TOOLBAR_TRANSITIONS"], report["TOOLBAR_REPORT_SITES"])
+        self.assertEqual(sum(len(driver["expected_toolbar_transitions"](method)) for _, method in plan), 50)
         observed = []
         class MatrixStub:
-            def __init__(self):
-                self.device = FixtureDevice()
+            def capture_clean_fixture(self):
+                observed.append("snapshot")
         matrix = MatrixStub()
         def install(actual):
             self.assertIs(actual, matrix)
             observed.append("fresh-install")
-        def restore(actual):
+        def invoke(actual, root, name, method):
             self.assertIs(actual, matrix)
-            observed.append("restored-two-settlements")
-        def invoke(actual, root, name, method, extra=None, observation=False):
-            self.assertIs(actual, matrix)
-            self.assertEqual((extra, observation), ({"fixture": "wp11-disposable", "font_scale": "1.6"}, True)
-                             if name == "language-control" else (None, False))
             observed.append((name, method))
-            if name in ("panel-2", "settings-shared"):
+            if name in ("panel-2", "pickup-hint"):
                 raise Rejected("injected non-pass")
         trial = driver["focused_ui_trials"]
         with tempfile.TemporaryDirectory() as tmp, patch.dict(trial.__globals__, {
-                "clean_candidate_installation": install, "restore_two_deals": restore,
-                "invoke": invoke}), redirect_stdout(StringIO()):
+                "clean_candidate_installation": install, "invoke": invoke}), redirect_stdout(StringIO()):
             with self.assertRaises(Rejected):
                 trial(matrix, Path(tmp), {method for _, method in plan})
-        self.assertEqual(observed, [item for row in plan for item in
-                        ("restored-two-settlements" if row[0] == "language-control" else "fresh-install", row)])
+        self.assertEqual(observed, ["snapshot"] + [item for row in plan for item in ("fresh-install", row)])
 
     def test_ui_focus_report_fails_closed_for_missing_or_changed_receipts(self):
         focus = report["focused_ui_report"]
         candidate = {"commit": report["SOURCE"], "tree": report["TREE"]}
         pair = {"app": {"sha256": APP}, "instrumentation": {"sha256": TEST},
                 "provider_run": "123", "workflow_commit": "a" * 40}
-        controls = {"setup": {"state": "passed"}, "compatibility": {"state": "passed"},
-                    "compatibility_invocations": [{"state": "passed"} for _ in range(6)]}
         class RepositoryStub:
             def __init__(self, source): pass
             def candidate(self, source): return candidate
             def checkout(self, source): pass
         with tempfile.TemporaryDirectory() as tmp, patch.dict(focus.__globals__, {
-                "Repository": RepositoryStub, "approved_pair": lambda *args: pair,
-                "selection_fixture_controls": lambda *args: controls}):
+                "Repository": RepositoryStub, "approved_pair": lambda *args: pair}):
             state = Path(tmp)
             evidence = state / "evidence"
-            base = evidence / "focus-116/invocations"
+            base = evidence / "focus-117/invocations"
             evidence.mkdir()
             stage_result = {"state": "success", "exit_status": 0, "candidate": candidate}
-            for stage in ("fixture-setup", "compatibility", "focus-116"):
-                write_json(evidence / (stage + "-process.json"), stage_result)
-            for name, method in driver["FOCUS_116"]:
+            stage = evidence / "focus-117-process.json"
+            write_json(stage, stage_result)
+            for name, method in driver["FOCUS_117"]:
                 dest = base / name
                 dest.mkdir(parents=True)
-                argv = ["adb", "-e", "class", method]
-                if name == "language-control":
-                    argv += ["-e", "fixture", "wp11-disposable", "-e", "font_scale", "1.6"]
-                    write_json(dest / "observation.json", {"publicBoundary": True, "locales": ["ru", "en"],
-                               "fontScale": 1.6, "statisticsJsonSha256": "c" * 64})
+                receipts = driver["expected_toolbar_transitions"](method)
+                raw = "".join(f"toolbar {site} verified expected={target} elapsedMs=12\n" for site,target in receipts.items())
                 write_json(dest / "status.json", {"selected": method, "state": "passed",
-                    "argv": argv, "installed": {"app": APP, "instrumentation": TEST},
-                    "exit_status": 0, "completed": [method]})
+                    "argv": ["adb", "-e", "class", method], "installed": {"app": APP, "instrumentation": TEST},
+                    "exit_status": 0, "completed": [method],
+                    "toolbar_transitions": driver["require_toolbar_transitions"](method, raw)})
                 cls, test = method.split("#")
                 event = f"INSTRUMENTATION_STATUS: class={cls}\nINSTRUMENTATION_STATUS: test={test}\n"
                 (dest / "stdout.log").write_text(event + "INSTRUMENTATION_STATUS_CODE: 1\n" + event
                     + "INSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_CODE: -1\n")
                 (dest / "apk-proof.log").write_text("--------- beginning of main\ninstalled-sha256=" + APP + "\n")
-                log = state / "diagnostics/focus-116" / name / "transitions.log"
+                (dest / "toolbar-proof.log").write_text(raw)
+                log = state / "diagnostics/focus-117" / name / "transitions.log"
                 log.parent.mkdir(parents=True)
+                output = "".join("12-21 10:11:12.000 100 200 I PreferansDiag: " + line + "\n" for line in raw.splitlines())
                 if name.startswith("panel-"):
-                    log.write_text("analysis-unpin observed unchanged game and restored width\n"
+                    output += ("analysis-unpin observed unchanged game and restored width\n"
                         + "".join(f"settings-choice observed settings_{key} index=2\n"
                                   for key in ("budget", "speed", "surface"))
                         + "settings-save observed all three applied values and persistence\n")
-                elif name == "revoke-control":
-                    log.write_text("saf-home focused and game action fully visible\n")
-                elif name == "language-control":
-                    log.write_text("statistics-language selected Русский\nstatistics-language selected English\n")
-                else:
-                    log.write_text("")
-            def verify(want, passes):
+                log.write_text(output)
+            def verify(want, passes, transitions):
                 result = focus(state, Path.cwd())
                 self.assertEqual(result["targeted_pass"], want, result)
                 self.assertEqual(result["verified_invocation_count"], passes)
-                self.assertEqual(result["required_invocation_count"], 14)
+                self.assertEqual(result["verified_toolbar_transition_count"], transitions)
+                self.assertEqual(result["required_invocation_count"], 12)
+                self.assertEqual(result["required_toolbar_transition_count"], 50)
                 self.assertFalse(result["release_qualified"])
                 self.assertFalse(result["review_ready"])
                 return result
-            verify(True, 14)
-            logs = state / "diagnostics/focus-116"
-            for filename, alteration in (
-                (base / "panel-1/status.json", lambda _: "{}"),
-                (base / "revoke-control/apk-proof.log", lambda text: text.replace(APP, "d" * 64)),
-                (base / "panel-3/stdout.log", lambda text: text.replace("STATUS_CODE: 0", "STATUS_CODE: -2")),
-                (base / "language-control/observation.json", lambda text: text.replace('"en"', '"ru"')),
-                (logs / "panel-5/transitions.log", lambda text: text.replace("settings_speed index=2", "settings_speed index=1")),
-                (logs / "panel-4/transitions.log", lambda text: text.replace("settings-save observed", "settings-save absent")),
-                (logs / "language-control/transitions.log", lambda text: text.replace("selected English", "awaiting English")),
-                (logs / "revoke-control/transitions.log", lambda text: text + text)):
-                old = filename.read_text()
-                filename.write_text(alteration(old))
-                verify(False, 13)
-                filename.write_text(old)
+            verify(True, 12, 50)
+            logs = state / "diagnostics/focus-117"
+            for filename, alteration, remaining in (
+                (base / "panel-1/status.json", lambda _: "{}", 42),
+                (base / "pickup-hint/apk-proof.log", lambda text: text.replace(APP, "d" * 64), 49),
+                (base / "panel-3/stdout.log", lambda text: text.replace("STATUS_CODE: 0", "STATUS_CODE: -2"), 42),
+                (base / "panel-2/toolbar-proof.log", lambda text: text.replace("expected=HINT", "expected=WRONG", 1), 42),
+                (base / "panel-2/toolbar-proof.log", lambda text: text + text, 42),
+                (base / "panel-2/status.json", lambda text: text.replace('"elapsed_ms":12', '"elapsed_ms":13', 1), 42),
+                (logs / "panel-5/transitions.log", lambda text: text.replace("settings_speed index=2", "settings_speed index=1"), 42),
+                (logs / "panel-4/transitions.log", lambda text: text.replace("settings-save observed", "settings-save absent"), 42),
+                (logs / "review-settings/transitions.log", lambda text: text.replace("review-share verified", "review-share absent"), 48),
+                (logs / "header-training/transitions.log", lambda text: text + text, 49)):
+                original = filename.read_text()
+                changed = alteration(original)
+                self.assertNotEqual(changed, original, filename)
+                filename.write_text(changed)
+                verify(False, 11, remaining)
+                filename.write_text(original)
             status = base / "panel-2/status.json"
             old = status.read_bytes()
             status.unlink()
-            verify(False, 13)
+            verify(False, 11, 42)
             status.write_bytes(old)
             (base / "unapproved-retry").mkdir()
-            verify(False, 14)
+            verify(False, 12, 50)
             (base / "unapproved-retry").rmdir()
-            for stage in ("fixture-setup", "compatibility", "focus-116"):
-                path = evidence / (stage + "-process.json")
-                write_json(path, {**stage_result, "state": "process-failed", "exit_status": 1})
-                verify(False, 14)
-                write_json(path, stage_result)
-            for ctl in (controls["setup"], controls["compatibility"], *controls["compatibility_invocations"]):
-                ctl["state"] = "failed_verification"
-                verify(False, 14)
-                ctl["state"] = "passed"
-            verify(True, 14)
+            write_json(stage, {**stage_result, "state": "process-failed", "exit_status": 1})
+            verify(False, 12, 50)
+            write_json(stage, stage_result)
+            # Failure must be visible even when the test emitted some correct
+            # observations, and absent screenshot/XML must be distinguishable.
+            log = logs / "panel-3/transitions.log"
+            previous = log.read_text()
+            log.write_text(previous.splitlines()[0] + "\n"
+                           "12-21 10:11:12.000 100 200 I PreferansDiag: toolbar panels-score failed phase=await-destination expected=SCORE exception=AssertionError\n")
+            d = log.parent / "toolbar-panels-score-failed.png"
+            d.write_bytes(b"fixture")
+            failed = verify(False, 11, 42)
+            row = next(r for r in failed["invocations"] if r["id"] == "panel-3")
+            self.assertEqual(row["observed_toolbar_sites"], ["panels-hint-preview"])
+            self.assertEqual(row["toolbar_failures"], [{"site": "panels-score", "phase": "await-destination",
+                         "destination": "SCORE", "screenshot_present": True, "hierarchy_present": False}])
+            d.unlink()
+            log.write_text(previous)
+            verify(True, 12, 50)
 
     def test_no_unscoped_in_app_choice_clicks_remain(self):
         import re
@@ -281,14 +371,14 @@ class DeviceRecoveryTest(unittest.TestCase):
             path = Path(tmp) / "event.json"
             env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
-                       GITHUB_RUN_NUMBER="116", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
-            event = dict(before="9e60ee1a6635a343963945e43b52538abdc6a58a", after=env["GITHUB_SHA"],
+                       GITHUB_RUN_NUMBER="117", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="0be30f03061373ec15c89b804e4818314d5ab607", after=env["GITHUB_SHA"],
                          created=False, forced=False, deleted=False)
             write_json(path, event)
             permitted = driver["permitted_event"]
             self.assertTrue(permitted(env))
-            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="116")))
-            for k, v in dict(GITHUB_RUN_NUMBER="117", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="117")))
+            for k, v in dict(GITHUB_RUN_NUMBER="118", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
                              GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
                              GITHUB_SHA="b" * 40).items():
                 self.assertFalse(permitted({**env, k: v}))
@@ -298,8 +388,8 @@ class DeviceRecoveryTest(unittest.TestCase):
 
             event["head_commit"] = {"message": "Confirm Android 110 on its unchanged source tree"}
             write_json(path, event)
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="117")))
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="116", GITHUB_RUN_ATTEMPT="2")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="118")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="117", GITHUB_RUN_ATTEMPT="2")))
 
     def test_picker_diagnostics_are_scoped_to_the_failed_picker(self):
         class Picker(FixtureDevice):
@@ -621,6 +711,11 @@ class DeviceRecoveryTest(unittest.TestCase):
                 pass
             def exists(self, path):
                 return self.stale
+            def adb(self, *args, **kwargs):
+                if args and args[0] == "logcat" and "PreferansDiag:I" in args:
+                    return "\n".join(f"toolbar {site} verified expected={dest} elapsedMs=1"
+                                     for site,dest in driver["expected_toolbar_transitions"](",".join(methods)).items())
+                return super().adb(*args, **kwargs)
             def private_bytes(self, path):
                 if path != "cache/wp11-font-scale.txt":
                     raise AssertionError(path)

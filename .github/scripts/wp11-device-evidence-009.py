@@ -297,17 +297,17 @@ def approved_pair(state, product, repository):
             require(apk["version_name"] in (None, "0.4.6", ""), "unexpected test package name")
     original = read_json(directory / "original-manifest.json")
     provenance = read_json(directory / "instrumentation-provenance.json")
-    require(file_sha(directory / "original-manifest.json") == "a6f23c3d4511b4d8ad09f88ebb2e2e6620b8a5f194310179507f17717367dd25"
-            and original["candidate"] == product and original["provider_run"] == "50766201840"
-            and original["workflow_commit"] == "9e60ee1a6635a343963945e43b52538abdc6a58a"
+    require(file_sha(directory / "original-manifest.json") == "d8834a741149f2bc871fac5bc6b9ab4b5307e2f493e70ff838dfcab6e12e7e92"
+            and original["candidate"] == product and original["provider_run"] == "50774288659"
+            and original["workflow_commit"] == "0be30f03061373ec15c89b804e4818314d5ab607"
             and original["app"] == pair["app"] and pair["app"]["version_code"] == 14
-            and original["instrumentation"]["sha256"] == "36c5e8ba9470f07ca52f4c382957121fb6dd6e98469588ac9d7822ad1c36fead"
+            and original["instrumentation"]["sha256"] == "aa9f40476b64389f7eb2bba556c996e4d2cf63a39168a66c2430bfaf6fd4fbea"
             and original["instrumentation"]["sha256"] != pair["instrumentation"]["sha256"],
             "retained application or reference instrumentation differs")
     require(provenance["app_original_build_run"] == "50454505075"
             and provenance["retained_pair_run"] == original["provider_run"]
-            and provenance["app_retained_artifact"] == 17422423220
-            and provenance["app_retained_archive_sha256"] == "df14f11b98c02297e484edc19cb93d8012ec1abb98e5b03424465ad71c5e256a"
+            and provenance["app_retained_artifact"] == 17426197105
+            and provenance["app_retained_archive_sha256"] == "e84342df88cb97413b81cf4a60ab70f423812d7441c484ce3422b5263f3f2e67"
             and provenance["app_sha256"] == pair["app"]["sha256"]
             and provenance["original_instrumentation_sha256"] == original["instrumentation"]["sha256"]
             and provenance["corrected_instrumentation_sha256"] == pair["instrumentation"]["sha256"]
@@ -545,10 +545,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50766201840",
-              "artifact_id": 17422423220,
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50774288659",
+              "artifact_id": 17426197105,
               "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "df14f11b98c02297e484edc19cb93d8012ec1abb98e5b03424465ad71c5e256a"}
+              "archive_sha256": "e84342df88cb97413b81cf4a60ab70f423812d7441c484ce3422b5263f3f2e67"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -656,6 +656,46 @@ def verify_selection_setup(root, app, instrument):
     return {"state": "passed", "retained_installation": True, "settlements": 2}
 
 
+# Independently pinned focused evidence inventory. The offline checks compare
+# this plan with the driver and the 18 actual Java call sites.
+TOOLBAR_REPORT_PLAN = {
+    **{f"panel-{i}": "onDemandPanels" for i in range(1, 6)},
+    "training-choice": "trainingAuctionAndAllPass",
+    "header-training": "tableHeaderLiveBothModes",
+    "settled-score": "competitiveAuctionAndSettlement",
+    "computed-hint": "actualDealFromTalonThroughSettlement",
+    "pickup-hint": "pickupAdviceDiscardAndDeclaration",
+    "review-settings": "completedReviewReadOnlyAndUnplayedPolicy",
+    "forced-game-choice": "manualForcedMoveExecution",
+}
+TOOLBAR_REPORT_SITES = {
+    "onDemandPanels": {
+        "panels-hint-preview": "HINT", "panels-score": "SCORE", "panels-pin": "HINT",
+        "panels-unpin": "UNPIN", "panels-statistics": "STATISTICS", "panels-training": "TRAINING",
+        "panels-settings": "SETTINGS", "panels-game-return": "GAME_RETURN",
+    },
+    "trainingAuctionAndAllPass": {
+        "training-mode-help": "HINT", "training-bid-hint": "HINT", "training-raspas-pin": "HINT",
+    },
+    "tableHeaderLiveBothModes": {"header-training": "TRAINING"},
+    "competitiveAuctionAndSettlement": {"settled-score": "SCORE"},
+    "actualDealFromTalonThroughSettlement": {"deal-computed-hint": "HINT"},
+    "pickupAdviceDiscardAndDeclaration": {"pickup-hint": "HINT"},
+    "completedReviewReadOnlyAndUnplayedPolicy": {"review-settings": "SETTINGS", "review-share": "SHARE"},
+    "manualForcedMoveExecution": {"forced-game-choice": "GAME_CHOICE"},
+}
+
+
+def verify_toolbar_report_receipts(method, log):
+    expected = TOOLBAR_REPORT_SITES[method.split("#")[1]]
+    rows = re.findall(r"^toolbar ([a-z0-9-]+) verified expected=([A-Z_]+) elapsedMs=([0-9]+)\r?$", log, re.M)
+    receipts = {site: {"destination": dest, "elapsed_ms": int(elapsed)} for site, dest, elapsed in rows}
+    require(len(rows) == len(expected) and {site: value["destination"] for site, value in receipts.items()} == expected
+            and not re.search(r"^toolbar [a-z0-9-]+ failed phase=", log, re.M),
+            "toolbar receipt inventory or result differs")
+    return receipts
+
+
 def focused_ui_report(state, source):
     repository = Repository(source)
     product = repository.candidate(SOURCE)
@@ -664,84 +704,90 @@ def focused_ui_report(state, source):
     pair = approved_pair(state, product, repository)
     app, test = pair["app"]["sha256"], pair["instrumentation"]["sha256"]
     root = state / "evidence"
-    base = root / "focus-116/invocations"
-    plan = {
-        "home-control": "org.preferanslab.TableSmokeTest#homeMenuTextFits",
-        "revoke-control": "org.preferanslab.StageOneSafControlledTest#unsupportedDescriptorsAndRevokedGrantsFailSafely",
-        "auto-control": "org.preferanslab.TableSmokeTest#competitiveAutoDogfood",
-        **{f"panel-{i}": "org.preferanslab.TableSmokeTest#onDemandPanels" for i in range(1, 6)},
-        "settings-shared": "org.preferanslab.StageOneSettingsTest#sharedSettingsOnBothTablesAndOrientations",
-        "settings-cancel": "org.preferanslab.StageOneSettingsTest#cancelDoesNotTouchPreferencesOrCheckpoint",
-        "review-settings": "org.preferanslab.TableSmokeTest#completedReviewReadOnlyAndUnplayedPolicy",
-        "training-choice": "org.preferanslab.TableSmokeTest#trainingAuctionAndAllPass",
-        "saf-control": "org.preferanslab.StageOneSafControlledTest#providerWritesPersistedGrantAndReplaysImportedDeal",
-        "language-control": "org.preferanslab.StageFourDeviceTest#localizedStatisticsRemainReachableAfterRotation",
-    }
+    base = root / "focus-117/invocations"
+    plan = {name: "org.preferanslab.TableSmokeTest#" + method for name, method in TOOLBAR_REPORT_PLAN.items()}
     expected = set(read_json(source / INVENTORY)["compiled_and_discovered"])
-    migration, _, _ = method_inventory(expected) # full, unchanged regression contract remains mandatory later
-    require(len(plan) == 14 and set(plan.values()) <= expected, "focused UI inventory differs")
+    method_inventory(expected) # full, unchanged regression contract remains mandatory later
+    expected_receipts = lambda method: TOOLBAR_REPORT_SITES[method.split("#")[1]]
+    check_receipts = verify_toolbar_report_receipts
+    require(len(plan) == 12 and set(plan.values()) <= expected
+            and len(set(plan.values())) == 8
+            and sum(len(expected_receipts(method)) for method in plan.values()) == 50,
+            "focused toolbar inventory differs")
     unexpected = sorted(p.name for p in base.iterdir() if p.name not in plan) if base.is_dir() else []
     rows = []
     for name, method in plan.items():
         path = base / name
-        row = {"id": name, "method": method, "state": "missing"}
+        transition = state / "diagnostics/focus-117" / name / "transitions.log"
+        wanted = expected_receipts(method)
+        row = {"id": name, "method": method, "state": "missing", "required_toolbar_sites": sorted(wanted)}
+        # Partial observations are diagnostic only. Capture the precise failed
+        # site and available snapshot channels without crediting a failed test.
+        exported = transition.read_text(errors="replace") if transition.is_file() else ""
+        log = "\n".join(line.split("I PreferansDiag: ", 1)[1] for line in exported.splitlines()
+                        if "I PreferansDiag: " in line)
+        finished = re.findall(r"^toolbar ([a-z0-9-]+) verified expected=([A-Z_]+) elapsedMs=([0-9]+)$", log, re.M)
+        row["observed_toolbar_sites"] = sorted(site for site in wanted
+            if sum(s == site for s, _, _ in finished) == 1
+            and any(s == site and dest == wanted[site] for s, dest, _ in finished))
+        failed = re.findall(r"^toolbar ([a-z0-9-]+) failed phase=([a-z-]+) expected=([A-Z_]+)", log, re.M)
+        row["toolbar_failures"] = [
+            {"site": site, "phase": phase, "destination": dest,
+             "screenshot_present": (transition.parent / f"toolbar-{site}-failed.png").is_file(),
+             "hierarchy_present": (transition.parent / f"toolbar-{site}-failed.xml").is_file()}
+            for site, phase, dest in failed if site in wanted and dest == wanted[site]
+            and phase in ("before-touch", "inject-touch", "await-destination", "verify-destination-content")]
         if (path / "status.json").is_file():
             try:
-                args = {"fixture": "wp11-disposable", "font_scale": "1.6"} if name == "language-control" else {}
-                observed = redact_device(root, f"focus-116/invocations/{name}", [method], "passed", args, app, test)
+                observed = redact_device(root, f"focus-117/invocations/{name}", [method], "passed", {}, app, test)
                 require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", (path / "apk-proof.log").read_text(), re.M) == [app],
                         "missing runtime application proof")
-                transition = state / "diagnostics/focus-116" / name / "transitions.log"
-                markers = []
-                if name == "revoke-control":
-                    markers = ["saf-home focused and game action fully visible"]
-                elif name.startswith("panel-"):
+                receipts = check_receipts(method, (path / "toolbar-proof.log").read_text())
+                require(receipts == read_json(path / "status.json")["toolbar_transitions"]
+                        and receipts == check_receipts(method, log), "raw, recorded and exported toolbar receipts differ")
+                if name.startswith("panel-"):
                     markers = ["analysis-unpin observed unchanged game and restored width",
                                *[f"settings-choice observed settings_{key} index=2" for key in ("budget", "speed", "surface")],
                                "settings-save observed all three applied values and persistence"]
-                elif name == "language-control":
-                    markers = ["statistics-language selected Русский", "statistics-language selected English"]
-                if markers:
-                    require(transition.is_file() and all(transition.read_text().count(marker) == 1 for marker in markers),
+                    require(all(exported.count(marker) == 1 for marker in markers),
                             "missing or duplicated focused UI transition observation")
-                row.update(observed)
+                row.update(observed, toolbar_transitions=receipts)
             except (Rejected, KeyError, TypeError, ValueError, OSError):
                 row["state"] = "failed_verification"
         rows.append(row)
-    controls = selection_fixture_controls(root, product, app, test, migration)
-    stages = {name: check_stage(root, name, product) for name in ("fixture-setup", "compatibility", "focus-116")}
+    stages = {"focus-117": check_stage(root, "focus-117", product)}
     passed = sum(row["state"] == "passed" for row in rows)
-    compatible = controls["compatibility_invocations"]
-    ready = (passed == 14 and not unexpected and controls["setup"]["state"] == controls["compatibility"]["state"] == "passed"
-             and all(row["state"] == "passed" for row in compatible)
-             and all(stage == {"state": "success", "exit_status": 0} for stage in stages.values()))
-    return {"scope": "focused-selection-diagnostic-only", "release_qualified": False, "review_ready": False,
+    transitions = sum(len(row.get("toolbar_transitions", {})) for row in rows if row["state"] == "passed")
+    ready = (passed == 12 and transitions == 50 and not unexpected
+             and stages["focus-117"] == {"state": "success", "exit_status": 0})
+    return {"scope": "focused-toolbar-diagnostic-only", "release_qualified": False, "review_ready": False,
             "independent_acceptance": False, "candidate": product, "provider_run": pair["provider_run"],
             "workflow_commit": pair["workflow_commit"], "app_sha256": app, "instrumentation_sha256": test,
-            "required_invocation_count": 14, "verified_invocation_count": passed,
-            "unexpected_invocation_count": len(unexpected), "invocations": rows, "stages": stages,
-            "fixture_controls": controls, "targeted_pass": ready}
+            "required_invocation_count": 12, "verified_invocation_count": passed,
+            "required_toolbar_transition_count": 50, "verified_toolbar_transition_count": transitions,
+            "required_distinct_toolbar_sites": 18, "unexpected_invocation_count": len(unexpected),
+            "invocations": rows, "stages": stages, "targeted_pass": ready}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
-    parser.add_argument("--focus-116", action="store_true")
+    parser.add_argument("--focus-117", action="store_true")
     args = parser.parse_args()
     state = args.state.absolute()
     source = Path.cwd().resolve()
     require(state.resolve() == state and state.is_dir() and not state.is_relative_to(source), "unsafe evidence state")
-    if args.focus_116:
+    if args.focus_117:
         require(not args.require_complete, "focused checks cannot qualify a release")
         try:
             report = focused_ui_report(state, source)
         except (Rejected, KeyError, TypeError, ValueError, OSError):
-            report = {"scope": "focused-selection-diagnostic-only", "release_qualified": False, "review_ready": False,
+            report = {"scope": "focused-toolbar-diagnostic-only", "release_qualified": False, "review_ready": False,
                       "targeted_pass": False, "state": "report_input_rejected"}
         write_json(state / "diagnostics/targeted-results.json", report)
         return
-    raise Rejected("Run 116 is diagnostic only; full acceptance requires separate authorization")
+    raise Rejected("Run 117 is diagnostic only; full acceptance requires separate authorization")
 
 
 

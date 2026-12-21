@@ -443,16 +443,32 @@ final class DiagnosticProbe {
     }
 
     static void snapshot(UiDevice device, String label) {
+        java.io.File dir;
         try {
-            java.io.File dir = new java.io.File(InstrumentationRegistry.getInstrumentation()
+            dir = new java.io.File(InstrumentationRegistry.getInstrumentation()
                     .getTargetContext().getCacheDir(), "wp11-diagnostics");
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("diagnostic directory unavailable");
-            note(label + " package=" + device.getCurrentPackageName()
-                    + " screenshot=" + device.takeScreenshot(new java.io.File(dir, label + ".png")));
+        } catch (Exception e) {
+            note(label + " snapshot unavailable: " + e.getClass().getSimpleName());
+            return;
+        }
+        // Independent failure channels: a screenshot failure must not
+        // suppress the window hierarchy, or vice versa.
+        try {
+            note(label + " package=" + device.getCurrentPackageName());
+        } catch (Exception e) {
+            note(label + " package unavailable: " + e.getClass().getSimpleName());
+        }
+        try {
+            note(label + " screenshot=" + device.takeScreenshot(new java.io.File(dir, label + ".png")));
+        } catch (Exception e) {
+            note(label + " screenshot unavailable: " + e.getClass().getSimpleName());
+        }
+        try {
             device.dumpWindowHierarchy(new java.io.File(dir, label + ".xml"));
             note(label + " hierarchy captured");
         } catch (Exception e) {
-            note(label + " snapshot unavailable: " + e.getClass().getSimpleName());
+            note(label + " hierarchy unavailable: " + e.getClass().getSimpleName());
         }
     }
 }
