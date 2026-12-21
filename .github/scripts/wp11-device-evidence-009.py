@@ -184,6 +184,13 @@ def redact_device(root, directory, methods, outcome, args, app, instrument):
                 and type(marker["pid"]) is int and marker["pid"] > 0
                 and record["termination_confirmed"] is True, "missing retirement boundary or termination")
     public = {"state": outcome, "apk_sha256": app, "instrumentation_sha256": instrument}
+    expected_sites = toolbar_sites(methods)
+    if expected_sites:
+        receipts = verify_toolbar_report_receipts(methods, (path / "toolbar-proof.log").read_text())
+        require(receipts == record["toolbar_transitions"], "raw and recorded toolbar receipts differ")
+        require(re.findall(r"^installed-sha256=([0-9a-f]{64})$", (path / "apk-proof.log").read_text(), re.M) == [app],
+                "missing runtime application proof")
+        public["toolbar_transitions"] = receipts
     if directory == "ui/invocations/large-font":
         values = read_json(path / "font-scale.json")
         required = ["homeMenuTextFits", "tableHeaderLiveBothModes.game", "tableHeaderLiveBothModes.practice",
@@ -279,9 +286,10 @@ def approved_pair(state, product, repository):
             and pair["scope"] == "device_candidate_only" and pair["independent_acceptance"] is False
             and re.fullmatch(r"[1-9][0-9]{0,19}", pair["provider_run"])
             and re.fullmatch(r"[a-f0-9]{40}", pair["workflow_commit"])
-            and pair["provider_run"] == os.environ["GITHUB_RUN_ID"]
-            and pair["workflow_commit"] == os.environ["GITHUB_WORKFLOW_SHA"]
-            and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909",
+            and pair["provider_run"] == "50783370207"
+            and pair["workflow_commit"] == "221cebb2059d22a8702a108888773202c9e76dc4"
+            and pair["app"]["sha256"] == "0491ffcf4cf8c78b3637bbd4b25fb3163467fc9d8cbf9b80e3a0cd5028573909"
+            and pair["instrumentation"]["sha256"] == "c76d4b579428a6d4119b5c830700c924799eec8a3dea55ad683e0a2d80976904",
             "APK pair provenance is inconsistent")
     identity = expected_product(repository, product)
     for name, package in (("app", APPLICATION_ID), ("instrumentation", APPLICATION_ID + ".test")):
@@ -545,10 +553,10 @@ def safe_report(state, source):
         rows.append(result(name, [method], root / (name + ".json"),
                            lambda: redact_saf(root, name, method, product, app, instrument)))
     stages = {stage: check_stage(root, stage, product) for stage in STAGES}
-    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50774288659",
-              "artifact_id": 17426197105,
-              "instrumentation_build_run": os.environ["GITHUB_RUN_ID"],
-              "archive_sha256": "e84342df88cb97413b81cf4a60ab70f423812d7441c484ce3422b5263f3f2e67"}
+    supply = {"state": "standard_sdkmanager", "app_build_run": "50454505075", "retained_pair_run": "50783370207",
+              "artifact_id": 17429024008,
+              "instrumentation_build_run": "50783370207",
+              "archive_sha256": "7bf0af3ee28f34f96d2fa86053c1343f533512edf84b545f9082797c91ab0b2d"}
     verified_methods = {test for row in rows if row["state"] in SUCCESSES for test in row["methods"]}
     fixtures = result("fixture-matrices", [], root / "migration/migration-matrix.json",
                       lambda: public_fixture_matrix(root, product, app, instrument))
@@ -572,8 +580,11 @@ def safe_report(state, source):
                                                             for row in stages.values()))
     compatibility = result("compatibility-proof", [], root / "compatibility/upgrade-from-044.json",
                            lambda: verify_compatibility(root, product, app, instrument))
-    ready = bool(ready and compatibility["state"] == "passed")
-    partial = {"qualification_scope": "retained_app_rebuilt_tests_full_device_checks",
+    required_transitions = sum(len(toolbar_sites(methods)) for methods, _, _ in device.values())
+    require(required_transitions == 29, "full toolbar transition inventory differs")
+    verified_transitions = sum(len(row.get("toolbar_transitions", {})) for row in rows if row["state"] == "passed")
+    ready = bool(ready and compatibility["state"] == "passed" and verified_transitions == required_transitions)
+    partial = {"qualification_scope": "retained_app_and_tests_full_device_checks",
                "test_provider_run": os.environ["GITHUB_RUN_ID"], "test_workflow_commit": os.environ["GITHUB_WORKFLOW_SHA"],
                "historical_evidence_not_relabelled": True,
                "compatibility_proof": compatibility,
@@ -585,6 +596,7 @@ def safe_report(state, source):
             "required_invocation_count": len(rows), "verified_invocation_count": len(rows) - len(missing) - len(failed),
             "missing_invocations": missing, "failed_invocations": failed, "unexpected_invocation_count": len(unexpected),
             "fixture_result": fixtures, "invocations": rows, "review_ready": ready,
+            "required_toolbar_transition_count": required_transitions, "verified_toolbar_transition_count": verified_transitions,
             "recorded_at": datetime.now(timezone.utc).isoformat(), "independent_acceptance": False}
 
 
@@ -686,8 +698,16 @@ TOOLBAR_REPORT_SITES = {
 }
 
 
-def verify_toolbar_report_receipts(method, log):
-    expected = TOOLBAR_REPORT_SITES[method.split("#")[1]]
+def toolbar_sites(methods):
+    result = {}
+    for method in methods:
+        if method.startswith("org.preferanslab.TableSmokeTest#"):
+            result.update(TOOLBAR_REPORT_SITES.get(method.split("#")[1], {}))
+    return result
+
+
+def verify_toolbar_report_receipts(methods, log):
+    expected = toolbar_sites([methods] if isinstance(methods, str) else methods)
     rows = re.findall(r"^toolbar ([a-z0-9-]+) verified expected=([A-Z_]+) elapsedMs=([0-9]+)\r?$", log, re.M)
     receipts = {site: {"destination": dest, "elapsed_ms": int(elapsed)} for site, dest, elapsed in rows}
     require(len(rows) == len(expected) and {site: value["destination"] for site, value in receipts.items()} == expected
@@ -787,8 +807,18 @@ def main():
                       "targeted_pass": False, "state": "report_input_rejected"}
         write_json(state / "diagnostics/targeted-results.json", report)
         return
-    raise Rejected("Run 117 is diagnostic only; full acceptance requires separate authorization")
-
+    public = state / "public-evidence"
+    public.mkdir(mode=0o700)
+    try:
+        report = safe_report(state, source)
+    except (Rejected, KeyError, TypeError, ValueError, OSError):
+        # No unvalidated file name, log line, arbitrary error text, or credential crosses this boundary.
+        report = {"scope": "device_candidate_only", "source": SOURCE, "tree": TREE, "expected_method_count": 52,
+                  "state": "report_input_rejected", "review_ready": False, "independent_acceptance": False}
+    output = public / "device-observations.json"
+    write_json(output, report)
+    (public / "SHA256SUMS").write_text(file_sha(output) + "  device-observations.json\n")
+    require(not args.require_complete or report["review_ready"], "incomplete required Android device evidence")
 
 
 if __name__ == "__main__":

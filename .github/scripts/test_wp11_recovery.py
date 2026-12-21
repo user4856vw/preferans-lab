@@ -371,14 +371,14 @@ class DeviceRecoveryTest(unittest.TestCase):
             path = Path(tmp) / "event.json"
             env = dict(GITHUB_REF="refs/heads/engineering/0.4.6-standard-recovery", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_EVENT_NAME="push", GITHUB_EVENT_PATH=str(path), GITHUB_SHA="a" * 40,
-                       GITHUB_RUN_NUMBER="117", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
-            event = dict(before="0be30f03061373ec15c89b804e4818314d5ab607", after=env["GITHUB_SHA"],
+                       GITHUB_RUN_NUMBER="118", GITHUB_ACTOR="user4856vw", GITHUB_TRIGGERING_ACTOR="user4856vw")
+            event = dict(before="221cebb2059d22a8702a108888773202c9e76dc4", after=env["GITHUB_SHA"],
                          created=False, forced=False, deleted=False)
             write_json(path, event)
             permitted = driver["permitted_event"]
             self.assertTrue(permitted(env))
-            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="117")))
-            for k, v in dict(GITHUB_RUN_NUMBER="118", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
+            self.assertFalse(permitted(dict(env, GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_NUMBER="118")))
+            for k, v in dict(GITHUB_RUN_NUMBER="119", GITHUB_RUN_ATTEMPT="2", GITHUB_REF="refs/heads/main",
                              GITHUB_EVENT_NAME="pull_request", GITHUB_ACTOR="another", GITHUB_TRIGGERING_ACTOR="another",
                              GITHUB_SHA="b" * 40).items():
                 self.assertFalse(permitted({**env, k: v}))
@@ -388,8 +388,8 @@ class DeviceRecoveryTest(unittest.TestCase):
 
             event["head_commit"] = {"message": "Confirm Android 110 on its unchanged source tree"}
             write_json(path, event)
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="118")))
-            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="117", GITHUB_RUN_ATTEMPT="2")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="119")))
+            self.assertFalse(permitted(dict(env, GITHUB_RUN_NUMBER="118", GITHUB_RUN_ATTEMPT="2")))
 
     def test_picker_diagnostics_are_scoped_to_the_failed_picker(self):
         class Picker(FixtureDevice):
