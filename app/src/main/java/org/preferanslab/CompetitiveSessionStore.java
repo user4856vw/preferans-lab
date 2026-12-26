@@ -148,7 +148,7 @@ final class CompetitiveSessionStore {
         if(rows.length()==0)throw new JSONException("Empty legacy retirement");
         int previous=0;
         for(int i=0;i<rows.length();i++) {
-            int ordinal=SessionSnapshot.unclassifiedOrdinal(rows.getJSONObject(i));
+            int ordinal=SessionSnapshot.unclassifiedOrdinal(rows.getJSONObject(i),profile);
             if(ordinal<=previous)throw new JSONException("Legacy ledger ordinals are out of order or duplicated");
             previous=ordinal;
         }

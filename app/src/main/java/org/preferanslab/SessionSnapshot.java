@@ -260,7 +260,7 @@ final class SessionSnapshot {
     }
 
     private static void validateLedger(JSONObject j, JSONArray rounds, int profile) throws JSONException {
-        long[][] sum = new long[5][3];
+        int[][] sum = new int[5][3];
         Set<String> ids = new HashSet<>();
         for (int r = 0; r < rounds.length(); r++) {
             JSONObject row = rounds.getJSONObject(r);
@@ -284,10 +284,7 @@ final class SessionSnapshot {
             }
             JSONObject settlement = row.getJSONObject("settlement");
             expect(keys(settlement).equals(names("pool mountain whists")), "invalid settlement fields");
-            JSONArray[] lines = totals(settlement);
-            for (int i = 0; i < sum.length; i++) {
-                for (int p = 0; p < 3; p++) sum[i][p] += lines[i].getLong(p);
-            }
+            sum = accumulateRound(sum,row,profile);
         }
         JSONArray[] stored = totals(j);
         for (int i = 0; i < sum.length; i++) {
@@ -295,30 +292,70 @@ final class SessionSnapshot {
         }
     }
 
-    static int unclassifiedOrdinal(JSONObject row) throws JSONException {
+    static int unclassifiedOrdinal(JSONObject row, int profile) throws JSONException {
         expect(keys(row).equals(names(ROUND)), "invalid unclassified ledger fields");
         int ordinal=(int)integer(row.get("number"),1,Integer.MAX_VALUE);
         text(row,"contract");
         JSONObject settlement=row.getJSONObject("settlement");
         expect(keys(settlement).equals(names("pool mountain whists")), "invalid settlement fields");
-        totals(settlement);
+        validateRawRound(row,profile,null);
         return ordinal;
     }
 
-    static boolean sameSettlement(JSONObject stored, JSONObject replayed) throws JSONException {
-        JSONArray[] first = totals(stored), second = totals(replayed);
+    static boolean sameSettlement(JSONObject stored, JSONObject replayed, int profile) throws JSONException {
+        JSONArray[] first = rawTotals(stored,profile), second = rawTotals(replayed,profile);
         for (int i = 0; i < first.length; i++) {
             for (int seat = 0; seat < 3; seat++) if (first[i].getInt(seat) != second[i].getInt(seat)) return false;
         }
         return true;
     }
 
+    // Structural validation of a raw settlement differs from balances.
+    private static JSONArray[] rawTotals(JSONObject j,int profile) throws JSONException {
+        expect(keys(j).equals(names("pool mountain whists")), "invalid settlement fields");
+        JSONArray[] lines = scoreLines(j);
+        for(int i=0;i<lines.length;i++)
+            array(lines[i],3,3,i==1&&profile==RawSettlement.LENINGRAD?-RawSettlement.MAX_CREDIT:0,Integer.MAX_VALUE);
+        return lines;
+    }
+
+    static int[][] validateRawRound(JSONObject row,int profile,int[] priorMountain) throws JSONException {
+        JSONArray[] lines=rawTotals(row.getJSONObject("settlement"),profile);
+        int[][] delta=new int[5][3];
+        for(int i=0;i<5;i++)for(int p=0;p<3;p++)delta[i][p]=lines[i].getInt(p);
+        int[] tricks=null;int bid=-1,declarer=-1;boolean skipped=false;
+        if(row.has("id")){
+            integer(row.get("profile"),profile,profile);
+            bid=(int)integer(row.get("bid"),-1,25);
+            declarer=(int)integer(row.get("declarer"),-1,2);
+            skipped=bool(row,"unplayed");
+            JSONArray t=row.getJSONArray("tricks");array(t,3,3,0,10);
+            tricks=new int[]{t.getInt(0),t.getInt(1),t.getInt(2)};
+            expect(tricks[0]+tricks[1]+tricks[2]==(skipped?0:10),"invalid completed trick counts");
+            if(profile==RawSettlement.LENINGRAD&&bid==-1&&declarer==-1&&!skipped)
+                integer(row.get("whistMask"),0,0);
+        }
+        try{RawSettlement.validate(delta,profile,bid,declarer,skipped,tricks,priorMountain);}
+        catch(IllegalArgumentException invalid){throw new JSONException(invalid.getMessage());}
+        return delta;
+    }
+
+    static int[][] accumulateRound(int[][] balance,JSONObject row,int profile) throws JSONException {
+        try{return RawSettlement.added(balance,validateRawRound(row,profile,balance[1]));}
+        catch(IllegalArgumentException invalid){throw new JSONException(invalid.getMessage());}
+    }
+
     private static JSONArray[] totals(JSONObject j) throws JSONException {
+        JSONArray[] lines=scoreLines(j);
+        for(JSONArray line:lines)vector(line);
+        return lines;
+    }
+
+    private static JSONArray[] scoreLines(JSONObject j) throws JSONException {
         JSONArray whists = j.getJSONArray("whists");
         expect(whists.length() == 3, "invalid whist matrix");
         JSONArray[] lines = {j.getJSONArray("pool"), j.getJSONArray("mountain"),
             whists.getJSONArray(0), whists.getJSONArray(1), whists.getJSONArray(2)};
-        for (JSONArray line : lines) vector(line);
         return lines;
     }
 

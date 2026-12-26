@@ -184,14 +184,9 @@ final class StatisticsSnapshot {
             int[] tricks=totals(row.getJSONArray("tricks"),10);
             if(tricks[0]+tricks[1]+tricks[2]!=(unplayed?0:10))throw new JSONException("invalid trick total");
             own=tricks[0];
-            JSONObject settlement=row.getJSONObject("settlement");
-            pool=totals(settlement.getJSONArray("pool"),Integer.MAX_VALUE)[0];
-            heap=totals(settlement.getJSONArray("mountain"),Integer.MAX_VALUE)[0];
-            JSONArray whists=settlement.getJSONArray("whists");
-            if(whists.length()!=3)throw new JSONException("invalid whists");
-            int[] outgoing=totals(whists.getJSONArray(0),Integer.MAX_VALUE);
-            net=(long)outgoing[1]+outgoing[2]-totals(whists.getJSONArray(1),Integer.MAX_VALUE)[0]
-                    -totals(whists.getJSONArray(2),Integer.MAX_VALUE)[0];
+            int[][] delta=SessionSnapshot.validateRawRound(row,profile,null);
+            pool=delta[0][0];heap=delta[1][0];
+            net=(long)delta[2][1]+delta[2][2]-delta[3][0]-delta[4][0];
         }
 
         boolean sameFacts(Round other) {

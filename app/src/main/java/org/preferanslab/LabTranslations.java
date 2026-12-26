@@ -323,6 +323,15 @@ final class LabTranslations {
         ENGLISH.put("Введите масти как S H D C.","Enter suits as S H D C.");
         ENGLISH.put("Выбрать карты · ","Choose cards · ");
         ENGLISH.put("Неверная запись карт или повтор в одном поле.","Invalid card notation or a repeated card in this field.");
+        ENGLISH.put("Поле не используется в выбранном режиме. Очистите его или измените режим.","Field is not used in this mode. Clear it or change the mode.");
+        ENGLISH.put("Слишком много карт в поле. Максимум: ","Too many cards in field. Maximum: ");
+        ENGLISH.put("История ссылается на карту вне завершённых взяток.","History refers to a card outside completed tricks.");
+        ENGLISH.put("У игрока есть карта указанной отсутствующей масти.","The player holds a card of the claimed void suit.");
+        ENGLISH.put("Укажите число взяток от 0 до 10.","Enter a trick count from 0 to 10.");
+        ENGLISH.put("Всего взяток не может быть больше 10.","Total tricks cannot exceed 10.");
+        ENGLISH.put("В первой взятке выход должен принадлежать первой руке.","The first trick must be led by the first hand.");
+        ENGLISH.put("Обязательства защиты не соответствуют контракту или разыгрывающему.","Defender obligations conflict with the contract or declarer.");
+        ENGLISH.put("Карты, история и число взяток не образуют допустимую позицию.","Cards, history and trick totals do not form a valid position.");
         ENGLISH.put("Карта уже назначена: ","Card already assigned: ");
         ENGLISH.put("Занята: ","Assigned to: ");
         ENGLISH.put("Группировать масти","Group by suit");

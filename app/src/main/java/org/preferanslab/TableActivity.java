@@ -1139,7 +1139,7 @@ public final class TableActivity extends Activity {
                    ||last.getBoolean("unplayed")!=model.optBoolean("unplayed")
                    ||last.getInt("whistMask")!=model.optInt("whistMask")
                    ||!last.getJSONArray("tricks").toString().equals(model.getJSONArray("tricks").toString())
-                   ||!SessionSnapshot.sameSettlement(last.getJSONObject("settlement"),model.getJSONObject("settlement"))))
+                   ||!SessionSnapshot.sameSettlement(last.getJSONObject("settlement"),model.getJSONObject("settlement"),profile)))
                     throw new JSONException("ledger differs from the replayed game");
             }
             if(rounds.length()!=dealNumber-(finishedRecorded?0:1))throw new JSONException("ledger/history count mismatch");
@@ -1273,8 +1273,11 @@ public final class TableActivity extends Activity {
                 .put("id",Long.toHexString(seed)+":"+Long.toHexString(analysis)).put("profile",profile).put("bid",model.optInt("bid",-1))
                 .put("declarer",declarer()).put("tricks",model.getJSONArray("tricks")).put("unplayed",model.optBoolean("unplayed"))
                 .put("whistMask",model.optInt("whistMask")).put("category",usedAuto?"auto":usedHint?"assisted":"manual");
-            for(int i=0;i<3;i++){pool[i]+=p.getInt(i);mountain[i]+=m.getInt(i);for(int j=0;j<3;j++)whists[i][j]+=w.getJSONArray(i).getInt(j);}
-            rounds.put(row);finishedRecorded=true;
+            int[][] next=SessionSnapshot.accumulateRound(new int[][]{pool,mountain,whists[0],whists[1],whists[2]},row,profile);
+            rounds.put(row);
+            System.arraycopy(next[0],0,pool,0,3);System.arraycopy(next[1],0,mountain,0,3);
+            for(int i=0;i<3;i++)System.arraycopy(next[2+i],0,whists[i],0,3);
+            finishedRecorded=true;
             saveSession();
         }catch(JSONException ex){throw new IllegalStateException(ex);}
     }
@@ -1335,7 +1338,7 @@ public final class TableActivity extends Activity {
             JSONObject l=model.optJSONObject("settlement");
             StringBuilder result=new StringBuilder(tr("deal_result","Результат раздачи")+"\n");
             if(l!=null){JSONArray p=l.optJSONArray("pool"),m=l.optJSONArray("mountain");
-                for(int i=0;i<3;i++)result.append(player(i)).append(": +").append(p.optInt(i)).append(" / +").append(m.optInt(i)).append('\n');}
+                for(int i=0;i<3;i++)result.append(player(i)).append(": ").append(RawSettlement.signed(p.optInt(i))).append(" / ").append(RawSettlement.signed(m.optInt(i))).append('\n');}
             detail.setText(result.toString());
             addButton("save_completed",tr("save_completed","Сохранить раздачу"),this::saveCompletedDeal);
             addButton("new_deal",tr("new_deal","Следующая раздача"),()->fresh(true));

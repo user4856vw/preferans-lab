@@ -1,6 +1,8 @@
 # Domain invariant audit — Preferans Lab 0.4.7
 
-2026-12-26 · STRAT-00 · **First audit pass; open defects; not release-qualified**
+2026-12-26 · STRAT-00 · **First audit pass; not release-qualified**
+
+Follow-up: [correction candidate and executed verification evidence](DOMAIN-INVARIANT-CORRECTIONS.md) for INV-02–06 and INV-18/38; original observations below are retained. The model/JNI checks pass; the actual Android consumer/interaction gates remain open.
 
 ## Scope and method
 

@@ -15,15 +15,15 @@ The current implementation is not a complete pulya lifecycle: TableActivity.rese
 
 | WP | Deliverable | Executable gate | Status |
 |---|---|---|---|
-| 0 | Reported defects: budget propagation, equal-success contract rank, editor ownership | Original #118 hand, 8/32/128 JNI budget regression, historical v1 trace, 32 × 8 × 7 editor ownership pairs, actual selector/text-entry host test | Native/JNI and pure Java pass; Android host and device checks pending |
+| 0 | Reported defects: budget propagation, equal-success contract rank, editor ownership/domain constraints, signed scoring | Original #118 hand, 8/32/128 JNI budget regression, historical v1 trace, 32 × 8 × 7 editor ownership pairs, actual selector/text-entry host test | Native/JNI and pure Java pass; [invariant corrections](DOMAIN-INVARIANT-CORRECTIONS.md) implemented; Android host and device checks pending |
 | 1 | Native pulya arithmetic, explicit agreement and termination rules | PUL-01 to PUL-06 | PUL-01 native primitive and reference parity pass; PUL-02–05 native transition tests pass; PUL-06 production integration pending |
 | 2 | Persistence, identity, lifecycle, migration, history | PUL-07 to PUL-12 | Not started |
 | 3 | Headless and graphical Автопуля, same decision engine | AUTO-01 to AUTO-06 | Not started |
-| 4 | Unified human play/training GUI, ledger and editor | UI-01 to UI-05 | Editor correction prepared; rest not started |
-| 5 | Strategic audit and measurable improvements | STRAT-00 to STRAT-06 | First domain audit: P0 signed-delta contradiction and editor gaps open; strategic ranking audit pending |
+| 4 | Unified human play/training GUI, ledger and editor | UI-01 to UI-05 | Editor domain constraint correction prepared; actual Android verification and remaining WP4 not started |
+| 5 | Strategic audit and measurable improvements | STRAT-00 to STRAT-06 | Signed-delta/editor candidate implemented; native/pure model regressions pass; Android consumer blockers and ranking audit pending |
 | 6 | Full regression, device and update qualification | REL-01 to REL-12 and FI-01 to FI-16 unchanged, plus 0.4.7 product gates | Not started |
 
-WP1 → WP2 → WP3 is the critical path. WP4 may proceed against the stable interface after WP1; WP5 builds on the baseline and may proceed independently of WP2–4 where possible. Do not accumulate unverified changes or conflate a green engineering smoke check with application qualification.
+WP1 → WP2 → WP3 is the critical path. Per the 2026-12-26 decision, complete actual consumer-boundary qualification of the [signed-scoring and editor corrections](DOMAIN-INVARIANT-CORRECTIONS.md) before further 0.4.7 feature development. WP4 may proceed against the stable interface after WP1; WP5 builds on the baseline and may proceed independently of WP2–4 where possible. Do not accumulate unverified changes or conflate a green engineering smoke check with application qualification.
 
 ### WP1 — one authoritative agreement and ledger
 

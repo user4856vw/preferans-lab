@@ -5,7 +5,10 @@ package org.preferanslab;
 public final class EditorProbe {
     private static void observe(String label,String[] fields) {
         boolean valid=new TrainingCardEditor.Inspection(fields).valid();
-        System.out.println(label+" ownershipInspectionValid="+valid);
+        TrainingEditorDraft draft=new TrainingEditorDraft(fields,"",false,4,0,0,0,0,-1,
+            new String[]{"0","0","0"},new String[]{"","",""});
+        if(draft.valid())throw new AssertionError("invalid editor draft accepted: "+label);
+        System.out.println(label+" ownershipInspectionValid="+valid+" domainDraftValid="+draft.valid());
     }
     public static void main(String[] args) {
         // Field order: 3 hands, table, completed cards, public-out, discard, talon.

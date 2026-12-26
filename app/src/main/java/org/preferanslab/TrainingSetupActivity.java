@@ -115,6 +115,7 @@ public final class TrainingSetupActivity extends Activity {
             try{
                 int type=source.getSelectedItemPosition();
                 if(type>=2){library(type);return;}
+                if(type==1&&!inspectDraft().valid())throw new IllegalArgumentException(l(TrainingEditorDraft.PARTITION));
                 boolean exposed=visibility.getSelectedItemPosition()==1;
                 int seat=viewer.getSelectedItemPosition(), suit=mode(), convention=profile.getSelectedItemPosition();
                 int turns=level.getSelectedItemPosition()+6, opening=first.getSelectedItemPosition();
@@ -135,11 +136,13 @@ public final class TrainingSetupActivity extends Activity {
         };
         for(EditText field:cardOwners.keySet())field.addTextChangedListener(changesToCards);
         prefix.addTextChangedListener(changesToCards);
+        for(EditText field:tricks)field.addTextChangedListener(changesToCards);
+        for(EditText field:voids)field.addTextChangedListener(changesToCards);
         AdapterView.OnItemSelectedListener changes=new AdapterView.OnItemSelectedListener(){
             @Override public void onItemSelected(AdapterView<?> list,View view,int index,long id){update();}
             @Override public void onNothingSelected(AdapterView<?> list){}
         };
-        for(Spinner ui:new Spinner[]{source,visibility,start,count,contract,budget})ui.setOnItemSelectedListener(changes);
+        for(Spinner ui:new Spinner[]{source,visibility,start,count,contract,budget,profile,first,declarer,viewer,level,current,nextActor,whist})ui.setOnItemSelectedListener(changes);
         update();
     }
 
@@ -181,34 +184,49 @@ public final class TrainingSetupActivity extends Activity {
         contract.setEnabled((random||editor)&&!auction);
         level.setEnabled((random||editor)&&!auction&&mode()>=0&&mode()<5);
         profile.setEnabled(random||editor);
-        whist.setEnabled(editor&&!auction);
+        whist.setEnabled(editor&&(!auction||whist.getSelectedItemPosition()!=0));
+        current.setEnabled(editor&&!auction);
+        nextActor.setEnabled(editor&&(!auction||nextActor.getSelectedItemPosition()!=0));
         first.setEnabled(random||editor);
         inputs.get("declarer").setEnabled((random||editor)&&!auction&&mode()!=-1);
         seed.setEnabled(open);
-        boolean validCards=refreshCardOwnership();
-        launch.setEnabled(!(shortDeal&&(auction||mode()==-1))&&(!editor||validCards));
+        String draftProblem=null;
+        if(editor){
+            TrainingEditorDraft draft=inspectDraft();
+            if(!refreshCardOwnership(draft))draftProblem=draft.configuration!=null?l(draft.configuration):l(TrainingEditorDraft.PARTITION);
+            else if(draft.complete){
+                // Validate all complete drafts using precisely the same
+                // native/database-free rule boundary as launch. No separate
+                // Java implementation of trick replay or game legality.
+                try{
+                    if(auction)validateAuctionEditor();
+                    else edited(open,viewer.getSelectedItemPosition(),mode(),profile.getSelectedItemPosition(),
+                        level.getSelectedItemPosition()+6,first.getSelectedItemPosition(),
+                        ((Spinner)inputs.get("declarer")).getSelectedItemPosition());
+                }catch(JSONException|IllegalArgumentException invalid){
+                    draftProblem=l(TrainingEditorDraft.PARTITION)+" · "+invalid.getMessage();
+                }
+            }
+        }
+        launch.setEnabled(!(shortDeal&&(auction||mode()==-1))&&draftProblem==null);
         String explanation=shortDeal&&(auction||mode()==-1)?l("Торговля и распасы требуют по 10 карт и прикуп. Выберите полную раздачу или другой контракт."):
             type>=2?l("Каталог показывает доступные варианты начала для каждого примера."):
             auction?l("Торговля определяет контракт и разыгрывающего. В редакторе для неё нужны три полные руки и прикуп."):
             editor?l("Позиция проверяется перед открытием. Введите историю, чтобы проверить прежние ходы, или укажите известные карты и итог взяток."):"";
-        rules.setText(explanation+"\n"+AnalysisBudget.explanation(budget.getSelectedItemPosition(),true,open));
+        rules.setText(explanation+"\n"+AnalysisBudget.explanation(budget.getSelectedItemPosition(),true,open)+(draftProblem==null?"":"\n"+draftProblem));
+    }
+
+    private long[] validateAuctionEditor() {
+        if(!inspectDraft().valid())throw new IllegalArgumentException(l(TrainingEditorDraft.PARTITION));
+        long[] deal=new long[3];
+        for(int i=0;i<3;i++)deal[i]=TrainingScenario.cardMask(value(hands[i]));
+        TrainingAuction.validateDeal(deal,TrainingScenario.cards(value(talon)));
+        return deal;
     }
 
     private void launchAuction(int type,boolean open,int viewer,int convention,int first,int worlds) throws JSONException {
-        long[] deal=null;
-        int[] orderedTalon=null;
-        if(type==1){
-            if(!value(table).isEmpty()||!value(played).isEmpty()||!value(out).isEmpty()||!value(discard).isEmpty()||
-                    !value(prefix).isEmpty()||nextActor.getSelectedItemPosition()>0)
-                throw new IllegalArgumentException(l("Для торговли допустимы только исходные руки и прикуп."));
-            deal=new long[3];
-            for(int i=0;i<3;i++){
-                if(!value(voids[i]).isEmpty()||!"0".equals(value(tricks[i])))throw new IllegalArgumentException(l("В торговле ещё нет взяток или наблюдаемых ренонсов."));
-                deal[i]=TrainingScenario.cardMask(value(hands[i]));
-            }
-            orderedTalon=TrainingScenario.cards(value(talon));
-            TrainingAuction.validateDeal(deal,orderedTalon);
-        }
+        long[] deal=type==1?validateAuctionEditor():null;
+        int[] orderedTalon=type==1?TrainingScenario.cards(value(talon)):null;
         TrainingAuction practice=TrainingAuction.create(open,viewer,convention,first,worlds,
             open&&type==0?value(seed):"",deal,orderedTalon);
         practice.open(this);
@@ -322,13 +340,8 @@ public final class TrainingSetupActivity extends Activity {
     private int mode(){int n=contract.getSelectedItemPosition();return n==6?-1:n;}
     private String value(EditText input){return input.getText().toString().trim();}
     private long suitMask(String text){
-        long result=0;
-        for(char suit:text.toUpperCase(java.util.Locale.ROOT).replaceAll("\\s+","").toCharArray()){
-            int number="SHDC".indexOf(suit);
-            if(number<0)throw new IllegalArgumentException(l("Введите масти как S H D C."));
-            result|=255L<<(8*number);
-        }
-        return result;
+        try{return TrainingEditorDraft.suitMask(text);}
+        catch(IllegalArgumentException invalid){throw new IllegalArgumentException(l(TrainingEditorDraft.SUITS));}
     }
 
     private String tr(String key,String text){return LabTranslations.word(this,key,text);}
@@ -386,10 +399,17 @@ public final class TrainingSetupActivity extends Activity {
         return text;
     }
 
-    private TrainingCardEditor.Inspection inspectCards(List<EditText> fields){
-        String[] text=new String[fields.size()];
-        for(int i=0;i<text.length;i++)text[i]=value(fields.get(i));
-        return new TrainingCardEditor.Inspection(text);
+    private List<EditText> physicalFields(){
+        return java.util.Arrays.asList(hands[0],hands[1],hands[2],table,played,out,discard,talon);
+    }
+
+    private TrainingEditorDraft inspectDraft(){
+        String[] physical={value(hands[0]),value(hands[1]),value(hands[2]),value(table),value(played),value(out),value(discard),value(talon)};
+        String[] taken=new String[3],absent=new String[3];
+        for(int i=0;i<3;i++){taken[i]=value(tricks[i]);absent[i]=value(voids[i]);}
+        return new TrainingEditorDraft(physical,value(prefix),start.getSelectedItemPosition()==1,mode(),
+            first.getSelectedItemPosition(),current.getSelectedItemPosition(),nextActor.getSelectedItemPosition(),
+            ((Spinner)inputs.get("declarer")).getSelectedItemPosition(),whist.getSelectedItemPosition()-1,taken,absent);
     }
 
     private String assignedElsewhere(List<EditText> fields,TrainingCardEditor.Inspection inspection,int field,int card){
@@ -401,9 +421,14 @@ public final class TrainingSetupActivity extends Activity {
         return text.toString();
     }
 
-    private boolean refreshCardOwnership(){
-        List<EditText> fields=new ArrayList<>(cardOwners.keySet());
-        TrainingCardEditor.Inspection inspection=inspectCards(fields);
+    private String draftError(TrainingEditorDraft draft,int field){
+        String error=draft.errors[field];
+        return error==null?null:l(error)+(TrainingEditorDraft.CAPACITY.equals(error)?draft.limit[field]:"");
+    }
+
+    private boolean refreshCardOwnership(TrainingEditorDraft draft){
+        List<EditText> fields=physicalFields();
+        TrainingCardEditor.Inspection inspection=draft.ownership;
         for(int i=0;i<fields.size();i++){
             EditText field=fields.get(i);
             long conflict=inspection.conflicts(i);
@@ -411,26 +436,33 @@ public final class TrainingSetupActivity extends Activity {
             else if(conflict!=0){
                 int card=Long.numberOfTrailingZeros(conflict);
                 field.setError(l("Карта уже назначена: ")+TrainingCardEditor.glyph(card)+" · "+assignedElsewhere(fields,inspection,i,card));
-            }else field.setError(null);
+            }else field.setError(draftError(draft,i));
         }
-        boolean historyValid=true;
-        try{TrainingScenario.cards(value(prefix));prefix.setError(null);}
-        catch(IllegalArgumentException invalid){historyValid=false;prefix.setError(l("Неверная запись карт или повтор в одном поле."));}
-        return inspection.valid()&&historyValid;
+        prefix.setError(draftError(draft,TrainingEditorDraft.HISTORY));
+        for(int i=0;i<3;i++){
+            tricks[i].setError(draft.trickErrors[i]==null?null:l(draft.trickErrors[i]));
+            voids[i].setError(draft.voidErrors[i]==null?null:l(draft.voidErrors[i]));
+        }
+        return draft.valid();
+    }
+
+    private long chosenMask(List<Integer> chosen){
+        long mask=0;for(int card:chosen)mask|=1L<<card;return mask;
     }
 
     private void pickCards(EditText input,String title){
         try{
             List<Integer> chosen=new ArrayList<>();
             for(int card:TrainingScenario.cards(value(input)))chosen.add(card);
-            List<EditText> fields=new ArrayList<>(cardOwners.keySet());
-            int field=fields.indexOf(input); // history is intentionally not an exclusive card location
-            TrainingCardEditor.Inspection inspection=inspectCards(fields);
-            long elsewhere=field<0?0:inspection.elsewhere(field);
+            List<EditText> fields=physicalFields();
+            int physical=fields.indexOf(input);
+            int field=physical<0?TrainingEditorDraft.HISTORY:physical;
+            TrainingEditorDraft draft=inspectDraft();
             ScrollView sc=new ScrollView(this);
             GridLayout grid=new GridLayout(this);grid.setColumnCount(4);sc.addView(grid);
             AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(sc).setNegativeButton(l("Отмена"),null)
                 .setPositiveButton(l("Применить"),(d,n)->{
+                    if(!draft.canApply(field,chosenMask(chosen)))return;
                     StringBuilder out=new StringBuilder();
                     for(int card:chosen){
                         if(out.length()>0)out.append(' ');
@@ -438,31 +470,40 @@ public final class TrainingSetupActivity extends Activity {
                     }
                     input.setText(out.toString());
                 }).create();
+            android.widget.ToggleButton[] buttons=new android.widget.ToggleButton[32];
+            Runnable refresh=()->{
+                for(int card=0;card<32;card++)if(buttons[card]!=null){
+                    android.widget.ToggleButton button=buttons[card];
+                    button.setEnabled(draft.canToggle(field,card,chosen.contains(card),chosen.size()));
+                    button.setAlpha(button.isEnabled()?1f:.45f);
+                }
+                if(dialog.isShowing())dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(draft.canApply(field,chosenMask(chosen)));
+            };
             for(int c=0;c<32;++c){
                 int card=c;
-                android.widget.ToggleButton b=new android.widget.ToggleButton(this);
+                android.widget.ToggleButton b=new android.widget.ToggleButton(this);buttons[c]=b;
                 String label=TrainingCardEditor.glyph(c);
-                String owner=field<0?"":assignedElsewhere(fields,inspection,field,card);
+                String owner=assignedElsewhere(fields,draft.ownership,physical,card);
+                if(field==TrainingEditorDraft.HISTORY){
+                    owner="";
+                    for(int i=0;i<fields.size();i++)if(i!=TrainingEditorDraft.PLAYED&&(draft.ownership.masks[i]&(1L<<card))!=0)
+                        owner+=(owner.isEmpty()?"":", ")+cardOwners.get(fields.get(i));
+                }else if(owner.isEmpty()&&field!=TrainingEditorDraft.PLAYED&&(draft.history&(1L<<card))!=0)
+                    owner=l("История завершённых взяток · по порядку");
                 b.setTextOn(label+" ✓");b.setTextOff(label);
                 b.setContentDescription(owner.isEmpty()?label:label+" · "+l("Занята: ")+owner);
                 b.setMinWidth(dp(47));b.setMinimumWidth(dp(47));b.setMinHeight(dp(48));
-                boolean selected=chosen.contains(card);
-                b.setChecked(selected);
-                b.setEnabled(TrainingCardEditor.toggleEnabled(elsewhere,card,selected));
-                b.setAlpha(b.isEnabled()?1f:.45f);
+                b.setChecked(chosen.contains(card));
                 b.setOnCheckedChangeListener((view,checked)->{
-                    // Also guard the state change, not just the visible control.
-                    if(checked&&(elsewhere&(1L<<card))!=0){b.setChecked(false);return;}
-                    if(checked)chosen.add(card);else chosen.remove(Integer.valueOf(card));
-                    b.setEnabled(TrainingCardEditor.toggleEnabled(elsewhere,card,checked));
-                    b.setAlpha(b.isEnabled()?1f:.45f);
-                    if(dialog.isShowing())dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                        .setEnabled(chosen.stream().noneMatch(k->(elsewhere&(1L<<k))!=0));
+                    if(checked&&!chosen.contains(card)){
+                        if(!draft.canToggle(field,card,false,chosen.size())){b.setChecked(false);return;}
+                        chosen.add(card);
+                    }else if(!checked)chosen.remove(Integer.valueOf(card));
+                    refresh.run();
                 });
                 grid.addView(b);
             }
-            dialog.show();
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(chosen.stream().noneMatch(k->(elsewhere&(1L<<k))!=0));
+            dialog.show();refresh.run();
         }catch(IllegalArgumentException invalid){fail(invalid);}
     }
 

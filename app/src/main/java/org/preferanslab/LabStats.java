@@ -27,6 +27,7 @@ final class LabStats {
                 JSONObject row=rows.getJSONObject(i);
                 if(!row.has("id"))continue; // The index only represents stable deal identities.
                 String key=StatisticsSnapshot.roundKey(row);
+                SessionSnapshot.validateRawRound(row,row.getInt("profile"),null);
                 String raw=row.toString();
                 if(before.containsKey(key)) {
                     if(!raw.equals(before.get(key)))return false;

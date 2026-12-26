@@ -155,7 +155,9 @@ void check_information(){
     std::cout<<"PASS information invariants: "<<cases<<" independent supports / "<<worlds<<" exact allocations / "<<draws<<" sampled worlds / "<<estimates<<" budget checks; 18 hidden-hand permutation checks\n";
 }
 int main(int argc,char** argv){
-    require(argc==2,"provide an evidence file for the terminal Leningrad fixture");
+    require(argc==2||argc==3,"provide terminal fixture and optional full-replay file");
+    std::ofstream sequence;
+    if(argc==3){sequence.open(argv[2]);require(bool(sequence),"sequence fixture open failed");}
     std::mt19937_64 rng(20261226);
     std::uint64_t deals=0,moves=0,illegal=0;
     for(unsigned seed=0;seed<64;seed++)for(int first=0;first<3;first++){
@@ -244,6 +246,12 @@ int main(int argc,char** argv){
         }
         const auto raw=c::raspas_settlement(r,streak,total.mountain);
         const auto applied=pulya::apply_without_target(total,raw);
+        if(sequence.is_open()){
+            sequence<<1000+i<<' '<<first<<' '<<streak;
+            for(int v:total.mountain)sequence<<' '<<v;
+            for(int v:history)sequence<<' '<<v;
+            sequence<<'\n';require(bool(sequence),"sequence fixture write failed");
+        }
         if(std::any_of(raw.mountain.begin(),raw.mountain.end(),[](int m){return m<0;})){
             std::ofstream out(argv[1]);
             out<<1000+i<<' '<<first<<' '<<streak;

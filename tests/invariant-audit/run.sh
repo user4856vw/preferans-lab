@@ -13,11 +13,13 @@ for f in vendor/solver/{Preferans,BridgePreferansBase}.cpp src/{orders,engine,be
 done
 ar rcs "$out/libpref.a" "$out"/*.o
 "$cxx" "${flags[@]}" -Wall -Wextra -Werror tests/invariant-audit/native.cpp "$out/libpref.a" -o "$out/native"
-"$out/native" "$out/fixture.txt"
+"$out/native" "$out/fixture.txt" "$out/sequence.txt"
 "$java" com.sun.tools.javac.Main -encoding UTF-8 -d "$out" \
-    app/src/main/java/org/preferanslab/TrainingCardEditor.java tests/java/org/preferanslab/TrainingCardEditorChecks.java \
+    app/src/main/java/org/preferanslab/{TrainingCardEditor,TrainingEditorDraft,RawSettlement}.java \
+    tests/java/org/preferanslab/{TrainingCardEditorChecks,TrainingEditorDraftChecks,RawSettlementChecks}.java \
     tests/invariant-audit/EditorProbe.java tests/invariant-audit/NativeInterfaceProbe.java
 "$java" -cp "$out" org.preferanslab.TrainingCardEditorChecks
+"$java" -cp "$out" org.preferanslab.TrainingEditorDraftChecks
 "$java" -cp "$out" org.preferanslab.EditorProbe
 
 # The JNI call exercises the real competitive replay/settlement entry point.
@@ -37,3 +39,22 @@ assert r["done"] and r["raspas"] and r["tricks"]==[0,10,0]
 assert r["settlement"]["mountain"]==[-6,60,-6],r
 print("PASS actual JNI terminal replay:",json.dumps({"tricks":r["tricks"],"settlement":r["settlement"]},separators=(",",":")))
 PY
+
+# Pass the entire native-generated history through the actual JNI boundary,
+# and validate the resulting raw awards using the production Java score model.
+"$java" -cp "$out" org.preferanslab.NativeInterfaceProbe "$out/libaudit-jni.so" "$out/sequence.txt" > "$out/sequence.jsonl"
+python3 - "$out/sequence.txt" "$out/sequence.jsonl" "$out/score.txt" <<'PYTEST'
+import json,sys
+fixtures=open(sys.argv[1]).read().splitlines()
+rows=open(sys.argv[2]).read().splitlines()
+assert len(fixtures)==len(rows)==15
+with open(sys.argv[3],"w") as out:
+    for fixture,line in zip(fixtures,rows):
+        r=json.loads(line)
+        assert r["done"] and r["raspas"] and r["bid"]==-1
+        score=r["settlement"]
+        values=[*map(int,fixture.split()[3:6]),*r["tricks"],*score["pool"],*score["mountain"],*(v for row in score["whists"] for v in row)]
+        assert len(values)==21
+        print(*values,file=out)
+PYTEST
+"$java" -cp "$out" org.preferanslab.RawSettlementChecks "$out/score.txt"
