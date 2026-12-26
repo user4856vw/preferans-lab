@@ -9,6 +9,8 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ToggleButton;
 import android.widget.Spinner;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -66,6 +68,7 @@ public class StageTwoVerification {
     }
 
     @Test public void setupRoutesToGraphicalTableAndRejectsShortAuction() throws Exception {
+        TrainingCardEditorChecks.run();
         try(ActivityController<TrainingSetupActivity> activity=Robolectric.buildActivity(TrainingSetupActivity.class).setup()){
             TrainingSetupActivity setup=activity.get();
             View root=setup.getWindow().getDecorView();
@@ -100,6 +103,59 @@ public class StageTwoVerification {
             expected.save(context(),TrainingScenario.DRAFT);
             activity.restart().start().resume();
             assertEquals(View.VISIBLE,resume.getVisibility());
+        }
+        verifyEditorOwnership();
+    }
+
+    private static void verifyEditorOwnership(){
+        try(ActivityController<TrainingSetupActivity> activity=Robolectric.buildActivity(TrainingSetupActivity.class).setup()){
+            View root=activity.get().getWindow().getDecorView();
+            Spinner source=(Spinner)find(root,"Источник");
+            source.setSelection(1);
+            root.measure(View.MeasureSpec.makeMeasureSpec(500,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(900,View.MeasureSpec.EXACTLY));
+            root.layout(0,0,500,900);
+            tick(10);
+            EditText first=(EditText)find(root,"Осталось у игрока 1");
+            EditText second=(EditText)find(root,"Осталось у игрока 2");
+            EditText played=(EditText)find(root,"Разыграно в завершённых взятках");
+            EditText history=(EditText)find(root,"История завершённых взяток · по порядку");
+            Button launch=button(root,"Открыть стол");
+            first.setText("SA");played.setText("HK");history.setText("HK");
+            assertNull(played.getError());assertNull(history.getError());
+            button(root,"Выбрать карты · Осталось у игрока 2").performClick();
+            AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
+            View dialogRoot=dialog.getWindow().getDecorView();
+            ToggleButton occupied=(ToggleButton)find(dialogRoot,"A♠ · Занята: Осталось у игрока 1");
+            assertNotNull(occupied);assertFalse(occupied.isEnabled());assertFalse(occupied.isChecked());
+            ToggleButton free=(ToggleButton)find(dialogRoot,"7♣");
+            assertNotNull(free);assertTrue(free.isEnabled());
+            free.performClick();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals("C7",second.getText().toString());
+            second.setText("C7 SA");
+            assertNotNull(first.getError());assertNotNull(second.getError());assertFalse(launch.isEnabled());
+            button(root,"Выбрать карты · Осталось у игрока 2").performClick();
+            dialog=ShadowAlertDialog.getLatestAlertDialog();
+            occupied=(ToggleButton)find(dialog.getWindow().getDecorView(),"A♠ · Занята: Осталось у игрока 1");
+            assertTrue(occupied.isChecked());assertTrue(occupied.isEnabled());
+            assertFalse(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            occupied.performClick();
+            assertFalse(occupied.isChecked());assertFalse(occupied.isEnabled());
+            assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertEquals("C7",second.getText().toString());
+            assertNull(first.getError());assertNull(second.getError());assertTrue(launch.isEnabled());
+            first.setText("");
+            button(root,"Выбрать карты · Осталось у игрока 2").performClick();
+            dialog=ShadowAlertDialog.getLatestAlertDialog();
+            assertTrue(find(dialog.getWindow().getDecorView(),"A♠").isEnabled());
+            dialog.dismiss();
+            button(root,"Выбрать карты · История завершённых взяток · по порядку").performClick();
+            dialog=ShadowAlertDialog.getLatestAlertDialog();
+            ToggleButton historical=(ToggleButton)find(dialog.getWindow().getDecorView(),"K♥");
+            assertTrue(historical.isEnabled());assertTrue(historical.isChecked());
+            dialog.dismiss();
         }
     }
 

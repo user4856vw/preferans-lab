@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -34,6 +36,9 @@ public final class TrainingSetupActivity extends Activity {
     private static final String[] SEATS = {"1", "2", "3"};
     private static final String[] TYPES = {"Случайная раздача", "Редактор расклада", "Литература", "Учебный словарь", "Позиции экспериментов"};
     private final Map<String,View> inputs = new LinkedHashMap<>();
+    // Only physical card locations belong to this partition. The ordered
+    // prefix refers to cards already counted in the completed-trick field.
+    private final Map<EditText,String> cardOwners = new LinkedHashMap<>();
     private LinearLayout root, randomFields, editorFields;
     private ScrollView scroll;
     private TextView rules, feedback;
@@ -123,6 +128,13 @@ public final class TrainingSetupActivity extends Activity {
             }catch(JSONException|IllegalArgumentException failure){fail(failure);}
         });
         restore(state);
+        TextWatcher changesToCards=new TextWatcher(){
+            @Override public void beforeTextChanged(CharSequence text,int start,int count,int after){}
+            @Override public void onTextChanged(CharSequence text,int start,int before,int count){}
+            @Override public void afterTextChanged(Editable text){update();}
+        };
+        for(EditText field:cardOwners.keySet())field.addTextChangedListener(changesToCards);
+        prefix.addTextChangedListener(changesToCards);
         AdapterView.OnItemSelectedListener changes=new AdapterView.OnItemSelectedListener(){
             @Override public void onItemSelected(AdapterView<?> list,View view,int index,long id){update();}
             @Override public void onNothingSelected(AdapterView<?> list){}
@@ -173,7 +185,8 @@ public final class TrainingSetupActivity extends Activity {
         first.setEnabled(random||editor);
         inputs.get("declarer").setEnabled((random||editor)&&!auction&&mode()!=-1);
         seed.setEnabled(open);
-        launch.setEnabled(!(shortDeal&&(auction||mode()==-1)));
+        boolean validCards=refreshCardOwnership();
+        launch.setEnabled(!(shortDeal&&(auction||mode()==-1))&&(!editor||validCards));
         String explanation=shortDeal&&(auction||mode()==-1)?l("Торговля и распасы требуют по 10 карт и прикуп. Выберите полную раздачу или другой контракт."):
             type>=2?l("Каталог показывает доступные варианты начала для каждого примера."):
             auction?l("Торговля определяет контракт и разыгрывающего. В редакторе для неё нужны три полные руки и прикуп."):
@@ -368,29 +381,55 @@ public final class TrainingSetupActivity extends Activity {
 
     private EditText cardField(LinearLayout container,String key,String title){
         EditText text=edit(container,key,title,"");
+        if(!"prefix".equals(key))cardOwners.put(text,title);
         button(container,l("Выбрать карты · ")+title,()->pickCards(text,title));
         return text;
+    }
+
+    private TrainingCardEditor.Inspection inspectCards(List<EditText> fields){
+        String[] text=new String[fields.size()];
+        for(int i=0;i<text.length;i++)text[i]=value(fields.get(i));
+        return new TrainingCardEditor.Inspection(text);
+    }
+
+    private String assignedElsewhere(List<EditText> fields,TrainingCardEditor.Inspection inspection,int field,int card){
+        StringBuilder text=new StringBuilder();
+        for(int i=0;i<fields.size();i++)if(i!=field&&(inspection.masks[i]&(1L<<card))!=0){
+            if(text.length()>0)text.append(", ");
+            text.append(cardOwners.get(fields.get(i)));
+        }
+        return text.toString();
+    }
+
+    private boolean refreshCardOwnership(){
+        List<EditText> fields=new ArrayList<>(cardOwners.keySet());
+        TrainingCardEditor.Inspection inspection=inspectCards(fields);
+        for(int i=0;i<fields.size();i++){
+            EditText field=fields.get(i);
+            long conflict=inspection.conflicts(i);
+            if(inspection.malformed[i])field.setError(l("Неверная запись карт или повтор в одном поле."));
+            else if(conflict!=0){
+                int card=Long.numberOfTrailingZeros(conflict);
+                field.setError(l("Карта уже назначена: ")+TrainingCardEditor.glyph(card)+" · "+assignedElsewhere(fields,inspection,i,card));
+            }else field.setError(null);
+        }
+        boolean historyValid=true;
+        try{TrainingScenario.cards(value(prefix));prefix.setError(null);}
+        catch(IllegalArgumentException invalid){historyValid=false;prefix.setError(l("Неверная запись карт или повтор в одном поле."));}
+        return inspection.valid()&&historyValid;
     }
 
     private void pickCards(EditText input,String title){
         try{
             List<Integer> chosen=new ArrayList<>();
             for(int card:TrainingScenario.cards(value(input)))chosen.add(card);
+            List<EditText> fields=new ArrayList<>(cardOwners.keySet());
+            int field=fields.indexOf(input); // history is intentionally not an exclusive card location
+            TrainingCardEditor.Inspection inspection=inspectCards(fields);
+            long elsewhere=field<0?0:inspection.elsewhere(field);
             ScrollView sc=new ScrollView(this);
             GridLayout grid=new GridLayout(this);grid.setColumnCount(4);sc.addView(grid);
-            String[] suits={"♠","♥","♦","♣"};
-            for(int c=0;c<32;++c){
-                int card=c;
-                android.widget.ToggleButton b=new android.widget.ToggleButton(this);
-                String label="AKQJT987".charAt(c%8)+suits[c/8];
-                b.setTextOn(label+" ✓");b.setTextOff(label);
-                b.setContentDescription(label);b.setMinWidth(dp(47));b.setMinimumWidth(dp(47));b.setMinHeight(dp(48));
-                b.setChecked(chosen.contains(c));b.setOnCheckedChangeListener((view,checked)->{
-                    if(checked)chosen.add(card);else chosen.remove(Integer.valueOf(card));
-                });
-                grid.addView(b);
-            }
-            new AlertDialog.Builder(this).setTitle(title).setView(sc).setNegativeButton(l("Отмена"),null)
+            AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(sc).setNegativeButton(l("Отмена"),null)
                 .setPositiveButton(l("Применить"),(d,n)->{
                     StringBuilder out=new StringBuilder();
                     for(int card:chosen){
@@ -398,7 +437,32 @@ public final class TrainingSetupActivity extends Activity {
                         out.append("SHDC".charAt(card/8)).append("AKQJT987".charAt(card%8));
                     }
                     input.setText(out.toString());
-                }).show();
+                }).create();
+            for(int c=0;c<32;++c){
+                int card=c;
+                android.widget.ToggleButton b=new android.widget.ToggleButton(this);
+                String label=TrainingCardEditor.glyph(c);
+                String owner=field<0?"":assignedElsewhere(fields,inspection,field,card);
+                b.setTextOn(label+" ✓");b.setTextOff(label);
+                b.setContentDescription(owner.isEmpty()?label:label+" · "+l("Занята: ")+owner);
+                b.setMinWidth(dp(47));b.setMinimumWidth(dp(47));b.setMinHeight(dp(48));
+                boolean selected=chosen.contains(card);
+                b.setChecked(selected);
+                b.setEnabled(TrainingCardEditor.toggleEnabled(elsewhere,card,selected));
+                b.setAlpha(b.isEnabled()?1f:.45f);
+                b.setOnCheckedChangeListener((view,checked)->{
+                    // Also guard the state change, not just the visible control.
+                    if(checked&&(elsewhere&(1L<<card))!=0){b.setChecked(false);return;}
+                    if(checked)chosen.add(card);else chosen.remove(Integer.valueOf(card));
+                    b.setEnabled(TrainingCardEditor.toggleEnabled(elsewhere,card,checked));
+                    b.setAlpha(b.isEnabled()?1f:.45f);
+                    if(dialog.isShowing())dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                        .setEnabled(chosen.stream().noneMatch(k->(elsewhere&(1L<<k))!=0));
+                });
+                grid.addView(b);
+            }
+            dialog.show();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(chosen.stream().noneMatch(k->(elsewhere&(1L<<k))!=0));
         }catch(IllegalArgumentException invalid){fail(invalid);}
     }
 

@@ -277,23 +277,7 @@ final class TrainingScenario {
     }
 
     static int[] cards(String text) {
-        if (text.trim().isEmpty()) return new int[0];
-        String[] parts = text.trim().split("\\s+");
-        if (parts.length > 32) throw new IllegalArgumentException("Слишком много карт");
-        int[] result = new int[parts.length];
-        long mask = 0;
-        for (int i = 0; i < parts.length; i++) {
-            String name = parts[i].toUpperCase(java.util.Locale.ROOT);
-            if (name.length() != 2) throw new IllegalArgumentException("Карта " + name);
-            int suit = "SHDC".indexOf(name.charAt(0));
-            int rank = "AKQJT987".indexOf(name.charAt(1));
-            if (suit < 0 || rank < 0) throw new IllegalArgumentException("Карта " + name);
-            result[i] = suit * 8 + rank;
-            long bit = 1L << result[i];
-            if ((mask & bit) != 0) throw new IllegalArgumentException("Карта повторена " + name);
-            mask |= bit;
-        }
-        return result;
+        return TrainingCardEditor.cards(text);
     }
 
     static long cardMask(String text) {

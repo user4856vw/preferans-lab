@@ -322,6 +322,9 @@ final class LabTranslations {
         ENGLISH.put("Начать с торговли","Begin with bidding");
         ENGLISH.put("Введите масти как S H D C.","Enter suits as S H D C.");
         ENGLISH.put("Выбрать карты · ","Choose cards · ");
+        ENGLISH.put("Неверная запись карт или повтор в одном поле.","Invalid card notation or a repeated card in this field.");
+        ENGLISH.put("Карта уже назначена: ","Card already assigned: ");
+        ENGLISH.put("Занята: ","Assigned to: ");
         ENGLISH.put("Группировать масти","Group by suit");
         ENGLISH.put("Порядок карт","Rank order");
         ENGLISH.put("От туза к семёрке","Ace to seven");
