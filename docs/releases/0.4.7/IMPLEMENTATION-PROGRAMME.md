@@ -16,7 +16,7 @@ The current implementation is not a complete pulya lifecycle: TableActivity.rese
 | WP | Deliverable | Executable gate | Status |
 |---|---|---|---|
 | 0 | Reported defects: budget propagation, equal-success contract rank, editor ownership | Original #118 hand, 8/32/128 JNI budget regression, historical v1 trace, 32 × 8 × 7 editor ownership pairs, actual selector/text-entry host test | Native/JNI and pure Java pass; Android host and device checks pending |
-| 1 | Native pulya arithmetic, explicit agreement and termination rules | PUL-01 to PUL-06 | PUL-01 native primitive and reference parity pass; integration and other gates pending |
+| 1 | Native pulya arithmetic, explicit agreement and termination rules | PUL-01 to PUL-06 | PUL-01 native primitive and reference parity pass; PUL-02–05 native transition tests pass; PUL-06 production integration pending |
 | 2 | Persistence, identity, lifecycle, migration, history | PUL-07 to PUL-12 | Not started |
 | 3 | Headless and graphical Автопуля, same decision engine | AUTO-01 to AUTO-06 | Not started |
 | 4 | Unified human play/training GUI, ledger and editor | UI-01 to UI-05 | Editor correction prepared; rest not started |
@@ -31,8 +31,8 @@ Use the repository's prior `research/pulya-closure` work, commit `48dccbc803f571
 
 - **PUL-01**: Target agreement: Sochi/Rostov fill individual pools; help and terminal excess handled as in the pinned prior research; Leningrad aggregate threshold with overshoot retained. Exact integer thirds, pool/mountain/directed whists and pairwise net; verify published examples from the prior reference, ties, multiple simultaneous awards, surplus, negative-mountain passout credit, invalid input and overflow, zero-sum. **First primitive implemented in src/pulya_ledger.hpp; tested, not wired to Android or CLI.** The closed-scope scoring conventions are those of the previous P0 specification; confirm house-rule variants before extending them.
 - **PUL-02**: Agreement policy for new session: target-points (default target 20 proposed from research), fixed N completed deals, manual/unlimited. Reject invalid configurations. Each completed deal advances exactly one, independent of phase or outcome, including unplayed contract won and passout. Test 1, N-1, N and boundary cases; no stopping during auction, discard, whist or play.
-- **PUL-03**: Convention-specific final score shared by all completion modes. Target mode uses the already-tested applied ledger. **Design decision to confirm before integration:** fixed-deal/manual agreement without a target uses the raw ledger with no target-dependent help/overflow transfers; use the same exact final-net formula. If a target is needed in these modes, expose it as a separate explicit rule before implementation. Never fabricate past help on migrate.
-- **PUL-04**: Unattended positive deal safety cap independent of agreed completion. Proposed precedence: agreed completion wins when reached on the same committed boundary, otherwise cap suspends and preserves the session, not a fabricated final result. Test target + cap hit together, fixed + cap and unlimited, stop/resume and cap extension.
+- **PUL-03**: Convention-specific final score shared by all completion modes. Target mode uses the already-tested applied ledger. **Implemented interpretation:** fixed-deal/manual agreement without a target uses the raw ledger with no target-dependent help/overflow transfers; use the same exact final-net formula. If a target is needed in these modes, expose it as a separate explicit rule before implementation. Never fabricate past help on migrate.
+- **PUL-04**: Unattended positive deal safety cap independent of agreed completion. Agreed precedence: agreed completion wins when reached on the same committed boundary, otherwise cap suspends and preserves the session, not a fabricated final result. Test target + cap hit together, fixed + cap and unlimited, stop/resume and cap extension.
 - **PUL-05**: Explicit early closure only between fully committed deals with user confirmation and final settlement of actual committed history. Suspension is not closure; request pause immediately but preserve in-flight state. No silent discard of an in-progress deal, no automatic early settlement on app exit. Test partial deal, close/cancel, suspend/restart, explicit abandonment policy separately if needed.
 - **PUL-06**: Native API/CLI/JNI parity: same initial ledger, raw deal entries, convention, agreement, first hands and stop state → same applied deltas, help and exact results, including errors. Avoid porting the Java implementation back into TableActivity.
 
@@ -102,4 +102,29 @@ Keep 0.4.6 release workflow and mandatory contract intact. No workflow rewrite o
   ```
   PASS 21,697 applied awards across 1,500 complete independently seeded sessions; byte-identical complete applied ledger/changes/help/surplus/score components/pairwise scores, SHA-256 `81af3b77b52aa4da70230b5aba1158f383072a5a48efb171474031e3852c8ec4`. Source bytes verified to SHA-256 `f90e6dbf129fe1dc9a9a4fbadfcb3ff3fce8486fb47a68bf80f28a9f509cf9b8`. Parity shows equivalence to the prior prototype, not independent proof of all real-world convention variants.
 - No APK build, Android/Robolectric execution, actual device tests, complete clean checkout release qualification, external pin update, branch move, or CI run was performed for this increment. Existing strategy-only local evidence is associated with its candidate; reverify on the combined exact source before promotion.
-- Next: agree PUL-03/PUL-04/PUL-05/PUL-10 semantics if not already explicitly specified; implement the agreement/stop transition layer and core JNI/CLI integration, then persistent end-to-end lifecycle rather than GUI workarounds.
+- Next: implement the agreement/stop transition layer and core JNI/CLI integration, then persistent end-to-end lifecycle rather than GUI workarounds. Migration policy PUL-10 still needs verification against real historical snapshots.
+
+## Second increment — native lifecycle and termination
+
+Candidate parent: `897957ab3cd9020d20941ce4b543f6a51a13042a` (tree `464d5861dd0b7b9dddc458ce476a00c1998050ff`).
+The operator agreed on safety-limit suspension. The native transition layer `src/pulya_session.hpp` connects the previously verified ledger to target-points, fixed-deal and manual agreements. Fixed-deal/manual have no target-derived transfers. Explicit early closure requires confirmation at a committed boundary (including deliberately closing an empty pool); a safety suspension is not final. A new unattended run specifies a positive number of additional committed deals, recorded as an absolute ceiling relative to the already committed count. Ordinary pause/resume preserves the ceiling and in-flight ordinal. Reaching the safety ceiling requires explicit new cap or switch to manual, while genuine completion on the very same deal takes precedence.
+
+The state machine accepts terminal deal awards only. Its within-pulya ordinal and first-hand token reject stale callbacks, including callbacks arriving after the next deal began. The transitions are pure value transformations (an exception leaves the input unchanged). It does not yet verify that the caller has actually reached a terminal engine state, persist an in-flight auction/card history, identify different pulya instances, make a crash-safe transaction, or provide the application/UI/CLI adapter. Those are PUL-06 and WP2 work; cross-instance stale callback protection requires stable pulya IDs. No GUI or JNI lifecycle integration is claimed.
+
+Reproduce from repository root:
+```sh
+g++ -std=c++20 -O2 -Wall -Wextra -Werror -DCONSOLE -DFINAL_RELEASE -Isrc -Ivendor/solver tests/pulya_session.cpp -o /tmp/pref-pulya-session
+/tmp/pref-pulya-session
+python3 tests/pulya_session_mutations.py
+g++ -std=c++20 -O1 -g -fsanitize=undefined -fno-sanitize-recover=all -Wall -Wextra -Werror -DCONSOLE -DFINAL_RELEASE -Isrc -Ivendor/solver tests/pulya_session.cpp -o /tmp/pref-pulya-session-ubsan
+/tmp/pref-pulya-session-ubsan
+```
+
+Actual results, 2026-12-26:
+- PASS: 1,125 distinct boundary scenarios (all 3 conventions and all 3 agreement modes), 5,664 committed synthetic awards, 72 simultaneous limits, 684 agreed completions, 441 safety suspensions, 3,132 pause/resume cycles; fixed cases and invalid transitions in addition. Includes actual settlement function outputs for normal played contracts, misere, raspas and unplayed contract wins, a target closure with terminal surplus at the cap, and an award of zero pool points. These are native arithmetic/transition fixtures, not full games driven by the UI.
+- PASS with undefined-behavior sanitizer on the same suite.
+- PASS: executable negative-control script independently recompiles five single-site broken variants and requires the intended failure diagnosis: cap wins at simultaneous completion; pause clears cap; early termination discards partial deal; wrong ordinal accepted; safety suspension returns a final score. Baseline passes first; all five mutants fail.
+- Re-ran the previous native ledger suite: PASS 1,500 complete synthetic sessions / 22,041 awards. Re-ran pinned Java/native differential trace: PASS 21,697 awards, same SHA-256 `81af3b77b52aa4da70230b5aba1158f383072a5a48efb171474031e3852c8ec4`.
+- CTest `pulya_agreement_lifecycle` registered without removing existing tests. CMake unavailable here; full build, JNI/CLI lifecycle adapter parity, Android GUI/device and crash-recovery/migration tests remain outstanding. Independent required test pin updates and the complete fixed release acceptance contract remain separate prerequisites.
+
+Next: bind terminal engine events and durable session identity to these transitions at the existing competitive session boundary, and exercise the same native core through actual CLI/JNI call sites. Do not copy the ledger logic into Java or call the commit transition on incomplete engine state. Preserve existing per-deal behavior and migrate active 0.4.6 histories without fabricating historical transfers.
