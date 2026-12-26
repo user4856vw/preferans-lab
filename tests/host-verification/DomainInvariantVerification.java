@@ -148,12 +148,21 @@ public class DomainInvariantVerification {
             ToggleButton free=(ToggleButton)find(dr,"Q♥"),selected=(ToggleButton)find(dr,"A♠");
             assertFalse(free.isEnabled());assertTrue(selected.isChecked()&&selected.isEnabled());
             selected.performClick();assertTrue(free.isEnabled());free.performClick();assertFalse(selected.isEnabled());
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+            // AlertDialog dispatches its positive listener and dismissal via the main looper.
+            // Do not edit the underlying activity before the selected cards actually commit.
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(dialog.isShowing());
+            assertEquals("SK SQ SJ ST S9 S8 S7 HA HK HQ",hand.getText().toString());
             assertEquals(10,TrainingCardEditor.cards(hand.getText().toString()).length);
-            hand.setText("");table.setText("SA SK SQ");assertNotNull(table.getError());assertFalse(launch.isEnabled());table.setText("");
+            assertNull(hand.getError());
+            hand.setText("");assertEquals("",hand.getText().toString());assertNull(hand.getError());
+            table.setText("SA SK SQ");assertNotNull(table.getError());assertFalse(launch.isEnabled());table.setText("");
             discard.setText("SA SK SQ");assertNotNull(discard.getError());discard.setText("SA SK");
             talon.setText("HA HK");assertNotNull(talon.getError());assertFalse(launch.isEnabled());
             ((Spinner)find(root,"Контракт")).setSelection(6);layout(root);
+            assertEquals("",hand.getText().toString());assertNull(hand.getError());
+            assertEquals("HA HK",talon.getText().toString());
             assertNotNull(discard.getError());assertNull(talon.getError());assertEquals("SA SK",discard.getText().toString());
             discard.setText("");talon.setText("HA HK HQ");assertNotNull(talon.getError());talon.setText("HA HK");
             ((Spinner)find(root,"Начало")).setSelection(1);layout(root);

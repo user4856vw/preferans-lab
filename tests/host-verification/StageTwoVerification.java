@@ -131,7 +131,9 @@ public class StageTwoVerification {
             ToggleButton free=(ToggleButton)find(dialogRoot,"7♣");
             assertNotNull(free);assertTrue(free.isEnabled());
             free.performClick();
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(dialog.isShowing());
             assertEquals("C7",second.getText().toString());
             second.setText("C7 SA");
             assertNotNull(first.getError());assertNotNull(second.getError());assertFalse(launch.isEnabled());
@@ -143,7 +145,9 @@ public class StageTwoVerification {
             occupied.performClick();
             assertFalse(occupied.isChecked());assertFalse(occupied.isEnabled());
             assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(dialog.isShowing());
             assertEquals("C7",second.getText().toString());
             assertNull(first.getError());assertNull(second.getError());assertTrue(launch.isEnabled());
             first.setText("");
