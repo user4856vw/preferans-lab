@@ -1,158 +1,142 @@
 name: Preferans Lab CI
-on:
-  push:
-    branches-ignore: ['engineering/atomic-release-harness', 'engineering/0.4.5-consolidated', 'engineering/0.4.6-wp11-device-candidate-013', 'engineering/0.4.6-wp11-device-candidate-016', 'engineering/0.4.6-wp11-device-candidate-019', 'engineering/0.4.6-standard-recovery']
-    paths-ignore:
-      - '.github/workflows/kaplun-beauty-*.yml'
-  pull_request:
+run-name: 0.4.7 invariant corrections – host qualification only
+"on":
   workflow_dispatch:
-    inputs:
-      deals:
-        description: Headless benchmark deals
-        default: '10'
-      samples:
-        description: Samples per decision
-        default: '8'
-      cards:
-        description: Cards per player
-        default: '3'
-      seed:
-        description: Random seed
-        default: '2026'
-      trump:
-        description: Trump suit (spades, hearts, diamonds, clubs, nt)
-        default: 'nt'
-        type: choice
-        options: [spades, hearts, diamonds, clubs, nt]
-      misere:
-        description: Misere (requires nt)
-        type: boolean
-        default: false
 permissions:
   contents: read
-# Never cancel manual/release evidence; supersede only ordinary research pushes.
+  actions: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ (github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/research/')) && github.run_id || 'latest' }}
-  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/research/') }}
+  group: preferans-lab-047-invariant-host-qualification
+  cancel-in-progress: false
 jobs:
-  endgame-assets:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2 --target packed-study
-      - name: Generate and independently verify every tablebase entry
-        shell: bash
-        run: |
-          set -euo pipefail
-          build/packed-study endgames | tee endgame-validation.txt
-          cat endgame-validation.txt >> "$GITHUB_STEP_SUMMARY"
-          sha256sum endgames/*.bin | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verified-packed-endgames
-          path: |
-            endgames/*.bin
-            endgame-validation.txt
-  headless:
-    needs: endgame-assets
+  invariant-host-qualification:
+    if: github.repository_id == '1477926718' && github.actor == 'user4856vw' && github.ref == 'refs/heads/engineering/0.4.7-invariant-host-qualification' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      CANDIDATE_COMMIT: fdc0893db7e87610cdfa08b6b1bb94181464002f
+      CANDIDATE_TREE: 1cf5c34a9fd5f16fd41f13f3c486884d4f4f3dc7
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2
-      - run: ctest --test-dir build --output-on-failure
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-packed-endgames
-          path: verified-assets
-      - name: Proactive strategic defect census
-        shell: bash
-        run: |
-          set -euo pipefail
-          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/strategy-audit 10000 32 8 | tee strategy-audit.csv
-          grep -E '^(FIXTURE|CENSUS|DD_COHORT|PLAY),' strategy-audit.csv >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: strategy-audit-evidence
-          path: strategy-audit.csv
-      - name: Bounded initial and continuation bidding counterfactuals
-        shell: bash
-        run: |
-          set -euo pipefail
-          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/bidding-counterfactual 4 32 2026120716 | tee bidding-counterfactual.csv
-          grep '^SUMMARY,' bidding-counterfactual.csv >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: bidding-counterfactual-evidence
-          path: bidding-counterfactual.csv
-      - name: Confirm identical headless outputs with and without packed tables
-        shell: bash
-        run: |
-          set -euo pipefail
-          build/preferans-misere -d 19 -c 6 -n 8 -o 8 -s 20261201 --workers 2 --csv reference.csv > reference.json
-          PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames" build/preferans-misere -d 19 -c 6 -n 8 -o 8 -s 20261201 --workers 2 --csv packed.csv > packed.json
-          cmp reference.csv packed.csv
-          cmp reference.json packed.json
-      - name: Paired benchmark
+      - name: Confirm first and only dispatch; initialize evidence
         env:
-          DEALS: ${{ inputs.deals || '10' }}
-          SAMPLES: ${{ inputs.samples || '8' }}
-          CARDS: ${{ inputs.cards || '3' }}
-          SEED: ${{ inputs.seed || '2026' }}
-          TRUMP: ${{ inputs.trump || 'nt' }}
-          MISERE: ${{ inputs.misere || false }}
-        shell: bash
+          GH_TOKEN: ${{ github.token }}
         run: |
-          export PREFERANS_ENDGAME_DIR="$PWD/verified-assets/endgames"
-          args=(--deals "$DEALS" --samples "$SAMPLES" --cards "$CARDS" --seed "$SEED" --trump "$TRUMP")
-          if [[ "$MISERE" == true ]]; then args+=(--misere); fi
-          build/preferans-lab benchmark "${args[@]}" | tee benchmark.json
-      - uses: actions/upload-artifact@v4
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/qual047-evidence"
+          mkdir -p "$evidence"
+          printf 'QUAL_EVIDENCE=%s\nHOST_VERIFICATION_DEPS_DIR=%s\nHOST_VERIFICATION_WORK_DIR=%s\nQUAL_START=%s\n' \
+            "$evidence" "$RUNNER_TEMP/qual047-deps" "$RUNNER_TEMP/qual047-work" "$(date +%s)" >> "$GITHUB_ENV"
+          printf 'caller=%s\ncandidate=%s\ntree=%s\nrun=%s\nattempt=%s\n' \
+            "$GITHUB_SHA" "$CANDIDATE_COMMIT" "$CANDIDATE_TREE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | tee "$evidence/identity.txt"
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs" \
+            -f branch=engineering/0.4.7-invariant-host-qualification -f event=workflow_dispatch -f per_page=100 \
+            | jq -e --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
+              '.total_count == 1 and (.workflow_runs | length == 1 and .[0].head_sha == $sha and (.[0].id|tostring) == $run)'
+      - name: Check out exact correction candidate, not caller
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          name: preferans-headless-linux
-          path: |
-            build/preferans-lab
-            build/preferans-misere
-            build/preferans-position
-            verified-assets/endgames/*.bin
-            benchmark.json
-  android:
-    # The signed UI workflow owns Android compilation and unit tests on this branch.
-    if: github.event_name != 'push' || github.ref != 'refs/heads/integration/consolidated-rc1'
-    needs: [endgame-assets, headless]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+          ref: fdc0893db7e87610cdfa08b6b1bb94181464002f
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+        timeout-minutes: 5
+      - name: Set up JDK 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
-          java-version: '17'
-      - name: Install Android SDK packages using runner SDK
-        shell: bash
+          java-version: '21'
+        timeout-minutes: 3
+      - name: Verify commit, tree, complete clean checkout and tools
+        working-directory: candidate
         run: |
           set -euo pipefail
-          SDKMANAGER="$(command -v sdkmanager || true)"
-          if [[ -z "$SDKMANAGER" ]]; then SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
-          "$SDKMANAGER" --licenses < <(yes)
-          "$SDKMANAGER" --install 'platforms;android-35' 'ndk;27.2.12479018' 'cmake;3.22.1'
-      - uses: gradle/actions/setup-gradle@v4
+          {
+            test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
+            test "$(git rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+            test "$(git rev-parse --is-shallow-repository)" = false
+            test -z "$(git status --porcelain=v1 --untracked-files=all --ignored=matching)"
+            git remote set-url origin https://github.com/user4856vw/preferans-lab.git
+            git merge-base --is-ancestor 45a13e59ef95f81bd454591793e625fed57e1f34 HEAD
+            command -v cmake c++ java python3 curl jq timeout
+            test -r "$JAVA_HOME/include/jni.h"
+            test -r "$JAVA_HOME/include/linux/jni_md.h"
+            java -version
+            sha256sum tests/host-verification/dependencies.sha256 tests/host-verification/dependency-downloads.tsv
+            git show -s --format='%H %T' HEAD
+          } 2>&1 | tee "$QUAL_EVIDENCE/preflight.log"
+      - name: Acquire and verify existing 54 pinned host dependencies
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          bash tests/host-verification/prepare-dependencies.sh --online 2>&1 | tee "$QUAL_EVIDENCE/dependencies.log"
+          (cd "$HOST_VERIFICATION_DEPS_DIR"; sha256sum --check "$GITHUB_WORKSPACE/candidate/tests/host-verification/dependencies.sha256") | tee "$QUAL_EVIDENCE/dependency-checksums.log"
+        timeout-minutes: 16
+      - name: Build exact native library and compile Android Java sources using pinned host SDK
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          scratch="$HOST_VERIFICATION_WORK_DIR"
+          mkdir -p "$scratch"
+          {
+            cmake -S . -B "$scratch/native" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$scratch/native" --parallel 2 --target pref upstream
+            c++ -std=c++20 -O3 -fPIC -shared -pthread -DCONSOLE -DFINAL_RELEASE \
+              -I src -I vendor/solver -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux" \
+              src/android.cpp src/training_position_android.cpp src/table_android.cpp src/competitive_android.cpp src/pickup_advice_android.cpp src/device_android.cpp \
+              "$scratch/native/libpref.a" "$scratch/native/libupstream.a" -o "$scratch/libpreferans_jni.so"
+            bash tests/host-verification/compile-java.sh
+            cp "$scratch/java-sources" "$QUAL_EVIDENCE/compiled-java-sources.txt"
+          } 2>&1 | tee "$QUAL_EVIDENCE/compile.log"
+        timeout-minutes: 6
+      - name: Execute both new signed-score and real editor regressions
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          bash tests/host-verification/run-domain-invariants.sh 2>&1 | tee "$QUAL_EVIDENCE/domain-invariants.log"
+          python3 - "$QUAL_EVIDENCE/domain-invariants.log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          expected = {'org.preferanslab.DomainInvariantVerification#actualSignedPassoutRestoresIndexesArchivesAndRetires',
+                      'org.preferanslab.DomainInvariantVerification#actualEditorSelectorAndFieldsRejectCapacityPhaseAndHistoryContradictions'}
+          for event in ('DISCOVERED', 'TEST', 'PASSED'):
+              ids = re.findall(rf'^HOST_{event} ([\w.]+#\w+)$', log, re.M)
+              assert len(ids) == len(expected) and set(ids) == expected, (event, ids)
+          assert not re.search(r'^HOST_(ABORTED|FAILED|SKIPPED|INVALID)', log, re.M)
+          assert re.findall(r'^OK \((\d+) tests?\)$', log, re.M) == ['2']
+          print('Verified exact 2/2 invariant regression identities.')
+          PY
+        timeout-minutes: 5
+      - name: Run existing pinned host regression harness within remaining job budget
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          remaining=$(( QUAL_START + 26 * 60 - $(date +%s) ))
+          if (( remaining <= 0 )); then echo 'Host regression budget exhausted; qualification incomplete.' | tee "$QUAL_EVIDENCE/legacy-host.log"; exit 1; fi
+          timeout --signal=TERM --kill-after=15s "${remaining}s" bash release/atomic/verify-host.sh "$QUAL_EVIDENCE/pinned-host" 2>&1 | tee "$QUAL_EVIDENCE/legacy-host.log"
+          test -s "$QUAL_EVIDENCE/pinned-host/test-inventory.json"
+      - name: Ensure the product checkout remained unchanged
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test -z "$(git status --porcelain=v1 --untracked-files=all --ignored=matching)"
+          echo 'HOST REGRESSIONS PASSED (not APK/device qualification)' | tee "$QUAL_EVIDENCE/result.txt"
+      - name: Retain diagnostic evidence even when a test fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          gradle-version: '8.9'
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-packed-endgames
-          path: verified-assets
-      - run: |
-          mkdir -p app/src/main/assets
-          cp verified-assets/endgames/*.bin app/src/main/assets/
-          gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
-          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/endgame3.bin'
-          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/endgame4.bin'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preferans-lab-compile-only-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: qualification-047-host-evidence
+          path: |
+            ${{ runner.temp }}/qual047-evidence/*.txt
+            ${{ runner.temp }}/qual047-evidence/*.log
+            ${{ runner.temp }}/qual047-evidence/pinned-host/*.txt
+            ${{ runner.temp }}/qual047-evidence/pinned-host/*.log
+            ${{ runner.temp }}/qual047-evidence/pinned-host/*.json
+          if-no-files-found: error
+          retention-days: 7
