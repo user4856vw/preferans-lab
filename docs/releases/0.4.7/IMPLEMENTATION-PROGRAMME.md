@@ -20,7 +20,7 @@ The current implementation is not a complete pulya lifecycle: TableActivity.rese
 | 2 | Persistence, identity, lifecycle, migration, history | PUL-07 to PUL-12 | Not started |
 | 3 | Headless and graphical Автопуля, same decision engine | AUTO-01 to AUTO-06 | Not started |
 | 4 | Unified human play/training GUI, ledger and editor | UI-01 to UI-05 | Editor correction prepared; rest not started |
-| 5 | Strategic audit and measurable improvements | STRAT-01 to STRAT-06 | Known defects addressed; broader audit pending |
+| 5 | Strategic audit and measurable improvements | STRAT-00 to STRAT-06 | First domain audit: P0 signed-delta contradiction and editor gaps open; strategic ranking audit pending |
 | 6 | Full regression, device and update qualification | REL-01 to REL-12 and FI-01 to FI-16 unchanged, plus 0.4.7 product gates | Not started |
 
 WP1 → WP2 → WP3 is the critical path. WP4 may proceed against the stable interface after WP1; WP5 builds on the baseline and may proceed independently of WP2–4 where possible. Do not accumulate unverified changes or conflate a green engineering smoke check with application qualification.
@@ -70,6 +70,7 @@ Reuse the existing engine and common action interface: auction, talon/discard, c
 
 Use the existing strategy-audit and bidding-counterfactual tools and existing research infrastructure. Freeze #118 and corrected policy baselines and fixtures. Register metrics/seed sets before running comparisons, keep development/reference and holdout sets separate, record wall-clock budgets and counters.
 
+- **STRAT-00**: Maintain the [explicit domain invariant register](DOMAIN-INVARIANT-AUDIT.md); rule legality, conservation, cross-layer data integrity, information boundary and decision semantics. Execute its diagnostics and close confirmed correctness/integrity blockers with negative and positive regression tests at the actual consumer boundary. Do not promote strategies or lifecycle integration on native-only evidence.
 - **STRAT-01**: Reproduce user-observed hand, all budget choices, ties at any allowed contract, exact-vs-sampled count labeling and draw-vs-unique semantics. Preserve v1 reproduction. Mutation tests must reject both known failure patterns.
 - **STRAT-02**: Auction and whist heuristics: actor-local fixed paired worlds, compare against calibrated or candidate decisions and report contract success, undertricks, whist results and exact net. Never infer that more wins necessarily implies larger expected net.
 - **STRAT-03**: Discard shortlist vs all 66 choices for the 12-card hand on tractable fixtures; common sampled worlds, compare joint contract/discard opportunity and success objective, latency and ranking stability. DD hindsight is diagnostic only.
