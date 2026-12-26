@@ -61,7 +61,7 @@ public class StageTenRetirementVerification {
             settle(screen.get(),2026120604L);
         }
         JSONObject fixture=new JSONObject(raw(profile)).put("version",1);
-        fixture.remove("paused");
+        fixture.remove("opponentPolicyVersion");fixture.remove("paused");
         JSONArray ledger=fixture.getJSONArray("rounds");
         assertEquals(2,ledger.length());
         for(int i=0;i<(mixed?1:2);i++) {

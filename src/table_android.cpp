@@ -39,7 +39,7 @@ static jstring state_impl(JNIEnv* env,jlong seed,jlong analysis,jint leader,jint
         if(action&&!done&&(action==2||next==0)){
             auto x=fullOpen?open_training_information(r,discard):table_information(r,discard,exposed);
             std::mt19937_64 rng(static_cast<std::uint64_t>(analysis));for(unsigned i=0;i<moves.size();++i)rng();
-            auto key=rng();auto policy=p.misere&&next==p.declarer?DecisionPolicy::Zero:DecisionPolicy::Vote;
+            auto key=rng();auto policy=p.misere&&next==p.declarer?DecisionPolicy::Zero:DecisionPolicy::VoteThenMean;
             if(action==2&&std::has_single_bit(legal(p)))chosen=std::countr_zero(legal(p));
             else{estimate=world_estimates(x,samples,key,r.tricks[p.declarer],true);chosen=select_move(x,estimate.estimates,policy,r.tricks[p.declarer]);}
         }
@@ -119,7 +119,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_DealArchive_replay(
                 else{
                     TableReplay position;position.p=p;position.tricks=tricks;
                     auto info=open_training_information(position,Mask(discard));
-                    auto policy=p.misere&&p.next()==p.declarer?DecisionPolicy::Zero:DecisionPolicy::Vote;
+                    auto policy=p.misere&&p.next()==p.declarer?DecisionPolicy::Zero:DecisionPolicy::VoteThenMean;
                     estimate=world_estimates(info,1,0,tricks[p.declarer],true);
                     recommendation=select_move(info,estimate.estimates,policy,tricks[p.declarer]);
                 }

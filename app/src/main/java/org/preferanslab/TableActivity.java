@@ -19,7 +19,19 @@ public final class TableActivity extends Activity {
     static native String trainingReview(long seed,int leader,int mode,long discarded,int[] path);
     static native String profileReview(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int profile,int streak,int[] mountain,boolean allowUnplayed);
     static native String profileReviewVersioned(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int profile,int streak,int[] mountain,boolean allowUnplayed,boolean modernPolicy);
+    static native String profileStatePolicy(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int samples,boolean open,int action,int profile,int streak,int[] mountain,int policy,boolean fullOpen);
+    static native String profileReviewPolicy(long seed,long analysis,int leader,int[] auction,long discarded,int declared,int[] defence,int[] path,int profile,int streak,int[] mountain,boolean allowUnplayed,int policy);
     boolean modernBotPolicy=true;
+    boolean higherBotPolicy=true;
+    int opponentPolicy(){return studyAuction!=null?studyAuction.opponentPolicy:!modernBotPolicy?0:higherBotPolicy?2:1;}
+    static String opponentPolicyName(int policy){
+        switch(policy){
+            case 0:return "legacy-auction-floor-v1";
+            case 1:return "pickup-risk-first-v1";
+            case 2:return PickupAdvisor.POLICY;
+            default:throw new IllegalArgumentException("Unknown opponent contract policy");
+        }
+    }
     DealReview review;
     boolean revealUnplayed=false;
     String reviewKey="";
@@ -31,9 +43,9 @@ public final class TableActivity extends Activity {
         try{
             if(!key.equals(reviewKey)||review.distribution==null){
                 review.clear();String raw=studyAuction!=null
-                    ?TrainingAuction.state(studyAuction.hands,studyAuction.talon,analysis,leader,ints(auction),discard,
-                        declared,ints(defence),moves(),samples,openTraining(),0,profile,true)
-                    :auctionMode()?profileReviewVersioned(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed,modernBotPolicy):
+                    ?TrainingAuction.statePolicy(studyAuction.hands,studyAuction.talon,analysis,leader,ints(auction),discard,
+                        declared,ints(defence),moves(),samples,openTraining(),0,profile,true,studyAuction.opponentPolicy)
+                    :auctionMode()?profileReviewPolicy(seed,analysis,leader,ints(auction),discard,declared,ints(defence),moves(),profile,streak,initialMountain,!competitive||revealUnplayed,opponentPolicy()):
                     trainingReview(seed,leader,mode,discard,moves());
                 review.bind(new JSONObject(raw));reviewKey=key;
             }else review.build();
@@ -115,7 +127,7 @@ public final class TableActivity extends Activity {
     TextView hintDetail; boolean pinAnalysis;
     String adviceKey=""; int adviceCard=-1; String adviceText="";
     // Cache belongs to an exact public decision position, not merely a trick number.
-    String decisionKey(){return trainingPosition()?scenario.id+":"+scenario.viewer+":"+scenario.open+":"+samples+":"+path:archiveId!=null?archiveId+":"+path:seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+modernBotPolicy+":"+openTraining()+":"+path;}
+    String decisionKey(){return trainingPosition()?scenario.id+":"+scenario.viewer+":"+scenario.open+":"+samples+":"+path:archiveId!=null?archiveId+":"+path:seed+":"+analysis+":"+leader+":"+mode+":"+level+":"+profile+":"+streak+":"+open+":"+samples+":"+discard+":"+selected+":"+declared+":"+auction+":"+defence+":"+Arrays.toString(initialMountain)+":"+auctionMode()+":"+opponentPolicy()+":"+openTraining()+":"+path;}
     boolean humanDecision(){return model!=null&&playing()&&!done()&&!hold&&canAdviseSeat();}
     boolean currentAdvice(){return humanDecision()&&adviceKey.equals(decisionKey())&&adviceCard>=0&&(model.optLong("legal")&(1L<<adviceCard))!=0;}
     void presentAdvice(){
@@ -714,8 +726,8 @@ public final class TableActivity extends Activity {
                 if(saved.length()>TrainingScenario.MAX_BRANCHES)throw new JSONException("Too many auction continuations");
                 for(int i=0;i<saved.length();i++){
                     int[] line=DealArchive.integers(saved.getJSONArray(i),30);
-                    TrainingAuction.state(studyAuction.hands,studyAuction.talon,analysis,leader,ints(auction),discard,declared,
-                        ints(defence),line,samples,openTraining(),0,profile,false);
+                    TrainingAuction.statePolicy(studyAuction.hands,studyAuction.talon,analysis,leader,ints(auction),discard,declared,
+                        ints(defence),line,samples,openTraining(),0,profile,false,studyAuction.opponentPolicy);
                     trainingLeaves.add(line);rememberArchiveLine(line);
                 }
                 rememberArchiveLine(moves());
@@ -964,7 +976,7 @@ public final class TableActivity extends Activity {
         if(archiveId!=null||trainingPosition())return;
         if(studyAuction!=null){startActivity(new Intent(this,TrainingSetupActivity.class));finish();return;}
         sessionReady=true;awaitingResume=false;
-        modernBotPolicy=true;
+        modernBotPolicy=true;higherBotPolicy=true;
         TableSettings settings=new TableSettings(this);
         readSettings(settings);
         open=settings.openMisere;
@@ -1014,7 +1026,9 @@ public final class TableActivity extends Activity {
          .put("open",open).put("revealUnplayed",revealUnplayed).put("recorded",finishedRecorded).put("hint",usedHint).put("autoUsed",usedAuto).put("paused",paused||auto).put("adviceLog",adviceLog).put("adviceLogTruncated",adviceLogTruncated)
          .put("auction",new JSONArray(auction)).put("defence",new JSONArray(defence)).put("path",new JSONArray(path))
          .put("pool",new JSONArray(pool)).put("mountain",new JSONArray(mountain)).put("rounds",rounds);
-        JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);return j;
+        JSONArray w=new JSONArray();for(int[] a:whists)w.put(new JSONArray(a));j.put("whists",w);
+        if(higherBotPolicy&&modernBotPolicy)j.put("opponentPolicyVersion",2);
+        return j;
     }
     void saveSession(){
         if(trainingPosition()&&sessionReady&&model!=null){
@@ -1083,8 +1097,15 @@ public final class TableActivity extends Activity {
         if(!(flag instanceof Boolean))throw new JSONException("invalid opponent policy flag");
         return (Boolean)flag;
     }
+    static int snapshotOpponentPolicy(JSONObject j)throws JSONException{
+        boolean modern=snapshotPolicy(j);
+        if(!j.has("opponentPolicyVersion"))return modern?1:0;
+        if(!modern||DealArchive.integer(j,"opponentPolicyVersion")!=2)
+            throw new JSONException("Invalid opponent contract policy revision");
+        return 2;
+    }
     private void applyCompetitiveSnapshot(JSONObject j)throws JSONException{
-        modernBotPolicy=snapshotPolicy(j);
+        int policy=snapshotOpponentPolicy(j);modernBotPolicy=policy!=0;higherBotPolicy=policy==2;
         streak=j.optInt("streak",0);if(streak<0||streak>2)throw new JSONException("invalid streak");
         if(j.has("initialMountain"))readTotals(j.getJSONArray("initialMountain"),initialMountain);
         seed=j.getLong("seed");analysis=j.getLong("analysis");leader=j.getInt("leader");dealNumber=j.getInt("number");
@@ -1153,7 +1174,7 @@ public final class TableActivity extends Activity {
             int nextLeader=rng.nextInt(3);
             long nextSeed=rng.nextLong(),nextAnalysis=rng.nextLong();
             int[] empty=new int[0],zero=new int[3];
-            JSONObject replacement=snapshot().put("modernBotPolicy",true).put("streak",0)
+            JSONObject replacement=snapshot().put("modernBotPolicy",true).put("opponentPolicyVersion",2).put("streak",0)
                 .put("seed",nextSeed).put("analysis",nextAnalysis).put("leader",nextLeader).put("number",1)
                 .put("declared",-1).put("discard",0L).put("selected",0L)
                 .put("open",settings.openMisere).put("revealUnplayed",settings.revealUnplayed[profile])
@@ -1163,8 +1184,8 @@ public final class TableActivity extends Activity {
                 .put("initialMountain",new JSONArray(zero)).put("mountain",new JSONArray(zero))
                 .put("pool",new JSONArray(zero)).put("rounds",new JSONArray())
                 .put("whists",new JSONArray().put(new JSONArray(zero)).put(new JSONArray(zero)).put(new JSONArray(zero)));
-            JSONObject nextModel=new JSONObject(profileStateVersioned(nextSeed,nextAnalysis,nextLeader,empty,0L,-1,
-                empty,empty,settings.samples,settings.openMisere,0,profile,0,zero,true));
+            JSONObject nextModel=new JSONObject(profileStatePolicy(nextSeed,nextAnalysis,nextLeader,empty,0L,-1,
+                empty,empty,settings.samples,settings.openMisere,0,profile,0,zero,2,false));
             if(nextModel.optBoolean("done")||nextModel.getInt("phase")!=0)
                 throw new JSONException("Replacement pool did not start at auction");
             String raw=replacement.toString();
@@ -1476,7 +1497,8 @@ public final class TableActivity extends Activity {
         final long seed,analysis,discard;
         final int leader,mode,samples,declared,profile,streak;
         final int[] auction,defence,path,mountain;
-        final boolean withAuction,fullOpen,openMisere,modernPolicy;
+        final boolean withAuction,fullOpen,openMisere;
+        final int opponentPolicy;
         PositionInput(TableActivity table){
             archive=table.archiveReplay;scenario=table.scenario;study=table.studyAuction;
             seed=table.seed;analysis=table.analysis;discard=table.discard;
@@ -1484,7 +1506,7 @@ public final class TableActivity extends Activity {
             profile=table.profile;streak=table.streak;mountain=table.initialMountain.clone();
             auction=table.ints(table.auction);defence=table.ints(table.defence);path=table.moves();
             withAuction=table.auctionMode();fullOpen=table.openTraining();
-            openMisere=table.open;modernPolicy=table.modernBotPolicy;
+            openMisere=table.open;opponentPolicy=table.opponentPolicy();
         }
         private static int[] plus(int[] values,int choice){
             int[] next=Arrays.copyOf(values,values.length+1);
@@ -1505,13 +1527,12 @@ public final class TableActivity extends Activity {
                 case CARD:history=plus(history,decision.choice);break;
             }
             if(scenario!=null)return scenario.at(history,action,samples,cancellation);
-            if(study!=null)return new JSONObject(TrainingAuction.state(study.hands,study.talon,analysis,leader,bids,dead,bid,whists,
-                history,samples,fullOpen,action,profile,false));
+            if(study!=null)return new JSONObject(TrainingAuction.statePolicy(study.hands,study.talon,analysis,leader,bids,dead,bid,whists,
+                history,samples,fullOpen,action,profile,false,study.opponentPolicy));
             if(archive!=null)return archive.at(history,action!=0);
             if(withAuction){
-                return new JSONObject(fullOpen
-                    ?openTrainingAuctionState(seed,analysis,leader,bids,dead,bid,whists,history,samples,action,profile,streak,mountain)
-                    :profileStateVersioned(seed,analysis,leader,bids,dead,bid,whists,history,samples,openMisere,action,profile,streak,mountain,modernPolicy));
+                return new JSONObject(profileStatePolicy(seed,analysis,leader,bids,dead,bid,whists,history,samples,
+                    fullOpen?false:openMisere,action,profile,streak,mountain,opponentPolicy,fullOpen));
             }
             return new JSONObject(fullOpen
                 ?openTrainingState(seed,analysis,leader,mode,dead,history,samples,action)
@@ -1770,7 +1791,8 @@ public final class TableActivity extends Activity {
             try{
                 logAdvice(decision.turn==Turn.DISCARD?"auto-discard":"auto-declaration",new JSONObject()
                     .put("recommendedDiscard",decision.pair).put("recommendedBid",decision.choice)
-                    .put("worlds",decision.evidence.getInt("worlds")).put("successes",decision.evidence.getInt("successes")));
+                    .put("worlds",decision.evidence.getInt("worlds")).put("successes",decision.evidence.getInt("successes"))
+                    .put("result",decision.evidence));
             }catch(JSONException e){android.util.Log.e("PreferansLab","Pickup audit record failed",e);}
         }else logSimpleAdvice(decision.turn==Turn.BID?"auto-auction":"auto-whist",decision.choice,bidExplanation());
     }
@@ -1795,7 +1817,7 @@ public final class TableActivity extends Activity {
                 String contract=d.turn==Turn.DISCARD&&auctionMode()?tr("contract","Контракт")+": "+bidName(d.choice)+"\n":"";
                 explanation=contract+tr("auto_pickup_successes","Выполнений контракта в выборке")+": "+
                     d.evidence.optInt("successes")+"/"+d.evidence.optInt("worlds")+". "+
-                    tr("auto_pickup_explanation","Выбор по доле выполнений в возможных раскладах.");
+                    tr("auto_pickup_explanation","Выбор по доле выполнений; при равенстве — старший контракт.");
                 break;
             default:
                 action=forcedHumanMove()?forcedMessage(d.choice):tr("recommended","Рекомендуемый ход")+": "+cardName(d.choice);

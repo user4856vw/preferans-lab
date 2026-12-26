@@ -507,7 +507,7 @@ public class StageTwoVerification {
     }
 
     private static JSONObject auction(TrainingAuction a,int[] bids,int[] line,long dead,int bid,int[] whists,int action) throws JSONException{
-        return new JSONObject(TrainingAuction.state(a.hands,a.talon,a.analysis,a.leader,bids,dead,bid,whists,line,8,a.open,action,a.profile,false));
+        return new JSONObject(TrainingAuction.statePolicy(a.hands,a.talon,a.analysis,a.leader,bids,dead,bid,whists,line,8,a.open,action,a.profile,false,a.opponentPolicy));
     }
 
     private static int[] plus(int[] a,int c){int[] line=Arrays.copyOf(a,a.length+1);line[line.length-1]=c;return line;}

@@ -28,7 +28,7 @@ final class TrainingAuction {
     private static final SecureRandom RANDOM = new SecureRandom();
     final long[] hands;
     final int[] talon;
-    final int leader, profile, samples, viewer;
+    final int leader, profile, samples, viewer, opponentPolicy;
     final boolean open;
     final Source source;
     final long analysis;
@@ -37,12 +37,12 @@ final class TrainingAuction {
 
     private TrainingAuction(String id, long[] hands, int[] talon, int leader, int profile, int samples, int viewer,
                             boolean open, long analysis, String publicSeed, JSONObject checkpoint,
-                            String title, String sourceId, String note, Source source) {
+                            String title, String sourceId, String note, Source source,int opponentPolicy) {
         validateDeal(hands,talon);
-        if(leader<0||leader>2||profile<0||profile>2||samples<1||samples>128||viewer<0||viewer>2||
+        if(leader<0||leader>2||profile<0||profile>2||samples<1||samples>128||viewer<0||viewer>2||opponentPolicy<1||opponentPolicy>2||
                 (!open&&!publicSeed.isEmpty()))throw new IllegalArgumentException("Invalid training auction");
         this.id=id;this.hands=hands.clone();this.talon=talon.clone();
-        this.leader=leader;this.profile=profile;this.samples=samples;this.viewer=viewer;
+        this.leader=leader;this.profile=profile;this.samples=samples;this.viewer=viewer;this.opponentPolicy=opponentPolicy;
         this.open=open;this.analysis=analysis;this.publicSeed=publicSeed;this.checkpoint=checkpoint;
         if(source==Source.RANDOM&&!sourceId.isEmpty()||!publicSeed.isEmpty()&&source!=Source.RANDOM&&source!=Source.LEGACY)
             throw new IllegalArgumentException("Invalid training auction provenance");
@@ -77,15 +77,15 @@ final class TrainingAuction {
         long[] rotated={deal[viewer],deal[(viewer+1)%3],deal[(viewer+2)%3]};
         return new TrainingAuction(UUID.randomUUID().toString(),rotated,talon,(first-viewer+3)%3,profile,samples,viewer,
             open,RANDOM.nextLong(),visible,null,randomized?"Случайная раздача":"Редактор расклада",
-            randomized?"":"editor", "",randomized?Source.RANDOM:Source.EDITOR);
+            randomized?"":"editor", "",randomized?Source.RANDOM:Source.EDITOR,2);
     }
 
     TrainingAuction sourced(Source source,String title,String sourceId,String note){
-        return new TrainingAuction(id,hands,talon,leader,profile,samples,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note,source);
+        return new TrainingAuction(id,hands,talon,leader,profile,samples,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note,source,opponentPolicy);
     }
 
     TrainingAuction withBudget(int budget){
-        return new TrainingAuction(id,hands,talon,leader,profile,budget,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note,source);
+        return new TrainingAuction(id,hands,talon,leader,profile,budget,viewer,open,analysis,publicSeed,checkpoint,title,sourceId,note,source,opponentPolicy);
     }
 
     static TrainingAuction cataloguePosition(JSONObject item, int viewer, int budget, boolean open) throws JSONException {
@@ -102,7 +102,7 @@ final class TrainingAuction {
             .put("hands",new JSONArray(hands)).put("talon",new JSONArray(talon)).put("leader",leader).put("profile",profile)
             .put("samples",samples).put("viewer",viewer).put("open",open).put("analysis",analysis).put("publicSeed",publicSeed)
             .put("title",title).put("sourceId",sourceId).put("note",note)
-            .put("source",source.code()).put("previouslyExposed",previouslyExposed())
+            .put("source",source.code()).put("previouslyExposed",previouslyExposed()).put("opponentPolicyVersion",opponentPolicy)
             .put("checkpoint",state==null?JSONObject.NULL:state);
     }
 
@@ -127,7 +127,8 @@ final class TrainingAuction {
         return new TrainingAuction(id,hands,DealArchive.integers(j.getJSONArray("talon"),2),DealArchive.integer(j,"leader"),
             DealArchive.integer(j,"profile"),DealArchive.integer(j,"samples"),DealArchive.integer(j,"viewer"),
             DealArchive.flag(j,"open"),DealArchive.integral(j.get("analysis")),j.getString("publicSeed"),j.optJSONObject("checkpoint"),
-            j.getString("title"),j.getString("sourceId"),j.getString("note"),origin);
+            j.getString("title"),j.getString("sourceId"),j.getString("note"),origin,
+            j.has("opponentPolicyVersion")?DealArchive.integer(j,"opponentPolicyVersion"):1);
     }
 
     boolean previouslyExposed(){return source!=Source.RANDOM;}
@@ -142,6 +143,8 @@ final class TrainingAuction {
         context.startActivity(new Intent(context,TableActivity.class).putExtra(TrainingScenario.AUCTION,document(checkpoint).toString()));
     }
 
+    static native String statePolicy(long[] hands,int[] talon,long analysis,int leader,int[] bids,long discard,int declared,int[] defence,
+                               int[] moves,int budget,boolean open,int action,int profile,boolean review,int policy);
     static native String state(long[] hands,int[] talon,long analysis,int leader,int[] bids,long discard,int declared,int[] defence,
                                int[] moves,int budget,boolean open,int action,int profile,boolean review);
 }

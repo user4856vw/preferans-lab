@@ -5,7 +5,18 @@
 #include <stdexcept>
 using namespace pref;
 void check(bool b){if(!b)throw std::runtime_error("training regression");}
+void live_vote_tie(){
+    InformationSet x{};x.observer=x.declarer=0;x.misere=false;
+    const std::vector<TrainingEstimate> a{{0,5.0,12,0},{1,7.0,12,0},{2,9.0,11,0}};
+    check(select_move(x,a,DecisionPolicy::Vote,0)==0); // frozen experiment
+    check(select_move(x,a,DecisionPolicy::VoteThenMean,0)==1);
+    x.observer=1;
+    check(select_move(x,a,DecisionPolicy::VoteThenMean,0)==0);
+    x.misere=true;
+    check(select_move(x,a,DecisionPolicy::VoteThenMean,0)==1); // defender maximizes declarer's tricks
+}
 int main(){
+    live_vote_tie();
     for(int mode=0;mode<6;++mode){
         auto p=training_deal(42,4,std::min(mode,4),mode==5);
         auto p2=training_deal(42,4,std::min(mode,4),mode==5);

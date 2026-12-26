@@ -280,12 +280,12 @@ final class DealArchive {
                 int[] defence = integers(snapshot.getJSONArray("defence"), 2);
                 int streak = integer(snapshot, "streak");
                 int[] mountain = integers(snapshot.getJSONArray("initialMountain"), 3);
-                boolean policy = TableActivity.snapshotPolicy(snapshot);
-                review = TableActivity.profileReviewVersioned(seed, analysis, first, bids, discard, declared,
+                int policy = TableActivity.snapshotOpponentPolicy(snapshot);
+                review = TableActivity.profileReviewPolicy(seed, analysis, first, bids, discard, declared,
                         defence, cards, profile, streak, mountain, allowUnplayed, policy);
-                JSONObject model = new JSONObject(TableActivity.profileStateVersioned(seed, analysis, first,
+                JSONObject model = new JSONObject(TableActivity.profileStatePolicy(seed, analysis, first,
                         bids, discard, declared, defence, cards, 1, flag(snapshot, "open"), 0, profile, streak,
-                        mountain, policy));
+                        mountain, policy, false));
                 declarer = model.optInt("declarer", -1);
             } else {
                 review = TableActivity.trainingReview(seed, first, mode, discard, cards);
@@ -400,8 +400,7 @@ final class DealArchive {
                 .put("openMisere", flag(snapshot, "open")).put("fullOpenTraining", flag(entry.data, "fullOpen"))
                 .put("usedHint", flag(snapshot, "hint")).put("usedAuto", flag(snapshot, "autoUsed"))
                 .put("tricks", replay.terminal.getJSONArray("tricks"));
-        if (withAuction) fixture.put("opponentContractPolicy", TableActivity.snapshotPolicy(snapshot)
-                ? "pickup-risk-first-v1" : "legacy-auction-floor-v1");
+        if (withAuction) fixture.put("opponentContractPolicy", TableActivity.opponentPolicyName(TableActivity.snapshotOpponentPolicy(snapshot)));
         JSONObject round = snapshot.getJSONArray("rounds").optJSONObject(integer(snapshot, "number") - 1);
         // Earlier training entries have no competitive settlement. Only copy
         // terminal public values from a competitive record, never its seed ID.

@@ -120,7 +120,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingScenario_view
             }else{
                 int taken=frame.tricks[p.declarer];
                 auto info=training_projection(root,frame);
-                auto policy=p.misere&&actor==p.declarer?DecisionPolicy::Zero:DecisionPolicy::Vote;
+                auto policy=p.misere&&actor==p.declarer?DecisionPolicy::Zero:DecisionPolicy::VoteThenMean;
                 if(open&&action!=3){
                     estimate={exact_estimates(p,taken,check),1,true};
                 }else{

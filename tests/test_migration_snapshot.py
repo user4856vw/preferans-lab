@@ -10,7 +10,7 @@ from tools.release_engineering.artifact import package_metadata
 from tools.release_engineering.common import Rejected
 from tools.release_engineering.integrations import installed_sha
 from tools.release_engineering.session_snapshot import (
-    SessionLost, V1_FIELDS, V2_FIELDS, expected_upgrade, parse, restore_check,
+    SessionLost, V1_FIELDS, V2_FIELDS, V2_POLICY_FIELDS, expected_upgrade, parse, restore_check,
 )
 
 
@@ -112,7 +112,7 @@ class MigrationSnapshotTest(unittest.TestCase):
 
     def test_schema_matches_both_production_writers(self):
         sources = [(1, subprocess.check_output(["git", "show", f"{revision}:{SOURCE}"], text=True), V1_FIELDS)
-                   for revision in PREDECESSORS] + [(2, Path(SOURCE).read_text(), V2_FIELDS)]
+                   for revision in PREDECESSORS] + [(2, Path(SOURCE).read_text(), V2_POLICY_FIELDS)]
         for version, source, expected in sources:
             writer = source.split("JSONObject snapshot()", 1)[1].split("void saveSession()", 1)[0]
             self.assertEqual(set(re.findall(r'\.put\("(\w+)"', writer)), expected)
@@ -122,6 +122,35 @@ class MigrationSnapshotTest(unittest.TestCase):
                 self.assertIn('j.put("version",SessionSnapshot.VERSION)', writer)
                 self.assertRegex(Path(SOURCE.replace("TableActivity", "SessionSnapshot")).read_text(),
                                  r"static final int VERSION = 2;")
+
+    def test_opponent_policy_revision_is_immutable_and_evidence_is_typed(self):
+        old = expected_upgrade(snapshot())
+        revised = {**old, "opponentPolicyVersion": 2}
+        self.assertEqual(restore_check(revised, revised, source_version=2), revised)
+        for before, after in ((old, revised), (revised, old),
+                              (revised, {**revised, "opponentPolicyVersion": 1}),
+                              (revised, {**revised, "modernBotPolicy": False}),
+                              (revised, {**revised, "opponentPolicyVersion": "2"})):
+            with self.assertRaises(SessionLost):
+                restore_check(before, after, source_version=2)
+        row = {"mode": 1, "discard": 12, "histogram": [0]*8+[32,0,0]}
+        result = {"worlds": 32, "uniqueWorlds": 32, "policy": "pickup-success-then-level-v2",
+                  "legalDiscards": 66, "recommendedDiscard": 12, "recommendedBid": 13,
+                  "successes": 32, "candidateKeys": 1, "ddRequests": 32, "rows": [row]}
+        event = {**deepcopy(old["adviceLog"][0]), "kind": "auto-discard", "samples": 32,
+                 "payload": {"recommendedDiscard": 12, "recommendedBid": 13, "worlds": 32,
+                             "successes": 32, "result": result}}
+        revised["adviceLog"] = [event]
+        self.assertEqual(restore_check(revised, revised, source_version=2), revised)
+        for key, value in (("uniqueWorlds", 31), ("worlds", 8), ("successes", 33), ("policy", "wrong")):
+            invalid = deepcopy(revised)
+            invalid["adviceLog"][0]["payload"]["result"][key] = value
+            with self.assertRaises(SessionLost):
+                restore_check(invalid, invalid, source_version=2)
+        invalid = deepcopy(revised)
+        invalid["adviceLog"][0]["payload"]["result"]["rows"][0]["histogram"][8] = 31
+        with self.assertRaises(SessionLost):
+            restore_check(invalid, invalid, source_version=2)
 
     def test_instrumentation_metadata_permits_absent_release_version(self):
         test = "package: name='org.preferanslab.test' versionCode='' versionName=''"

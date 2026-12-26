@@ -74,6 +74,17 @@ public class LocalTableVerification {
         reset();
         TableActivity t=open(true,false);
         assertEquals(TableActivity.ADVICE_FULL,t.autoAdviceMode);
+        // PF-STRATEGY-001 through the actual Java request/validation/JNI boundary.
+        long twelve=51415852L|24576L,allowed=((1L<<26)-1)&~(1L<<15);
+        PickupAdvisor.Request earlier=null;
+        for(int budget:new int[]{8,32,128}){
+            PickupAdvisor.Request request=new PickupAdvisor.Request(twelve,0,allowed,1,4532525850140859205L,budget);
+            assertFalse(request.equals(earlier));earlier=request;
+            JSONObject exact=request.calculate(new java.util.concurrent.atomic.AtomicBoolean());
+            assertEquals(budget,exact.getInt("worlds"));assertEquals(budget,exact.getInt("uniqueWorlds"));
+            assertEquals(budget,exact.getInt("successes"));assertEquals(13,exact.getInt("recommendedBid"));
+            assertEquals(12L,exact.getLong("recommendedDiscard"));
+        }
         long pair=0;
         int bid=-1;
         for(int visibility:new int[]{2,1,0}){
@@ -102,6 +113,9 @@ public class LocalTableVerification {
             assertEquals(t.discard,pickup.getLong("recommendedDiscard"));
             assertEquals(t.discard,declaration.getLong("recommendedDiscard"));
             assertEquals(pickup.getInt("recommendedBid"),declaration.getInt("recommendedBid"));
+            assertEquals(t.samples,pickup.getInt("worlds"));assertEquals(t.samples,declaration.getInt("worlds"));
+            assertEquals(t.samples,pickup.getJSONObject("result").getInt("uniqueWorlds"));
+            assertEquals(PickupAdvisor.POLICY,declaration.getJSONObject("result").getString("policy"));
             assertEquals(visibility!=0,t.detail.getText().toString().startsWith("Рекомендуемый контракт"));
             assertEquals(visibility==2,t.detail.getText().toString().contains("Выполнений контракта в выборке"));
             waitUntil(t,()->t.declared>=0);
@@ -310,7 +324,7 @@ public class LocalTableVerification {
         pickup(t);
         JSONObject old=t.snapshot();
         old.put("version",1);old.remove("paused");
-        old.remove("modernBotPolicy");old.remove("adviceLog");old.remove("initialMountain");
+        old.remove("opponentPolicyVersion");old.remove("modernBotPolicy");old.remove("adviceLog");old.remove("initialMountain");
         close();
         prefs(TableActivity.SESSION).edit().putString("state",old.toString()).commit();
         prefs("table").edit().putInt(TableActivity.AUTO_ADVICE_MODE,1).putBoolean("auto_equivalent",true).commit();

@@ -201,6 +201,7 @@ struct Search::Impl {
     std::array<int,20> rest{};
     std::mt19937_64 rng;
     std::vector<Mask> draws;
+    std::set<Mask> distinct;
     unsigned legal_discards=0,dd_requests=0,completed=0;
     explicit Impl(Request r):request(r),rng(r.analysis_seed){
         validate_request(r);auto pairs=legal_pairs(r);legal_discards=pairs.size();
@@ -218,7 +219,19 @@ Result Search::advance(unsigned n,const std::function<bool()>& cancelled){
     auto checkpoint=[&](){if(cancelled&&cancelled())throw std::runtime_error("pickup analysis cancelled");};
     while(x.draws.size()<n){
         checkpoint();auto a=x.rest;Mask w=0;
-        for(int j=0;j<10;++j){std::uniform_int_distribution<int> pick(j,19);std::swap(a[j],a[pick(x.rng)]);w|=bit(a[j]);}
+        for(int j=0;j<10;++j){
+            int index;
+            if(x.request.policy==Policy::RiskFirstV1){
+                std::uniform_int_distribution<int> pick(j,19);index=pick(x.rng);
+            }else{
+                const std::uint64_t bound=20-j,threshold=(std::uint64_t{0}-bound)%bound;
+                std::uint64_t draw;do{draw=x.rng();}while(draw<threshold);
+                index=j+int(draw%bound);
+            }
+            std::swap(a[j],a[index]);w|=bit(a[j]);
+        }
+        bool fresh=x.distinct.insert(w).second;
+        if(x.request.policy==Policy::SuccessThenLevelV2&&!fresh)continue;
         x.draws.push_back(w);
     }
     // World-major order allows a coherent checkpoint for every candidate.
@@ -237,7 +250,9 @@ Result Search::advance(unsigned n,const std::function<bool()>& cancelled){
         }
         x.completed=i+1;
     }
-    Result out{n,x.legal_discards,static_cast<unsigned>(x.candidates.size()),x.dd_requests,{}};
+    std::set<Mask> completed(x.draws.begin(),x.draws.begin()+n);
+    Result out{n,x.legal_discards,static_cast<unsigned>(x.candidates.size()),x.dd_requests,
+               static_cast<unsigned>(completed.size()),{}};
     for(const auto& k:x.candidates){
         check(k.done==n,"incomplete checkpoint");out.rows.push_back(k.row);
     }
@@ -249,8 +264,11 @@ ContractChoice recommend_contract(const Request& request,const Result& result){
         int success=0,total=0;
         for(int k=0;k<=10;++k){total+=k*row.histogram[k];if(b==c::misere_bid?k==0:k>=c::level(b))success+=row.histogram[k];}
         int merit=b==c::misere_bid?-total:total;
-        auto key=std::tuple{success,-c::level(b),merit,-b,~row.discard};
-        auto old=std::tuple{best.successes,best.bid<0?0:-c::level(best.bid),best.merit,-best.bid,~best.discard};
+        auto priority=[&](int bid){
+            return request.policy==Policy::SuccessThenLevelV2?c::level(bid):-c::level(bid);
+        };
+        auto key=std::tuple{success,priority(b),merit,-b,~row.discard};
+        auto old=std::tuple{best.successes,best.bid<0?0:priority(best.bid),best.merit,-best.bid,~best.discard};
         if(best.bid<0||key>old)best={b,row.discard,success,merit};
     }
     check(best.bid>=0,"no legal sampled contract");return best;

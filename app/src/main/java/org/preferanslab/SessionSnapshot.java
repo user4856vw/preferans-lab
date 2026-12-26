@@ -117,7 +117,11 @@ final class SessionSnapshot {
             if (!developmentPause) j.put("paused", bool(j, "autoUsed") && !bool(j, "recorded"));
             j.put("version", VERSION);
         }
-        expect(keys(j).equals(names(V2)), "invalid version 2 session fields");
+        Set<String> fields=keys(j);
+        if(fields.equals(names(V2+" opponentPolicyVersion"))){
+            expect(bool(j,"modernBotPolicy")&&integer(j.get("opponentPolicyVersion"),2,2)==2,
+                "invalid opponent policy revision");
+        }else expect(fields.equals(names(V2)), "invalid version 2 session fields");
         expect(integer(j.get("profile"), 0, 2) == profile, "session convention mismatch");
         integer(j.get("leader"), 0, 2);
         integer(j.get("streak"), 0, 2);
@@ -189,11 +193,20 @@ final class SessionSnapshot {
                 break;
             case "auto-discard":
             case "auto-declaration":
-                expect(keys(payload).equals(names("recommendedDiscard recommendedBid worlds successes")),
+                boolean revised=keys(payload).equals(names("recommendedDiscard recommendedBid worlds successes result"));
+                expect(revised||keys(payload).equals(names("recommendedDiscard recommendedBid worlds successes")),
                     "invalid automatic discard advice fields");
                 recommended(payload);
                 count(payload.get("worlds"));
                 count(payload.get("successes"));
+                if(revised){
+                    JSONObject result=payload.getJSONObject("result");
+                    pickupResult(result,entry);
+                    expect(result.has("policy")&&result.getLong("recommendedDiscard")==payload.getLong("recommendedDiscard")
+                        &&result.getInt("recommendedBid")==payload.getInt("recommendedBid")
+                        &&result.getInt("worlds")==payload.getInt("worlds")
+                        &&result.getInt("successes")==payload.getInt("successes"),"automatic pickup evidence mismatch");
+                }
                 break;
             case "pickup":
             case "declaration":
@@ -203,7 +216,7 @@ final class SessionSnapshot {
                 mask(payload.get("required"));
                 integer(payload.get("allowedBidMask"), 0, MASK);
                 integer(payload.get("twelve"), 0, MASK);
-                pickupResult(payload.getJSONObject("result"));
+                pickupResult(payload.getJSONObject("result"),entry);
                 break;
             default: throw new JSONException("unknown advice kind");
         }
@@ -218,9 +231,17 @@ final class SessionSnapshot {
         integer(value, 0, Long.MAX_VALUE);
     }
 
-    private static void pickupResult(JSONObject result) throws JSONException {
-        expect(keys(result).equals(names("worlds legalDiscards recommendedDiscard recommendedBid successes candidateKeys ddRequests rows")),
-            "invalid pickup result fields");
+    private static void pickupResult(JSONObject result,JSONObject entry) throws JSONException {
+        String legacy="worlds legalDiscards recommendedDiscard recommendedBid successes candidateKeys ddRequests rows";
+        boolean revised=keys(result).equals(names(legacy+" uniqueWorlds policy"));
+        expect(revised||keys(result).equals(names(legacy)), "invalid pickup result fields");
+        if(revised){
+            expect(PickupAdvisor.POLICY.equals(text(result,"policy")),"invalid pickup policy");
+            long worlds=integer(result.get("worlds"),1,128);
+            expect(worlds==integer(entry.get("samples"),1,128)
+                &&worlds==integer(result.get("uniqueWorlds"),1,128),"pickup world count mismatch");
+            integer(result.get("successes"),0,worlds);
+        }
         recommended(result);
         for (String key : new String[]{"worlds", "legalDiscards", "successes", "candidateKeys", "ddRequests"}) count(result.get(key));
         JSONArray rows = result.getJSONArray("rows");
@@ -229,7 +250,12 @@ final class SessionSnapshot {
             expect(keys(row).equals(names("mode discard histogram")), "invalid pickup estimate fields");
             integer(row.get("mode"), 0, 5);
             expect(Long.bitCount(integer(row.get("discard"), 0, MASK)) == 2, "invalid pickup estimate discard");
-            array(row.getJSONArray("histogram"), 11, 11, 0, Integer.MAX_VALUE);
+            JSONArray histogram=row.getJSONArray("histogram");
+            array(histogram, 11, 11, 0, Integer.MAX_VALUE);
+            if(revised){
+                long mass=0;for(int k=0;k<11;k++)mass+=integer(histogram.get(k),0,128);
+                expect(mass==result.getInt("worlds"),"pickup histogram mass mismatch");
+            }
         }
     }
 

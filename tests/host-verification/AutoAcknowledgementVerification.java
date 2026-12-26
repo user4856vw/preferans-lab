@@ -119,7 +119,7 @@ public class AutoAcknowledgementVerification extends LocalTableVerification {
     @Test public void transitionalDevelopmentPauseBitIsPreserved() throws Exception {
         reset();TableActivity t=open(true,false);pickup(t);t.paused=true;t.saveSession();close();
         JSONObject legacy=new JSONObject(prefs(TableActivity.SESSION).getString("state","")).put("version",1);
-        assertFalse(legacy.getBoolean("autoUsed"));
+        legacy.remove("opponentPolicyVersion");assertFalse(legacy.getBoolean("autoUsed"));
         prefs(TableActivity.SESSION).edit().putString("state",legacy.toString()).commit();
         t=open(true,false);
         assertTrue(t.sessionReady);assertTrue(t.paused);assertTrue(t.awaitingResume);assertFalse(t.auto);

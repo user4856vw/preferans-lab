@@ -12,6 +12,7 @@ discard selected open revealUnplayed recorded hint autoUsed adviceLog adviceLogT
 auction defence path pool mountain rounds whists
 """.split())
 V2_FIELDS = V1_FIELDS | {"paused"}
+V2_POLICY_FIELDS = V2_FIELDS | {"opponentPolicyVersion"}
 BOOL_FIELDS = frozenset("modernBotPolicy open revealUnplayed recorded hint autoUsed adviceLogTruncated".split())
 ROUND_FIELDS = frozenset("number contract settlement".split())
 ROUND_STATS = ROUND_FIELDS | frozenset("id profile bid declarer tricks unplayed whistMask category".split())
@@ -81,7 +82,31 @@ def recommended(value):
     integer(value["recommendedBid"], 0, 25, "recommended bid")
 
 
-def payload_for(kind, value):
+def pickup_result(result, samples):
+    counters = {"worlds", "legalDiscards", "successes", "candidateKeys", "ddRequests"}
+    legacy = counters | {"recommendedDiscard", "recommendedBid", "rows"}
+    revised = type(result) is dict and result.keys() == legacy | {"uniqueWorlds", "policy"}
+    keyset(result, legacy | {"uniqueWorlds", "policy"} if revised else legacy, "pickup result")
+    recommended(result)
+    for key in counters:
+        count(result[key])
+    if revised:
+        require(result["policy"] == "pickup-success-then-level-v2", "invalid pickup policy")
+        n = integer(result["worlds"], 1, 128, "pickup worlds")
+        require(n == samples == integer(result["uniqueWorlds"], 1, 128, "unique worlds"),
+                "pickup world count mismatch")
+        integer(result["successes"], 0, n, "pickup successes")
+    require(type(result["rows"]) is list, "invalid pickup estimates")
+    for row in result["rows"]:
+        keyset(row, {"mode", "discard", "histogram"}, "pickup estimate")
+        integer(row["mode"], 0, 5, "mode")
+        require(integer(row["discard"], 0, 2**32 - 1, "discard").bit_count() == 2, "invalid pickup discard")
+        vector(row["histogram"], 11)
+        if revised:
+            require(sum(row["histogram"]) == n, "pickup histogram mass mismatch")
+
+
+def payload_for(kind, value, samples):
     if kind in {"card", "auction", "whist", "automatic-forced", "automatic-equivalent", "auto-auction", "auto-whist"}:
         keyset(value, {"recommendation", "explanation"}, kind)
         integer(value["recommendation"], -2, 31, "recommendation")
@@ -100,28 +125,24 @@ def payload_for(kind, value):
             count(estimate["zero"])
             count(estimate["votes"])
     elif kind in {"auto-discard", "auto-declaration"}:
-        keyset(value, {"recommendedDiscard", "recommendedBid", "worlds", "successes"}, kind)
+        legacy = {"recommendedDiscard", "recommendedBid", "worlds", "successes"}
+        revised = type(value) is dict and value.keys() == legacy | {"result"}
+        keyset(value, legacy | {"result"} if revised else legacy, kind)
         recommended(value)
         count(value["worlds"])
         count(value["successes"])
+        if revised:
+            result = value["result"]
+            pickup_result(result, samples)
+            require("policy" in result and all(value[key] == result[key] for key in legacy),
+                    "automatic pickup evidence mismatch")
     elif kind in {"pickup", "declaration"}:
         keyset(value, {"recommendedDiscard", "recommendedBid", "required", "allowedBidMask", "twelve", "result"}, kind)
         recommended(value)
         mask(value["required"], "required")
         integer(value["allowedBidMask"], 0, 2**32 - 1, "allowed bid mask")
         integer(value["twelve"], 0, 2**32 - 1, "talon pickup")
-        result = value["result"]
-        counters = {"worlds", "legalDiscards", "successes", "candidateKeys", "ddRequests"}
-        keyset(result, counters | {"recommendedDiscard", "recommendedBid", "rows"}, "pickup result")
-        recommended(result)
-        for key in counters:
-            count(result[key])
-        require(type(result["rows"]) is list, "invalid pickup estimates")
-        for row in result["rows"]:
-            keyset(row, {"mode", "discard", "histogram"}, "pickup estimate")
-            integer(row["mode"], 0, 5, "mode")
-            require(integer(row["discard"], 0, 2**32 - 1, "discard").bit_count() == 2, "invalid pickup discard")
-            vector(row["histogram"], 11)
+        pickup_result(value["result"], samples)
     else:
         raise Rejected("unknown advice kind")
 
@@ -139,12 +160,18 @@ def advice(entry):
     vector(entry["auctionPrefix"], 60, -1, 25, minimum=0)
     vector(entry["defencePrefix"], 2, 0, 1, minimum=0)
     cards(entry["playPrefix"])
-    payload_for(entry["kind"], entry["payload"])
+    payload_for(entry["kind"], entry["payload"], entry["samples"])
 
 
 def validate(snapshot, version):
     require(version in (1, 2), "unsupported expected snapshot schema")
-    keyset(snapshot, V1_FIELDS if version == 1 else V2_FIELDS, f"snapshot v{version}")
+    revised = version == 2 and type(snapshot) is dict and snapshot.keys() == V2_POLICY_FIELDS
+    keyset(snapshot, V1_FIELDS if version == 1 else V2_POLICY_FIELDS if revised else V2_FIELDS,
+           f"snapshot v{version}")
+    if revised:
+        require(snapshot["modernBotPolicy"] is True
+                and integer(snapshot["opponentPolicyVersion"], 2, 2, "opponent policy") == 2,
+                "invalid opponent policy revision")
     integer(snapshot["version"], version, version, "snapshot version")
     for field in BOOL_FIELDS | ({"paused"} if version == 2 else set()):
         boolean(snapshot[field], field)
@@ -224,6 +251,7 @@ def restore_check(before, after, *, source_version=1, before_position=None, afte
     try:
         expected = expected_upgrade(before, source_version)
         validate(after, 2)
+        require(after.keys() == expected.keys(), "changed logical session fields")
         for key, value in expected.items():
             require(equal(value, after[key]), f"changed logical session field {key}")
         if before_position is not None or after_position is not None:

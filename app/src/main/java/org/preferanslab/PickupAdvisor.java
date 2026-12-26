@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * in-place orientation change does not call cancel or submit.
  */
 final class PickupAdvisor {
-    static final int INITIAL_WORLDS=8; // B4 provisional checkpoint
+    static final String POLICY="pickup-success-then-level-v2";
     private static final long DEBOUNCE_MS=120; // UI coalescing, not solver tuning
     private final TableActivity table;
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -35,16 +35,19 @@ final class PickupAdvisor {
     PickupAdvisor(TableActivity table){this.table=table;}
     static final class Request {
         final long twelve,required,allowed,analysis;
-        final int leader;
-        Request(long t,long r,long a,int l,long s){twelve=t;required=r;allowed=a;leader=l;analysis=s;}
+        final int leader, worlds;
+        Request(long t,long r,long a,int l,long s,int n){
+            if(n<1||n>128)throw new IllegalArgumentException("Invalid pickup sample budget");
+            twelve=t;required=r;allowed=a;leader=l;analysis=s;worlds=n;
+        }
         @Override public boolean equals(Object obj){
             if(!(obj instanceof Request))return false;
             Request x=(Request)obj;
-            return twelve==x.twelve&&required==x.required&&allowed==x.allowed&&leader==x.leader&&analysis==x.analysis;
+            return twelve==x.twelve&&required==x.required&&allowed==x.allowed&&leader==x.leader&&analysis==x.analysis&&worlds==x.worlds;
         }
-        @Override public int hashCode(){return Objects.hash(twelve,required,allowed,leader,analysis);}
+        @Override public int hashCode(){return Objects.hash(twelve,required,allowed,leader,analysis,worlds);}
         JSONObject calculate(AtomicBoolean cancel)throws JSONException{
-            String raw=TableActivity.pickupAdvice(twelve,required,allowed,leader,analysis,INITIAL_WORLDS,cancel);
+            String raw=TableActivity.pickupAdvice(twelve,required,allowed,leader,analysis,worlds,cancel);
             if(cancel.get())return null;
             JSONObject answer=new JSONObject(raw);
             validate(this,answer);
@@ -66,7 +69,7 @@ final class PickupAdvisor {
         }else allowed=1L<<table.bidRank(table.level,table.mode);
         if(Long.bitCount(twelve)!=12||(required&~twelve)!=0||Long.bitCount(required)>2||allowed==0)
             throw new IllegalStateException("Invalid pickup view");
-        return new Request(twelve,required,allowed,table.leader,table.analysis);
+        return new Request(twelve,required,allowed,table.leader,table.analysis,table.samples);
     }
 
     private void stopWork(){
@@ -170,7 +173,7 @@ final class PickupAdvisor {
     private static void validate(Request r,JSONObject x)throws JSONException{
         int n=x.getInt("worlds");JSONArray rows=x.getJSONArray("rows");
         int pairs=Long.bitCount(r.required)==0?66:Long.bitCount(r.required)==1?11:1;
-        if(n!=INITIAL_WORLDS||x.getInt("legalDiscards")!=pairs||rows.length()==0||
+        if(n!=r.worlds||x.getInt("uniqueWorlds")!=n||!POLICY.equals(x.getString("policy"))||x.getInt("legalDiscards")!=pairs||rows.length()==0||
             rows.length()!=x.getInt("candidateKeys")||rows.length()>30||
             x.getInt("ddRequests")<0||x.getInt("ddRequests")>n*rows.length())throw new JSONException("Invalid candidate census");
         Set<String> keys=new HashSet<>();Set<Integer> covered=new HashSet<>(),legal=new HashSet<>();
@@ -187,7 +190,31 @@ final class PickupAdvisor {
             if(mass!=n)throw new JSONException("Histogram mass");
         }
         if(!covered.equals(legal))throw new JSONException("Missing legal denomination");
-        recommendedRow(r,x);
+        JSONObject chosen=recommendedRow(r,x);
+        int chosenBid=x.getInt("recommendedBid");
+        for(int i=0;i<rows.length();i++){
+            JSONObject row=rows.getJSONObject(i);
+            int bid=bestBid(row,r.allowed);
+            if(better(row,bid,chosen,chosenBid))
+                throw new JSONException("A better evaluated contract was omitted");
+        }
+    }
+    // The independently checked native ordering also ranks the per-suit display.
+    private static boolean better(JSONObject a,int bid,JSONObject b,int previous){
+        JSONArray h=a.optJSONArray("histogram"),other=b.optJSONArray("histogram");
+        int made=successes(h,bid),prior=successes(other,previous);
+        if(made!=prior)return made>prior;
+        if(level(bid)!=level(previous))return level(bid)>level(previous);
+        int merit=sumTricks(h)*(bid==15?-1:1),priorMerit=sumTricks(other)*(previous==15?-1:1);
+        if(merit!=priorMerit)return merit>priorMerit;
+        if(bid!=previous)return bid<previous;
+        return a.optLong("discard")<b.optLong("discard");
+    }
+    private static int bestBid(JSONObject row,long allowed){
+        int best=-1;
+        for(int b=0;b<=25;b++)if((allowed&(1L<<b))!=0&&mode(b)==row.optInt("mode")&&
+            (best<0||better(row,b,row,best)))best=b;
+        return best;
     }
     private static JSONObject recommendedRow(Request r,JSONObject result)throws JSONException{
         int bid=result.getInt("recommendedBid");
@@ -209,8 +236,7 @@ final class PickupAdvisor {
         for(int i=0;i<rows.length();i++){
             JSONObject row=rows.optJSONObject(i);int m=row.optInt("mode");
             JSONObject old=byMode.get(m);
-            int total=sumTricks(row.optJSONArray("histogram"));
-            if(old==null||(m==5?total<sumTricks(old.optJSONArray("histogram")):total>sumTricks(old.optJSONArray("histogram"))))
+            if(old==null||better(row,bestBid(row,shown.allowed),old,bestBid(old,shown.allowed)))
                 byMode.put(m,row);
         }
         recommended=result.optLong("recommendedDiscard");recommendedBid=result.optInt("recommendedBid");
@@ -224,7 +250,7 @@ final class PickupAdvisor {
         text.append(String.format(Locale.ROOT,"Среднее: %.2f вз.\n",sumTricks(hist)/(double)n));
         text.append("Распределение взяток: ");
         for(int k=0;k<=10;k++)if(hist.optInt(k)>0)text.append(k).append(':').append(hist.optInt(k)).append(' ');
-        text.append("\n\nВарианты по мастям (снос по среднему числу взяток):\n");
+        text.append("\n\nВарианты по мастям (тот же критерий выбора):\n");
         for(Map.Entry<Integer,JSONObject> entry:byMode.entrySet()){
             int m=entry.getKey();JSONObject row=entry.getValue();JSONArray h=row.optJSONArray("histogram");
             text.append(table.names(row.optLong("discard"))).append(" · ").append(String.format(Locale.ROOT,"%.2f вз.\n",sumTricks(h)/(double)n));
@@ -233,8 +259,8 @@ final class PickupAdvisor {
             text.append('\n');
         }
         text.append("\nПроверено пар снос/масть: ").append(rows.length()).append("; допустимых сносов: ").append(result.optInt("legalDiscards")).append(".\n");
-        text.append("Начальная выборка ").append(n).append(" равновероятных распределений неизвестных карт. Двойной открытый расчёт в каждом распределении; торговля не учтена в весах. ");
-        text.append("Доли в выборке — не откалиброванные вероятности и не гарантия результата. Выбор по доле выполнений, при равенстве — меньший уровень; не денежная оптимизация. ");
+        text.append("Выборка ").append(n).append(" различных равновероятных распределений неизвестных карт. Двойной открытый расчёт в каждом распределении; торговля не учтена в весах. ");
+        text.append("Доли в выборке — не откалиброванные вероятности и не гарантия результата. Выбор по доле выполнений, при равенстве — больший уровень; не денежная оптимизация. ");
         text.append("Для другого сноса выберите карты сами. Подтверждение и заказ остаются за вами.");
         table.detail.setText(SuitGlyph.text(text.toString()));
         try{

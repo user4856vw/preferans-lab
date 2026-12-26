@@ -2122,7 +2122,7 @@ public class TableSmokeTest {
                 JSONObject fixture=DealExport.fixture(t);
                 assertEquals(DealExport.SCHEMA,fixture.getString("schema"));
                 assertEquals(BuildConfig.VERSION_NAME,fixture.getString("appVersion"));
-                assertEquals("pickup-risk-first-v1",fixture.getString("opponentContractPolicy"));
+                assertEquals("pickup-success-then-level-v2",fixture.getString("opponentContractPolicy"));
                 assertEquals(3,fixture.getJSONArray("originalHands").length());
                 assertEquals(3,fixture.getJSONArray("playingHands").length());
                 assertEquals(2,fixture.getJSONArray("talonOrder").length());
@@ -2423,7 +2423,7 @@ public class TableSmokeTest {
         if(!modern){
             // Write the actual old schema. A modern snapshot missing a required field is corrupt.
             JSONObject old=new JSONObject(before.toString()).put("version",1);
-            old.remove("paused");old.remove("modernBotPolicy");
+            old.remove("paused");old.remove("modernBotPolicy");old.remove("opponentPolicyVersion");
             assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
             expected.put("paused",old.getBoolean("autoUsed")&&!old.getBoolean("recorded"));
         }
@@ -2441,7 +2441,7 @@ public class TableSmokeTest {
         assertTrue("Midplay session did not restore",restored[0]);
         assertSnapshotFields(expected,new JSONObject(c.getSharedPreferences(TableActivity.SESSION,0).getString("state","")));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
-            TableActivity t=activeTable();assertEquals(modern,t.modernBotPolicy);
+            TableActivity t=activeTable();assertEquals(modern,t.modernBotPolicy);assertEquals(modern?2:0,t.opponentPolicy());
             assertEquals(beforeModel[0],t.model.toString());assertNull(t.review.distribution);
             assertFalse(t.done());assertTrue(t.humanDecision());
             t.paused=true;t.handler.removeCallbacksAndMessages(null);
@@ -2638,6 +2638,9 @@ public class TableSmokeTest {
                     assertEquals(pair[0],discard.optLong("recommendedDiscard"));
                     assertEquals(pair[0],declaration.optLong("recommendedDiscard"));
                     assertEquals(bid[0],discard.optInt("recommendedBid"));
+                    assertEquals(t.samples,discard.optInt("worlds"));assertEquals(t.samples,declaration.optInt("worlds"));
+                    assertEquals(t.samples,discard.optJSONObject("result").optInt("uniqueWorlds"));
+                    assertEquals(PickupAdvisor.POLICY,declaration.optJSONObject("result").optString("policy"));
                     assertEquals(bid[0],declaration.optInt("recommendedBid"));
                     assertEquals(required[0],required[0]&pair[0]);
                     if(visibility==TableActivity.ADVICE_OFF){
@@ -2902,7 +2905,7 @@ public class TableSmokeTest {
                 if(legacy){
                     JSONObject old=new JSONObject(before);
                     old.put("version",1);old.remove("paused");
-                    old.remove("modernBotPolicy");
+                    old.remove("modernBotPolicy");old.remove("opponentPolicyVersion");
                     assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
                 }
                 text("Игровой стол").click();tapChoice("Конвенция","Сочи",0);text("Вист");
@@ -2927,7 +2930,7 @@ public class TableSmokeTest {
                     assertEquals((expectedLeader+1)%3,f.getInt("secondHand"));
                     assertEquals((expectedLeader+2)%3,f.getInt("thirdHand"));
                     assertEquals(expectedLeader,f.getJSONArray("auction").getJSONObject(0).getInt("seat"));
-                    assertEquals(legacy?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
+                    assertEquals(legacy?"legacy-auction-floor-v1":"pickup-success-then-level-v2",f.getString("opponentContractPolicy"));
                     if(legacy)assertEquals(0,f.getInt("finalBid"));
                 }catch(JSONException ex){throw new AssertionError(ex);}
             });
@@ -2942,7 +2945,7 @@ public class TableSmokeTest {
                     JSONObject old=new JSONObject(before);
                     assertFalse(old.getBoolean("modernBotPolicy"));
                     old.put("version",1);old.remove("paused");
-                    old.remove("modernBotPolicy");
+                    old.remove("modernBotPolicy");old.remove("opponentPolicyVersion");
                     assertTrue(c.getSharedPreferences(TableActivity.SESSION,0).edit().putString("state",old.toString()).commit());
                 }
                 text("Игровой стол").click();tapChoice("Конвенция","Сочи",0);text("Следующая раздача");
@@ -2955,7 +2958,7 @@ public class TableSmokeTest {
                     assertEquals(!legacy,t.modernBotPolicy);
                     try{
                         JSONObject f=DealExport.fixture(t);
-                        assertEquals(legacy?"legacy-auction-floor-v1":"pickup-risk-first-v1",f.getString("opponentContractPolicy"));
+                        assertEquals(legacy?"legacy-auction-floor-v1":"pickup-success-then-level-v2",f.getString("opponentContractPolicy"));
                         if(legacy)assertEquals(0,f.getInt("finalBid"));
                     }catch(JSONException ex){throw new AssertionError(ex);}
                 });
@@ -2965,6 +2968,13 @@ public class TableSmokeTest {
         // Strict policy parsing: missing means legacy, malformed does not.
         assertFalse(TableActivity.snapshotPolicy(new JSONObject()));
         assertTrue(TableActivity.snapshotPolicy(new JSONObject().put("modernBotPolicy",true)));
+        assertEquals(1,TableActivity.snapshotOpponentPolicy(new JSONObject().put("modernBotPolicy",true)));
+        assertEquals(2,TableActivity.snapshotOpponentPolicy(new JSONObject().put("modernBotPolicy",true).put("opponentPolicyVersion",2)));
+        assertEquals(0,TableActivity.snapshotOpponentPolicy(new JSONObject().put("modernBotPolicy",false)));
+        for(Object invalid:new Object[]{1,3,"2",JSONObject.NULL}){
+            try{TableActivity.snapshotOpponentPolicy(new JSONObject().put("modernBotPolicy",true).put("opponentPolicyVersion",invalid));fail("Malformed revision accepted");}
+            catch(JSONException expected){}
+        }
         assertFalse(TableActivity.snapshotPolicy(new JSONObject().put("modernBotPolicy",false)));
         for(Object invalid:new Object[]{"true",1,JSONObject.NULL}){
             try{TableActivity.snapshotPolicy(new JSONObject().put("modernBotPolicy",invalid));fail("Malformed policy accepted");}

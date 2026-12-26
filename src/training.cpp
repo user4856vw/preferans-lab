@@ -113,6 +113,7 @@ int select_move(const InformationSet& x,const std::vector<TrainingEstimate>& a,D
     bool maximize=(x.observer==x.declarer)!=x.misere;
     auto better=[&](const TrainingEstimate& l,const TrainingEstimate& r){
         if(policy==DecisionPolicy::Vote)return l.votes>r.votes;
+        if(policy==DecisionPolicy::VoteThenMean&&l.votes!=r.votes)return l.votes>r.votes;
         if(x.misere&&(policy==DecisionPolicy::ScoreSochi||policy==DecisionPolicy::ScoreLeningrad)){
             auto score=[&](const TrainingEstimate& v){std::int64_t tricks=0;for(int k=1;k<=10;++k)tricks+=std::int64_t(k)*v.histogram[k];return std::int64_t(v.zero)-(policy==DecisionPolicy::ScoreLeningrad?2:1)*tricks;};
             auto a=score(l),b=score(r);if(a!=b)return x.observer==x.declarer?a>b:a<b;
@@ -156,7 +157,7 @@ AdaptiveResult adaptive_estimates(const InformationSet& x,unsigned minimum,unsig
             if(m.card!=r.card)throw std::logic_error("inconsistent legal set");
             bool vote=m.tricks==best,zero=taken+m.tricks==0;
             r.mean+=taken+m.tricks;r.votes+=vote;r.zero+=zero;++r.histogram.at(taken+m.tricks);
-            if(policy==DecisionPolicy::Vote)utility_sum[j]+=vote;
+            if(policy==DecisionPolicy::Vote||policy==DecisionPolicy::VoteThenMean)utility_sum[j]+=vote;
             else if(policy==DecisionPolicy::Zero&&x.misere&&taken==0)utility_sum[j]+=maximize?!zero:zero;
             else utility_sum[j]+=maximize?double(m.tricks)/remaining:1.-double(m.tricks)/remaining;
         }

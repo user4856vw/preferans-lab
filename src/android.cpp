@@ -187,13 +187,13 @@ extern "C" JNIEXPORT jstring JNICALL Java_org_preferanslab_TrainingActivity_posi
         if(action==1&&!finished&&userTurn){
             bool first=true;
             if(open){for(auto m:pref::evaluate(p)){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<r.taken+m.tricks<<'}';}}
-            else{auto x=pref::training_information(initial,history,viewer);auto estimates=pref::training_estimates(x,samples,decisionSeed,r.taken);recommended=pref::select_move(x,estimates,(x.misere&&viewer==x.declarer)?pref::DecisionPolicy::Zero:pref::DecisionPolicy::Vote,r.taken);for(auto m:estimates){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<m.mean<<",\"votes\":"<<m.votes<<",\"zero\":"<<m.zero<<'}';}}
+            else{auto x=pref::training_information(initial,history,viewer);auto estimates=pref::training_estimates(x,samples,decisionSeed,r.taken);recommended=pref::select_move(x,estimates,(x.misere&&viewer==x.declarer)?pref::DecisionPolicy::Zero:pref::DecisionPolicy::VoteThenMean,r.taken);for(auto m:estimates){if(!first)o<<',';first=false;o<<"{\"card\":"<<m.card<<",\"mean\":"<<m.mean<<",\"votes\":"<<m.votes<<",\"zero\":"<<m.zero<<'}';}}
         }
         o<<"],\"recommended\":"<<recommended<<",\"botCard\":";
         if((action==2&&!userTurn||action==3)&&!open&&!finished){
             auto legal=pref::legal(p);
             if(std::has_single_bit(legal))o<<std::countr_zero(legal);
-            else o<<pref::training_bot(pref::training_information(initial,history,p.next()),samples,decisionSeed,r.taken,(p.misere&&p.next()==p.declarer)?pref::DecisionPolicy::Zero:pref::DecisionPolicy::Vote);
+            else o<<pref::training_bot(pref::training_information(initial,history,p.next()),samples,decisionSeed,r.taken,(p.misere&&p.next()==p.declarer)?pref::DecisionPolicy::Zero:pref::DecisionPolicy::VoteThenMean);
         }else o<<"null";
         o<<'}';return env->NewStringUTF(o.str().c_str());
     }catch(const std::exception& e){auto cls=env->FindClass("java/lang/IllegalArgumentException");if(cls)env->ThrowNew(cls,e.what());return nullptr;}

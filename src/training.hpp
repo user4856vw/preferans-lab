@@ -11,7 +11,7 @@ Mask training_known_dead(const Position& initial,int actor);
 struct TrainingEstimate {int card; double mean; unsigned votes; unsigned zero; std::array<unsigned,11> histogram{};};
 std::vector<TrainingEstimate> training_estimates(const InformationSet&,unsigned samples,std::uint64_t seed,int taken,
     const std::function<void()>& check={});
-enum class DecisionPolicy { Vote, Mean, Zero, ScoreSochi, ScoreLeningrad };
+enum class DecisionPolicy { Vote, Mean, Zero, ScoreSochi, ScoreLeningrad, VoteThenMean };
 // Exact enumeration only if support fits budget; result counts use actual denominator.
 struct WorldEstimate {std::vector<TrainingEstimate> estimates;unsigned worlds=0;bool exact=false;};
 WorldEstimate world_estimates(const InformationSet&,unsigned budget,std::uint64_t seed,int taken,bool enumerate_small);

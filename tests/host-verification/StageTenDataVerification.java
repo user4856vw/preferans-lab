@@ -111,7 +111,7 @@ public class StageTenDataVerification {
         assertEquals(1,settled(StatisticsSnapshot.read(app()),"manual"));
 
         JSONObject predecessor=new JSONObject(raw).put("version",1);
-        predecessor.remove("paused");
+        predecessor.remove("opponentPolicyVersion");predecessor.remove("paused");
         JSONObject oldRow=predecessor.getJSONArray("rounds").getJSONObject(0);
         for(String key:new String[]{"id","profile","bid","declarer","tricks","unplayed","whistMask","category"})oldRow.remove(key);
         String old=predecessor.toString();
